@@ -78,6 +78,8 @@ jobs:
         run: node scripts/gen-icons.mjs
       - name: Open Graph card
         run: node scripts/gen-og.mjs
+      - name: Regenerate the README logo and social preview
+        run: npm run assets
       - name: Netherlands map
         run: node scripts/gen-nl-geo.mjs
 

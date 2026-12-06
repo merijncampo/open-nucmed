@@ -1,0 +1,53 @@
+# GitHub-instellingen die de API hier niet kan zetten
+
+Het token in deze omgeving heeft geen rechten op de repo-instellingen (`gh repo edit` geeft 403),
+dus dit zijn de velden die je met de hand instelt. Het zijn precies de dingen die een bezoeker
+als eerste ziet.
+
+## About (rechterkolom op de repo-pagina)
+
+**Description** (plakken in *Settings → General → Description*):
+
+```text
+Open-source, vendor-neutral knowledge platform for nuclear medicine: 18 procedure explainers,
+8 radionuclide therapies, 12 isotopes, synthetic PET/CT cases. Static React + Vite, WCAG 2.2 AA,
+no cookies, no trackers, no backend.
+```
+
+**Website:** `https://open-nucmed.org`
+
+**Topics** (Settings → General → Topics, of `gh repo edit --add-topic`):
+
+```text
+nuclear-medicine, nuclear-medicine-education, patient-information, patient-education,
+medical-education, radiology, pet-ct, spect-ct, radionuclide-therapy, theranostics,
+medical-physics, healthcare, static-site, react, typescript, vite, tailwindcss,
+accessibility, wcag, dutch
+```
+
+## Social preview
+
+*Settings → General → Social preview → Upload an image* → `docs/social-preview.png`
+(1200 × 630, gegenereerd door `npm run assets`). Zonder upload kiest GitHub een willekeurig
+stuk pagina-html als kaart; met deze afbeelding ziet elke gedeelde link er hetzelfde uit als de
+site.
+
+## Overige schakelaars
+
+| Instelling | Waar | Waarde | Waarom |
+| --- | --- | --- | --- |
+| Issues | Settings → General → Features | aan | de issue-formulieren zijn de intake voor medische correcties |
+| Discussions | idem | optioneel | pas zinvol vanaf een paar actieve bijdragers |
+| Wiki | idem | uit | één bron van waarheid: de repo |
+| Automatically delete head branches | idem → Pull requests | aan | houdt de branchlijst schoon na een merge |
+| Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
+| Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
+| Branch protection op `main` | Settings → Branches | vereis de `verify`-check | dan kan er geen niet-groene commit landen |
+
+## Release
+
+Een release is zichtbaar op de repo-pagina en telt als publieke activiteit:
+
+```bash
+gh release create v2.0.0 --title "OpenNucMed 2.0.0" --notes-file docs/release-notes-2.0.0.md
+```

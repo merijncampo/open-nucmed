@@ -17,7 +17,8 @@
     "verify": "node scripts/verify-dist.mjs",
     "check:security": "node scripts/check-security.mjs",
     "readme": "node scripts/update-readme.mjs",
-    "check:content": "vite-node scripts/check-content.ts"
+    "check:content": "vite-node scripts/check-content.ts",
+    "assets": "node scripts/gen-logo.mjs && cp public/og-image.png docs/social-preview.png"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

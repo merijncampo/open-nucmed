@@ -1,0 +1,55 @@
+name: Meewerken of een module voorstellen
+description: Een nieuw onderwerp, een vertaling, een casus of een academiemodule voorstellen.
+title: '[voorstel] '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leuk dat je wilt bijdragen. Lees eerst [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md):
+        daar staat hoe de build werkt en wat de poorten zijn. Grote wijzigingen bespreken we hier
+        eerst, zodat we niet langs elkaar heen werken.
+
+  - type: dropdown
+    id: soort
+    attributes:
+      label: Wat wil je toevoegen of verbeteren?
+      options:
+        - Nieuw onderzoek of nieuwe therapie (klinische inhoud)
+        - Nieuwe casus voor de academie
+        - Nieuwe academiemodule of oefening
+        - Vertaling (EN / DE / andere taal)
+        - Toegankelijkheid of performance
+        - Documentatie of developer experience
+        - Iets anders
+    validations:
+      required: true
+
+  - type: textarea
+    id: voorstel
+    attributes:
+      label: Het voorstel
+      description: Wat komt erbij, voor wie is het bedoeld, en waarom past het bij het platform?
+      placeholder: |
+        Ik wil graag een module over ... toevoegen, omdat ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: bronnen
+    attributes:
+      label: Bronnen (bij klinische inhoud)
+      description: Richtlijn, leerboek of artikel. Zonder bron kunnen we klinische inhoud niet mergen.
+      placeholder: |
+        - NVNG-richtlijn ...
+        - EANM procedure guideline ...
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Bevestig
+      options:
+        - label: Ik heb geen persoons- of patiëntgegevens in dit voorstel gezet.
+          required: true
+        - label: Ik heb CONTRIBUTING.md gelezen en weet dat de build een inhoudelijke controle uitvoert.
+          required: true

@@ -1,11 +1,37 @@
-# OpenNucMed
+<p align="center">
+  <a href="https://open-nucmed.org"><img src="docs/logo.png" width="112" height="112" alt="OpenNucMed — atom mark on an ink tile"></a>
+</p>
 
-**An open-source, vendor-neutral knowledge platform for nuclear medicine — for patients, students and clinical teams.**
+<h1 align="center">OpenNucMed</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.2-3178C6.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF.svg)](https://vitejs.dev/)
-[![WCAG](https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c.svg)](#accessibility)
+<p align="center">
+  <strong>Open-source, vendor-neutral patient information and training for nuclear medicine.</strong><br>
+  18 procedures · 8 radionuclide therapies · 12 isotopes · synthetic PET/CT &amp; SPECT cases<br>
+  Dutch-language, WCAG 2.2 AA, self-hostable, <em>no backend, no cookies, no trackers</em>.
+</p>
+
+<p align="center">
+  <a href="https://open-nucmed.org"><img alt="Live site" src="https://img.shields.io/badge/live-open--nucmed.org-0f8165?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f8165?style=flat-square"></a>
+  <a href="#content-licence"><img alt="Content: CC BY 4.0" src="https://img.shields.io/badge/content-CC%20BY%204.0-2149eb?style=flat-square"></a>
+  <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
+  <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
+  <a href="#quality-gate"><img alt="WCAG 2.2 AA" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="#why-opennucmed">Why</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#quality-gate">Quality gate</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#contributing">Contributing</a> ·
+  <a href="https://open-nucmed.org/status">Build status</a>
+</p>
+
+> **Educational and informational only.** OpenNucMed never replaces local protocols or the
+> advice of a qualified clinician. No patient data — every image is procedurally generated.
 
 ---
 
@@ -28,23 +54,35 @@
 | Sitemap URLs | 44 |
 <!-- metrics:end -->
 
-Everything below is generated from the content layer by `scripts/update-readme.mjs` in CI,
-so these numbers cannot drift from what actually ships.
+These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
+they cannot drift from what actually ships.
 
 ---
 
 ## Why OpenNucMed?
 
-Nuclear medicine combines clinical care, radiochemistry and radiation physics. Yet the information available to patients is usually a static PDF, and realistic training material for students is locked inside expensive, vendor-specific suites.
+Nuclear medicine combines clinical care, radiochemistry and radiation physics. Yet patient
+information is usually a hospital-specific PDF full of jargon, and realistic training material
+is locked inside expensive, vendor-specific suites that students cannot access.
 
-OpenNucMed closes that gap with one lightweight platform that
+OpenNucMed fills that gap with one lightweight platform that
 
 - **explains every common procedure in plain Dutch** — tracer, duration, dose, preparation, aftercare;
 - **puts radiation exposure in perspective** with reference doses instead of fear;
 - **lets students practise on fully synthetic scans** — no patient data, ever;
 - **is self-hostable** by any hospital, university or department, under MIT.
 
-> Educational and informational only. It never replaces local protocols or advice from a qualified clinician.
+It is written for three audiences that normally get three different products: **patients**
+(what happens, what to do beforehand), **students and AIOS** (cases, isotope physics, a quiz)
+and **clinical teams** (a reviewable, versioned source of truth instead of a folder of PDFs).
+
+<p align="center">
+  <a href="https://open-nucmed.org"><img src="docs/social-preview.png" width="640" alt="OpenNucMed social preview: Nucleaire geneeskunde, helder uitgelegd — patiëntinformatie, isotopenlab, synthetische casussen"></a>
+  <br><sub>Browse the live site: <a href="https://open-nucmed.org/onderzoeken">procedures</a> ·
+  <a href="https://open-nucmed.org/academie/isotopen">isotope lab</a> ·
+  <a href="https://open-nucmed.org/academie/quiz">quiz</a> ·
+  <a href="https://open-nucmed.org/status">build status</a></sub>
+</p>
 
 ---
 
@@ -65,20 +103,45 @@ OpenNucMed closes that gap with one lightweight platform that
 | --- | --- |
 | **Case library** | Synthetic PET/CT and SPECT cases with hot-spot overlay, hidden findings, teaching points. |
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
-| **Knowledge quiz** | 8-question quiz with instant, sourced explanations and a scored result. |
-| **Curriculum** | Six module tracks with levels, duration and progress. |
+| **Knowledge quiz** | 8-question session with instant, sourced explanations and a scored result. |
+| **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 
 ### Knowledge base
-Isotope reference table (12 nuclides: half-life, emission, energy, production, use) plus a searchable plain-language glossary.
+Isotope reference table (12 nuclides: half-life, emission, energy, production, use) plus a
+searchable plain-language glossary. `⌘K` / `Ctrl+K` searches all of it from any page.
 
 ---
+
+## Quality gate
+
+Six checks run on **every push and pull request**, and the same six are listed on
+[`/status`](https://open-nucmed.org/status) with the live numbers of the build you are looking at:
+
+| Check | What it proves |
+| --- | --- |
+| `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
+| `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG/JSON-LD, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves. |
+| `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
+| `npm run check:security` | No inline scripts/styles/`on*` handlers, no external origins, header drift, secrets or source maps. |
+| `npm run check:content` | Clinical integrity: unique slugs, isotopes that exist, plausible effective doses, therapeutic doses annotated, quiz answers in range, ISO dates. |
+| `npm run smoke` | Server-renders every route and fails on a crash or an empty tree. |
+
+Plus `npm audit --omit=dev --audit-level=high` and an OpenSSF Scorecard run every week.
+Run the whole gate locally in one go:
+
+```bash
+npm ci && npm run build && npm run verify && npm run check:css \
+  && npm run check:security && npm run check:content && npm run smoke
+```
+The point is not the badges; it is that **content errors fail the build** instead of reaching a
+patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 
 ## Tech stack
 
 | Concern | Choice | Why |
 | --- | --- | --- |
 | UI | **React 18 + TypeScript (strict)** | Familiar to clinical contributors; strict mode catches content-shape mistakes. |
-| Build | **Vite 5** with a real **Tailwind 3** pipeline | No CDN runtime, no FOUC, hashed assets. |
+| Build | **Vite 8** with a real **Tailwind 3** pipeline | No CDN runtime, no FOUC, hashed assets. |
 | Routing | **React Router 7**, one shared route table | Routes drive the router, the prerenderer and the sitemap. |
 | Rendering | **SSG**: `vite build` + `react-dom/server` | Every route ships real HTML: per-page `<title>`, OG tags, `<h1>`, JSON-LD. |
 | Map | **Custom SVG + mercator projection** | ~9 kB of path data instead of a tile engine; fully keyboard accessible. |
@@ -90,7 +153,7 @@ No analytics, no cookies, no accounts, no third-party runtime dependencies.
 
 ---
 
-## Getting started
+## Quick start
 
 Requires **Node 22** (see `.nvmrc`) — the maintenance workflow regenerates assets with the
 same version, so generated files stay byte-identical.
@@ -153,11 +216,18 @@ npm run sitemap                 # sitemap.xml + robots.txt from the route table
 └── public/                     # icons, OG image, manifest, robots, sitemap, _headers
 ```
 
-Supporting files: `SECURITY.md` (responsible disclosure), `.github/workflows/` (build +
-OpenSSF Scorecard), `.github/ISSUE_TEMPLATE/` (bug, medical content error, contact links),
-`.github/dependabot.yml` (weekly dependency + monthly Actions updates),
-`OPNIEUW_OPBOUWEN.md` (design decisions and delivery notes, Dutch) and
-`docs/claude-for-open-source.md` (how this project documents its ecosystem impact).
+Supporting files:
+
+| File | Purpose |
+| --- | --- |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Workflow, the CI gate, and how to change clinical content. |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Short, in Dutch: critique the content, never the person; no patient data. |
+| [`SECURITY.md`](SECURITY.md) | Private disclosure; no patient data in issues. |
+| [`CITATION.cff`](CITATION.cff) | How to cite the platform in teaching material or a paper. |
+| [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE) | Bug report + a dedicated medical-content-error form. |
+| [`docs/repo-settings.md`](docs/repo-settings.md) | The GitHub settings a human has to click (description, topics, social preview, branch protection). |
+| [`docs/claude-for-open-source.md`](docs/claude-for-open-source.md) | The project's ecosystem-impact case, with the numbers. |
+| [`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) | Dutch delivery notes: choices, measurements, deferred upgrades. |
 
 ---
 
@@ -169,6 +239,8 @@ OpenSSF Scorecard), `.github/ISSUE_TEMPLATE/` (bug, medical content error, conta
 - **Motion** is subtle and short, and everything collapses under `prefers-reduced-motion`.
 
 ### Accessibility
+
+<a id="accessibility"></a>
 
 - Semantic landmarks, one `<h1>` per page, logical heading order.
 - Visible `:focus-visible` ring on every interactive element; skip-to-content link.
@@ -265,12 +337,17 @@ Every push and pull request to `main` runs `npm ci` → build → `verify` → `
 
 ## Roadmap
 
+Short version: i18n (NL/EN/DE), a hotlab labelling simulator, and one-click deploy
+templates. Detailed rationale and the deliberately deferred upgrades are in
+[`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) (Dutch).
+
+
 - [x] Design system, prerendering, sitemap, accessibility pass
 - [x] Synthetic case library, isotope lab, quiz
 - [x] Interactive preparation checklist and hospital map
 - [ ] i18n: extract copy into translation files (NL/EN/DE)
 - [ ] Hotlab labelling simulator and PACS-style viewport grid
-- [ ] Automated content tests (schema + clinical checklist)
+- [x] Automated content tests (`npm run check:content`)
 - [ ] One-click deploy templates (GitHub Pages, Netlify, Docker)
 
 ---
@@ -285,15 +362,15 @@ We welcome contributions from both clinical and technical backgrounds:
 
 Please open an issue before larger changes. Content changes should always cite a source and, where relevant, mention local protocol variation.
 
-Use the issue forms: **Bug**, **Medische of inhoudelijke fout** (gets priority), or the
-private security link. Please never put personal or patient data in an issue — see
+Use the issue forms: **Bug**, **Medische of inhoudelijke fout** (gets priority), **Meewerken of
+een module voorstellen**, or the private security link. Please never put personal or patient data in an issue — see
 [`SECURITY.md`](SECURITY.md) for the full policy and [`CONTRIBUTING.md`](CONTRIBUTING.md)
 for the workflow.
 
 ---
 
-## License
+## Content licence
 
-MIT — see [LICENSE](LICENSE). The clinical content is released under
+MIT for the code — see [LICENSE](LICENSE). The clinical content is released under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse it, but credit OpenNucMed and
 keep the medical disclaimer intact.

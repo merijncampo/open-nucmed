@@ -1,0 +1,7 @@
+# Shows a "Sponsor" button on the repository. No funding platform is configured
+# yet, so the button stays hidden until one of these is filled in — an empty
+# placeholder would be worse than no button at all.
+#
+# github: [merijncampo]
+# open_collective:
+# custom: ["https://open-nucmed.org/contact"]

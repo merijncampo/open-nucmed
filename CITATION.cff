@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use OpenNucMed in teaching, patient communication or research, cite it like this."
+title: "OpenNucMed"
+abstract: >-
+  Open-source, vendor-neutral knowledge platform for nuclear medicine: plain-language patient
+  information for 18 diagnostic procedures and 8 radionuclide therapies, an isotope reference,
+  and a synthetic training environment (case library, isotope lab, quiz) for students and AIOS.
+  Fully static, no patient data, no trackers.
+authors:
+  - family-names: "Campo"
+    given-names: "Merijn"
+    alias: "merijncampo"
+    website: "https://open-nucmed.org"
+version: 2.0.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/merijncampo/open-nucmed"
+url: "https://open-nucmed.org"
+type: software
+keywords:
+  - nuclear medicine
+  - patient education
+  - radionuclide therapy
+  - PET/CT
+  - SPECT/CT
+  - medical education
+  - open source
+  - Dutch

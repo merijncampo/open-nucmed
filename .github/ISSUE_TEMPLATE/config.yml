@@ -1,8 +1,22 @@
 blank_issues_enabled: false
+
 contact_links:
+  - name: Bug of technisch probleem
+    url: https://github.com/merijncampo/open-nucmed/issues/new?template=bug.yml
+    about: Iets werkt niet zoals het zou moeten, of een link of pagina is kapot.
+
+  - name: Medische of inhoudelijke fout
+    url: https://github.com/merijncampo/open-nucmed/issues/new?template=medische-fout.yml
+    about: Een dosis, tracer, leefregel of uitleg klopt niet. Krijgt prioriteit; graag met bron.
+
+  - name: Meewerken of een module voorstellen
+    url: https://github.com/merijncampo/open-nucmed/issues/new?template=module-voorstel.yml
+    about: Een nieuw onderwerp, een vertaling, een casus of een academiemodule voorstellen.
+
   - name: Beveiligingsprobleem melden (privé)
     url: https://github.com/merijncampo/open-nucmed/security/advisories/new
     about: Meld kwetsbaarheden privé, niet in een publiek issue. Zie SECURITY.md.
+
   - name: Medische vraag of klacht
     url: https://open-nucmed.org/contact
     about: OpenNucMed geeft geen medisch advies. Neem contact op met uw eigen afdeling.

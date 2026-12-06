@@ -51,6 +51,20 @@ Draai ze vóór je pusht; CI doet exact hetzelfde en blokkeert anders.
   het zoekregister, de voorbereidingschecklist en de sitemap. TypeScript klaagt als een
   verplicht veld ontbreekt (`src/lib/types.ts`).
 
+## Screenshots voor de README
+
+De README gebruikt één gegenereerd beeld (`docs/social-preview.png`) plus het logo. Wil je
+schermafbeeldingen toevoegen, maak ze dan uit een echte build in plaats van met de hand:
+
+```bash
+npm run build && npm run preview        # in een tweede terminal
+npm i --no-save playwright && npx playwright install chromium
+node scripts/screenshots.mjs            # schrijft docs/assets/*.png
+```
+
+Playwright is bewust **geen** dependency: het is groot en de repo moet met alleen `npm ci`
+draaien. Commit de PNG's die je maakt, zodat de README geen dode afbeeldingen toont.
+
 ## Technische bijdragen
 
 - **Eén route toevoegen**: component in `src/pages/`, één regel in `src/routes.ts`. Router,
