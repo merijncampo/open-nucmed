@@ -104,7 +104,6 @@ export function TherapyPage() {
                     key={therapy.slug}
                     id={`therapy-${therapy.slug}`}
                     className={cn(
-                      'scroll-mt-28',
                       'overflow-hidden rounded-3xl border bg-white transition-all duration-300',
                       open ? 'border-ink-200 shadow-lift' : 'border-ink-100 shadow-soft hover:border-ink-200'
                     )}
