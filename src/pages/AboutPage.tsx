@@ -3,7 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Code2,
-  Github,
+  GitFork,
   Globe2,
   HeartHandshake,
   Scale,
@@ -179,7 +179,7 @@ export function AboutPage() {
                 to={SITE.contact.github}
                 external
                 variant="jade"
-                iconLeft={<Github size={15} />}
+                iconLeft={<GitFork size={15} />}
                 fullWidth
               >
                 Bekijk op GitHub

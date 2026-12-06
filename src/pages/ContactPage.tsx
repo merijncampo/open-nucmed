@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  Github,
+  GitFork,
   Mail,
   MessageSquare,
   Send,
@@ -254,7 +254,7 @@ export function ContactPage() {
                     rel="noreferrer noopener"
                     className="flex items-center gap-3 rounded-lg px-2 py-2 text-xs text-ink-700 hover:bg-global-wash"
                   >
-                    <Github size={15} className="text-ink-400" /> GitHub-issues
+                    <GitFork size={15} className="text-ink-400" /> GitHub-issues
                   </a>
                 </li>
                 <li>
