@@ -15,13 +15,14 @@
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
     "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "verify": "node scripts/verify-dist.mjs",
-    "check:security": "node scripts/check-security.mjs"
+    "check:security": "node scripts/check-security.mjs",
+    "readme": "node scripts/update-readme.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
-    "lucide-react": "^0.395.0",
+    "lucide-react": "^1.88.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7"
@@ -29,8 +30,8 @@
   "devDependencies": {
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^20.12.7",
-    "@types/react": "^18.3.1",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.7.1",
