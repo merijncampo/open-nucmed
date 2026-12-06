@@ -249,11 +249,16 @@
     @apply btn border border-transparent bg-global-mist/70 text-ink-700 hover:bg-global-mist;
   }
 
+  /* Tailwind 3.4 refuses to `@apply` the `group` marker into a component class,
+     so the class is declared here and the markup adds `group` where needed. */
   .link-arrow {
-    @apply group inline-flex items-center gap-1.5 text-sm font-semibold text-ink-900 transition-colors hover:text-jade-700;
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink-900 transition-colors hover:text-jade-700;
   }
   .link-arrow svg {
-    @apply transition-transform duration-300 ease-swift group-hover:translate-x-1;
+    @apply transition-transform duration-300 ease-swift;
+  }
+  .link-arrow:hover svg {
+    transform: translateX(0.25rem);
   }
 
   /* ---------- Chips / tags ---------- */

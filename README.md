@@ -87,6 +87,8 @@ npm run preview    # serve dist/client exactly like production
 | `npm run smoke` | Server-renders all 45 routes and asserts that none crash or render empty. |
 | `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
 | `npm run check:css` | Confirms every `className` token in `src/` resolves in the compiled CSS. |
+| `npm run check:security` | CSP-relevant markup (no inline scripts/styles/handlers), external origins, header drift, secrets, source maps. |
+| `npm run sitemap` | Regenerates `sitemap.xml` + `robots.txt` from the route table. |
 | `npm run audit:ui` | Dead exports, hardcoded colours, a11y signals, file sizes. |
 
 Generated/maintained assets (all committed, re-runnable):
@@ -120,8 +122,13 @@ npm run sitemap                 # sitemap.xml + robots.txt from the route table
 │   ├── data/nl-geo.ts          # generated Netherlands outline + projection
 │   └── styles/global.css       # design tokens + component classes
 ├── scripts/                    # prerender, smoke test, audits, asset generators
-└── public/                     # icons, OG image, manifest, robots, sitemap
+└── public/                     # icons, OG image, manifest, robots, sitemap, _headers
 ```
+
+Supporting files: `SECURITY.md` (responsible disclosure), `.github/workflows/` (build +
+OpenSSF Scorecard), `.github/ISSUE_TEMPLATE/` (bug, medical content error, contact links),
+`.github/dependabot.yml` (weekly dependency + monthly Actions updates),
+`OPNIEUW_OPBOUWEN.md` (design decisions and delivery notes, Dutch).
 
 ---
 
@@ -176,6 +183,41 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
 
+### Security headers
+
+Security headers ship with the repo, not as an afterthought:
+
+| File | Used by |
+| --- | --- |
+| [`public/_headers`](public/_headers) | Netlify, Cloudflare Pages (and copied into the build) |
+| [`vercel.json`](vercel.json) | Vercel |
+| [`scripts/serve-dist.mjs`](scripts/serve-dist.mjs) | local preview and self-hosting |
+
+The policy is deliberately strict: `default-src 'self'`, **no `unsafe-inline` for scripts or
+styles**, `object-src 'none'`, `frame-ancestors 'none'`, HSTS with preload, `nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` that closes
+camera, microphone and geolocation. That is only possible because the site has **no inline
+script/style blocks, no `on*` handlers and no third-party requests** — `npm run check:security`
+enforces exactly that on every build. The preview server omits `frame-ancestors` on purpose:
+the in-editor preview runs inside an iframe.
+
+For nginx, the equivalent, next to `try_files $uri $uri/ /index.html;`:
+
+```nginx
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" always;
+add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+```
+
+### Continuous integration
+
+Every push and pull request to `main` runs `npm ci` → build → `verify` → `check:css` →
+`check:security` → `smoke` → `npm audit --omit=dev --audit-level=high`, with
+`permissions: contents: read` and `persist-credentials: false` (least privilege).
+`scorecard.yml` publishes an OpenSSF supply-chain score weekly.
+
 ---
 
 ## Roadmap
@@ -200,8 +242,15 @@ We welcome contributions from both clinical and technical backgrounds:
 
 Please open an issue before larger changes. Content changes should always cite a source and, where relevant, mention local protocol variation.
 
+Use the issue forms: **Bug**, **Medische of inhoudelijke fout** (gets priority), or the
+private security link. Please never put personal or patient data in an issue — see
+[`SECURITY.md`](SECURITY.md) for the full policy and [`CONTRIBUTING.md`](CONTRIBUTING.md)
+for the workflow.
+
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). The clinical content is released under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse it, but credit OpenNucMed and
+keep the medical disclaimer intact.

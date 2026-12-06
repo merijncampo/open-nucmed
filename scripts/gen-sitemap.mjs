@@ -36,6 +36,7 @@ const priorities = {
   'academie/casussen': 0.7,
   'academie/isotopen': 0.7,
   praktisch: 0.6,
+  status: 0.3,
   'academie/quiz': 0.6,
   updates: 0.6,
   over: 0.5,

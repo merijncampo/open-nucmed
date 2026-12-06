@@ -176,6 +176,16 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'status',
+    load: () => import('./pages/StatusPage').then((m) => ({ default: m.StatusPage })),
+    head: {
+      title: 'Ontwikkelaars & projectstatus',
+      description:
+        'Live kwaliteitscijfers van de OpenNucMed-build: voorgerenderde pagina’s, gewichten, securityheaders en de checks die elke commit doorstaat.',
+    },
+    noindex: true,
+  },
+  {
     path: 'privacy',
     load: () => import('./pages/AboutPage').then((m) => ({ default: m.PrivacyPage })),
     head: {

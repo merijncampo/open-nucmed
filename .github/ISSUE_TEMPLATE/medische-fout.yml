@@ -1,0 +1,42 @@
+name: Medische of inhoudelijke fout
+description: Een uitspraak, dosis, voorbereiding of leefregel klopt niet of is onduidelijk.
+title: '[inhoud] '
+labels: ['content', 'medical-review']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bedankt dat je dit meldt. Inhoudelijke fouten in medische informatie krijgen
+        prioriteit. Meld **geen** persoonsgegevens of gegevens van patiënten.
+  - type: input
+    id: location
+    attributes:
+      label: Waar staat het?
+      description: URL of paginanaam plus de kop of het kopje.
+      placeholder: https://open-nucmed.org/onderzoeken/botscan — kopje "Voorbereiding"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Wat staat er nu?
+      description: Citeer de zin of de waarde.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Wat zou er moeten staan?
+      description: Graag met een bron (richtlijn, leerboek, artikel) als je die hebt.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Kan dit kwaad?
+      options:
+        - Ongevaarlijk — taalfout of onduidelijkheid
+        - Verwarrend — kan tot een verkeerde voorbereiding leiden
+        - Onveilig — kan leiden tot schade of onnodige blootstelling
+    validations:
+      required: true

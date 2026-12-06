@@ -1,0 +1,24 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Keep the build toolchain in one PR instead of ten.
+      vite:
+        patterns: ['vite', 'vite-node', '@vitejs/*']
+      react:
+        patterns: ['react', 'react-dom', 'react-router*', '@types/react*']
+    labels: [dependencies]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencies, ci]

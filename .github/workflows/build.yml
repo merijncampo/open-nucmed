@@ -6,11 +6,22 @@ on:
   pull_request:
     branches: [main]
 
+# Least privilege: the job only needs to read the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -22,5 +33,9 @@ jobs:
       - run: npm run verify
       # Every Tailwind class used in src/ must exist in the compiled CSS.
       - run: npm run check:css
+      # CSP-relevant markup, external origins, headers, secrets, source maps.
+      - run: npm run check:security
       # Server-render every route to catch runtime crashes.
       - run: npm run smoke
+      # Fail on high/critical dependency advisories in production packages.
+      - run: npm audit --omit=dev --audit-level=high
