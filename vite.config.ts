@@ -27,9 +27,12 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-        },
+        // Split the framework into its own long-cacheable chunk. Rolldown (Vite 8)
+        // wants a function here rather than an object map.
+        manualChunks: (id: string) =>
+          /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)
+            ? 'react'
+            : undefined,
       },
     },
   },

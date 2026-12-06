@@ -1,0 +1,43 @@
+name: Bug of technisch probleem
+description: Iets werkt niet zoals het zou moeten.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Op welke pagina?
+      placeholder: https://open-nucmed.org/academie/quiz
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Wat verwachtte je?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Wat gebeurde er?
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Apparaat
+      options: [Telefoon, Tablet, Desktop, Weet ik niet]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser en versie
+      placeholder: Safari 18.1 op iOS 18
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Controle
+      options:
+        - label: Ik heb geen persoonsgegevens of patiëntgegevens in dit issue gezet.
+          required: true

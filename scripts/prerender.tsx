@@ -9,7 +9,7 @@
  * get meaningful markup and per-page <title>/description/OG tags. The client
  * bundle then hydrates the same tree, so the hand-off is seamless.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -22,6 +22,7 @@ import { PROCEDURES } from '../src/content/procedures';
 import { CASES } from '../src/content/academy';
 import { UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
+import { setStats, statsSnapshot } from '../src/lib/stats';
 
 const CLIENT_DIR = join(process.cwd(), 'dist/client');
 
@@ -64,6 +65,64 @@ for (const route of ROUTES) {
   }
 }
 
+/**
+ * Real numbers from this build, so /status can never drift from what shipped:
+ * page count, gzipped weights of the entry chunks and the content totals.
+ */
+const measureBuild = async () => {
+  const { gzipSync } = await import('node:zlib');
+  const assetsDir = join(CLIENT_DIR, 'assets');
+  const weights: Array<{ file: string; bytes: number }> = [];
+
+  for (const file of readdirSync(assetsDir)) {
+    if (!/\.(js|css)$/.test(file)) continue;
+    const base = file.replace(/-[A-Za-z0-9_-]{8}\.(js|css)$/, '.$1');
+    if (!/^(index|react)\.(js|css)$/.test(base)) continue;
+    weights.push({ file: base, bytes: gzipSync(readFileSync(join(assetsDir, file))).length });
+  }
+  weights.sort((a, b) => b.bytes - a.bytes);
+
+  const css = weights.find((w) => w.file.endsWith('.css'));
+  const { PROCEDURES } = await import('../src/content/procedures');
+  const { THERAPIES } = await import('../src/content/therapies');
+  const { RADIONUCLIDES } = await import('../src/content/radionuclides');
+  const { CASES, QUIZ_QUESTIONS, ACADEMY_MODULES } = await import('../src/content/academy');
+  const { FAQS, HOSPITALS, GLOSSARY } = await import('../src/content/library');
+
+  setStats({
+    pages: targets.length,
+    routes: ROUTES.filter((r) => r.path !== '*').length,
+    procedures: PROCEDURES.length,
+    therapies: THERAPIES.length,
+    nuclides: RADIONUCLIDES.length,
+    cases: CASES.length,
+    faqs: FAQS.length,
+    hospitals: HOSPITALS.length,
+    sitemapUrls: 0,
+    reviewed: new Date().toISOString().slice(0, 10),
+    css: css ? `${(css.bytes / 1024).toFixed(1).replace('.', ',')} kB` : '—',
+    files: weights.slice(0, 3),
+    quality: [
+      { label: 'WCAG 2.2 AA', detail: 'alle tekst ≥ 4,5:1, gemeten per token' },
+      { label: 'CSP zonder unsafe-inline', detail: 'geen inline scripts, stijlen of on*-handlers' },
+      { label: '0 externe requests', detail: 'geen CDN, analytics, cookies of fonts van derden' },
+    ],
+    checks: [
+      { name: 'build', command: 'npm run build', detail: `typecheck → ${targets.length} pagina’s prerenderen → sitemap` },
+      { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links en ankers' },
+      { name: 'css', command: 'npm run check:css', detail: 'elke gebruikte klasse bestaat in de build' },
+      { name: 'security', command: 'npm run check:security', detail: 'CSP, headers, externe origins, secrets, source maps' },
+      { name: 'smoke', command: 'npm run smoke', detail: `${targets.length} routes server-renderen zonder crash` },
+    ],
+  });
+
+  console.log(
+    `content: ${PROCEDURES.length} onderzoeken · ${THERAPIES.length} therapieën · ${RADIONUCLIDES.length} nucliden · ` +
+      `${CASES.length} casussen · ${QUIZ_QUESTIONS.length} quizvragen · ${ACADEMY_MODULES.length} modules · ` +
+      `${FAQS.length} FAQ · ${HOSPITALS.length} afdelingen · ${GLOSSARY.length} begrippen`
+  );
+};
+
 const escapeHtml = (value: string) =>
   value
     .replace(/&/g, '&amp;')
@@ -72,6 +131,8 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, '&quot;');
 
 const fullTitle = (title: string) => (title.includes(SITE.name) ? title : `${title} · ${SITE.name}`);
+
+await measureBuild();
 
 let ok = 0;
 let failed = 0;
@@ -225,3 +286,32 @@ if (failed > 0) process.exit(1);
 // Keep sitemap/robots in sync with the route table. Imported (not shelled out)
 // so the TypeScript content modules resolve under any supported Node version.
 await import('./gen-sitemap.mjs');
+
+// The sitemap is written after the pages, so the /status page is re-rendered once
+// with the authoritative URL count instead of a guess.
+const urlCount = (readFileSync(join(process.cwd(), 'public/sitemap.xml'), 'utf8').match(/<url>/g) ?? []).length;
+if (urlCount !== statsSnapshot().sitemapUrls) {
+  setStats({ ...statsSnapshot(), sitemapUrls: urlCount });
+  const page = await ROUTES.find((r) => r.path === 'status')?.load();
+  if (page) {
+    const html = renderToString(
+      createElement(
+        StaticRouter,
+        { location: '/status' },
+        createElement(
+          Routes,
+          null,
+          createElement(
+            Route,
+            { element: createElement(Layout) },
+            createElement(Route, { path: 'status', element: createElement(page.default) })
+          )
+        )
+      )
+    );
+    const $ = load(readFileSync(join(CLIENT_DIR, 'status/index.html'), 'utf8'));
+    $('#root').html(html);
+    writeFileSync(join(CLIENT_DIR, 'status/index.html'), $.html());
+    console.log(`re-rendered /status with ${urlCount} sitemap URLs`);
+  }
+}

@@ -1,0 +1,25 @@
+# Security headers for static hosts that read Netlify-style `_headers`
+# (Netlify, Cloudflare Pages, and Vercel via vercel.json).
+#
+# The site is a fully static, script-only SPA build: no inline <script> or
+# <style> blocks, no third-party requests, no cookies. React does set inline
+# style *attributes*, hence `style-src-attr 'unsafe-inline'`.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+
+# Immutable, content-hashed assets.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML must revalidate so a deploy is visible immediately.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

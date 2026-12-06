@@ -89,7 +89,9 @@ for (const file of files) {
 
   const robots = $('meta[name="robots"]').attr('content') ?? '';
   const noindex = robots.includes('noindex');
-  if (route === '/zoeken' || route === '/404') {
+  // Pages that are deliberately excluded from the sitemap but still prerendered.
+  const ALLOWED_NOINDEX = new Set(['/zoeken', '/404', '/status']);
+  if (ALLOWED_NOINDEX.has(route)) {
     if (!noindex) add(route, 'should be noindex');
   } else if (noindex) {
     add(route, 'unexpectedly noindex');

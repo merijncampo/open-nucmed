@@ -1,0 +1,75 @@
+# Bijdragen aan OpenNucMed
+
+Twee soorten bijdragen zijn even welkom: **medisch-inhoudelijk** (artsen,
+laboranten, klinisch fysici) en **technisch** (developers, designers, vertalers).
+
+## Voordat je begint
+
+- Open een issue voor grotere wijzigingen, zodat we niet langs elkaar heen werken.
+- Gebruik de juiste issue-vorm: **Bug**, **Medische of inhoudelijke fout** of — voor
+  kwetsbaarheden — de privélink in [`SECURITY.md`](SECURITY.md). Meld beveiligingsproblemen
+  nooit in een publiek issue.
+- Zet **nooit** persoonsgegevens, patiëntgegevens of scanbeelden van echte patiënten in een
+  issue, commit of PR. Alle casuïstiek in deze repo is synthetisch.
+
+## Lokaal draaien
+
+```bash
+npm ci
+npm run dev      # http://localhost:3000
+```
+
+Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
+
+## De lat: wat CI controleert
+
+Een PR wordt alleen gemerged als deze stappen lokaal én in CI groen zijn:
+
+```bash
+npm run build          # typecheck → bundle → 45 pagina's prerenderen → sitemap
+npm run verify         # koppen, canonical/OG/JSON-LD, id's, ARIA-refs, interne links en ankers
+npm run check:css      # elke Tailwind-klasse bestaat in de gecompileerde CSS
+npm run check:security # geen inline scripts/styles/handlers, externe origins, header-drift, secrets
+npm run smoke          # elke route rendert zonder crash
+npm audit --omit=dev --audit-level=high
+```
+
+Draai ze vóór je pusht; CI doet exact hetzelfde en blokkeert anders.
+
+## Medische inhoud wijzigen
+
+- Elke inhoudelijke claim heeft een **bron**: richtlijn, leerboek of artikel. Zet die in de
+  PR-beschrijving.
+- Vermeld lokale variatie ("per afdeling verschillend") waar dat relevant is; de site is
+  vendor- en instellingsneutraal.
+- Doses en halfwaardetijden staan als **indicatief** gemarkeerd — houd dat zo.
+- Voeg je een onderzoek of therapie toe, dan verschijnt die automatisch in de index,
+  het zoekregister, de voorbereidingschecklist en de sitemap. TypeScript klaagt als een
+  verplicht veld ontbreekt (`src/lib/types.ts`).
+
+## Technische bijdragen
+
+- **Eén route toevoegen**: component in `src/pages/`, één regel in `src/routes.ts`. Router,
+  prerender en sitemap volgen automatisch.
+- **Geen nieuwe runtime-dependency** zonder overleg; de site heeft er nu nul die iets van
+  buiten haalt. Een dependency die requests naar derden doet, breekt de CSP.
+- **Geen inline `<script>` of `<style>`**, geen `on*`-handlers en geen `style=` met breed
+  gebruik — de CSP staat het niet toe en `check:security` faalt erop. React-style-attributen
+  zijn de uitzondering (`style-src-attr`).
+- Toegankelijkheid is niet optioneel: één `<h1>`, logische kopvolgorde, zichtbare focus,
+  `aria-*` die naar bestaande id's wijst, en respect voor `prefers-reduced-motion`.
+  `npm run verify` controleert het merendeel automatisch.
+- Contrast: tekst haalt 4,5:1. Nieuwe kleuren horen in `tailwind.config.js` **en** in
+  `scripts/contrast.mjs`.
+
+## Stijl
+
+- Nederlands in de interface, Engels in code en commentaar.
+- `npm run typecheck` is streng (`strict`, geen ongebruikte locals). Los het op, niet omheen.
+- Commit-berichten: korte imperatief, één onderwerp per commit.
+
+## Review en merge
+
+- Eén goedkeuring van een maintainer; CI moet groen zijn.
+- We squashen niet standaard — de commit-historie blijft leesbaar.
+- Na merge wordt de branch verwijderd.

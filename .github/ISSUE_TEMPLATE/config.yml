@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Beveiligingsprobleem melden (privé)
+    url: https://github.com/merijncampo/open-nucmed/security/advisories/new
+    about: Meld kwetsbaarheden privé, niet in een publiek issue. Zie SECURITY.md.
+  - name: Medische vraag of klacht
+    url: https://open-nucmed.org/contact
+    about: OpenNucMed geeft geen medisch advies. Neem contact op met uw eigen afdeling.
