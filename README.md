@@ -92,8 +92,11 @@ No analytics, no cookies, no accounts, no third-party runtime dependencies.
 
 ## Getting started
 
+Requires **Node 22** (see `.nvmrc`) — the maintenance workflow regenerates assets with the
+same version, so generated files stay byte-identical.
+
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:3000
 npm run build      # typecheck → bundle → prerender 45 pages → sitemap
 npm run preview    # serve dist/client exactly like production
