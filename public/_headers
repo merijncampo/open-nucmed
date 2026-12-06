@@ -23,3 +23,6 @@
 # HTML must revalidate so a deploy is visible immediately.
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# Unknown URLs are served by scripts/serve-dist.mjs and by the host's 404
+# handling; both use dist/client/404.html with a 404 status line.

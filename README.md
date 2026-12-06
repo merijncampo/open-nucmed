@@ -206,7 +206,9 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
 
 - **Netlify / Vercel / Cloudflare Pages** — build command `npm run build`, publish directory `dist/client`.
 - **GitHub Pages / sub-path** — works out of the box: bundle URLs are root-absolute, public files are route-relative.
-- **Docker / nginx** — serve `dist/client`; unknown paths should fall back to `/index.html` (`try_files $uri $uri/ /index.html;`).
+- **Docker / nginx** — serve `dist/client`; real files first, then the static 404 page:
+  `error_page 404 /404.html;` with `try_files $uri $uri/ =404;`. Every route the site knows
+  is prerendered, so a fallback to `index.html` is not needed.
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
 

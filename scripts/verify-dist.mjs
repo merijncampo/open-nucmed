@@ -20,7 +20,7 @@ const walk = (dir) => {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) walk(path);
-    else if (entry === 'index.html') files.push(path);
+    else if (entry === 'index.html' || entry === '404.html') files.push(path);
   }
 };
 walk(ROOT);
@@ -49,7 +49,8 @@ let checked = 0;
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const $ = load(html);
-  const url = '/' + relative(ROOT, file).split(sep).slice(0, -1).join('/');
+  const relPath = relative(ROOT, file);
+  const url = relPath === '404.html' ? '/404' : '/' + relPath.split(sep).slice(0, -1).join('/');
   const route = url === '/' ? '/' : url.replace(/\/$/, '');
 
   // --- language & landmarks -------------------------------------------------
@@ -79,7 +80,8 @@ for (const file of files) {
   if (description.length < 50 || description.length > 165) add(route, `description length ${description.length}`);
 
   const canonical = $('link[rel="canonical"]').attr('href');
-  const expected = SITE + base;
+  // A 404 document deliberately canonicalises to the site root.
+  const expected = route === '/404' ? SITE : SITE + base;
   if (canonical !== expected) add(route, `canonical ${canonical} ≠ ${expected}`);
 
   for (const prop of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type']) {

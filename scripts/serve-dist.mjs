@@ -119,9 +119,26 @@ createServer((req, res) => {
   if (existsSync(filePath) && statSync(filePath).isDirectory()) {
     filePath = join(filePath, 'index.html');
   }
+  // Unknown page → the prerendered 404 document, served with a real 404 status.
+  // (Client-side navigation still renders the NotFound page through the router.)
+  let status = 200;
   if (!existsSync(filePath) || statSync(filePath).isDirectory()) {
     const withHtml = `${filePath.replace(/\/$/, '')}/index.html`;
-    filePath = existsSync(withHtml) ? withHtml : join(root, 'index.html');
+    if (existsSync(withHtml)) {
+      filePath = withHtml;
+    } else {
+      const notFound = join(root, '404.html');
+      const isAsset = /\.[a-z0-9]+$/i.test(pathname) && !pathname.endsWith('.html');
+      if (!isAsset && existsSync(notFound)) {
+        filePath = notFound;
+        status = 404;
+      } else if (isAsset) {
+        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+        return;
+      } else {
+        filePath = join(root, 'index.html');
+      }
+    }
   }
 
   const ext = extname(filePath);
@@ -144,7 +161,7 @@ createServer((req, res) => {
   };
   if (entry.encoding) headers['Content-Encoding'] = entry.encoding;
 
-  res.writeHead(200, headers);
+  res.writeHead(status, headers);
   res.end(method === 'HEAD' ? undefined : entry.body);
 }).listen(port, '0.0.0.0', () => {
   console.log(`serving dist/client on http://0.0.0.0:${port}`);

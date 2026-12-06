@@ -263,7 +263,11 @@ export const ROUTES: RouteDef[] = [
   {
     path: '*',
     load: () => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
-    head: { title: 'Pagina niet gevonden', description: 'Deze pagina bestaat niet of is verplaatst.' },
+    head: {
+      title: 'Pagina niet gevonden',
+      description:
+        'Deze pagina bestaat niet of is verplaatst. Ga terug naar de startpagina, of zoek direct in alle onderzoeken, therapieën en begrippen.',
+    },
     noindex: true,
   },
 ];

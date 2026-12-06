@@ -44,7 +44,11 @@ interface PrerenderTarget {
 const targets: PrerenderTarget[] = [];
 
 for (const route of ROUTES) {
-  if (route.path === '*') continue;
+  if (route.path === '*') {
+    // Not a real URL: rendered once and written to 404.html below.
+    targets.push({ url: '/404', pattern: '*', params: {} });
+    continue;
+  }
 
   if (route.path === '') {
     targets.push({ url: '/', pattern: '*', params: {} });
@@ -226,7 +230,8 @@ for (const target of targets) {
 
     const title = fullTitle(head.title);
     const description = head.description;
-    const canonical = `${SITE.url}${target.url === '/' ? '' : target.url}`;
+    // A 404 page has no canonical URL of its own; point it at the site root.
+    const canonical = target.url === '/404' ? SITE.url : `${SITE.url}${target.url === '/' ? '' : target.url}`;
 
     $('title').text(title);
     $('meta[name="description"]').attr('content', description);
@@ -267,7 +272,14 @@ for (const target of targets) {
     // Make the shell's inline fallback copy match the page for no-JS users.
     $('noscript').remove();
 
-    const outPath = target.url === '/' ? join(CLIENT_DIR, 'index.html') : join(CLIENT_DIR, target.url, 'index.html');
+    const outPath =
+      target.url === '/'
+        ? join(CLIENT_DIR, 'index.html')
+        : target.url === '/404'
+          ? // Hosting platforms look for /404.html; it is the React-rendered page, so
+            // it inherits the design, the CSP-compatible markup and the noindex meta.
+            join(CLIENT_DIR, '404.html')
+          : join(CLIENT_DIR, target.url, 'index.html');
     mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, $.html());
 
