@@ -44,5 +44,8 @@
     "world-atlas": "^2.0.2"
   },
   "description": "Open-source, vendor-neutraal kennisplatform voor nucleaire geneeskunde.",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
 }
