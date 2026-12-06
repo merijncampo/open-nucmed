@@ -156,7 +156,8 @@ npm run sitemap                 # sitemap.xml + robots.txt from the route table
 Supporting files: `SECURITY.md` (responsible disclosure), `.github/workflows/` (build +
 OpenSSF Scorecard), `.github/ISSUE_TEMPLATE/` (bug, medical content error, contact links),
 `.github/dependabot.yml` (weekly dependency + monthly Actions updates),
-`OPNIEUW_OPBOUWEN.md` (design decisions and delivery notes, Dutch).
+`OPNIEUW_OPBOUWEN.md` (design decisions and delivery notes, Dutch) and
+`docs/claude-for-open-source.md` (how this project documents its ecosystem impact).
 
 ---
 

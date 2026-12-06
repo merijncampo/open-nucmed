@@ -26,10 +26,11 @@ Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
 Een PR wordt alleen gemerged als deze stappen lokaal én in CI groen zijn:
 
 ```bash
-npm run build          # typecheck → bundle → 45 pagina's prerenderen → sitemap
+npm run build          # typecheck → bundle → alle routes prerenderen → sitemap
 npm run verify         # koppen, canonical/OG/JSON-LD, id's, ARIA-refs, interne links en ankers
 npm run check:css      # elke Tailwind-klasse bestaat in de gecompileerde CSS
 npm run check:security # geen inline scripts/styles/handlers, externe origins, header-drift, secrets
+npm run check:content  # slugs, nucliden, doses, quizantwoorden en datums
 npm run smoke          # elke route rendert zonder crash
 npm audit --omit=dev --audit-level=high
 ```
@@ -43,6 +44,9 @@ Draai ze vóór je pusht; CI doet exact hetzelfde en blokkeert anders.
 - Vermeld lokale variatie ("per afdeling verschillend") waar dat relevant is; de site is
   vendor- en instellingsneutraal.
 - Doses en halfwaardetijden staan als **indicatief** gemarkeerd — houd dat zo.
+- `npm run check:content` blokkeert een PR als een slug dubbel is, een nuclide niet bestaat, een
+  dosis onwaarschijnlijk is of een therapeutische dosis geen `dose.note` heeft. Dat is de
+  machinecontrole, geen vervanging van medische review.
 - Voeg je een onderzoek of therapie toe, dan verschijnt die automatisch in de index,
   het zoekregister, de voorbereidingschecklist en de sitemap. TypeScript klaagt als een
   verplicht veld ontbreekt (`src/lib/types.ts`).
