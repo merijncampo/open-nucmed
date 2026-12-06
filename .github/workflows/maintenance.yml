@@ -112,7 +112,5 @@ jobs:
               --base main \
               --head "$BRANCH" \
               --title "chore: refresh derived assets and README metrics" \
-              --body "Automatisch gegenereerd door \`.github/workflows/maintenance.yml\`.
-
-Deze PR bevat alleen uitvoer die uit de bron is afgeleid: de voorgerenderde HTML, icons, de OG-kaart, de NL-kaart, de sitemap en de cijferlijst in de README. Beoordeel de diff en merge als hij klopt."
+              --body "Automatisch gegenereerd door \`.github/workflows/maintenance.yml\`. Bevat alleen uit de bron afgeleide uitvoer: voorgerenderde HTML, icons, de OG-kaart, de NL-kaart, de sitemap en de cijferlijst in de README. Beoordeel de diff en merge als hij klopt."
           fi
