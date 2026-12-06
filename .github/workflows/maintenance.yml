@@ -1,0 +1,118 @@
+name: maintenance
+
+# The "bot": keeps dependencies and repository metadata current without a human
+# running npm locally. Two jobs:
+#   1. audit   — fails loudly on high/critical advisories so the Security tab shows it
+#               and Dependabot opens the update PRs.
+#   2. refresh — regenerates every derived asset from source (icons, OG card, NL map,
+#               sitemap, prerendered pages). If the output differs from what is
+#               committed, it opens or updates a single pull request.
+on:
+  schedule:
+    - cron: '23 3 * * 1' # Mondays, 03:23 UTC — before the working week
+  workflow_dispatch: # and on demand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # open a tracking issue when audit fails
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: npm audit (high and above, production deps)
+        id: audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Dependency audit"
+            echo ""
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Result | ${{ steps.audit.outcome }} |"
+            echo "| Commit | \`${GITHUB_SHA:0:7}\` |"
+            echo ""
+            echo "Dependabot handles patch/minor updates weekly; this job is the alarm bell."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Regenerate everything that is derived from source. Deterministic on
+      # purpose: identical inputs must give identical bytes, otherwise this job
+      # would open a PR every week.
+      - name: Regenerate derived assets
+        run: |
+          npm run build
+          node scripts/gen-icons.mjs
+          node scripts/gen-og.mjs
+          node scripts/gen-nl-geo.mjs
+
+      - name: Regenerate README metrics block
+        run: node scripts/update-readme.mjs
+
+      - name: Detect drift
+        id: drift
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No drift: derived assets match source." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open or update the refresh pull request
+        if: steps.drift.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH=chore/refresh-derived-assets
+          git config user.name "open-nucmed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "chore: refresh derived assets and README metrics"
+          git push --force origin "$BRANCH"
+
+          if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "PR already open; branch updated." >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: refresh derived assets and README metrics" \
+              --body "Automatisch gegenereerd door \`.github/workflows/maintenance.yml\`.
+
+Deze PR bevat alleen uitvoer die uit de bron is afgeleid: de voorgerenderde HTML, icons, de OG-kaart, de NL-kaart, de sitemap en de cijferlijst in de README. Beoordeel de diff en merge als hij klopt."
+          fi

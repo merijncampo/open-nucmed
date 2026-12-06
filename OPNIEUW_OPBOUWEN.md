@@ -192,6 +192,21 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 
 ---
 
+## 5b. Onderhoud: wat er bewust níet is gedaan
+
+De dependency-audit is groen (`npm audit` = 0), maar "nieuwste versie" is niet hetzelfde als
+"beste versie". Deze drie zijn bekeken en met opzet uitgesteld:
+
+| Update | Waarom niet nu |
+| --- | --- |
+| **React 18 → 19** | Geprobeerd en gemeten. De React-chunk groeit van 75 naar 97 kB gzip (+29%) en deze site gebruikt geen enkele React 19-functie (`useActionState`, `useOptimistic`, View Transitions). De upgrade *kan* nu wel: `lucide-react` 1.x heeft een peer-range die React 19 toestaat, dus de oude pin is weg. |
+| **Tailwind 3 → 4** | Geen versie-bump maar een herschrijving: config naar CSS (`@theme`), utilities hernoemd, eigen componentlaag in `global.css` moet mee. Verdient een eigen tak met visuele regressiecontrole. |
+| **TypeScript 5 → 7** | De native compiler. Sneller, maar de kwaliteitspoort van dit project *is* `tsc --noEmit`; die wil ik niet als bijvangst van een dependency-PR omzetten. |
+
+Dit is de reden dat de Dependabot-PR's voor deze drie zijn gesloten en de rest is gemerged.
+
+---
+
 ## 6. Volgende stappen (concreet)
 
 1. **Lighthouse + axe-core op de preview** — de enige categorie die ik hier niet

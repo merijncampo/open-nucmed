@@ -15,7 +15,8 @@
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
     "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "verify": "node scripts/verify-dist.mjs",
-    "check:security": "node scripts/check-security.mjs"
+    "check:security": "node scripts/check-security.mjs",
+    "readme": "node scripts/update-readme.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
