@@ -1,0 +1,227 @@
+/**
+ * Build-time prerender.
+ *
+ *   vite build            → dist/client/  (hashed assets, relative base)
+ *   vite-node prerender   → writes a static HTML file per route into dist/client
+ *
+ * Each page is rendered with React DOM's server renderer using the *real*
+ * route component and content, so crawlers, social scrapers and no-JS visitors
+ * get meaningful markup and per-page <title>/description/OG tags. The client
+ * bundle then hydrates the same tree, so the hand-off is seamless.
+ */
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { StaticRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { load } from 'cheerio';
+
+import { ROUTES } from '../src/routes';
+import { Layout } from '../src/components/layout/Layout';
+import { PROCEDURES } from '../src/content/procedures';
+import { CASES } from '../src/content/academy';
+import { UPDATES } from '../src/content/library';
+import { SITE } from '../src/content/site';
+
+const CLIENT_DIR = join(process.cwd(), 'dist/client');
+
+// Vite does not copy public/ when an explicit outDir is combined with SSR-style
+// flows, so mirror it explicitly. Safe to re-run: target is overwritten.
+if (existsSync(join(process.cwd(), 'public'))) {
+  cpSync(join(process.cwd(), 'public'), CLIENT_DIR, { recursive: true });
+}
+const SHELL = readFileSync(join(CLIENT_DIR, 'index.html'), 'utf8');
+
+interface PrerenderTarget {
+  /** URL path, e.g. /onderzoeken/botscan */
+  url: string;
+  /** React Router pattern to match, e.g. onderzoeken/:slug */
+  pattern: string;
+  params: Record<string, string>;
+}
+
+const targets: PrerenderTarget[] = [];
+
+for (const route of ROUTES) {
+  if (route.path === '*') continue;
+
+  if (route.path === '') {
+    targets.push({ url: '/', pattern: '*', params: {} });
+  } else if (route.path === 'onderzoeken/:slug') {
+    for (const p of PROCEDURES) {
+      targets.push({ url: `/onderzoeken/${p.slug}`, pattern: route.path, params: { slug: p.slug } });
+    }
+  } else if (route.path === 'academie/casussen/:id') {
+    for (const c of CASES) {
+      targets.push({ url: `/academie/casussen/${c.id}`, pattern: route.path, params: { id: c.id } });
+    }
+  } else if (route.path === 'updates/:id') {
+    for (const u of UPDATES) {
+      targets.push({ url: `/updates/${u.id}`, pattern: route.path, params: { id: u.id } });
+    }
+  } else {
+    targets.push({ url: `/${route.path}`, pattern: route.path, params: {} });
+  }
+}
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const fullTitle = (title: string) => (title.includes(SITE.name) ? title : `${title} · ${SITE.name}`);
+
+let ok = 0;
+let failed = 0;
+
+for (const target of targets) {
+  const def = ROUTES.find((r) => r.path === (target.url === '/' ? '' : target.pattern));
+  if (!def) {
+    console.warn('no route definition for', target.url);
+    continue;
+  }
+  const head = def.headFor?.(target.params) ?? def.head;
+
+  try {
+    const Page = (await def.load()).default;
+
+    // Hydration-safety probes: these APIs must not influence the first render.
+    const forbidden = new Set<string>();
+    const guard = <T extends object>(name: string, target: T) =>
+      new Proxy(target, {
+        get(obj, prop, receiver) {
+          if (typeof prop === 'string' && /^(getItem|matchMedia)$/.test(prop)) forbidden.add(name);
+          return Reflect.get(obj, prop, receiver);
+        },
+      });
+    const g = globalThis as unknown as Record<string, unknown>;
+    const prev = { window: g.window };
+    if (!g.window) {
+      g.window = {
+        localStorage: guard('localStorage', { getItem: () => null, setItem: () => {} }),
+        matchMedia: (query: string) => {
+          forbidden.add('matchMedia');
+          return { matches: false, addEventListener() {}, removeEventListener() {} };
+        },
+        addEventListener() {},
+        removeEventListener() {},
+        setTimeout: globalThis.setTimeout,
+        clearTimeout: globalThis.clearTimeout,
+        scrollTo() {},
+        innerWidth: 1440,
+        location: { href: 'https://open-nucmed.org/' },
+      };
+    }
+
+    const appHtml = renderToString(
+      createElement(
+        StaticRouter,
+        { location: target.url },
+        createElement(
+          Routes,
+          null,
+          createElement(
+            Route,
+            { element: createElement(Layout) },
+            createElement(Route, {
+              path: target.pattern === '*' ? '*' : target.pattern,
+              element: createElement(Page),
+            })
+          )
+        )
+      )
+    );
+
+    if (prev.window === undefined) delete g.window;
+    if (forbidden.size > 0) {
+      throw new Error(`non-deterministic first render: ${[...forbidden].join(', ')} accessed during SSR`);
+    }
+
+    const $ = load(SHELL);
+    $('#root').html(appHtml);
+
+    // Bundle assets stay root-absolute (safe at any route depth), while static
+    // files in public/ become route-relative so the build also works from a
+    // sub-path such as https://host/portal/.
+    const depth = target.url === '/' ? 0 : target.url.split('/').filter(Boolean).length;
+    const prefix = depth === 0 ? './' : '../'.repeat(depth);
+    const relative = (value?: string) =>
+      value && !value.startsWith('http') && !value.startsWith('/assets/')
+        ? prefix + value.replace(/^\//, '')
+        : value;
+
+    $('link[rel="icon"], link[rel="alternate icon"], link[rel="apple-touch-icon"], link[rel="manifest"]').each(
+      (_i, el) => {
+        const href = $(el).attr('href');
+        if (href && !href.startsWith('http')) $(el).attr('href', relative(href) as string);
+      }
+    );
+    $('meta[property="og:image"], meta[name="twitter:image"]').each((_i, el) => {
+      const content = $(el).attr('content');
+      if (content && !content.startsWith('http')) $(el).attr('content', relative(content) as string);
+    });
+
+    const title = fullTitle(head.title);
+    const description = head.description;
+    const canonical = `${SITE.url}${target.url === '/' ? '' : target.url}`;
+
+    $('title').text(title);
+    $('meta[name="description"]').attr('content', description);
+    $('meta[property="og:title"]').attr('content', title);
+    $('meta[property="og:description"]').attr('content', description);
+    $('meta[property="og:url"]').attr('content', canonical);
+    $('meta[name="twitter:title"]').attr('content', title);
+    $('meta[name="twitter:description"]').attr('content', description);
+    $('link[rel="canonical"]').attr('href', canonical);
+    $('meta[name="robots"]').attr('content', def.noindex ? 'noindex,nofollow' : 'index,follow');
+
+    // Replace the site-level JSON-LD with page-specific graph data.
+    $('script[type="application/ld+json"]').first().replaceWith(
+      `<script type="application/ld+json">${JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'MedicalWebPage',
+            name: title,
+            description,
+            url: canonical,
+            inLanguage: 'nl-NL',
+            isAccessibleForFree: true,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+              ...(target.url === '/'
+                ? []
+                : [{ '@type': 'ListItem', position: 2, name: head.title, item: canonical }]),
+            ],
+          },
+        ],
+      })}</script>`
+    );
+
+    // Make the shell's inline fallback copy match the page for no-JS users.
+    $('noscript').remove();
+
+    const outPath = target.url === '/' ? join(CLIENT_DIR, 'index.html') : join(CLIENT_DIR, target.url, 'index.html');
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(outPath, $.html());
+
+    ok++;
+  } catch (error) {
+    failed++;
+    console.error(`✗ ${target.url}`);
+    console.error(error instanceof Error ? error.stack?.split('\n').slice(0, 6).join('\n') : error);
+  }
+}
+
+// staticsearch page is noindex: still prerender so direct visits work offline.
+console.log(`\nprerender: ${ok} pages written, ${failed} failed`);
+if (failed > 0) process.exit(1);
+
+// Keep sitemap/robots in sync with the route table.
+const { execFileSync } = await import('node:child_process');
+execFileSync('node', ['scripts/gen-sitemap.mjs'], { stdio: 'inherit' });
