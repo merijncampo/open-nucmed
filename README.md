@@ -95,7 +95,7 @@ Generated/maintained assets (all committed, re-runnable):
 node scripts/gen-icons.mjs      # PWA / apple-touch icons (dependency-free PNG encoder)
 node scripts/gen-og.mjs         # 1200×630 Open Graph card
 node scripts/gen-nl-geo.mjs     # Netherlands SVG outline from world-atlas
-node scripts/gen-sitemap.mjs    # sitemap.xml + robots.txt from the route table
+npm run sitemap                 # sitemap.xml + robots.txt from the route table
 ```
 
 ---

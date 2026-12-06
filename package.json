@@ -13,7 +13,7 @@
     "smoke": "vite-node scripts/smoke-test.tsx",
     "audit:ui": "node scripts/audit.mjs",
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
-    "sitemap": "node scripts/gen-sitemap.mjs",
+    "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "verify": "node scripts/verify-dist.mjs"
   },
   "dependencies": {

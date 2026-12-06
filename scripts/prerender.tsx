@@ -222,6 +222,6 @@ for (const target of targets) {
 console.log(`\nprerender: ${ok} pages written, ${failed} failed`);
 if (failed > 0) process.exit(1);
 
-// Keep sitemap/robots in sync with the route table.
-const { execFileSync } = await import('node:child_process');
-execFileSync('node', ['scripts/gen-sitemap.mjs'], { stdio: 'inherit' });
+// Keep sitemap/robots in sync with the route table. Imported (not shelled out)
+// so the TypeScript content modules resolve under any supported Node version.
+await import('./gen-sitemap.mjs');
