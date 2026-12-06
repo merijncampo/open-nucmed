@@ -1,0 +1,177 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, CornerDownLeft, Search } from 'lucide-react';
+import { searchAll, SEARCH_SUGGESTIONS } from '../../lib/search';
+import { useDebounced, useEscape, useScrollLock } from '../../lib/hooks';
+import { cn } from '../../lib/utils';
+
+/**
+ * ⌘K / Ctrl+K command palette. Keyboard-first, with full ARIA combobox
+ * semantics and a graceful empty state.
+ */
+export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const debounced = useDebounced(query, 120);
+
+  const results = useMemo(() => searchAll(debounced, 8), [debounced]);
+
+  useScrollLock(open);
+  useEscape(open, onClose);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setActive(0);
+      const t = window.setTimeout(() => inputRef.current?.focus(), 60);
+      return () => window.clearTimeout(t);
+    }
+  }, [open]);
+
+  useEffect(() => setActive(0), [debounced]);
+
+  const go = useCallback(
+    (href: string) => {
+      onClose();
+      navigate(href);
+    },
+    [navigate, onClose]
+  );
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!results.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((i) => (i + 1) % results.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((i) => (i - 1 + results.length) % results.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      go(results[active].href);
+    }
+  };
+
+  if (!open || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh] sm:pt-[16vh]">
+      <button
+        type="button"
+        aria-label="Zoeken sluiten"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default bg-ink-950/40 backdrop-blur-[3px] animate-fade-in"
+        tabIndex={-1}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Zoeken in OpenNucMed"
+        className="relative z-10 w-full max-w-xl animate-scale-in overflow-hidden rounded-2xl border border-white/70 bg-global-paper shadow-lift"
+      >
+        <div className="flex items-center gap-3 border-b border-ink-100 bg-white px-4 py-3.5">
+          <Search size={18} className="shrink-0 text-ink-400" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="cmd-results"
+            aria-autocomplete="list"
+            aria-activedescendant={results.length ? `cmd-item-${active}` : undefined}
+            placeholder="Zoek een onderzoek, therapie of vraag…"
+            className="w-full bg-transparent text-base text-ink-900 placeholder:text-ink-350 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            className="hidden shrink-0 rounded-md border border-ink-150 px-1.5 py-0.5 font-mono text-2xs uppercase tracking-wider text-ink-400 sm:block"
+          >
+            esc
+          </button>
+        </div>
+
+        <div className="max-h-[52vh] overflow-y-auto p-2">
+          {debounced.length < 2 && (
+            <div className="px-2 py-3">
+              <p className="mb-2 px-1 font-mono text-2xs uppercase tracking-[0.16em] text-ink-350">
+                Veelgezocht
+              </p>
+              <div className="flex flex-wrap gap-1.5 px-1">
+                {SEARCH_SUGGESTIONS.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setQuery(s)}
+                    className="rounded-full border border-ink-150 bg-white px-3 py-1 text-xs text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {debounced.length >= 2 && results.length === 0 && (
+            <div className="px-4 py-10 text-center">
+              <p className="text-sm font-semibold text-ink-800">Geen resultaten voor “{debounced}”</p>
+              <p className="mt-1 text-xs text-ink-500">
+                Probeer een andere spelling, of blader door de onderzoeken van A–Z.
+              </p>
+              <button onClick={() => go('/onderzoeken')} className="btn-outline btn-sm mt-4">
+                Alle onderzoeken bekijken
+              </button>
+            </div>
+          )}
+
+          <ul id="cmd-results" role="listbox" aria-label="Zoekresultaten">
+            {results.map((r, i) => (
+              <li key={r.id} role="option" aria-selected={i === active} id={`cmd-item-${i}`}>
+                <button
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => go(r.href)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                    i === active ? 'bg-white shadow-soft' : 'hover:bg-white/60'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-2xs uppercase',
+                      i === active
+                        ? 'border-jade-200 bg-jade-50 text-jade-700'
+                        : 'border-ink-150 bg-global-wash text-ink-400'
+                    )}
+                  >
+                    {r.section.slice(0, 2)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-ink-900">{r.title}</span>
+                    <span className="block truncate text-xs text-ink-400">{r.section}</span>
+                  </span>
+                  {i === active && <CornerDownLeft size={14} className="shrink-0 text-ink-350" aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-ink-100 bg-white px-4 py-2.5 text-xs text-ink-400">
+          <span className="flex items-center gap-1.5">
+            <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↑</kbd>
+            <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↓</kbd>
+            navigeren
+          </span>
+          <button onClick={() => go('/zoeken')} className="flex items-center gap-1 hover:text-ink-800">
+            Alle resultaten <ArrowRight size={11} />
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}

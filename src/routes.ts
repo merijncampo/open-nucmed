@@ -1,0 +1,268 @@
+import type { ComponentType } from 'react';
+import { PROCEDURES } from './content/procedures';
+import { CASES } from './content/academy';
+import { UPDATES } from './content/library';
+
+/**
+ * Single route table shared by:
+ *  - the client router (components are `lazy()`-loaded from `load`),
+ *  - the prerender script (components are resolved eagerly at build time),
+ *  - the sitemap generator.
+ *
+ * `head` is only used at build time to write static `<title>`/description tags
+ * for crawlers and no-JS visitors; pages refine their own SEO via `useSeo`.
+ */
+export interface RouteHead {
+  title: string;
+  description: string;
+}
+
+export interface RouteDef {
+  /** React Router path. Use '*' for the not-found route. */
+  path: string;
+  /** Relative import of the page module. */
+  load: () => Promise<{ default: ComponentType }>;
+  head: RouteHead;
+  /** Head overrides for parameterised routes, resolved at prerender time. */
+  headFor?: (params: Record<string, string>) => RouteHead | null;
+  /** Excluded from the prerender pass (client-only or noindex). */
+  noindex?: boolean;
+  /** Included in sitemap.xml. */
+  sitemap?: boolean;
+}
+
+export const ROUTES: RouteDef[] = [
+  {
+    path: '',
+    load: () => import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+    head: {
+      title: 'Nucleaire geneeskunde, helder uitgelegd',
+      description:
+        'Open-source kennisplatform over nucleaire geneeskunde: begrijpelijke patiëntinformatie, klinische naslag en interactieve oefenmodules.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'onderzoeken',
+    load: () => import('./pages/ProceduresPage').then((m) => ({ default: m.ProceduresPage })),
+    head: {
+      title: 'Onderzoeken van A–Z',
+      description:
+        'Alle nucleair geneeskundige onderzoeken met tracer, tijdsduur, stralingsdosis en voorbereiding.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'onderzoeken/:slug',
+    load: () => import('./pages/ProcedureDetailPage').then((m) => ({ default: m.ProcedureDetailPage })),
+    head: { title: 'Onderzoek', description: 'Uitleg over een nucleair geneeskundig onderzoek.' },
+    headFor: ({ slug }) => {
+      const procedure = PROCEDURES.find((p) => p.slug === slug);
+      return procedure
+        ? { title: `${procedure.title} — wat u kunt verwachten`, description: procedure.purpose }
+        : null;
+    },
+    sitemap: true,
+  },
+  {
+    path: 'therapie',
+    load: () => import('./pages/TherapyPage').then((m) => ({ default: m.TherapyPage })),
+    head: {
+      title: 'Radionuclidetherapie',
+      description:
+        'Behandelingen met radioactieve stoffen: werking, leefregels, bijwerkingen en follow-up.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'voorbereiding',
+    load: () => import('./pages/PreparationPage').then((m) => ({ default: m.PreparationPage })),
+    head: {
+      title: 'Voorbereiding op uw onderzoek',
+      description: 'Interactieve checklist per onderzoek: nuchter, medicatie, kleding en nazorg.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'veiligheid',
+    load: () => import('./pages/SafetyPage').then((m) => ({ default: m.SafetyPage })),
+    head: {
+      title: 'Stralingsveiligheid na een onderzoek',
+      description: 'ALARA, dosisvergelijking en praktische leefregels na diagnostiek en therapie.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'faq',
+    load: () => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })),
+    head: {
+      title: 'Veelgestelde vragen',
+      description: 'Antwoorden over straling, voorbereiding, zwangerschap en nazorg.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'zoeken',
+    load: () => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })),
+    head: {
+      title: 'Zoeken',
+      description:
+        'Doorzoek alle onderzoeken, therapieën, isotopen, begrippen en veelgestelde vragen op één plek.',
+    },
+    noindex: true,
+  },
+  {
+    path: 'locaties',
+    load: () => import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage })),
+    head: {
+      title: 'Afdelingen nucleaire geneeskunde in Nederland',
+      description: 'Interactieve kaart met nucleair geneeskundige afdelingen in Nederland.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'praktisch',
+    load: () => import('./pages/PracticalPage').then((m) => ({ default: m.PracticalPage })),
+    head: {
+      title: 'Praktische informatie',
+      description: 'Duur, parkeren, kleding, kosten en wat u meeneemt naar uw afspraak.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'contact',
+    load: () => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+    head: {
+      title: 'Contact & feedback',
+      description: 'Meld een correctie of stel een vraag aan de OpenNucMed-redactie.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'updates',
+    load: () => import('./pages/UpdatesPage').then((m) => ({ default: m.UpdatesPage })),
+    head: {
+      title: 'Redactionele updates',
+      description: 'Wijzigingen in richtlijnen, veiligheidsadviezen en platformreleases.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'updates/:id',
+    load: () => import('./pages/UpdatesPage').then((m) => ({ default: m.UpdateDetailPage })),
+    head: { title: 'Update', description: 'Redactionele toelichting bij een wijziging.' },
+    headFor: ({ id }) => {
+      const update = UPDATES.find((u) => u.id === id);
+      return update ? { title: update.title, description: update.summary } : null;
+    },
+    sitemap: true,
+  },
+  {
+    path: 'vacatures',
+    load: () => import('./pages/VacanciesPage').then((m) => ({ default: m.VacanciesPage })),
+    head: {
+      title: 'Vacatures in de nucleaire geneeskunde',
+      description: 'Openstaande posities bij Nederlandse nucleair geneeskundige afdelingen.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'over',
+    load: () => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+    head: {
+      title: 'Over OpenNucMed',
+      description: 'Waarom dit platform bestaat, hoe de redactie werkt en welke principes gelden.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'privacy',
+    load: () => import('./pages/AboutPage').then((m) => ({ default: m.PrivacyPage })),
+    head: {
+      title: 'Privacy & disclaimer',
+      description: 'Geen tracking, geen accounts en een helder medisch voorbehoud.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'kennisbank',
+    load: () => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.KnowledgeBasePage })),
+    head: {
+      title: 'Kennisbank',
+      description: 'Isotopen, protocollen, begrippen en veiligheidskaders.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'kennisbank/isotopen',
+    load: () => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.IsotopeReferencePage })),
+    head: {
+      title: 'Isotopenreferentie',
+      description: 'Halveringstijden, emissies en klinisch gebruik van radionucliden.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie',
+    load: () => import('./pages/AcademyPage').then((m) => ({ default: m.AcademyPage })),
+    head: {
+      title: 'Academie voor nucleaire geneeskunde',
+      description: 'Synthetische casussen, isotopenlab en toetsvragen voor studenten en AIOS.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie/casussen',
+    load: () => import('./pages/CasesPage').then((m) => ({ default: m.CasesPage })),
+    head: {
+      title: 'Casusbibliotheek',
+      description: 'Oefen met synthetische PET/CT- en SPECT-casussen en leerpunten.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie/casussen/:id',
+    load: () => import('./pages/CasesPage').then((m) => ({ default: m.CaseDetailPage })),
+    head: { title: 'Casus', description: 'Synthetische casus met bevindingen en leerpunten.' },
+    headFor: ({ id }) => {
+      const teachingCase = CASES.find((c) => c.id === id);
+      return teachingCase
+        ? { title: `Casus: ${teachingCase.title}`, description: teachingCase.indication }
+        : null;
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie/isotopen',
+    load: () => import('./pages/IsotopeLabPage').then((m) => ({ default: m.IsotopeLabPage })),
+    head: {
+      title: 'Isotopenlab',
+      description: 'Bereken verval, activiteit en halveringstijd interactief.',
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie/quiz',
+    load: () => import('./pages/QuizPage').then((m) => ({ default: m.QuizPage })),
+    head: {
+      title: 'Kennisquiz nucleaire geneeskunde',
+      description: 'Acht vragen met uitleg over fysica, interpretatie, veiligheid en therapie.',
+    },
+    sitemap: true,
+  },
+  {
+    path: '*',
+    load: () => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+    head: { title: 'Pagina niet gevonden', description: 'Deze pagina bestaat niet of is verplaatst.' },
+    noindex: true,
+  },
+];
+
+/** Legacy/alias paths kept working for old links and bookmarks. */
+export const ALIASES: { path: string; to: RouteDef['path'] }[] = [
+  { path: 'wat-is-ng', to: '' },
+  { path: 'quiz', to: 'academie/quiz' },
+  { path: 'academie/anatomie', to: 'academie' },
+  { path: 'academie/dosimetrie', to: 'academie/isotopen' },
+  { path: 'academie/pacs', to: 'academie/casussen' },
+];

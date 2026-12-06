@@ -1,0 +1,9 @@
+export { TrustBar } from './TrustBar';
+export { Hero } from './Hero';
+export { Paths } from './Paths';
+export { FeaturedProcedures } from './FeaturedProcedures';
+export { TheranosticsFeature } from './TheranosticsFeature';
+export { SafetySection } from './SafetySection';
+export { AcademyTeaser } from './AcademyTeaser';
+export { UpdatesSection } from './UpdatesSection';
+export { ClosingCta } from './ClosingCta';

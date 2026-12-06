@@ -1,0 +1,170 @@
+import { RADIONUCLIDES } from '../content/radionuclides';
+import { FAQS, HOSPITALS, UPDATES, VACANCIES } from '../content/library';
+import { PROCEDURES } from '../content/procedures';
+import { THERAPIES } from '../content/therapies';
+import { ACADEMY_MODULES, CASES } from '../content/academy';
+import type { SearchEntry } from './types';
+
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const SEARCH_INDEX: SearchEntry[] = [
+  ...PROCEDURES.map((p) => ({
+    id: `proc-${p.slug}`,
+    title: p.title,
+    section: 'Onderzoek',
+    description: p.purpose,
+    href: `/onderzoeken/${p.slug}`,
+    keywords: [p.subtitle, p.tracer, p.radionuclide, p.category, ...p.indications].join(' '),
+    kind: 'onderzoek' as const,
+  })),
+  ...THERAPIES.map((t) => ({
+    id: `ther-${t.slug}`,
+    title: t.title,
+    section: 'Therapie',
+    description: t.subtitle,
+    href: `/therapie#therapy-${t.slug}`,
+    keywords: [t.subtitle, t.radionuclide, t.product, ...t.indications].join(' '),
+    kind: 'therapie' as const,
+  })),
+  ...FAQS.map((f) => ({
+    id: `faq-${f.id}`,
+    title: f.question,
+    section: 'Veelgestelde vraag',
+    description: f.answer.slice(0, 140) + '…',
+    href: `/faq#${f.id}`,
+    keywords: [f.answer, f.topic].join(' '),
+    kind: 'faq' as const,
+  })),
+  ...HOSPITALS.map((h) => ({
+    id: `loc-${h.id}`,
+    title: h.name,
+    section: 'Afdeling',
+    description: `${h.city} · ${h.type} · ${h.profile}`,
+    href: `/locaties#${h.id}`,
+    keywords: [h.city, h.province, h.type, h.profile].join(' '),
+    kind: 'locatie' as const,
+  })),
+  ...RADIONUCLIDES.map((r) => ({
+    id: `iso-${r.id}`,
+    title: r.name,
+    section: 'Isotopenreferentie',
+    description: `${r.halfLifeLabel} · ${r.emission} · ${r.clinicalUse}`,
+    href: `/kennisbank/isotopen#${r.id}`,
+    keywords: [r.symbol, r.clinicalUse, r.production, r.emission].join(' '),
+    kind: 'academie' as const,
+  })),
+  ...ACADEMY_MODULES.map((m) => ({
+    id: `mod-${m.id}`,
+    title: m.title,
+    section: 'Academie',
+    description: m.description,
+    href: `/academie#${m.id}`,
+    keywords: [m.tag, m.level, m.description].join(' '),
+    kind: 'academie' as const,
+  })),
+  ...CASES.map((c) => ({
+    id: `case-${c.id}`,
+    title: c.title,
+    section: 'Casus',
+    description: c.indication,
+    href: `/academie/casussen/${c.id}`,
+    keywords: [c.tracer, c.diagnosis, c.modality].join(' '),
+    kind: 'academie' as const,
+  })),
+  ...UPDATES.map((u) => ({
+    id: `upd-${u.id}`,
+    title: u.title,
+    section: 'Update',
+    description: u.summary,
+    href: `/updates/${u.id}`,
+    keywords: [u.body, u.category, u.author].join(' '),
+    kind: 'pagina' as const,
+  })),
+  ...VACANCIES.map((v) => ({
+    id: `vac-${v.id}`,
+    title: v.title,
+    section: 'Vacature',
+    description: `${v.hospital} · ${v.city} · ${v.hours}`,
+    href: `/vacatures`,
+    keywords: [v.hospital, v.city, v.summary].join(' '),
+    kind: 'pagina' as const,
+  })),
+  { id: 'p-voorbereiding', title: 'Voorbereiding per onderzoek', section: 'Pagina', description: 'Nuchter, medicatie en instructies per tracer.', href: '/voorbereiding', keywords: 'nuchter medicatie instructies infuus', kind: 'pagina' },
+  { id: 'p-veiligheid', title: 'Stralingsveiligheid thuis', section: 'Pagina', description: 'Leefregels, afstand, zwangerschap en kinderen.', href: '/veiligheid', keywords: 'straling afstand kinderen zwanger leefregels', kind: 'pagina' },
+  { id: 'p-praktisch', title: 'Praktische informatie', section: 'Pagina', description: 'Parkeren, duur, kleding, wat mee te nemen.', href: '/praktisch', keywords: 'parkeren duur kleding afspraak', kind: 'pagina' },
+  { id: 'p-locaties', title: 'Afdelingen in Nederland', section: 'Pagina', description: 'Interactieve kaart met nucleair geneeskundige afdelingen.', href: '/locaties', keywords: 'kaart ziekenhuis provincie adres', kind: 'locatie' },
+];
+
+export interface SearchResult extends SearchEntry {
+  score: number;
+  snippet: string;
+}
+
+const KIND_BOOST: Record<SearchEntry['kind'], number> = {
+  onderzoek: 12,
+  therapie: 10,
+  faq: 8,
+  academie: 6,
+  locatie: 6,
+  pagina: 4,
+};
+
+export function searchAll(rawQuery: string, limit = 12): SearchResult[] {
+  const q = normalize(rawQuery);
+  if (q.length < 2) return [];
+
+  const tokens = q.split(' ').filter(Boolean);
+
+  const results = SEARCH_INDEX.map((entry) => {
+    const title = normalize(entry.title);
+    const desc = normalize(entry.description);
+    const keys = normalize(entry.keywords);
+    const section = normalize(entry.section);
+
+    let score = 0;
+
+    if (title === q) score += 120;
+    if (title.startsWith(q)) score += 70;
+    if (title.includes(q)) score += 45;
+    if (desc.includes(q)) score += 18;
+    if (keys.includes(q)) score += 14;
+    if (section.includes(q)) score += 10;
+
+    for (const token of tokens) {
+      if (token.length < 2) continue;
+      if (title.includes(token)) score += 14;
+      if (desc.includes(token)) score += 6;
+      if (keys.includes(token)) score += 5;
+      if (section.includes(token)) score += 3;
+    }
+
+    return {
+      ...entry,
+      score: score > 0 ? score + KIND_BOOST[entry.kind] : 0,
+      snippet: entry.description,
+    };
+  })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+
+  return results;
+}
+
+export const SEARCH_SUGGESTIONS = [
+  'botscan',
+  'PSMA',
+  'nuchter',
+  'zwangerschap',
+  '131I',
+  'longembolie',
+  'leefregels',
+  'schildklier',
+];

@@ -1,0 +1,392 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Droplets,
+  Printer,
+  Radio,
+  ScanLine,
+  ShieldCheck,
+  Sparkles,
+  Syringe,
+  Timer,
+} from 'lucide-react';
+import { PageHeader } from '../components/shared/PageHeader';
+import { Alert, EmptyState } from '../components/ui/Feedback';
+import { ButtonLink } from '../components/ui/Button';
+import { Panel } from '../components/ui/Card';
+import { RelatedLinks } from '../components/shared/RelatedLinks';
+import { ContactCta } from '../components/shared/ContactCta';
+import { Scintigram } from '../components/visual/Scintigram';
+import { CATEGORY_META, PROCEDURES } from '../content/procedures';
+import { breadcrumbLd, medicalLd, useSeo } from '../lib/seo';
+import { cn } from '../lib/utils';
+
+export function ProcedureDetailPage() {
+  const { slug = '' } = useParams();
+  const procedure = PROCEDURES.find((p) => p.slug === slug);
+
+  if (!procedure) {
+    return (
+      <div className="wrap py-24">
+        <EmptyState
+          icon={<ScanLine size={22} />}
+          title="Onderzoek niet gevonden"
+          description="Dit onderzoek bestaat niet (meer) of de link is verouderd. Bekijk het volledige overzicht van onderzoeken."
+          action={<ButtonLink to="/onderzoeken">Naar alle onderzoeken</ButtonLink>}
+        />
+      </div>
+    );
+  }
+
+  return <ProcedureDetail key={procedure.slug} />;
+}
+
+function ProcedureDetail() {
+  const { slug = '' } = useParams();
+  const procedure = PROCEDURES.find((p) => p.slug === slug)!;
+  const meta = CATEGORY_META[procedure.category];
+  const [tab, setTab] = useState<'voorbereiding' | 'verloop' | 'nazorg'>('voorbereiding');
+
+  const related = useMemo(
+    () => PROCEDURES.filter((p) => p.category === procedure.category && p.slug !== procedure.slug).slice(0, 3),
+    [procedure.category, procedure.slug]
+  );
+
+  useSeo({
+    title: `${procedure.title} — wat u kunt verwachten`,
+    description: procedure.purpose,
+    path: `/onderzoeken/${procedure.slug}`,
+    jsonLd: {
+      '@graph': [
+        medicalLd(procedure.title, procedure.purpose),
+        breadcrumbLd([
+          { name: 'Home', path: '/' },
+          { name: 'Onderzoeken', path: '/onderzoeken' },
+          { name: procedure.title, path: `/onderzoeken/${procedure.slug}` },
+        ]),
+      ],
+    },
+  });
+
+  const tabs = [
+    { id: 'voorbereiding' as const, label: 'Voorbereiding', count: procedure.preparation.length },
+    { id: 'verloop' as const, label: 'Tijdens het onderzoek', count: procedure.during.length },
+    { id: 'nazorg' as const, label: 'Na het onderzoek', count: procedure.after.length },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={`Onderzoek · ${meta.label}`}
+        title={procedure.title}
+        breadcrumbs={[
+          { label: 'Onderzoeken', to: '/onderzoeken' },
+          { label: meta.label, to: '/onderzoeken' },
+          { label: procedure.title },
+        ]}
+        description={procedure.purpose}
+        meta={
+          <>
+            <span className="chip-jade">{procedure.modality}</span>
+            <span className="chip">{procedure.tracer}</span>
+            <span className="chip">
+              <Clock size={11} /> {procedure.duration}
+            </span>
+          </>
+        }
+      />
+
+      <div className="wrap py-10 sm:py-14">
+        {/* Print-only header: a clean one-pager for the fridge or the ward folder */}
+        <div className="hidden print:block">
+          <p className="text-2xl font-bold text-black">{procedure.title}</p>
+          <p className="mt-1 text-sm">
+            {procedure.subtitle} · {procedure.modality} · {procedure.tracer}
+          </p>
+          <p className="mt-1 text-xs">
+            Wachttijd {procedure.uptake} · scanduur {procedure.duration} · indicatief {procedure.dose.mSv} mSv
+          </p>
+          <hr className="my-4 border-black/20" />
+        </div>
+
+        <div className="grid gap-10 print:block lg:grid-cols-[1fr_20rem] lg:items-start">
+          {/* Main column */}
+          <div className="min-w-0">
+            {/* Facts strip */}
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100 sm:grid-cols-4">
+              {[
+                { icon: Radio, label: 'Tracer', value: procedure.tracer.split(' ')[0] },
+                { icon: Syringe, label: 'Activiteit', value: procedure.activity },
+                { icon: Timer, label: 'Wachttijd', value: procedure.uptake },
+                { icon: ShieldCheck, label: 'Dosis', value: `${procedure.dose.mSv} mSv` },
+              ].map((fact) => (
+                <div key={fact.label} className="bg-white p-4">
+                  <fact.icon size={14} className="text-ink-350" aria-hidden="true" />
+                  <p className="mt-2.5 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                    {fact.label}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold leading-snug text-ink-900">
+                    {fact.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Indications */}
+            <section className="mt-10" aria-labelledby="indicaties">
+              <h2 id="indicaties" className="text-xl font-semibold tracking-tight text-ink-950">
+                Wanneer wordt dit onderzoek gedaan?
+              </h2>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                {procedure.indications.map((ind) => (
+                  <li key={ind} className="flex items-start gap-2 rounded-xl border border-ink-100 bg-white p-3">
+                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-jade-600" aria-hidden="true" />
+                    <span className="text-xs leading-relaxed text-ink-600">{ind}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Step tabs */}
+            <section className="mt-10" aria-labelledby="verloop">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 id="verloop" className="text-xl font-semibold tracking-tight text-ink-950">
+                  Stap voor stap
+                </h2>
+                <button
+                  onClick={() => window.print()}
+                  className="btn-ghost btn-sm no-print"
+                  aria-label="Deze pagina afdrukken"
+                >
+                  <Printer size={14} /> Afdrukken
+                </button>
+              </div>
+
+              <div role="tablist" aria-label="Fases van het onderzoek" className="mt-4 flex gap-1 border-b border-ink-100 print:hidden">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => setTab(t.id)}
+                    className={cn(
+                      'relative -mb-px border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:px-4',
+                      tab === t.id
+                        ? 'border-jade-600 text-ink-950'
+                        : 'border-transparent text-ink-400 hover:text-ink-800'
+                    )}
+                  >
+                    {t.label}
+                    <span className="ml-1.5 font-mono text-2xs text-ink-350">{t.count}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-6" role="tabpanel">
+                <StepList
+                  steps={
+                    tab === 'voorbereiding'
+                      ? procedure.preparation
+                      : tab === 'verloop'
+                        ? procedure.during
+                        : procedure.after
+                  }
+                />
+              </div>
+
+              <div className="hidden print:block">
+                <h3 className="mt-6 text-base font-bold">Voorbereiding</h3>
+                <StepList steps={procedure.preparation} />
+                <h3 className="mt-6 text-base font-bold">Tijdens het onderzoek</h3>
+                <StepList steps={procedure.during} />
+                <h3 className="mt-6 text-base font-bold">Na het onderzoek</h3>
+                <StepList steps={procedure.after} />
+                <p className="mt-4 text-xs">
+                  Bron: OpenNucMed · educatief. Volg altijd het protocol van uw eigen afdeling.
+                </p>
+              </div>
+            </section>
+
+            {/* Patient notes */}
+            {procedure.patientNotes && (
+              <section className="mt-10 grid gap-4 sm:grid-cols-2">
+                <Panel title="Goed om te weten" icon={<Sparkles size={14} />} tone="jade">
+                  <ul className="space-y-2.5">
+                    {procedure.patientNotes.map((note) => (
+                      <li key={note} className="flex gap-2 text-xs">
+                        <Droplets size={14} className="mt-0.5 shrink-0 text-jade-600" aria-hidden="true" />
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+                <Panel title="Let op" icon={<AlertTriangle size={14} />} tone="ember">
+                  <p className="text-xs">{procedure.caveat}</p>
+                </Panel>
+              </section>
+            )}
+
+            {/* Dose context */}
+            <section className="mt-10 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+              <div className="flex items-start gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cobalt-50 text-cobalt-600">
+                  <Activity size={19} />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold tracking-tight text-ink-950">
+                    Wat betekent {procedure.dose.mSv} mSv?
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                    Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer 2,5 mSv.
+                    Deze dosis is een landelijk gemiddelde schatting
+                    {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol afwijken.
+                  </p>
+                  <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-global-mist">
+                    <div
+                      className="h-full bg-gradient-to-r from-jade-400 to-jade-600"
+                      style={{ width: `${Math.min(100, (procedure.dose.mSv / 10) * 100)}%` }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex justify-between font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
+                    <span>0 mSv</span>
+                    <span>10 mSv · CT abdomen</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="mt-10">
+              <ContactCta subject={`Correctie: ${procedure.title}`} />
+            </div>
+
+            {related.length > 0 && (
+              <section className="mt-10">
+                <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                  Vergelijkbare onderzoeken
+                </h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {related.map((r) => (
+                    <Link
+                      key={r.slug}
+                      to={`/onderzoeken/${r.slug}`}
+                      className="group rounded-2xl border border-ink-100 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-soft"
+                    >
+                      <p className="text-sm font-semibold text-ink-900 group-hover:text-jade-800">
+                        {r.title}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-400">{r.purpose}</p>
+                      <span className="mt-3 flex items-center gap-1 text-xs font-medium text-ink-600">
+                        Bekijken <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Sticky sidebar (hidden when printing) */}
+          <aside className="space-y-4 print:hidden lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-3xl border border-ink-900/10 bg-ink-950">
+              <div className="aspect-[4/3]">
+                <Scintigram
+                  image={{
+                    pattern:
+                      procedure.category === 'cardio'
+                        ? 'cardiac'
+                        : procedure.category === 'long'
+                          ? 'thorax'
+                          : procedure.category === 'neuro'
+                            ? 'brain'
+                            : procedure.category === 'nier' || procedure.category === 'maag-darm'
+                              ? 'abdomen'
+                              : 'wholebody',
+                    hotspots: [
+                      { x: 0.5, y: 0.4, r: 0.16, intensity: 0.9 },
+                      { x: 0.4, y: 0.58, r: 0.09, intensity: 0.7 },
+                      { x: 0.6, y: 0.55, r: 0.075, intensity: 0.65 },
+                    ],
+                  }}
+                  tracer={procedure.tracer}
+                  label={`Synthetische impressie van een ${procedure.title}`}
+                />
+              </div>
+              <div className="px-4 py-3">
+                <p className="font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
+                  synthetische impressie
+                </p>
+                <p className="mt-0.5 text-xs text-white/70">
+                  Geen patiëntbeeld — illustratief voor onderwijs en uitleg.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
+                Samenvatting
+              </h2>
+              <dl className="mt-3 divide-y divide-ink-100 text-xs">
+                {[
+                  ['Radionuclide', procedure.radionuclide],
+                  ['Tracer', procedure.tracer],
+                  ['Modaliteit', procedure.modality],
+                  ['Duur scan', procedure.duration],
+                  ['Wachttijd', procedure.uptake],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-3 py-2">
+                    <dt className="text-ink-400">{label}</dt>
+                    <dd className="text-right font-medium text-ink-800">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <Alert tone="info" title="Twijfelt u over iets?">
+              <p className="text-xs">
+                Bel altijd de afdeling nucleaire geneeskunde of uw behandelend arts. Bij
+                zwangerschap of borstvoeding: meld dit vóór de injectie.
+              </p>
+            </Alert>
+
+            <RelatedLinks
+              title="Handig bij dit onderzoek"
+              links={[
+                { to: '/voorbereiding', label: 'Voorbereiding per onderzoek', description: 'Nuchter, medicatie en kleding' },
+                { to: '/veiligheid', label: 'Stralingsveiligheid thuis', description: 'Leefregels en afstand' },
+                { to: '/faq', label: 'Veelgestelde vragen', description: 'Korte antwoorden' },
+              ]}
+            />
+
+            <ButtonLink to="/onderzoeken" variant="ghost" className="-ml-3" iconLeft={<ArrowLeft size={14} />}>
+              Terug naar overzicht
+            </ButtonLink>
+          </aside>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function StepList({ steps }: { steps: string[] }) {
+  return (
+    <ol className="space-y-0">
+      {steps.map((step, i) => (
+        <li key={step} className="relative flex gap-4 pb-6 last:pb-0">
+          {i < steps.length - 1 && (
+            <span className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-ink-150" aria-hidden="true" />
+          )}
+          <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-150 bg-white font-mono text-2xs text-ink-500">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <p className="pt-0.5 text-base leading-relaxed text-ink-700">{step}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
