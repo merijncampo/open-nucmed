@@ -70,13 +70,16 @@ jobs:
 
       # Regenerate everything that is derived from source. Deterministic on
       # purpose: identical inputs must give identical bytes, otherwise this job
-      # would open a PR every week.
-      - name: Regenerate derived assets
-        run: |
-          npm run build
-          node scripts/gen-icons.mjs
-          node scripts/gen-og.mjs
-          node scripts/gen-nl-geo.mjs
+      # would open a PR every week. One step per generator, so a failure names
+      # the culprit instead of the whole chain.
+      - name: Build and prerender
+        run: npm run build
+      - name: Icons
+        run: node scripts/gen-icons.mjs
+      - name: Open Graph card
+        run: node scripts/gen-og.mjs
+      - name: Netherlands map
+        run: node scripts/gen-nl-geo.mjs
 
       - name: Regenerate README metrics block
         run: node scripts/update-readme.mjs
