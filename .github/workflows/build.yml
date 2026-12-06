@@ -1,0 +1,26 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # Typecheck -> bundle -> prerender all routes -> generate sitemap.
+      - run: npm run build
+      # Structural QA on the prerendered HTML (headings, meta, links, ARIA refs).
+      - run: npm run verify
+      # Every Tailwind class used in src/ must exist in the compiled CSS.
+      - run: npm run check:css
+      # Server-render every route to catch runtime crashes.
+      - run: npm run smoke
