@@ -39,6 +39,8 @@ jobs:
       - run: npm run check:css
       # CSP-relevant markup, external origins, headers, secrets, source maps.
       - run: npm run check:security
+      # Clinical content: identifiers, nuclide references, plausible doses, quiz answers.
+      - run: npm run check:content
       # Server-render every route to catch runtime crashes.
       - run: npm run smoke
       # The README's numbers must match this build.

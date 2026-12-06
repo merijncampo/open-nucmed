@@ -102,7 +102,7 @@ const SEARCH_INDEX: SearchEntry[] = [
   { id: 'p-locaties', title: 'Afdelingen in Nederland', section: 'Pagina', description: 'Interactieve kaart met nucleair geneeskundige afdelingen.', href: '/locaties', keywords: 'kaart ziekenhuis provincie adres', kind: 'locatie' },
 ];
 
-export interface SearchResult extends SearchEntry {
+interface SearchResult extends SearchEntry {
   score: number;
   snippet: string;
 }

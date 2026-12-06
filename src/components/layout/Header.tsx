@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
-import { NAV_PRIMARY } from '../../content/site';
+import { COUNTS, NAV_PRIMARY } from '../../content/site';
 import { PROCEDURES } from '../../content/procedures';
 import { useHotkey, usePersistentState } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
@@ -244,7 +244,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
               <BookOpen size={13} /> MIT-licentie
             </span>
             <span className="flex items-center gap-1.5">
-              <MapPin size={13} /> 24 afdelingen
+              <MapPin size={13} /> {COUNTS.hospitals} afdelingen
             </span>
           </div>
         </nav>

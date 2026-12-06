@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { pushNotice } from './notices';
 
 /** Tailwind-friendly breakpoint listener. */
-export function useMediaQuery(query: string) {
+function useMediaQuery(query: string) {
   // Always start at `false` so the server-rendered markup and the first client
   // render agree; the effect corrects the value immediately after hydration.
   const [matches, setMatches] = useState(false);
@@ -122,8 +122,19 @@ export function useDialogFocus(active: boolean, ref: React.RefObject<HTMLElement
     if (!active || !ref.current) return;
     const node = ref.current;
     const previous = document.activeElement as HTMLElement | null;
+    // Skip `tabindex="-1"` controls: dialogs put their click-catching backdrop
+    // first in the DOM, and focusing that invisible button loses the user.
     const focusable = node.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+      [
+        'a[href]',
+        'button:not([disabled])',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]',
+      ]
+        .map((selector) => `${selector}:not([tabindex="-1"])`)
+        .join(', ')
     );
     (focusable[0] ?? node).focus();
 

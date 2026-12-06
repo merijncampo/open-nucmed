@@ -8,6 +8,7 @@ import { Tabs } from '../components/ui/Overlay';
 import { Scintigram } from '../components/visual/Scintigram';
 import { CATEGORY_META, PROCEDURES } from '../content/procedures';
 import type { ProcedureCategory } from '../lib/types';
+import { mSv } from '../lib/format';
 import { cn } from '../lib/utils';
 import { useSeo } from '../lib/seo';
 
@@ -174,7 +175,7 @@ export function ProceduresPage() {
                         {proc.modality}
                       </span>
                       <span className="font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
-                        {proc.dose.mSv} mSv
+                        {mSv(proc.dose.mSv)} mSv
                       </span>
                     </div>
                   </div>

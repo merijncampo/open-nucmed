@@ -11,7 +11,6 @@ import {
   GitBranch,
   Layers,
   Lock,
-  ScanLine,
   ShieldCheck,
   Sparkles,
   Terminal,
@@ -21,6 +20,8 @@ import { Alert } from '../components/ui/Feedback';
 import { useCopy } from '../lib/hooks';
 import { useSeo } from '../lib/seo';
 import { useStats } from '../lib/stats';
+import { CASES, QUIZ_QUESTIONS } from '../content/academy';
+import { COUNTS } from '../content/site';
 import { cn } from '../lib/utils';
 
 const REPO = 'https://github.com/merijncampo/open-nucmed';
@@ -142,12 +143,20 @@ export function StatusPage() {
 
   const capability = useMemo(
     () => [
-      { id: 'patiënt', label: 'Patiëntinformatie', detail: '18 onderzoeken, 8 therapieën, voorbereiding en nazorg' },
-      { id: 'academie', label: 'Academie', detail: '3 casussen, 12 quizvragen, isotopenlab, curriculum' },
-      { id: 'patiënt', label: 'Kennisbank', detail: '12 nucliden met halveringstijd, emissie en productie' },
+      {
+        id: 'patiënt',
+        label: 'Patiëntinformatie',
+        detail: `${COUNTS.procedures} onderzoeken, ${COUNTS.therapies} therapieën, voorbereiding en nazorg`,
+      },
+      {
+        id: 'academie',
+        label: 'Academie',
+        detail: `${CASES.length} casussen, ${QUIZ_QUESTIONS.length} quizvragen, isotopenlab, curriculum`,
+      },
+      { id: 'patiënt', label: 'Kennisbank', detail: `${stats.nuclides} nucliden met halveringstijd, emissie en productie` },
       { id: 'academie', label: 'Zoeken', detail: 'één index over alle modules, met ⌘K vanaf elke pagina' },
     ],
-    []
+    [stats.nuclides]
   );
 
   const visible = filter === 'alles' ? capability : capability.filter((c) => c.id === filter);
@@ -242,7 +251,7 @@ export function StatusPage() {
             <div>
               <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">CI</p>
               <h2 id="checks" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
-                Vijf poorten per commit
+                {stats.checks.length} poorten per commit
               </h2>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-ink-500">
@@ -458,16 +467,6 @@ export function StatusPage() {
           </Link>
         </div>
       </div>
-
-      <h2 className="sr-only">Overzicht</h2>
-      <p className="sr-only">
-        {stats.pages} pagina’s, {stats.routes} routes, {stats.procedures} onderzoeken,{' '}
-        {stats.therapies} therapieën, {stats.nuclides} nucliden, {stats.cases} casussen,{' '}
-        {stats.faqs} vragen, {stats.hospitals} afdelingen en {stats.sitemapUrls} sitemap-URL’s.
-      </p>
-      <span className="sr-only">
-        <ScanLine aria-hidden="true" />
-      </span>
     </>
   );
 }

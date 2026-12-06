@@ -42,19 +42,13 @@ export function AcademyTeaser() {
                 <p className="mt-2 flex-1 text-xs leading-relaxed text-ink-500">
                   {mod.description}
                 </p>
-                <div className="mt-5">
-                  <div className="mb-1.5 flex items-center justify-between font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                    <span>
-                      {mod.lessons} lessen · {mod.minutes} min
-                    </span>
-                    <span>{mod.progress}%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-global-mist">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-jade-400 to-jade-600 transition-[width] duration-700"
-                      style={{ width: `${mod.progress}%` }}
-                    />
-                  </div>
+                <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                  <span>
+                    {mod.lessons} lessen · {mod.minutes} min
+                  </span>
+                  <span className="flex items-center gap-1 text-jade-700">
+                    Starten <ArrowRight size={11} aria-hidden="true" />
+                  </span>
                 </div>
               </Link>
             </Reveal>

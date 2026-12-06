@@ -9,11 +9,12 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
-import { QUIZ_QUESTIONS } from '../content/academy';
+import { QUIZ_QUESTIONS, QUIZ_SESSION_LENGTH } from '../content/academy';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
 
-const QUESTION_COUNT = 8;
+/** One session draws this many questions from the pool (see content/academy.ts). */
+const QUESTION_COUNT = QUIZ_SESSION_LENGTH;
 
 export function QuizPage() {
   const [seed, setSeed] = useState(0);
@@ -67,7 +68,7 @@ export function QuizPage() {
         title="Kennis"
         accent="quiz"
         breadcrumbs={[{ label: 'Academie', to: '/academie' }, { label: 'Kennisquiz' }]}
-        description="Acht vragen over fysica, interpretatie, veiligheid en therapie. Directe uitleg bij elk antwoord — zo leert u van een fout."
+        description={`${QUESTION_COUNT} vragen over fysica, interpretatie, veiligheid en therapie. Directe uitleg bij elk antwoord — zo leert u van een fout.`}
         meta={
           <>
             <span className="chip-jade">{QUESTION_COUNT} vragen</span>

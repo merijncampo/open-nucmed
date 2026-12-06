@@ -25,7 +25,11 @@ import { ContactCta } from '../components/shared/ContactCta';
 import { Scintigram } from '../components/visual/Scintigram';
 import { CATEGORY_META, PROCEDURES } from '../content/procedures';
 import { breadcrumbLd, medicalLd, useSeo } from '../lib/seo';
+import { mSv } from '../lib/format';
 import { cn } from '../lib/utils';
+
+/** Upper bound of the comparison bar for diagnostic doses: an abdominal CT (~10 mSv). */
+const DOSE_SCALE_MAX = 10;
 
 export function ProcedureDetailPage() {
   const { slug = '' } = useParams();
@@ -51,6 +55,7 @@ function ProcedureDetail() {
   const { slug = '' } = useParams();
   const procedure = PROCEDURES.find((p) => p.slug === slug)!;
   const meta = CATEGORY_META[procedure.category];
+  const isTherapeutic = procedure.modality === 'Therapie';
   const [tab, setTab] = useState<'voorbereiding' | 'verloop' | 'nazorg'>('voorbereiding');
 
   const related = useMemo(
@@ -110,7 +115,7 @@ function ProcedureDetail() {
             {procedure.subtitle} · {procedure.modality} · {procedure.tracer}
           </p>
           <p className="mt-1 text-xs">
-            Wachttijd {procedure.uptake} · scanduur {procedure.duration} · indicatief {procedure.dose.mSv} mSv
+            Wachttijd {procedure.uptake} · scanduur {procedure.duration} · indicatief {mSv(procedure.dose.mSv)} mSv
           </p>
           <hr className="my-4 border-black/20" />
         </div>
@@ -124,7 +129,7 @@ function ProcedureDetail() {
                 { icon: Radio, label: 'Tracer', value: procedure.tracer.split(' ')[0] },
                 { icon: Syringe, label: 'Activiteit', value: procedure.activity },
                 { icon: Timer, label: 'Wachttijd', value: procedure.uptake },
-                { icon: ShieldCheck, label: 'Dosis', value: `${procedure.dose.mSv} mSv` },
+                { icon: ShieldCheck, label: 'Dosis', value: `${mSv(procedure.dose.mSv)} mSv` },
               ].map((fact) => (
                 <div key={fact.label} className="bg-white p-4">
                   <fact.icon size={14} className="text-ink-350" aria-hidden="true" />
@@ -240,23 +245,41 @@ function ProcedureDetail() {
                 </div>
                 <div>
                   <h2 className="text-base font-semibold tracking-tight text-ink-950">
-                    Wat betekent {procedure.dose.mSv} mSv?
+                    Wat betekent {mSv(procedure.dose.mSv)} mSv?
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                    Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer 2,5 mSv.
-                    Deze dosis is een landelijk gemiddelde schatting
-                    {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol afwijken.
-                  </p>
-                  <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-global-mist">
-                    <div
-                      className="h-full bg-gradient-to-r from-jade-400 to-jade-600"
-                      style={{ width: `${Math.min(100, (procedure.dose.mSv / 10) * 100)}%` }}
-                    />
-                  </div>
-                  <div className="mt-1.5 flex justify-between font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
-                    <span>0 mSv</span>
-                    <span>10 mSv · CT abdomen</span>
-                  </div>
+                  {isTherapeutic ? (
+                    <>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                        Dit is een <strong className="font-semibold text-ink-900">therapeutische dosis</strong>:
+                        het stralingsdoel is hier het behandelen van weefsel, niet het maken van een
+                        afbeelding. Vergelijken met een röntgenfoto zegt daarom niets — de dosis wordt
+                        bewust hoog gekozen en vooraf per patiënt berekend
+                        {procedure.dose.note ? ` (${procedure.dose.note})` : ''}.
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                        Uw afdeling bespreekt de verwachte effectieve dosis en de leefregels vooraf met u.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                        Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer 2,5 mSv
+                        en een CT van het abdomen ongeveer 10 mSv. De {mSv(procedure.dose.mSv)} mSv
+                        hierboven is een landelijk gemiddelde schatting
+                        {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol afwijken.
+                      </p>
+                      <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-global-mist">
+                        <div
+                          className="h-full bg-gradient-to-r from-jade-400 to-jade-600"
+                          style={{ width: `${Math.min(100, (procedure.dose.mSv / DOSE_SCALE_MAX) * 100)}%` }}
+                        />
+                      </div>
+                      <div className="mt-1.5 flex justify-between font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
+                        <span>0 mSv</span>
+                        <span>{DOSE_SCALE_MAX} mSv · CT abdomen</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </section>

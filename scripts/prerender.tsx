@@ -94,7 +94,9 @@ const measureBuild = async () => {
   const { FAQS, HOSPITALS, GLOSSARY } = await import('../src/content/library');
 
   setStats({
-    pages: targets.length,
+    // The `*` target is written to 404.html, so it is not a prerendered page of
+    // its own: count only the URLs that get an index.html (README counts those).
+    pages: targets.filter((t) => t.url !== '/404').length,
     routes: ROUTES.filter((r) => r.path !== '*').length,
     procedures: PROCEDURES.length,
     therapies: THERAPIES.length,
@@ -116,7 +118,12 @@ const measureBuild = async () => {
       { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links en ankers' },
       { name: 'css', command: 'npm run check:css', detail: 'elke gebruikte klasse bestaat in de build' },
       { name: 'security', command: 'npm run check:security', detail: 'CSP, headers, externe origins, secrets, source maps' },
-      { name: 'smoke', command: 'npm run smoke', detail: `${targets.length} routes server-renderen zonder crash` },
+      { name: 'content', command: 'npm run check:content', detail: 'slugs, nucliden, doses, quizantwoorden en datums' },
+      {
+        name: 'smoke',
+        command: 'npm run smoke',
+        detail: `${targets.filter((t) => t.url !== '/404').length} routes server-renderen zonder crash`,
+      },
     ],
   });
 

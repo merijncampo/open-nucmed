@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 
-export interface ProjectStats {
+interface ProjectStats {
   pages: number;
   routes: number;
   procedures: number;
@@ -25,7 +25,7 @@ export interface ProjectStats {
 }
 
 const EMPTY: ProjectStats = {
-  pages: 45,
+  pages: 47,
   routes: 24,
   procedures: 18,
   therapies: 8,
@@ -47,10 +47,11 @@ const EMPTY: ProjectStats = {
     { label: '0 externe requests', detail: 'geen CDN, analytics of fonts van derden' },
   ],
   checks: [
-    { name: 'build', command: 'npm run build', detail: 'typecheck → 45 pagina’s prerenderen → sitemap' },
+    { name: 'build', command: 'npm run build', detail: 'typecheck → alle pagina’s prerenderen → sitemap' },
     { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links' },
     { name: 'css', command: 'npm run check:css', detail: 'elke klasse bestaat in de build' },
     { name: 'security', command: 'npm run check:security', detail: 'CSP, headers, secrets, source maps' },
+    { name: 'content', command: 'npm run check:content', detail: 'slugs, nucliden, doses en quizantwoorden' },
     { name: 'smoke', command: 'npm run smoke', detail: 'elke route server-rendert' },
   ],
 };

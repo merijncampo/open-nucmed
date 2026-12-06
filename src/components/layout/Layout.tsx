@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -10,13 +10,28 @@ import { cn } from '../../lib/utils';
 export function Layout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
+  const lastPath = useRef<string | null>(null);
+
+  // On a real page change: move focus to <main> so keyboard and screen-reader
+  // users continue from the new content (a client-side route change does not
+  // move focus the way a document load does), then reset the scroll position.
+  useEffect(() => {
+    const changed = lastPath.current !== null && lastPath.current !== location.pathname;
+    lastPath.current = location.pathname;
+    if (changed && !location.hash) mainRef.current?.focus({ preventScroll: true });
+  }, [location.pathname, location.hash]);
 
   // Reset scroll to the top on route change (hash anchors keep native behaviour).
   useEffect(() => {
     if (location.hash) {
       const el = document.getElementById(location.hash.slice(1));
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Respect the user's motion preference, but read it at scroll time: making
+        // the preference a dependency would yank the page back to the top whenever
+        // someone changes the OS setting mid-visit.
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
         return;
       }
     }
@@ -37,7 +52,7 @@ export function Layout() {
 
       <Header onOpenSearch={() => setSearchOpen(true)} />
 
-      <main id="main" className="flex-1">
+      <main id="main" ref={mainRef} className="flex-1" tabIndex={-1}>
         <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>

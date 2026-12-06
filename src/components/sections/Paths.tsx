@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { SectionHeading } from '../ui/Card';
 import { Reveal } from '../shared/Reveal';
 import { cn } from '../../lib/utils';
+import { COUNTS } from '../../content/site';
 
 const PATHS = [
   {
@@ -27,7 +28,7 @@ const PATHS = [
     eyebrow: 'Ik wil begrijpen',
     title: 'Zoek uw onderzoek op',
     description:
-      '18 onderzoeken van A–Z met tracer, tijdsduur, stralingsdosis en praktische tips.',
+      `${COUNTS.procedures} onderzoeken van A–Z met tracer, tijdsduur, stralingsdosis en praktische tips.`,
     cta: 'Alle onderzoeken',
     tone: 'cobalt' as const,
     tags: ['Botscan', 'PET/CT', 'SPECT'],

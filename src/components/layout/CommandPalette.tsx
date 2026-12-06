@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CornerDownLeft, Search } from 'lucide-react';
 import { searchAll, SEARCH_SUGGESTIONS } from '../../lib/search';
-import { useDebounced, useEscape, useScrollLock } from '../../lib/hooks';
+import { useDebounced, useDialogFocus, useEscape, useScrollLock } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 
 /**
@@ -15,19 +15,20 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const debounced = useDebounced(query, 120);
 
   const results = useMemo(() => searchAll(debounced, 8), [debounced]);
 
   useScrollLock(open);
   useEscape(open, onClose);
+  // Keep Tab inside the dialog and hand focus back to the trigger on close.
+  useDialogFocus(open, dialogRef);
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setActive(0);
-      const t = window.setTimeout(() => inputRef.current?.focus(), 60);
-      return () => window.clearTimeout(t);
     }
   }, [open]);
 
@@ -67,6 +68,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         tabIndex={-1}
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Zoeken in OpenNucMed"

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Atom,
   BookOpenCheck,
+  Check,
   Clock,
   FlaskConical,
   GraduationCap,
@@ -15,8 +16,9 @@ import {
 import { PageHeader } from '../components/shared/PageHeader';
 import { Reveal } from '../components/shared/Reveal';
 import { ButtonLink } from '../components/ui/Button';
-import { ACADEMY_MODULES, CASES } from '../content/academy';
+import { ACADEMY_MODULES, CASES, QUIZ_SESSION_LENGTH } from '../content/academy';
 import { RADIONUCLIDES } from '../content/radionuclides';
+import { usePersistentState } from '../lib/hooks';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
 
@@ -42,8 +44,8 @@ const TOOLS = [
     icon: BookOpenCheck,
     title: 'Kennisquiz',
     description:
-      'Tien vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
-    meta: '10 vragen',
+      'Vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
+    meta: `${QUIZ_SESSION_LENGTH} vragen`,
   },
   {
     to: '/academie/hotlab',
@@ -56,7 +58,19 @@ const TOOLS = [
   },
 ];
 
+/** Share and total study time of the whole curriculum. */
+const TOTAL_LESSONS = ACADEMY_MODULES.reduce((n, m) => n + m.lessons, 0);
+const TOTAL_MINUTES = ACADEMY_MODULES.reduce((n, m) => n + m.minutes, 0);
+
 export function AcademyPage() {
+  // Completed modules are the user's own bookkeeping, kept in this browser only.
+  const [done, setDone] = usePersistentState<string[]>('onm-academy-done', []);
+  const completed = ACADEMY_MODULES.filter((m) => done.includes(m.id)).length;
+  const percent = Math.round((completed / ACADEMY_MODULES.length) * 100);
+
+  const toggleModule = (id: string) =>
+    setDone((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+
   useSeo({
     title: 'Academie voor nucleaire geneeskunde',
     description:
@@ -87,13 +101,24 @@ export function AcademyPage() {
               <span className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
                 voortgang
               </span>
-              <span className="font-display text-2xl text-ink-950">39%</span>
+              <span className="font-display text-2xl text-ink-950 tabular-nums">{percent}%</span>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-global-mist">
-              <div className="h-full w-[39%] rounded-full bg-gradient-to-r from-jade-400 to-jade-600" />
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-global-mist"
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Voortgang door het curriculum"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-jade-400 to-jade-600 transition-[width] duration-500"
+                style={{ width: `${percent}%` }}
+              />
             </div>
             <p className="mt-2.5 text-2xs leading-relaxed text-ink-500">
-              2 van 6 modules afgerond · lokaal opgeslagen, geen account nodig
+              {completed} van {ACADEMY_MODULES.length} modules afgerond · lokaal opgeslagen, geen
+              account nodig
             </p>
           </div>
         }
@@ -159,28 +184,32 @@ export function AcademyPage() {
             <div>
               <span className="eyebrow">Curriculum</span>
               <h2 id="curriculum" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
-                Zes modulaire leertrajecten
+                {ACADEMY_MODULES.length} modulaire leertrajecten
               </h2>
             </div>
             <span className="chip">
-              <Layers size={11} /> {ACADEMY_MODULES.reduce((n, m) => n + m.lessons, 0)} lessen
+              <Layers size={11} /> {TOTAL_LESSONS} lessen · {Math.round(TOTAL_MINUTES / 60)} uur
             </span>
           </div>
 
           <div className="mt-6 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
             <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left">
-              <caption className="sr-only">Overzicht van academiemodules met niveau en voortgang</caption>
+              <caption className="sr-only">
+                Overzicht van academiemodules met niveau, duur en of u de module al hebt afgerond
+              </caption>
               <thead className="border-b border-ink-100 bg-global-wash/50">
                 <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
                   <th scope="col" className="px-4 py-3 sm:px-6">Module</th>
                   <th scope="col" className="hidden px-4 py-3 md:table-cell">Niveau</th>
                   <th scope="col" className="hidden px-4 py-3 sm:table-cell">Duur</th>
-                  <th scope="col" className="px-4 py-3 sm:px-6">Voortgang</th>
+                  <th scope="col" className="px-4 py-3 sm:px-6">Afgerond</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-100">
-                {ACADEMY_MODULES.map((mod) => (
+                {ACADEMY_MODULES.map((mod) => {
+                  const isDone = done.includes(mod.id);
+                  return (
                   <tr key={mod.id} id={mod.id} className="group transition-colors hover:bg-global-wash/40">
                     <td className="px-4 py-4 sm:px-6">
                       <div className="flex items-center gap-3">
@@ -219,26 +248,28 @@ export function AcademyPage() {
                     </td>
                     <td className="px-4 py-4 sm:px-6">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-global-mist sm:w-24">
-                          <div
-                            className={cn(
-                              'h-full rounded-full',
-                              mod.progress === 100
-                                ? 'bg-jade-500'
-                                : mod.progress > 0
-                                  ? 'bg-gradient-to-r from-jade-300 to-jade-500'
-                                  : 'bg-transparent'
-                            )}
-                            style={{ width: `${mod.progress}%` }}
-                          />
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleModule(mod.id)}
+                          aria-pressed={isDone}
+                          aria-label={`${mod.title} ${isDone ? 'weer openzetten' : 'als afgerond markeren'}`}
+                          className={cn(
+                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors',
+                            isDone
+                              ? 'border-jade-500 bg-jade-500 text-white'
+                              : 'border-ink-200 bg-white text-transparent hover:border-jade-300 hover:text-jade-200'
+                          )}
+                        >
+                          <Check size={13} aria-hidden="true" />
+                        </button>
                         <span className="font-mono text-2xs tabular-nums text-ink-400">
-                          {mod.progress}%
+                          {isDone ? 'klaar' : 'open'}
                         </span>
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
             </div>

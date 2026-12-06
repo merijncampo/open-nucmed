@@ -71,7 +71,7 @@ src/
 De **routetabel is de enige bron van waarheid**. Dezelfde tabel stuurt:
 
 - de client-router (`lazyPage` + `createBrowserRouter`),
-- de prerender (`scripts/prerender.tsx`, 45 pagina's),
+- de prerender (`scripts/prerender.tsx`, 46 pagina's + `404.html`),
 - de sitemap (`scripts/gen-sitemap.mjs`, 44 URL's, `noindex`-routes uitgesloten).
 
 Een nieuwe pagina toevoegen = één regel in `routes.ts`. Vergeet je de sitemap of de
@@ -155,7 +155,7 @@ geen eigen knop- of kaartstijlen meer nodig hebben.
   (`MedicalWebPage` + `BreadcrumbList`, aangevuld met `FAQPage` waar relevant).
 - `sitemap.xml` (44 URL's) en `robots.txt` worden uit de routetabel gegenereerd; `/zoeken`
   en `/404` zijn `noindex`.
-- Alle 45 pagina's zijn **voorgerenderd**: crawlers, social scrapers en bezoekers zonder
+- Alle 46 pagina's (plus `404.html`) zijn **voorgerenderd**: crawlers, social scrapers en bezoekers zonder
   JavaScript krijgen de volledige inhoud en de juiste meta's.
 
 ---
@@ -167,9 +167,9 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Controle | Commando | Resultaat |
 | --- | --- | --- |
 | Typecheck | `npm run typecheck` | 0 fouten |
-| Build | `npm run build` | tsc ✓ → vite ✓ (3,5 s) → **45 pagina's geprerenderd, 0 mislukt** → sitemap 44 URL's |
-| Smoke (SSR van elke route) | `npm run smoke` | **45/45 routes** renderen, geen crash, geen lege output |
-| Structuur-QA op de HTML | `npm run verify` | **0 problemen** over 45 pagina's: één `<h1>`, kloppende heading-orde, canonical/OG/JSON-LD, geen dubbele id's, alle `aria-*`-verwijzingen bestaan, alle interne links én ankers bestaan, geen `aria-busy` in de prerender |
+| Build | `npm run build` | tsc ✓ → vite ✓ → **46 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
+| Smoke (SSR van elke route) | `npm run smoke` | **46/46 routes** renderen, geen crash, geen lege output |
+| Structuur-QA op de HTML | `npm run verify` | **0 problemen** over 47 documenten (46 pagina's + 404): één `<h1>`, kloppende heading-orde, canonical/OG/JSON-LD, geen dubbele id's, alle `aria-*`-verwijzingen bestaan, alle interne links én ankers bestaan, geen `aria-busy` in de prerender |
 | CSS-tokens | `npm run check:css` | 259 klassen, 233 kandidaten, **alles resolveert** |
 | Contrast | `node scripts/contrast.mjs` | alle teksttokens ≥ 4,5:1 (licht én donker) |
 | Dode export / a11y-signalen | `npm run audit:ui` | 0 a11y-signalen; 9 "ongebruikte" exports zijn bewust publieke API (types, `RouteDef`, `dismissNotice`) |
@@ -187,8 +187,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
   omvang houdbaar, maar niet voor een redactie van tien mensen.
 - Medische inhoud is educatief en gecontroleerd op consistentie, niet op richtlijn­gelijkheid
   per instelling; de disclaimer dekt dat af, maar formele medische review blijft nodig.
-- `npm audit` kan meldingen geven op dev-dependencies (Vite 5-lijn); die raken de
-  productiebuild niet.
+- `npm audit` is groen; dev-dependencies (Vite 8, TypeScript 5) worden apart gevolgd.
 
 ---
 
@@ -226,6 +225,6 @@ Dit is de reden dat de Dependabot-PR's voor deze drie zijn gesloten en de rest i
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # typecheck → bundle → 45 pagina's prerenderen → sitemap
+npm run build      # typecheck → bundle → alle pagina's prerenderen → sitemap
 npm run preview    # serveert dist/client zoals in productie (poort 4173)
 ```

@@ -17,18 +17,37 @@ const report = (title, rows) => {
   rows.slice(0, 40).forEach((r) => console.log('   ' + r));
 };
 
-// 1. Exported symbols that are never imported anywhere
+// 1. Exported symbols nobody uses.
+//    "Dead" = the name appears nowhere else, in src/ or in the build scripts.
+//    "Internal-only" = it is used, but only inside its own module, so the
+//    `export` keyword is redundant (harmless, but it widens the module surface).
+const extra = [];
+const walkExtra = (d) => {
+  for (const e of readdirSync(d)) {
+    const p = join(d, e);
+    if (statSync(p).isDirectory()) walkExtra(p);
+    else if (/\.(mjs|tsx?|jsx?)$/.test(e)) extra.push({ f: p, s: readFileSync(p, 'utf8') });
+  }
+};
+walkExtra('scripts');
+const all = [...src, ...extra];
+
 const exportRe = /export (?:const|function|class|interface|type|enum) (\w+)/g;
-const unusedExports = [];
+const occurrences = (text, name) => (text.match(new RegExp(`\\b${name}\\b`, 'g')) ?? []).length;
+const dead = [];
+const internalOnly = [];
 for (const { f, s } of src) {
   for (const m of s.matchAll(exportRe)) {
     const name = m[1];
-    const others = src.filter((o) => o.f !== f);
-    const used = others.some((o) => new RegExp(`\\b${name}\\b`).test(o.s));
-    if (!used && !f.endsWith('main.tsx') && !f.endsWith('App.tsx')) unusedExports.push(`${name}  (${f})`);
+    const elsewhere = all.filter((o) => o.f !== f);
+    if (elsewhere.some((o) => new RegExp(`\\b${name}\\b`).test(o.s))) continue;
+    // The declaration itself is one occurrence; anything else is real use.
+    if (occurrences(s, name) > 1) internalOnly.push(`${name}  (${f})`);
+    else if (!/\/(main|App)\.tsx$/.test(f)) dead.push(`${name}  (${f})`);
   }
 }
-report('exported but never imported', unusedExports);
+report('dead exports (no reader at all)', dead);
+report('exported but only used in its own file', internalOnly);
 
 // 2. classNames built with cn() that include a redundant `group` etc.
 // 3. Dialogs / overlays without aria-modal
@@ -45,15 +64,17 @@ for (const { f, s } of src) {
 }
 report('accessibility signals', a11y);
 
-// 4. Hardcoded hex colours in TSX (should be tokens)
+// 4. Hardcoded hex colours (should be tokens). `src/lib/palette.ts` *is* the
+//    token source, so it is excluded instead of reported 31 times.
 const hexes = new Map();
 for (const { f, s } of src) {
+  if (f.endsWith('lib/palette.ts')) continue;
   for (const m of s.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
     if (!hexes.has(m[0])) hexes.set(m[0], new Set());
     hexes.get(m[0]).add(f);
   }
 }
-report('hardcoded hex colours', [...hexes].map(([h, fs]) => `${h}  ${[...fs].join(', ')}`));
+report('hardcoded hex colours outside the palette', [...hexes].map(([h, fs]) => `${h}  ${[...fs].join(', ')}`));
 
 // 5. TODO / FIXME / placeholder code
 const todos = [];

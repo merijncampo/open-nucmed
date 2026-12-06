@@ -12,12 +12,12 @@ import { UPDATES } from './content/library';
  * `head` is only used at build time to write static `<title>`/description tags
  * for crawlers and no-JS visitors; pages refine their own SEO via `useSeo`.
  */
-export interface RouteHead {
+interface RouteHead {
   title: string;
   description: string;
 }
 
-export interface RouteDef {
+interface RouteDef {
   /** React Router path. Use '*' for the not-found route. */
   path: string;
   /** Relative import of the page module. */
@@ -256,7 +256,8 @@ export const ROUTES: RouteDef[] = [
     load: () => import('./pages/QuizPage').then((m) => ({ default: m.QuizPage })),
     head: {
       title: 'Kennisquiz nucleaire geneeskunde',
-      description: 'Acht vragen met uitleg over fysica, interpretatie, veiligheid en therapie.',
+      description:
+        'Kennisquiz over fysica, interpretatie, veiligheid en therapie. Bij elk antwoord direct uitleg, zonder account.',
     },
     sitemap: true,
   },

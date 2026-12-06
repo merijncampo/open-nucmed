@@ -3,6 +3,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { ButtonLink } from '../ui/Button';
+import { COUNTS } from '../../content/site';
 
 export function ClosingCta() {
   return (
@@ -16,7 +17,7 @@ export function ClosingCta() {
 
         <div className="relative mx-auto max-w-2xl">
           <span className="chip border-white/15 bg-white/5 text-white/70">
-            <MapPin size={11} /> 24 afdelingen in Nederland
+            <MapPin size={11} /> {COUNTS.hospitals} afdelingen in Nederland
           </span>
           <h2 className="display mt-5 text-[2.25rem] text-white sm:text-5xl">
             Vind uw afdeling en <span className="italic text-jade-300">bereid u voor.</span>

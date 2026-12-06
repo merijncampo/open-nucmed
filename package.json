@@ -16,7 +16,8 @@
     "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "verify": "node scripts/verify-dist.mjs",
     "check:security": "node scripts/check-security.mjs",
-    "readme": "node scripts/update-readme.mjs"
+    "readme": "node scripts/update-readme.mjs",
+    "check:content": "vite-node scripts/check-content.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

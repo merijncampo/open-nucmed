@@ -98,7 +98,7 @@ same version, so generated files stay byte-identical.
 ```bash
 npm ci
 npm run dev        # http://localhost:3000
-npm run build      # typecheck → bundle → prerender 45 pages → sitemap
+npm run build      # typecheck → bundle → prerender every route → sitemap
 npm run preview    # serve dist/client exactly like production
 ```
 
@@ -111,10 +111,11 @@ npm run preview    # serve dist/client exactly like production
 | `npm run build:spa` | Bundle only (no prerender) — useful for quick checks. |
 | `npm run preview` | Static server with directory-index + SPA fallback. |
 | `npm run typecheck` | TypeScript only. |
-| `npm run smoke` | Server-renders all 45 routes and asserts that none crash or render empty. |
+| `npm run smoke` | Server-renders every route in the route table and asserts that none crash or render empty. |
 | `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
 | `npm run check:css` | Confirms every `className` token in `src/` resolves in the compiled CSS. |
 | `npm run check:security` | CSP-relevant markup (no inline scripts/styles/handlers), external origins, header drift, secrets, source maps. |
+| `npm run check:content` | Clinical content gate: unique slugs, known nuclides, plausible doses, therapy doses annotated, quiz answers in range, ISO dates. |
 | `npm run sitemap` | Regenerates `sitemap.xml` + `robots.txt` from the route table. |
 | `npm run audit:ui` | Dead exports, hardcoded colours, a11y signals, file sizes. |
 
@@ -244,7 +245,7 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `build.yml` | push/PR to `main`, **plus weekly** | Full gate: build → verify → check:css → check:security → smoke → README metrics → `npm audit` |
+| `build.yml` | push/PR to `main`, **plus weekly** | Full gate: build → verify → check:css → check:security → check:content → smoke → README metrics → `npm audit` |
 | `maintenance.yml` | Mondays 03:23 UTC, or on demand | `audit` job is the alarm bell for CVEs; `refresh` job regenerates every derived asset and opens **one** PR on `chore/refresh-derived-assets` if anything drifted |
 | `scorecard.yml` | weekly + on branch-protection changes | OpenSSF supply-chain score, published to the Security tab |
 | Dependabot | npm weekly, Actions monthly | Grouped PRs (`vite`, `react`), auto-closed branches after merge |
@@ -255,7 +256,7 @@ That keeps `main` green and reviewable while still removing the manual "rebuild 
 ### Continuous integration
 
 Every push and pull request to `main` runs `npm ci` → build → `verify` → `check:css` →
-`check:security` → `smoke` → `npm audit --omit=dev --audit-level=high`, with
+`check:security` → `check:content` → `smoke` → `npm audit --omit=dev --audit-level=high`, with
 `permissions: contents: read` and `persist-credentials: false` (least privilege).
 `scorecard.yml` publishes an OpenSSF supply-chain score weekly.
 

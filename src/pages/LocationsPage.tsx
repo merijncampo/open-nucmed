@@ -122,7 +122,7 @@ export function LocationsPage() {
                 />
 
                 {/* Wadden islands are included in the path already; add subtle texture */}
-                <path d={NL_PATH} fill="none" stroke="#b9c8c6" strokeWidth="0.25" opacity="0.7" />
+                <path d={NL_PATH} fill="none" stroke={PALETTE.ink[200]} strokeWidth="0.25" opacity="0.7" />
 
                 {/* Province guide lines (lat/lon grid) */}
                 <g opacity="0.25" stroke={PALETTE.ink[300]} strokeWidth="0.4" strokeDasharray="2 4">

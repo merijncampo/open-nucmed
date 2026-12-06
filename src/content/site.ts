@@ -1,3 +1,7 @@
+import { PROCEDURES } from './procedures';
+import { THERAPIES } from './therapies';
+import { HOSPITALS } from './library';
+
 export const SITE = {
   name: 'OpenNucMed',
   tagline: 'Nucleaire geneeskunde, helder uitgelegd.',
@@ -59,9 +63,16 @@ export const FOOTER_GROUPS = [
   },
 ] as const;
 
+/** Headline numbers, derived so they cannot drift from the content. */
+export const COUNTS = {
+  procedures: PROCEDURES.length,
+  therapies: THERAPIES.length,
+  hospitals: HOSPITALS.length,
+} as const;
+
 export const TRUST_STATS = [
-  { value: '18', label: 'onderzoeken uitgelegd', detail: 'van botscan tot PSMA PET/CT' },
-  { value: '8', label: 'therapieën', detail: 'inclusief 177Lu-PSMA en PRRT' },
-  { value: '24', label: 'afdelingen op de kaart', detail: 'academisch en perifeer' },
+  { value: String(COUNTS.procedures), label: 'onderzoeken uitgelegd', detail: 'van botscan tot PSMA PET/CT' },
+  { value: String(COUNTS.therapies), label: 'therapieën', detail: 'inclusief 177Lu-PSMA en PRRT' },
+  { value: String(COUNTS.hospitals), label: 'afdelingen op de kaart', detail: 'academisch en perifeer' },
   { value: '100%', label: 'open source', detail: 'MIT-licentie, self-hostbaar' },
 ] as const;

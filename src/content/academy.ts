@@ -9,7 +9,6 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Basis',
     minutes: 90,
     lessons: 7,
-    progress: 100,
     tag: 'Fysica',
   },
   {
@@ -20,7 +19,6 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Gevorderd',
     minutes: 75,
     lessons: 6,
-    progress: 64,
     tag: 'Radiochemie',
   },
   {
@@ -31,7 +29,6 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Gevorderd',
     minutes: 120,
     lessons: 9,
-    progress: 35,
     tag: 'Radiologie',
   },
   {
@@ -42,7 +39,6 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Basis',
     minutes: 60,
     lessons: 5,
-    progress: 0,
     tag: 'Veiligheid',
   },
   {
@@ -53,7 +49,6 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Expert',
     minutes: 105,
     lessons: 8,
-    progress: 0,
     tag: 'Oncologie',
   },
   {
@@ -64,10 +59,12 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     level: 'Basis',
     minutes: 45,
     lessons: 4,
-    progress: 0,
     tag: 'Communicatie',
   },
 ];
+
+/** How many questions one quiz session draws from the pool. */
+export const QUIZ_SESSION_LENGTH = 8;
 
 export const CASES: TeachingCase[] = [
   {

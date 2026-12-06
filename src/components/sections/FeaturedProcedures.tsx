@@ -8,6 +8,8 @@ import { ButtonLink } from '../ui/Button';
 import { Reveal } from '../shared/Reveal';
 import { Scintigram } from '../visual/Scintigram';
 import { CATEGORY_META, PROCEDURES } from '../../content/procedures';
+import { COUNTS } from '../../content/site';
+import { mSv } from '../../lib/format';
 import { cn } from '../../lib/utils';
 
 export function FeaturedProcedures() {
@@ -24,7 +26,7 @@ export function FeaturedProcedures() {
           description="Elke pagina legt uit waarom het onderzoek gebeurt, hoe lang het duurt, welke tracer gebruikt wordt en wat u zelf kunt doen."
           action={
             <ButtonLink to="/onderzoeken" variant="outline" iconRight={<ArrowRight size={15} />}>
-              Alle 18 onderzoeken
+              Alle {COUNTS.procedures} onderzoeken
             </ButtonLink>
           }
         />
@@ -59,7 +61,7 @@ export function FeaturedProcedures() {
                         {proc.modality}
                       </span>
                       <span className="font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
-                        {proc.dose.mSv} mSv
+                        {mSv(proc.dose.mSv)} mSv
                       </span>
                     </div>
                   </div>

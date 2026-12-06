@@ -4,11 +4,11 @@
  * extend the platform without touching UI code.
  */
 
-export type Modality = 'SPECT' | 'SPECT/CT' | 'PET/CT' | 'Planair' | 'Therapie';
+type Modality = 'SPECT' | 'SPECT/CT' | 'PET/CT' | 'Planair' | 'Therapie';
 
 export type ProcedureCategory = 'bot' | 'cardio' | 'neuro' | 'oncologie' | 'nier' | 'long' | 'schildklier' | 'maag-darm' | 'overig';
 
-export interface DoseNote {
+interface DoseNote {
   /** Indicative effective dose in mSv, educational estimate. */
   mSv: number;
   /** Optional nuance, e.g. "exclusief CT". */
@@ -134,7 +134,6 @@ export interface AcademyModule {
   level: 'Basis' | 'Gevorderd' | 'Expert';
   minutes: number;
   lessons: number;
-  progress: number;
   tag: string;
 }
 

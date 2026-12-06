@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
  * Tiny UI-notice store (toast channel) built on `useSyncExternalStore`,
  * so it needs no state library and is SSR-safe (the server snapshot is empty).
  */
-export interface Notice {
+interface Notice {
   id: number;
   message: string;
   tone: 'success' | 'info';
@@ -25,7 +25,7 @@ export function pushNotice(message: string, tone: Notice['tone'] = 'success') {
   window.setTimeout(() => dismissNotice(id), 2800);
 }
 
-export function dismissNotice(id: number) {
+function dismissNotice(id: number) {
   items = items.filter((notice) => notice.id !== id);
   emit();
 }

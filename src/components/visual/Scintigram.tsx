@@ -60,7 +60,7 @@ interface ScintigramProps {
  * hotspot coordinates, which keeps the teaching library free of PHI.
  */
 /** Inferred colour ramp from tracer metadata: metabolic tracers read "hot", receptor tracers "cool". */
-export function rampForTracer(tracer: string): ScintigramRamp {
+function rampForTracer(tracer: string): ScintigramRamp {
   return /FDG|PSMA|NaF|DOTATOC/.test(tracer) ? 'inferno' : 'jade';
 }
 
