@@ -240,6 +240,18 @@ add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
 ```
 
+### Automation that runs without a human
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `build.yml` | push/PR to `main`, **plus weekly** | Full gate: build → verify → check:css → check:security → smoke → README metrics → `npm audit` |
+| `maintenance.yml` | Mondays 03:23 UTC, or on demand | `audit` job is the alarm bell for CVEs; `refresh` job regenerates every derived asset and opens **one** PR on `chore/refresh-derived-assets` if anything drifted |
+| `scorecard.yml` | weekly + on branch-protection changes | OpenSSF supply-chain score, published to the Security tab |
+| Dependabot | npm weekly, Actions monthly | Grouped PRs (`vite`, `react`), auto-closed branches after merge |
+
+Nothing in that list pushes to `main` directly: the refresh bot proposes a PR, a human merges.
+That keeps `main` green and reviewable while still removing the manual "rebuild the icons" chore.
+
 ### Continuous integration
 
 Every push and pull request to `main` runs `npm ci` → build → `verify` → `check:css` →
