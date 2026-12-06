@@ -39,7 +39,7 @@
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
     "topojson-client": "^3.1.0",
-    "typescript": "^5.2.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-node": "^6.0.0",
     "world-atlas": "^2.0.2"
