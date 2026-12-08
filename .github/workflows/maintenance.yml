@@ -127,10 +127,25 @@ jobs:
 
           if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
             echo "PR already open; branch updated." >> "$GITHUB_STEP_SUMMARY"
-          else
-            gh pr create \
+          elif ! gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "chore: refresh derived assets and README metrics" \
               --body "Automatisch gegenereerd door \`.github/workflows/maintenance.yml\`. Bevat alleen uit de bron afgeleide uitvoer: voorgerenderde HTML, icons, de OG-kaart, de NL-kaart, de sitemap en de cijferlijst in de README. Beoordeel de diff en merge als hij klopt."
+          then
+            echo "Refresh pull request opened or updated." >> "$GITHUB_STEP_SUMMARY"
+          else
+            # The branch is pushed; only the PR could not be created. GitHub blocks
+            # workflow-created PRs unless the repository allows it
+            # (Settings -> Actions -> General -> "Allow GitHub Actions to create and
+            # approve pull requests"). Reported as a warning instead of a red run:
+            # the asset drift is visible in the branch, and the fix is a checkbox.
+            echo "::warning::Could not open the refresh PR. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings -> Actions -> General, or open the PR from \`$BRANCH\` manually."
+            {
+              echo "### Refresh branch pushed, PR not created"
+              echo ""
+              echo "GitHub refused to create the pull request. Enable *Settings -> Actions ->"
+              echo "General -> Allow GitHub Actions to create and approve pull requests*, or"
+              echo "open a PR from \`$BRANCH\` by hand. The regenerated files are on that branch."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
