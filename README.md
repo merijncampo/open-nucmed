@@ -53,8 +53,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 12 |
-| Prerendered pages | 46 |
-| Sitemap URLs | 44 |
+| Prerendered pages | 47 |
+| Sitemap URLs | 45 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -106,6 +106,8 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | --- | --- |
 | **Case library** | Synthetic PET/CT and SPECT cases with hot-spot overlay, hidden findings, teaching points. |
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
+| **Hotlab simulator** | Elute a 99Mo/99mTc generator, label a tracer and read rendement, radiochemische zuiverheid and the extra dose of free pertechnetate. The generator curve, the decay-corrected activity and the yield follow from the real half-lives; the assumptions are labelled as assumptions. |
+| **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
 | **Knowledge quiz** | 8-question session with instant, sourced explanations and a scored result. |
 | **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 
@@ -126,7 +128,7 @@ Eleven checks run on **every push and pull request**, and the same eleven are li
 | `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
 | `npm run check:budget` | The first load — React, entry chunk, shared chunk, CSS — against the budgets in `scripts/check-budget.mjs` (120 kB total, 103,1 kB today). Catches a shell component importing the content layer. |
 | `npm run check:copy` | The text itself: no English decimal separator before a unit, no `undefined`/`NaN`, no double spaces, no space before punctuation. The gate that would have caught `6.3 %` in the isotope lab. |
-| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.139 passing checks, zero violations, no browser needed. |
+| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.165 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves — plus structured data: the breadcrumb the page shows **is** the trail the JSON-LD publishes, the FAQ page carries its questions, an update carries its article. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
@@ -280,7 +282,7 @@ Supporting files:
 - `prefers-reduced-motion` honoured globally.
 - Contrast targets verified for body text (4.5:1) and large text/UI (3:1).
 - **Audited, not asserted**: `npm run check:a11y` runs axe-core (WCAG 2.2 A/AA) over all 47
-  prerendered pages in jsdom — 1.139 checks pass, zero violations. It found six real defects on
+  prerendered pages in jsdom — 1.165 checks pass, zero violations. It found six real defects on
   five pages (an empty `aria-label` on decorative SVGs, a `<dl>` in the wrong order, an unnamed
   progressbar, orphaned list items in a `radiogroup`, and an interactive map hidden behind
   `role="img"`), all fixed. Lighthouse runs weekly in CI against the prerendered build.
@@ -372,18 +374,29 @@ Every push and pull request to `main` runs `npm ci` → build → `verify` → `
 
 ## Roadmap
 
-Short version: i18n (NL/EN/DE), a hotlab labelling simulator, and one-click deploy
-templates. Detailed rationale and the deliberately deferred upgrades are in
+Short version: i18n (NL/EN/DE) and one-click deploy templates are next; both are
+deliberately deferred, with the reasoning in
 [`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) (Dutch).
-
 
 - [x] Design system, prerendering, sitemap, accessibility pass
 - [x] Synthetic case library, isotope lab, quiz
 - [x] Interactive preparation checklist and hospital map
-- [ ] i18n: extract copy into translation files (NL/EN/DE)
-- [ ] Hotlab labelling simulator and PACS-style viewport grid
+- [x] Hotlab labelling simulator with a window/level viewport grid
 - [x] Automated content tests (`npm run check:content`)
+- [ ] i18n: extract copy into translation files (NL/EN/DE)
 - [ ] One-click deploy templates (GitHub Pages, Netlify, Docker)
+
+### Why i18n is deferred (not abandoned)
+
+The site is Dutch by design: the clinical text, the safety instructions and the
+legal framing are written for patients in the Netherlands, and a half-translated
+medical page is worse than a Dutch one. Translating (and clinically reviewing)
+48 pages × 3 languages is a content project, not a refactor — and it cannot be
+done by string-extraction alone without producing a page nobody signs off on.
+The groundwork is there: every string lives in `src/content/*` or in the page
+component that owns it, there is no copy in the build scripts, and the `check:copy`
+gate already enforces Dutch typography. A future translator starts with a real
+inventory, not a guess.
 
 ---
 

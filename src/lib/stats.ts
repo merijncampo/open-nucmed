@@ -26,15 +26,15 @@ interface ProjectStats {
 }
 
 const EMPTY: ProjectStats = {
-  pages: 47,
-  routes: 24,
+  pages: 48,
+  routes: 25,
   procedures: 18,
   therapies: 8,
   nuclides: 12,
   cases: 3,
   faqs: 14,
   hospitals: 24,
-  sitemapUrls: 44,
+  sitemapUrls: 45,
   reviewed: CONTENT_REVIEWED,
   css: '12,3 kB',
   files: [

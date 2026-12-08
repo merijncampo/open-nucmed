@@ -288,6 +288,16 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'academie/hotlab',
+    load: () => import('./pages/HotlabPage').then((m) => ({ default: m.HotlabPage })),
+    head: {
+      title: 'Hotlab-simulator: elutie, labeling en rendement',
+      description:
+        'Doorloop een 99mTc-labeling: laat de generator uitgroeien, elueer, label en zie rendement, radiochemische zuiverheid en de extra dosis van vrij per technetaat.',
+    },
+    sitemap: true,
+  },
+  {
     path: 'academie/quiz',
     load: () => import('./pages/QuizPage').then((m) => ({ default: m.QuizPage })),
     head: {

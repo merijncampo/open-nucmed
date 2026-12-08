@@ -188,10 +188,10 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **72 tests in 7 suites**, ~1,5 s, geen browser |
-| Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **47 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
-| Tekst en typografie | `npm run check:copy` | 47 pagina's: geen decimale punt voor een eenheid, geen `undefined`/`NaN`, geen dubbele spatie of spatie vóór een leesteken |
-| Toegankelijkheid | `npm run check:a11y` | axe-core over **47 pagina's**, WCAG 2.2 A/AA: **1.139 checks geslaagd, 0 schendingen** |
+| Unit tests | `npm test` | **94 tests in 9 suites**, ~1,5 s, geen browser |
+| Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **48 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 45 URL's |
+| Tekst en typografie | `npm run check:copy` | 48 pagina's: geen decimale punt voor een eenheid, geen `undefined`/`NaN`, geen dubbele spatie of spatie vóór een leesteken |
+| Toegankelijkheid | `npm run check:a11y` | axe-core over **48 pagina's**, WCAG 2.2 A/AA: **1.165 checks geslaagd, 0 schendingen** |
 | Gewichtsbudget | `npm run check:budget` | eerste lading 103,1 kB gzip (React 73,0 · entry 15,5 · CSS 12,3 · shared 2,3) — binnen budget |
 | Smoke (SSR van elke route) | `npm run smoke` | **46/46 routes** renderen, geen crash, geen lege output |
 | Structuur-QA op de HTML | `npm run verify` | **0 problemen** over 47 documenten: één `<h1>`, kloppende heading-orde, canonical/OG, geen dubbele id's, alle `aria-*`-verwijzingen bestaan, alle interne links én ankers bestaan. Sinds deze ronde ook: **de zichtbare kruimel is de gepubliceerde trail** (zelfde namen, zelfde volgorde), de FAQ-pagina draagt al zijn 14 vragen als `FAQPage`, een update draagt zijn `Article` |
@@ -199,6 +199,8 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Contrast | `node scripts/contrast.mjs` | alle teksttokens ≥ 4,5:1 (licht én donker) |
 | Workflows | `zizmor --pedantic .github` | 0 bevindingen; alle 14 action-references op een commit-hash |
 | Dode export / a11y-signalen | `npm run audit:ui` | 0 a11y-signalen, 0 dode exports, 0 hardcoded kleuren |
+| Hotlab-rekenkern | `tests/hotlab.test.ts` | 8 tests: 99mTc-halvering (6,0067 u), generatoruitgroei (24 u = 100%, 12 u ≈ 87%, daalt daarna met de 99Mo), rendement, zuiverheid en de extra dosis van vrij pertechnetaat (500 MBq unitdosis, 4% vrij ≈ 0,26 mSv) |
+| Window/level | `tests/viewport.test.ts` | 9 tests: auto, lineair (clipt buiten het venster), percentage, kruisende grenzen, ramp-lookup buiten bereik |
 
 **Openstaande punten / bewuste beperkingen**
 

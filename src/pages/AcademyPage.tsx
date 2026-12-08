@@ -51,9 +51,8 @@ const TOOLS = [
     icon: FlaskConical,
     title: 'Hotlab-simulator',
     description:
-      'Doorloop een labeling, controleer rendement en leer aseptisch werken in de radiopharmacy.',
-    meta: 'binnenkort',
-    soon: true,
+      'Elueer de generator, label de tracer en zie rendement, zuiverheid en de dosis van vrij pertechnetaat.',
+    meta: '4 stappen',
   },
 ];
 
@@ -134,49 +133,32 @@ export function AcademyPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {TOOLS.map((tool, i) => (
               <Reveal key={tool.to} delay={i * 60}>
-                {tool.soon ? (
-                  <div className="flex h-full flex-col rounded-3xl border border-dashed border-ink-200 bg-white/50 p-6">
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-ink-150 bg-global-wash text-ink-400">
-                        <tool.icon size={20} />
-                      </span>
-                      <span className="chip">in ontwikkeling</span>
-                    </div>
-                    <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-600">
-                      {tool.title}
-                    </h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-400">
-                      {tool.description}
-                    </p>
-                  </div>
-                ) : (
-                  <Link
-                    to={tool.to}
-                    className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-jade-200 bg-jade-50 text-jade-700 transition-transform duration-300 group-hover:scale-105">
-                        <tool.icon size={20} />
-                      </span>
-                      <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                        {tool.meta}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-950">
-                      {tool.title}
-                    </h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-500">
-                      {tool.description}
-                    </p>
-                    <span className="mt-5 flex items-center gap-1 text-xs font-semibold text-jade-700">
-                      Starten
-                      <ArrowRight
-                        size={14}
-                        className="transition-transform group-hover:translate-x-1"
-                      />
+                <Link
+                  to={tool.to}
+                  className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-jade-200 bg-jade-50 text-jade-700 transition-transform duration-300 group-hover:scale-105">
+                      <tool.icon size={20} />
                     </span>
-                  </Link>
-                )}
+                    <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+                      {tool.meta}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-950">
+                    {tool.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-500">
+                    {tool.description}
+                  </p>
+                  <span className="mt-5 flex items-center gap-1 text-xs font-semibold text-jade-700">
+                    Starten
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </span>
+                </Link>
               </Reveal>
             ))}
           </div>
