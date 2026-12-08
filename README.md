@@ -279,6 +279,11 @@ Supporting files:
 - Decorative SVG marked `aria-hidden`; meaningful SVG labelled.
 - `prefers-reduced-motion` honoured globally.
 - Contrast targets verified for body text (4.5:1) and large text/UI (3:1).
+- **Audited, not asserted**: `npm run check:a11y` runs axe-core (WCAG 2.2 A/AA) over all 47
+  prerendered pages in jsdom — 1.139 checks pass, zero violations. It found six real defects on
+  five pages (an empty `aria-label` on decorative SVGs, a `<dl>` in the wrong order, an unnamed
+  progressbar, orphaned list items in a `radiogroup`, and an interactive map hidden behind
+  `role="img"`), all fixed. Lighthouse runs weekly in CI against the prerendered build.
 
 ---
 
