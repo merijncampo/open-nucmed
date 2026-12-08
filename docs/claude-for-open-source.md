@@ -26,8 +26,10 @@ gebruiken". Er is geen apart uploadveld, dus de tekst hieronder is bedoeld om te
 
 ## Wat je vóór het insturen op GitHub instelt
 
-Deze repo heeft nu geen beschrijving, geen homepage en geen topics; dat kost twee minuten
- en het is het eerste wat een reviewer ziet.
+Deze repo heeft nog geen beschrijving, homepage en topics: het token in deze omgeving mag de
+repo-instellingen niet wijzigen (403), dus dat zijn twee minuten handwerk in de webinterface. Het
+is het eerste wat een reviewer ziet. De volledige lijst staat in
+[`repo-settings.md`](repo-settings.md); hieronder dezelfde commando's.
 
 ```bash
 gh repo edit merijncampo/open-nucmed \
