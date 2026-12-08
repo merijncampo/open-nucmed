@@ -160,27 +160,52 @@ geen eigen knop- of kaartstijlen meer nodig hebben.
 
 ---
 
+## 4b. Deze ronde: van "werkt" naar "aantoonbaar"
+
+De eerste oplevering was te controleren met het oog. Wat ontbrak was een vangnet voor de
+logica zelf en voor twee beweringen die in de README stonden: *WCAG 2.2 AA* en het gewicht.
+Beide zijn nu een poort, en beide hadden meteen een echte fout.
+
+| Wat | Waarom het er kwam | Wat het opleverde |
+| --- | --- | --- |
+| `tests/` (Vitest, 59 tests) | De getalnotatie, het verval, de zoekrangorde en de inhoudsinvarianten werden alleen indirect via HTML gecontroleerd. | Twee formatteringsfouten en drie te dunne voorbereidingsteksten gevonden; zes suites, ~1 s. |
+| `check:a11y` (axe-core) | "WCAG 2.2 AA" was een claim, geen meting. | Zes echte schendingen op vijf pagina's, allemaal hersteld. |
+| `check:budget` | De header importeerde de complete inhoud voor twee getallen. | Eerste lading 39,4 → 21,9 kB gzip eigen code (103 kB inclusief React), met een harde bovengrens. |
+| `format:check` (Prettier) | 77 bestanden in vier stijlen. | Eén contract; data en prose bewust uitgezonderd. |
+| `zizmor` | De workflows zijn de trust boundary van een repo waar anderen PR's op openen. | Alle 14 actions op een commit-hash, template-injection in `maintenance.yml` gedicht. |
+| Dependabot `ignore` + `cooldown` | Drie afgewezen majors kwamen elke week terug. | De afwijzing staat nu met reden in de configuratie; zeven dagen wachttijd tegen gekaapte releases. |
+
+Twee dingen zijn bewust **niet** gedaan: de belofte "Lighthouse 100" is niet opgeschreven
+(wel gemeten in CI, wekelijks), en er zijn geen screenshots toegevoegd die niet uit een echte
+build komen.
+
 ## 5. Testresultaten
 
 Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 
 | Controle | Commando | Resultaat |
 | --- | --- | --- |
-| Typecheck | `npm run typecheck` | 0 fouten |
-| Build | `npm run build` | tsc ✓ → vite ✓ → **46 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
+| Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
+| Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
+| Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
+| Unit tests | `npm test` | **59 tests in 6 suites**, ~1 s, geen browser |
+| Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **47 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
+| Toegankelijkheid | `npm run check:a11y` | axe-core over **47 pagina's**, WCAG 2.2 A/AA: **1.139 checks geslaagd, 0 schendingen** |
+| Gewichtsbudget | `npm run check:budget` | eerste lading 103,1 kB gzip (React 73,0 · entry 15,5 · CSS 12,3 · shared 2,3) — binnen budget |
 | Smoke (SSR van elke route) | `npm run smoke` | **46/46 routes** renderen, geen crash, geen lege output |
-| Structuur-QA op de HTML | `npm run verify` | **0 problemen** over 47 documenten (46 pagina's + 404): één `<h1>`, kloppende heading-orde, canonical/OG/JSON-LD, geen dubbele id's, alle `aria-*`-verwijzingen bestaan, alle interne links én ankers bestaan, geen `aria-busy` in de prerender |
-| CSS-tokens | `npm run check:css` | 259 klassen, 233 kandidaten, **alles resolveert** |
+| Structuur-QA op de HTML | `npm run verify` | **0 problemen** over 47 documenten: één `<h1>`, kloppende heading-orde, canonical/OG/JSON-LD, geen dubbele id's, alle `aria-*`-verwijzingen bestaan, alle interne links én ankers bestaan |
+| CSS-tokens | `npm run check:css` | alle klassen resolven in de gecompileerde CSS |
 | Contrast | `node scripts/contrast.mjs` | alle teksttokens ≥ 4,5:1 (licht én donker) |
-| Dode export / a11y-signalen | `npm run audit:ui` | 0 a11y-signalen; 9 "ongebruikte" exports zijn bewust publieke API (types, `RouteDef`, `dismissNotice`) |
-| Server | `node scripts/serve-dist.mjs` | `/`, `/onderzoeken/botscan`, `/academie/quiz`, `/locaties`, `/kennisbank/isotopen`, `/updates/…`, `/faq`, `/zoeken` → 200 met correcte titel; CSS/fonts 200 met juiste content-type; SPA-fallback werkt |
+| Workflows | `zizmor --pedantic .github` | 0 bevindingen; alle 14 action-references op een commit-hash |
+| Dode export / a11y-signalen | `npm run audit:ui` | 0 a11y-signalen, 0 dode exports, 0 hardcoded kleuren |
 
 **Openstaande punten / bewuste beperkingen**
 
-- Geen echte browser-audit (Lighthouse/Puppeteer): de sandbox heeft geen Chromium en geen
-  netwerktoegang tot de apt-mirrors. In plaats daarvan draait `scripts/verify-dist.mjs` als
-  structurele controle op de voorgerenderde HTML. Een Lighthouse-run op de preview-URL is
-  de eerste aanbevolen vervolgstap.
+- Geen echte browser-audit in deze omgeving (geen Chromium, geen apt-mirrors). Daarom drie
+  vervangers die wél in CI draaien: `check-a11y.mjs` (axe-core in jsdom over elke pagina),
+  `check-budget.mjs` (gzip-gewichten) en `verify-dist.mjs` (structuur). Lighthouse draait
+  wekelijks in GitHub Actions tegen de geprerenderde build, met een a11y-budget van 98 en
+  performance 92 — daar is wél een browser beschikbaar.
 - De kaart op `/locaties` is een gesimplificeerde SVG van Nederland (TopoJSON, build-time
   gegenereerd) — bewust geen tile-provider, dus geen externe requests of cookiemelding.
 - Er is geen CMS: content wijzigen is een TypeScript-bestand aanpassen. Dat is voor deze
@@ -198,19 +223,22 @@ De dependency-audit is groen (`npm audit` = 0), maar "nieuwste versie" is niet h
 
 | Update | Waarom niet nu |
 | --- | --- |
-| **React 18 → 19** | Geprobeerd en gemeten. De React-chunk groeit van 75 naar 97 kB gzip (+29%) en deze site gebruikt geen enkele React 19-functie (`useActionState`, `useOptimistic`, View Transitions). De upgrade *kan* nu wel: `lucide-react` 1.x heeft een peer-range die React 19 toestaat, dus de oude pin is weg. |
+| **React 18 → 19** | Geprobeerd en gemeten. De React-chunk groeit van 75 naar 97 kB gzip (+29%); de eerste lading gaat daarmee van 103 naar 125 kB, boven het budget. Deze site gebruikt geen enkele React 19-functie (`useActionState`, `useOptimistic`, View Transitions) en React is nu al 71% van wat een bezoeker binnenhaalt. De upgrade *kan* technisch: `lucide-react` 1.x staat React 19 toe. |
 | **Tailwind 3 → 4** | Geen versie-bump maar een herschrijving: config naar CSS (`@theme`), utilities hernoemd, eigen componentlaag in `global.css` moet mee. Verdient een eigen tak met visuele regressiecontrole. |
 | **TypeScript 5 → 7** | De native compiler. Sneller, maar de kwaliteitspoort van dit project *is* `tsc --noEmit`; die wil ik niet als bijvangst van een dependency-PR omzetten. |
 
-Dit is de reden dat de Dependabot-PR's voor deze drie zijn gesloten en de rest is gemerged.
+Deze drie staan sinds deze ronde als `ignore` in `.github/dependabot.yml`, met de reden erbij, in
+plaats van elke week opnieuw als PR te verschijnen en gesloten te worden. Dependabot wacht
+bovendien zeven dagen na een release (`cooldown`), zodat een gekaapte of kapotte publicatie meestal
+al is teruggetrokken voordat hij hier binnenkomt.
 
 ---
 
 ## 6. Volgende stappen (concreet)
 
-1. **Lighthouse + axe-core op de preview** — de enige categorie die ik hier niet
-   geautomatiseerd kon afdekken. Verwacht: 100/100 op de statische pagina's; meet daarna
-   vooral LCP op `/` (hero met inline SVG) en de command palette.
+1. **Lighthouse-cijfers vastleggen** — de workflow bestaat en draait wekelijks; de eerste
+   uitkomsten horen in `docs/repo-settings.md` of de README terecht te komen zodra ze er zijn,
+   in plaats van een verwachting op te schrijven.
 2. **Content-CMS of MDX-bron** — als de redactie zelf wil publiceren: MDX per onderzoek met
    dezelfde getypeerde frontmatter, zodat `routes.ts` en de sitemap ongewijzigd blijven
    werken en de build dezelfde prerender doet.

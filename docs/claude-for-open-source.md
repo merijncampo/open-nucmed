@@ -55,14 +55,17 @@ voorwaarde is ("publieke OSS-activiteit in de 90 dagen vóór de aanvraag").
 > (content CC BY 4.0), and every dose is explicitly marked as indicative so local protocols stay
 > authoritative.
 >
-> Engineering: 46 prerendered pages plus a real 404, zero backend, zero cookies, zero
+> Engineering: 47 prerendered pages plus a real 404, zero backend, zero cookies, zero
 > third-party requests (CSP without `unsafe-inline` for scripts or styles), WCAG 2.2 AA contrast
-> measured per colour token, ~21 kB gzip of app JS + 75 kB React chunk + 12 kB CSS. Every commit
-> passes a gate that type-checks, prerenders, structurally verifies the HTML (headings, ARIA
-> references, every internal link and anchor), checks that every Tailwind class exists in the
-> compiled CSS, runs a CSP/secret scan, and validates the clinical content itself: unique slugs,
-> known isotopes, plausible effective doses, annotated therapeutic doses, quiz answers in range,
-> ISO dates.
+> measured per colour token *and* axe-core over every prerendered page, first load 103 kB gzip
+> (React 73 kB with a year-long cache, our code 15,5 kB, CSS 12,3 kB, shared content 2,3 kB) with
+> a CI budget. Every commit passes ten gates that type-check three TypeScript projects, run 59
+> unit tests on the pure logic, prerender, structurally verify the HTML (headings, ARIA
+> references, every internal link and anchor), audit accessibility with axe, enforce the weight
+> budget, check that every Tailwind class exists in the compiled CSS, run a CSP/secret scan, and
+> validate the clinical content itself: unique slugs, known isotopes, plausible effective doses,
+> annotated therapeutic doses, quiz answers in range, ISO dates. The workflows themselves are
+> pinned to commit hashes and audited by zizmor on every change.
 >
 > Honest position: this is a young project (created November 2026) with a single maintainer, no
 > registry package and no downstream dependents, so it does not meet the download, dependent-repo
