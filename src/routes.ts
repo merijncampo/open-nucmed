@@ -54,8 +54,14 @@ export const ROUTES: RouteDef[] = [
   },
   {
     path: 'onderzoeken/:slug',
-    load: () => import('./pages/ProcedureDetailPage').then((m) => ({ default: m.ProcedureDetailPage })),
-    head: { title: 'Onderzoek', description: 'Uitleg over een nucleair geneeskundig onderzoek.' },
+    load: () =>
+      import('./pages/ProcedureDetailPage').then((m) => ({ default: m.ProcedureDetailPage })),
+    head: {
+      title: 'Onderzoek',
+      // Static fallback only: `headFor` replaces it with the procedure's purpose.
+      description:
+        'Uitleg over een nucleair geneeskundig onderzoek: wat er gebeurt, hoe u zich voorbereidt en wat u daarna kunt verwachten.',
+    },
     headFor: ({ slug }) => {
       const procedure = PROCEDURES.find((p) => p.slug === slug);
       return procedure
@@ -150,7 +156,12 @@ export const ROUTES: RouteDef[] = [
   {
     path: 'updates/:id',
     load: () => import('./pages/UpdatesPage').then((m) => ({ default: m.UpdateDetailPage })),
-    head: { title: 'Update', description: 'Redactionele toelichting bij een wijziging.' },
+    head: {
+      title: 'Update',
+      // Fallback only: `headFor` uses the real summary. A bad id must still pass.
+      description:
+        'Redactionele toelichting bij een inhoudelijke wijziging: wat er veranderde, waarom, en wat dat betekent voor de pagina.',
+    },
     headFor: ({ id }) => {
       const update = UPDATES.find((u) => u.id === id);
       return update ? { title: update.title, description: update.summary } : null;
@@ -205,7 +216,8 @@ export const ROUTES: RouteDef[] = [
   },
   {
     path: 'kennisbank/isotopen',
-    load: () => import('./pages/KnowledgeBasePage').then((m) => ({ default: m.IsotopeReferencePage })),
+    load: () =>
+      import('./pages/KnowledgeBasePage').then((m) => ({ default: m.IsotopeReferencePage })),
     head: {
       title: 'Isotopenreferentie',
       description: 'Halveringstijden, emissies en klinisch gebruik van radionucliden.',
@@ -233,7 +245,12 @@ export const ROUTES: RouteDef[] = [
   {
     path: 'academie/casussen/:id',
     load: () => import('./pages/CasesPage').then((m) => ({ default: m.CaseDetailPage })),
-    head: { title: 'Casus', description: 'Synthetische casus met bevindingen en leerpunten.' },
+    head: {
+      title: 'Casus',
+      // Fallback only; `headFor` supplies the indication of the real case.
+      description:
+        'Synthetische casus met bevindingen, impressie en leerpunten — om patroonherkenning te oefenen zonder patiëntgegevens.',
+    },
     headFor: ({ id }) => {
       const teachingCase = CASES.find((c) => c.id === id);
       return teachingCase

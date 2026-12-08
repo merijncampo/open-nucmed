@@ -1,0 +1,34 @@
+# Generated or binary: never reformat.
+dist/
+node_modules/
+package-lock.json
+public/sitemap.xml
+public/robots.txt
+public/*.png
+docs/*.png
+.lighthouseci/
+.arena/
+
+# Bitmap typeface: the glyph rows are columns of digits, wrapping them would
+# destroy the artwork.
+scripts/lib/glyphs.mjs
+
+# Data-shaped files: the layout of these is deliberate (one fact per line, long
+# prose strings, aligned tables), not a formatting accident.
+src/content/
+vercel.json
+
+# Citation metadata is CFF (YAML); Prettier has no parser for it and citation
+# tooling validates it instead. zizmor.yml is configuration, not code.
+CITATION.cff
+zizmor.yml
+
+# Prose is hand-wrapped; Prettier re-aligns tables and rewraps paragraphs, which
+# turns every documentation edit into a 200-line diff.
+README.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+OPNIEUW_OPBOUWEN.md
+docs/*.md
+.github/PULL_REQUEST_TEMPLATE.md

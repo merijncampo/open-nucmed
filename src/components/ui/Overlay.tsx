@@ -75,7 +75,9 @@ export function Dialog({
             </button>
           </div>
         )}
-        <div className={cn('max-h-[74vh] overflow-y-auto px-6 py-6', hideHeader && 'pt-0')}>{children}</div>
+        <div className={cn('max-h-[74vh] overflow-y-auto px-6 py-6', hideHeader && 'pt-0')}>
+          {children}
+        </div>
         {footer && <div className="border-t border-ink-100 bg-white px-6 py-4">{footer}</div>}
       </div>
     </div>,
@@ -127,7 +129,11 @@ export function Sheet({
       >
         <div className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
           <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">{title}</h2>
-          <button onClick={onClose} aria-label="Sluiten" className="rounded-full p-2 text-ink-400 hover:bg-ink-50 hover:text-ink-900">
+          <button
+            onClick={onClose}
+            aria-label="Sluiten"
+            className="rounded-full p-2 text-ink-400 hover:bg-ink-50 hover:text-ink-900"
+          >
             <X size={18} />
           </button>
         </div>
@@ -154,7 +160,11 @@ export function Tabs<T extends string>({
   label?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn('no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1', className)}>
+    <div
+      role="group"
+      aria-label={label}
+      className={cn('no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1', className)}
+    >
       {items.map((item) => {
         const active = item.id === value;
         return (
@@ -173,7 +183,12 @@ export function Tabs<T extends string>({
           >
             {item.label}
             {typeof item.count === 'number' && (
-              <span className={cn('ml-1.5 font-mono text-2xs', active ? 'text-white/70' : 'text-ink-400')}>
+              <span
+                className={cn(
+                  'ml-1.5 font-mono text-2xs',
+                  active ? 'text-white/70' : 'text-ink-400'
+                )}
+              >
                 {item.count}
               </span>
             )}

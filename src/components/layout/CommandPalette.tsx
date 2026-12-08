@@ -120,7 +120,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
           {debounced.length >= 2 && results.length === 0 && (
             <div className="px-4 py-10 text-center">
-              <p className="text-sm font-semibold text-ink-800">Geen resultaten voor “{debounced}”</p>
+              <p className="text-sm font-semibold text-ink-800">
+                Geen resultaten voor “{debounced}”
+              </p>
               <p className="mt-1 text-xs text-ink-500">
                 Probeer een andere spelling, of blader door de onderzoeken van A–Z.
               </p>
@@ -152,10 +154,18 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     {r.section.slice(0, 2)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink-900">{r.title}</span>
+                    <span className="block truncate text-sm font-semibold text-ink-900">
+                      {r.title}
+                    </span>
                     <span className="block truncate text-xs text-ink-400">{r.section}</span>
                   </span>
-                  {i === active && <CornerDownLeft size={14} className="shrink-0 text-ink-350" aria-hidden="true" />}
+                  {i === active && (
+                    <CornerDownLeft
+                      size={14}
+                      className="shrink-0 text-ink-350"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </li>
             ))}
@@ -168,7 +178,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↓</kbd>
             navigeren
           </span>
-          <button onClick={() => go('/zoeken')} className="flex items-center gap-1 hover:text-ink-800">
+          <button
+            onClick={() => go('/zoeken')}
+            className="flex items-center gap-1 hover:text-ink-800"
+          >
             Alle resultaten <ArrowRight size={11} />
           </button>
         </div>

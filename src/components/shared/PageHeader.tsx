@@ -51,7 +51,9 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('relative overflow-hidden border-b border-ink-100 bg-global-paper', className)}>
+    <div
+      className={cn('relative overflow-hidden border-b border-ink-100 bg-global-paper', className)}
+    >
       <div
         className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full bg-jade-100/40 blur-3xl"
         aria-hidden="true"

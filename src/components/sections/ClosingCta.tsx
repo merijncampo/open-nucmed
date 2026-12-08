@@ -1,7 +1,4 @@
-import {
-  ArrowRight,
-  MapPin,
-} from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { ButtonLink } from '../ui/Button';
 import { COUNTS } from '../../content/site';
 
@@ -9,7 +6,10 @@ export function ClosingCta() {
   return (
     <section className="wrap pb-8">
       <div className="grain relative overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-ink-950 px-6 py-14 text-center text-white sm:px-12 sm:py-16">
-        <div className="pointer-events-none absolute inset-0 bg-dots opacity-10" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute inset-0 bg-dots opacity-10"
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-jade-500/25 blur-3xl"
           aria-hidden="true"
@@ -27,7 +27,12 @@ export function ClosingCta() {
             onderzoek nodig heeft.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink to="/locaties" variant="jade" size="lg" iconRight={<ArrowRight size={16} />}>
+            <ButtonLink
+              to="/locaties"
+              variant="jade"
+              size="lg"
+              iconRight={<ArrowRight size={16} />}
+            >
               Afdelingen bekijken
             </ButtonLink>
             <ButtonLink

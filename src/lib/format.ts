@@ -7,10 +7,7 @@
 
 /** Round to a sensible number of significant decimals without trailing zeros. */
 const trim = (value: number, decimals: number) =>
-  value
-    .toFixed(decimals)
-    .replace('.', ',')
-    .replace(/,?0+$/, '');
+  value.toFixed(decimals).replace('.', ',').replace(/,?0+$/, '');
 
 /**
  * Format an effective dose in mSv for display.

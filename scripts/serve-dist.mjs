@@ -31,7 +31,16 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json', '.xml', '.txt', '.webmanifest']);
+const COMPRESSIBLE = new Set([
+  '.html',
+  '.js',
+  '.css',
+  '.svg',
+  '.json',
+  '.xml',
+  '.txt',
+  '.webmanifest',
+]);
 
 /** Locked-down baseline. No inline scripts or styles are used by the build. */
 const CSP = [
@@ -49,7 +58,7 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "upgrade-insecure-requests",
+  'upgrade-insecure-requests',
 ].join('; ');
 
 const SECURITY_HEADERS = {
@@ -133,7 +142,9 @@ createServer((req, res) => {
         filePath = notFound;
         status = 404;
       } else if (isAsset) {
-        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+        res
+          .writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' })
+          .end('Not found');
         return;
       } else {
         filePath = join(root, 'index.html');

@@ -74,7 +74,9 @@ for (const file of files) {
   const src = readFileSync(file, 'utf8');
   for (const expr of extractClassExpressions(src)) {
     // Collect string literals (single, double, template).
-    for (const lit of expr.matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'|"([^"\\]*(?:\\.[^"\\]*)*)"|`([^`\\]*(?:\\.[^`\\]*)*)`/g)) {
+    for (const lit of expr.matchAll(
+      /'([^'\\]*(?:\\.[^'\\]*)*)'|"([^"\\]*(?:\\.[^"\\]*)*)"|`([^`\\]*(?:\\.[^`\\]*)*)`/g
+    )) {
       const value = lit[1] ?? lit[2] ?? lit[3] ?? '';
       if (value.includes('${')) continue;
       for (const raw of value.split(/\s+/)) {
@@ -93,12 +95,14 @@ const missing = candidates
   .filter((token) => {
     if (exists(token)) return false;
     // Arbitrary values are escaped in CSS in ways that are hard to compare; skip.
-    if (token.includes('[') || token.includes('/') && token.includes('[')) return false;
+    if (token.includes('[') || (token.includes('/') && token.includes('['))) return false;
     return true;
   })
   .sort();
 
-console.log(`${used.size} distinct class tokens, ${candidates.length} candidates checked against ${cssFile}`);
+console.log(
+  `${used.size} distinct class tokens, ${candidates.length} candidates checked against ${cssFile}`
+);
 if (missing.length === 0) {
   console.log('✓ every class token resolves in the compiled CSS');
   process.exit(0);

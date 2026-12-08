@@ -13,7 +13,13 @@ import { PageHeader } from '../components/shared/PageHeader';
 import { Alert } from '../components/ui/Feedback';
 import { ButtonLink } from '../components/ui/Button';
 import { RADIONUCLIDES } from '../content/radionuclides';
-import { decayFraction, formatActivity, formatDuration, halfLivesElapsed, TIME_PRESETS } from '../lib/decay';
+import {
+  decayFraction,
+  formatActivity,
+  formatDuration,
+  halfLivesElapsed,
+  TIME_PRESETS,
+} from '../lib/decay';
 import { PALETTE } from '../lib/palette';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
@@ -58,7 +64,9 @@ export function IsotopeLabPage() {
       const v = decayFraction(isotope.halfLifeSeconds, t);
       return [(t / scaleMax) * W, H - v * (H - 16) - 8] as const;
     });
-    return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    return pts
+      .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+      .join(' ');
   }, [a0, isotope.halfLifeSeconds, scaleMax]);
 
   const cursorX = (Math.min(elapsed, scaleMax) / scaleMax) * 640;
@@ -182,7 +190,10 @@ export function IsotopeLabPage() {
                   ['Productie', isotope.production],
                   ['Type', isotope.category],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-3 border-b border-ink-100 pb-2 last:border-0 last:pb-0">
+                  <div
+                    key={k}
+                    className="flex items-baseline justify-between gap-3 border-b border-ink-100 pb-2 last:border-0 last:pb-0"
+                  >
                     <dt className="text-ink-400">{k}</dt>
                     <dd className="text-right font-medium text-ink-800">{v}</dd>
                   </div>
@@ -250,7 +261,12 @@ export function IsotopeLabPage() {
                 </span>
               </div>
 
-              <svg viewBox="0 0 640 220" className="w-full" role="img" aria-label="Vervalcurve van de activiteit in de tijd">
+              <svg
+                viewBox="0 0 640 220"
+                className="w-full"
+                role="img"
+                aria-label="Vervalcurve van de activiteit in de tijd"
+              >
                 <defs>
                   <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={PALETTE.jade[500]} stopOpacity="0.22" />
@@ -269,23 +285,52 @@ export function IsotopeLabPage() {
                       strokeWidth="1"
                       strokeDasharray={f === 1 ? undefined : '3 4'}
                     />
-                    <text x="4" y={4 + f * 196} fill={PALETTE.ink[400]} fontSize="8" fontFamily="monospace">
+                    <text
+                      x="4"
+                      y={4 + f * 196}
+                      fill={PALETTE.ink[400]}
+                      fontSize="8"
+                      fontFamily="monospace"
+                    >
                       {Math.round(a0 * (1 - f))} MBq
                     </text>
                   </g>
                 ))}
 
                 <path d={`${path} L640,220 L0,220 Z`} fill="url(#area)" />
-                <path d={path} fill="none" stroke={PALETTE.jade[600]} strokeWidth="2.2" strokeLinecap="round" />
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={PALETTE.jade[600]}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
 
                 {/* Half-life markers */}
-                {Array.from({ length: Math.min(4, Math.floor(scaleMax / isotope.halfLifeSeconds)) }).map((_, i) => {
+                {Array.from({
+                  length: Math.min(4, Math.floor(scaleMax / isotope.halfLifeSeconds)),
+                }).map((_, i) => {
                   const t = (i + 1) * isotope.halfLifeSeconds;
                   const x = (t / scaleMax) * 640;
                   return (
                     <g key={i}>
-                      <line x1={x} y1="8" x2={x} y2="204" stroke={PALETTE.ink[200]} strokeWidth="0.8" strokeDasharray="2 3" />
-                      <text x={x} y="216" fill={PALETTE.ink[400]} fontSize="7.5" fontFamily="monospace" textAnchor="middle">
+                      <line
+                        x1={x}
+                        y1="8"
+                        x2={x}
+                        y2="204"
+                        stroke={PALETTE.ink[200]}
+                        strokeWidth="0.8"
+                        strokeDasharray="2 3"
+                      />
+                      <text
+                        x={x}
+                        y="216"
+                        fill={PALETTE.ink[400]}
+                        fontSize="7.5"
+                        fontFamily="monospace"
+                        textAnchor="middle"
+                      >
                         {i + 1}×T½
                       </text>
                     </g>
@@ -313,11 +358,13 @@ export function IsotopeLabPage() {
               </svg>
 
               <p className="mt-2 text-xs leading-relaxed text-ink-500">
-                Na <strong className="font-semibold text-ink-800">{formatDuration(elapsed)}</strong> is nog{' '}
+                Na <strong className="font-semibold text-ink-800">{formatDuration(elapsed)}</strong>{' '}
+                is nog{' '}
                 <strong className="font-semibold text-ink-800">
                   {result.percent.toFixed(result.percent < 1 ? 2 : 1)}%
                 </strong>{' '}
-                van de activiteit over. Dat komt overeen met {result.halfLives.toFixed(2)} halveringstijden.
+                van de activiteit over. Dat komt overeen met {result.halfLives.toFixed(2)}{' '}
+                halveringstijden.
               </p>
             </div>
 
@@ -351,8 +398,8 @@ export function IsotopeLabPage() {
 
             <Alert tone="info" title="Educatief model">
               Deze calculator gebruikt uitsluitend fysische halveringstijd. In de kliniek spelen ook
-              biologische klaring, patiëntgewicht en dosimetrie een rol. Gebruik dit lab dus niet voor
-              patiëntdosering.
+              biologische klaring, patiëntgewicht en dosimetrie een rol. Gebruik dit lab dus niet
+              voor patiëntdosering.
             </Alert>
 
             <div className="flex flex-wrap gap-3">

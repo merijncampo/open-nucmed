@@ -1,0 +1,47 @@
+name: lighthouse
+
+# Accessibility and performance, measured instead of asserted. Lighthouse runs
+# against the *prerendered* build (no dev server), so the numbers describe what a
+# visitor actually downloads: the site makes zero third-party requests, which is
+# why the budgets are tight — a 92 is a regression here, not a target.
+#
+# Deliberately not a per-push gate: it needs a real browser and takes minutes, so
+# it runs weekly and on demand. The per-push gate stays fast and deterministic.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: lighthouse · accessibility · budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # `lhci autorun` starts a static server for `staticDistDir`, audits the
+      # three entry points and applies the budgets in lighthouserc.json.
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.16.1 autorun
+      - name: Upload the HTML reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 14

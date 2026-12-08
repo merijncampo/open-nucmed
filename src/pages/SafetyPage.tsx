@@ -116,23 +116,44 @@ export function SafetyPage() {
               Wat is ioniserende straling?
             </h2>
             <p className="prose-clinical mt-3">
-              Een radioactieve stof zendt deeltjes of golven uit met genoeg energie om elektronen uit
-              atomen te stoten. In de medische diagnostiek gebruiken we vooral gammastraling (bij SPECT)
-              en annihilatiestraling bij PET. Die straling verlaat het lichaam en maakt zo een beeld
-              mogelijk.
+              Een radioactieve stof zendt deeltjes of golven uit met genoeg energie om elektronen
+              uit atomen te stoten. In de medische diagnostiek gebruiken we vooral gammastraling
+              (bij SPECT) en annihilatiestraling bij PET. Die straling verlaat het lichaam en maakt
+              zo een beeld mogelijk.
             </p>
             <p className="prose-clinical mt-3">
               Bij therapie gebruiken we juist deeltjes die in weefsel worden geabsorbeerd, zoals
-              bèta- en alfastraling. Die dracht is beperkt tot enkele millimeters tot centimeters. Dat
-              maakt gerichte behandeling mogelijk, maar vraagt wel om tijdelijke leefregels.
+              bèta- en alfastraling. Die dracht is beperkt tot enkele millimeters tot centimeters.
+              Dat maakt gerichte behandeling mogelijk, maar vraagt wel om tijdelijke leefregels.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {[
-                { icon: Radiation, label: 'Gamma', detail: 'doordringend, doet niet mee aan bestraling van buitenaf in kleine hoeveelheden', tone: 'jade' },
-                { icon: Radiation, label: 'Bèta', detail: 'dracht van millimeters tot enkele cm; gebruikt bij therapie', tone: 'ember' },
-                { icon: Radiation, label: 'Alfa', detail: 'dracht van micrometers, extreem lokaal effect', tone: 'cobalt' },
-                { icon: CalendarDays, label: 'Halveringstijd', detail: 'de straling neemt vanzelf af: na één periode de helft', tone: 'ink' },
+                {
+                  icon: Radiation,
+                  label: 'Gamma',
+                  detail:
+                    'doordringend, doet niet mee aan bestraling van buitenaf in kleine hoeveelheden',
+                  tone: 'jade',
+                },
+                {
+                  icon: Radiation,
+                  label: 'Bèta',
+                  detail: 'dracht van millimeters tot enkele cm; gebruikt bij therapie',
+                  tone: 'ember',
+                },
+                {
+                  icon: Radiation,
+                  label: 'Alfa',
+                  detail: 'dracht van micrometers, extreem lokaal effect',
+                  tone: 'cobalt',
+                },
+                {
+                  icon: CalendarDays,
+                  label: 'Halveringstijd',
+                  detail: 'de straling neemt vanzelf af: na één periode de helft',
+                  tone: 'ink',
+                },
               ].map((item) => (
                 <div key={item.label} className="rounded-2xl border border-ink-100 bg-white p-4">
                   <div className="flex items-center gap-2">
@@ -145,8 +166,8 @@ export function SafetyPage() {
             </div>
 
             <Alert tone="info" title="U bent geen gevaar voor anderen" className="mt-8">
-              Na een diagnostisch onderzoek is de straling zo laag dat u gewoon met mensen, kinderen en
-              dieren kunt omgaan. De leefregels hieronder zijn vooral relevant na therapeutische
+              Na een diagnostisch onderzoek is de straling zo laag dat u gewoon met mensen, kinderen
+              en dieren kunt omgaan. De leefregels hieronder zijn vooral relevant na therapeutische
               doses.
             </Alert>
           </div>
@@ -159,7 +180,10 @@ export function SafetyPage() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">Interactief</span>
-              <h2 id="leefregels" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="leefregels"
+                className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+              >
                 Leefregels per situatie
               </h2>
             </div>
@@ -213,8 +237,8 @@ export function SafetyPage() {
               </p>
               <p className="mt-2 font-display text-3xl leading-none text-ink-950">{active.days}</p>
               <p className="mt-1.5 text-2xs leading-relaxed text-ink-500">
-                Typische periode waarin extra maatregelen gelden. Uw persoonlijke advies kan afwijken op
-                basis van activiteit en dosimetrie.
+                Typische periode waarin extra maatregelen gelden. Uw persoonlijke advies kan
+                afwijken op basis van activiteit en dosimetrie.
               </p>
             </div>
           </div>
@@ -260,7 +284,10 @@ export function SafetyPage() {
               body: 'Reizigers met een therapeutische dosis kunnen in zeldzame gevallen een detectiealarm triggeren. Vraag een schriftelijke verklaring mee.',
             },
           ].map((card) => (
-            <div key={card.title} className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft">
+            <div
+              key={card.title}
+              className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft"
+            >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-global-wash text-ink-600">
                 <card.icon size={18} />
               </span>
@@ -277,8 +304,8 @@ export function SafetyPage() {
                 <ShieldCheck size={18} /> Vraagt u zich iets af over uw eigen situatie?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-jade-900/70">
-                Bespreek het met de afdeling nucleaire geneeskunde of uw behandelend arts. Zij kennen uw
-                dosis, tracer en medische context.
+                Bespreek het met de afdeling nucleaire geneeskunde of uw behandelend arts. Zij
+                kennen uw dosis, tracer en medische context.
               </p>
             </div>
             <div className="flex gap-2">

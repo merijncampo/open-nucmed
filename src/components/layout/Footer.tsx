@@ -27,7 +27,8 @@ export function Footer() {
 
             <div className="mt-7 rounded-2xl border border-ink-100 bg-white/70 p-4">
               <p className="text-xs leading-relaxed text-ink-500">
-                <span className="font-semibold text-ink-800">Geen medisch advies.</span> {SITE.disclaimer}
+                <span className="font-semibold text-ink-800">Geen medisch advies.</span>{' '}
+                {SITE.disclaimer}
               </p>
             </div>
           </div>
@@ -58,9 +59,15 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-4 border-t border-ink-150/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-400">
             <span>© {year} OpenNucMed</span>
-            <Link to="/privacy" className="hover:text-ink-800">Privacy</Link>
-            <Link to="/privacy#disclaimer" className="hover:text-ink-800">Disclaimer</Link>
-            <Link to="/contact" className="hover:text-ink-800">Contact</Link>
+            <Link to="/privacy" className="hover:text-ink-800">
+              Privacy
+            </Link>
+            <Link to="/privacy#disclaimer" className="hover:text-ink-800">
+              Disclaimer
+            </Link>
+            <Link to="/contact" className="hover:text-ink-800">
+              Contact
+            </Link>
             <a
               href={SITE.contact.github}
               target="_blank"
@@ -71,8 +78,8 @@ export function Footer() {
             </a>
           </div>
           <p className="flex items-center gap-1.5 text-xs text-ink-400">
-            Gebouwd met <Heart size={11} className="text-ember-400" aria-hidden="true" /> voor de nucleaire
-            geneeskunde · v{SITE.version}
+            Gebouwd met <Heart size={11} className="text-ember-400" aria-hidden="true" /> voor de
+            nucleaire geneeskunde · v{SITE.version}
           </p>
         </div>
       </div>

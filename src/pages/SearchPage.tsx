@@ -115,7 +115,8 @@ export function SearchPage() {
           <div aria-live="polite" className="mt-8">
             {debounced.length >= 2 && (
               <p className="mb-4 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'} voor “{debounced}”
+                {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'} voor “
+                {debounced}”
               </p>
             )}
 

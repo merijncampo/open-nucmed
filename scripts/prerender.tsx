@@ -9,14 +9,15 @@
  * get meaningful markup and per-page <title>/description/OG tags. The client
  * bundle then hydrates the same tree, so the hand-off is seamless.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { StaticRouter, Routes, Route } from 'react-router-dom';
 import { load } from 'cheerio';
 
 import { ROUTES } from '../src/routes';
+import { CONTENT_REVIEWED } from '../src/content/site';
 import { Layout } from '../src/components/layout/Layout';
 import { PROCEDURES } from '../src/content/procedures';
 import { CASES } from '../src/content/academy';
@@ -54,11 +55,19 @@ for (const route of ROUTES) {
     targets.push({ url: '/', pattern: '*', params: {} });
   } else if (route.path === 'onderzoeken/:slug') {
     for (const p of PROCEDURES) {
-      targets.push({ url: `/onderzoeken/${p.slug}`, pattern: route.path, params: { slug: p.slug } });
+      targets.push({
+        url: `/onderzoeken/${p.slug}`,
+        pattern: route.path,
+        params: { slug: p.slug },
+      });
     }
   } else if (route.path === 'academie/casussen/:id') {
     for (const c of CASES) {
-      targets.push({ url: `/academie/casussen/${c.id}`, pattern: route.path, params: { id: c.id } });
+      targets.push({
+        url: `/academie/casussen/${c.id}`,
+        pattern: route.path,
+        params: { id: c.id },
+      });
     }
   } else if (route.path === 'updates/:id') {
     for (const u of UPDATES) {
@@ -105,7 +114,9 @@ const measureBuild = async () => {
     faqs: FAQS.length,
     hospitals: HOSPITALS.length,
     sitemapUrls: 0,
-    reviewed: new Date().toISOString().slice(0, 10),
+    // Deliberately the content date, not the build date: the clock says when the
+    // HTML was generated, and a "last checked" label must say when a human did.
+    reviewed: contentReviewed,
     css: css ? `${(css.bytes / 1024).toFixed(1).replace('.', ',')} kB` : '—',
     files: weights.slice(0, 3),
     quality: [
@@ -114,11 +125,41 @@ const measureBuild = async () => {
       { label: '0 externe requests', detail: 'geen CDN, analytics, cookies of fonts van derden' },
     ],
     checks: [
-      { name: 'build', command: 'npm run build', detail: `typecheck → ${targets.length} pagina’s prerenderen → sitemap` },
-      { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links en ankers' },
-      { name: 'css', command: 'npm run check:css', detail: 'elke gebruikte klasse bestaat in de build' },
-      { name: 'security', command: 'npm run check:security', detail: 'CSP, headers, externe origins, secrets, source maps' },
-      { name: 'content', command: 'npm run check:content', detail: 'slugs, nucliden, doses, quizantwoorden en datums' },
+      {
+        name: 'format',
+        command: 'npm run format:check',
+        detail: 'Prettier: één stijl voor de hele repo, geen ruis in diffs',
+      },
+      {
+        name: 'test',
+        command: 'npm test',
+        detail: 'unittests voor formatteren, verval, zoeken, inhoud en routes',
+      },
+      {
+        name: 'build',
+        command: 'npm run build',
+        detail: `typecheck → ${targets.length} pagina’s prerenderen → sitemap`,
+      },
+      {
+        name: 'verify',
+        command: 'npm run verify',
+        detail: 'koppen, meta, ARIA-refs, interne links en ankers',
+      },
+      {
+        name: 'css',
+        command: 'npm run check:css',
+        detail: 'elke gebruikte klasse bestaat in de build',
+      },
+      {
+        name: 'security',
+        command: 'npm run check:security',
+        detail: 'CSP, headers, externe origins, secrets, source maps',
+      },
+      {
+        name: 'content',
+        command: 'npm run check:content',
+        detail: 'slugs, nucliden, doses, quizantwoorden en datums',
+      },
       {
         name: 'smoke',
         command: 'npm run smoke',
@@ -134,14 +175,10 @@ const measureBuild = async () => {
   );
 };
 
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+const fullTitle = (title: string) =>
+  title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
 
-const fullTitle = (title: string) => (title.includes(SITE.name) ? title : `${title} · ${SITE.name}`);
+const contentReviewed = CONTENT_REVIEWED;
 
 await measureBuild();
 
@@ -173,7 +210,7 @@ for (const target of targets) {
     if (!g.window) {
       g.window = {
         localStorage: guard('localStorage', { getItem: () => null, setItem: () => {} }),
-        matchMedia: (query: string) => {
+        matchMedia: (_query: string) => {
           forbidden.add('matchMedia');
           return { matches: false, addEventListener() {}, removeEventListener() {} };
         },
@@ -208,7 +245,9 @@ for (const target of targets) {
 
     if (prev.window === undefined) delete g.window;
     if (forbidden.size > 0) {
-      throw new Error(`non-deterministic first render: ${[...forbidden].join(', ')} accessed during SSR`);
+      throw new Error(
+        `non-deterministic first render: ${[...forbidden].join(', ')} accessed during SSR`
+      );
     }
 
     const $ = load(SHELL);
@@ -224,21 +263,23 @@ for (const target of targets) {
         ? prefix + value.replace(/^\//, '')
         : value;
 
-    $('link[rel="icon"], link[rel="alternate icon"], link[rel="apple-touch-icon"], link[rel="manifest"]').each(
-      (_i, el) => {
-        const href = $(el).attr('href');
-        if (href && !href.startsWith('http')) $(el).attr('href', relative(href) as string);
-      }
-    );
+    $(
+      'link[rel="icon"], link[rel="alternate icon"], link[rel="apple-touch-icon"], link[rel="manifest"]'
+    ).each((_i, el) => {
+      const href = $(el).attr('href');
+      if (href && !href.startsWith('http')) $(el).attr('href', relative(href) as string);
+    });
     $('meta[property="og:image"], meta[name="twitter:image"]').each((_i, el) => {
       const content = $(el).attr('content');
-      if (content && !content.startsWith('http')) $(el).attr('content', relative(content) as string);
+      if (content && !content.startsWith('http'))
+        $(el).attr('content', relative(content) as string);
     });
 
     const title = fullTitle(head.title);
     const description = head.description;
     // A 404 page has no canonical URL of its own; point it at the site root.
-    const canonical = target.url === '/404' ? SITE.url : `${SITE.url}${target.url === '/' ? '' : target.url}`;
+    const canonical =
+      target.url === '/404' ? SITE.url : `${SITE.url}${target.url === '/' ? '' : target.url}`;
 
     $('title').text(title);
     $('meta[name="description"]').attr('content', description);
@@ -251,30 +292,32 @@ for (const target of targets) {
     $('meta[name="robots"]').attr('content', def.noindex ? 'noindex,nofollow' : 'index,follow');
 
     // Replace the site-level JSON-LD with page-specific graph data.
-    $('script[type="application/ld+json"]').first().replaceWith(
-      `<script type="application/ld+json">${JSON.stringify({
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'MedicalWebPage',
-            name: title,
-            description,
-            url: canonical,
-            inLanguage: 'nl-NL',
-            isAccessibleForFree: true,
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
-              ...(target.url === '/'
-                ? []
-                : [{ '@type': 'ListItem', position: 2, name: head.title, item: canonical }]),
-            ],
-          },
-        ],
-      })}</script>`
-    );
+    $('script[type="application/ld+json"]')
+      .first()
+      .replaceWith(
+        `<script type="application/ld+json">${JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'MedicalWebPage',
+              name: title,
+              description,
+              url: canonical,
+              inLanguage: 'nl-NL',
+              isAccessibleForFree: true,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+                ...(target.url === '/'
+                  ? []
+                  : [{ '@type': 'ListItem', position: 2, name: head.title, item: canonical }]),
+              ],
+            },
+          ],
+        })}</script>`
+      );
 
     // Make the shell's inline fallback copy match the page for no-JS users.
     $('noscript').remove();
@@ -308,7 +351,9 @@ await import('./gen-sitemap.mjs');
 
 // The sitemap is written after the pages, so the /status page is re-rendered once
 // with the authoritative URL count instead of a guess.
-const urlCount = (readFileSync(join(process.cwd(), 'public/sitemap.xml'), 'utf8').match(/<url>/g) ?? []).length;
+const urlCount = (
+  readFileSync(join(process.cwd(), 'public/sitemap.xml'), 'utf8').match(/<url>/g) ?? []
+).length;
 if (urlCount !== statsSnapshot().sitemapUrls) {
   setStats({ ...statsSnapshot(), sitemapUrls: urlCount });
   const page = await ROUTES.find((r) => r.path === 'status')?.load();

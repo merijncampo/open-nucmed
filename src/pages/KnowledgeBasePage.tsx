@@ -69,7 +69,8 @@ export function KnowledgeBasePage() {
               <h2 className="text-lg font-semibold tracking-tight text-ink-950">{cat.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{cat.description}</p>
               <span className="mt-4 flex items-center gap-1 text-xs font-semibold text-jade-700">
-                Openen <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                Openen{' '}
+                <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           ))}
@@ -82,6 +83,8 @@ export function KnowledgeBasePage() {
             title="Ontbreekt er een nuclide of begrip?"
             body="De kennisbank groeit met bijdragen van technologen, fysici en AIOS. Meld een aanvulling met bron en toepassing."
             subject="Aanvulling kennisbank"
+            page="Kennisbank"
+            issuePath="/kennisbank"
           />
         </div>
       </div>
@@ -143,9 +146,7 @@ function GlossarySection() {
                   {entry.unit}
                 </span>
               </div>
-              <dd className="mt-1.5 text-xs leading-relaxed text-ink-500">
-                {entry.definition}
-              </dd>
+              <dd className="mt-1.5 text-xs leading-relaxed text-ink-500">{entry.definition}</dd>
             </div>
           ))}
         </dl>
@@ -155,7 +156,9 @@ function GlossarySection() {
 }
 
 export function IsotopeReferencePage() {
-  const [category, setCategory] = useState<'alle' | 'diagnostisch' | 'therapeutisch' | 'beide'>('alle');
+  const [category, setCategory] = useState<'alle' | 'diagnostisch' | 'therapeutisch' | 'beide'>(
+    'alle'
+  );
   const [query, setQuery] = useState('');
 
   useSeo({
@@ -244,7 +247,10 @@ function IsotopeTable({
 
       {controls && setQuery && (
         <div className="relative mb-4 max-w-sm">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-350" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-350"
+          />
           <label htmlFor="iso-search" className="sr-only">
             Zoek een nuclide
           </label>
@@ -273,16 +279,30 @@ function IsotopeTable({
               </caption>
               <thead className="border-b border-ink-100 bg-global-wash/60">
                 <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                  <th scope="col" className="px-5 py-3">Nuclide</th>
-                  <th scope="col" className="px-4 py-3">T½</th>
-                  <th scope="col" className="px-4 py-3">Emissie</th>
-                  <th scope="col" className="px-4 py-3">Productie</th>
-                  <th scope="col" className="px-5 py-3">Klinisch gebruik</th>
+                  <th scope="col" className="px-5 py-3">
+                    Nuclide
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    T½
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Emissie
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Productie
+                  </th>
+                  <th scope="col" className="px-5 py-3">
+                    Klinisch gebruik
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-100">
                 {filtered.map((r) => (
-                  <tr key={r.id} id={r.id} className="align-top transition-colors hover:bg-global-wash/40">
+                  <tr
+                    key={r.id}
+                    id={r.id}
+                    className="align-top transition-colors hover:bg-global-wash/40"
+                  >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2.5">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-global-wash font-mono text-3xs font-semibold text-ink-600">

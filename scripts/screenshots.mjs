@@ -62,4 +62,6 @@ try {
   await browser.close();
 }
 
-console.log(`\n${SHOTS.length} screenshots written. Commit them, then reference them from README.md.`);
+console.log(
+  `\n${SHOTS.length} screenshots written. Commit them, then reference them from README.md.`
+);

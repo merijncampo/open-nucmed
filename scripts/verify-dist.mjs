@@ -74,10 +74,12 @@ for (const file of files) {
   const base = route === '/' ? '' : route;
   const title = $('title').text().trim();
   if (title.length < 10 || title.length > 75) add(route, `title length ${title.length}`);
-  if (!title.includes('OpenNucMed') && route !== '/404') warn.push(`${route}  title lacks brand: ${title}`);
+  if (!title.includes('OpenNucMed') && route !== '/404')
+    warn.push(`${route}  title lacks brand: ${title}`);
 
   const description = $('meta[name="description"]').attr('content')?.trim() ?? '';
-  if (description.length < 50 || description.length > 165) add(route, `description length ${description.length}`);
+  if (description.length < 50 || description.length > 165)
+    add(route, `description length ${description.length}`);
 
   const canonical = $('link[rel="canonical"]').attr('href');
   // A 404 document deliberately canonicalises to the site root.
@@ -119,7 +121,6 @@ for (const file of files) {
     const clean = href.split('#')[0].split('?')[0];
     if (!clean) return;
     if (!internalPaths.has(clean)) add(route, `dead internal link → ${href}`);
-
   });
 
   // --- images ---------------------------------------------------------------

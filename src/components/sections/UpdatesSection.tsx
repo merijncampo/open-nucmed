@@ -1,6 +1,4 @@
-import {
-  ArrowRight,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SectionHeading } from '../ui/Card';
 import { ButtonLink } from '../ui/Button';
@@ -18,7 +16,12 @@ export function UpdatesSection() {
             title="Wat er verandert in de nucleaire geneeskunde"
             description="Richtlijnen, veiligheidsadviezen en platformreleases — met bron en datum, zodat u weet waar u op afgaat."
           />
-          <ButtonLink to="/updates" variant="ghost" className="mt-6 -ml-3" iconRight={<ArrowRight size={15} />}>
+          <ButtonLink
+            to="/updates"
+            variant="ghost"
+            className="mt-6 -ml-3"
+            iconRight={<ArrowRight size={15} />}
+          >
             Alle updates
           </ButtonLink>
         </div>

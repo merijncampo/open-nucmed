@@ -1,0 +1,19 @@
+# Editor defaults, so a contributor's IDE matches the formatter instead of
+# fighting it. Prettier remains the single source of truth for code style.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+# Prose is hand-wrapped at ~100 characters; trailing spaces are meaningful in
+# Markdown (hard line breaks), so the editor must not strip them.
+trim_trailing_whitespace = false
+
+[*.{png,jpg,svg,woff2}]
+insert_final_newline = false

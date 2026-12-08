@@ -28,9 +28,21 @@ export function PageSkeleton({ rows = 3 }: { rows?: number }) {
 
 const ALERT_TONES = {
   info: { icon: Info, ring: 'border-cobalt-200 bg-cobalt-50/70', iconColor: 'text-cobalt-700' },
-  success: { icon: CheckCircle2, ring: 'border-jade-200 bg-jade-50/80', iconColor: 'text-jade-700' },
-  warning: { icon: AlertTriangle, ring: 'border-sand-300 bg-sand-100/80', iconColor: 'text-sand-700' },
-  error: { icon: AlertTriangle, ring: 'border-ember-200 bg-ember-50/80', iconColor: 'text-ember-700' },
+  success: {
+    icon: CheckCircle2,
+    ring: 'border-jade-200 bg-jade-50/80',
+    iconColor: 'text-jade-700',
+  },
+  warning: {
+    icon: AlertTriangle,
+    ring: 'border-sand-300 bg-sand-100/80',
+    iconColor: 'text-sand-700',
+  },
+  error: {
+    icon: AlertTriangle,
+    ring: 'border-ember-200 bg-ember-50/80',
+    iconColor: 'text-ember-700',
+  },
 } as const;
 
 export function Alert({
@@ -88,7 +100,9 @@ export function EmptyState({
         {icon ?? <SearchX size={22} />}
       </div>
       <h3 className="text-lg font-semibold tracking-tight text-ink-900">{title}</h3>
-      {description && <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{description}</p>}
+      {description && (
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{description}</p>
+      )}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

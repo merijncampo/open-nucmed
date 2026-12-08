@@ -25,7 +25,10 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-global-paper pb-16 pt-10 sm:pb-20 sm:pt-14">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35] mask-fade-b" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35] mask-fade-b"
+        aria-hidden="true"
+      />
       <div
         className="pointer-events-none absolute -left-40 top-10 h-[30rem] w-[30rem] rounded-full bg-jade-100/50 blur-3xl"
         aria-hidden="true"
@@ -49,14 +52,14 @@ export function Hero() {
 
             <h1 className="display text-[2.75rem] text-ink-950 sm:text-[4rem] lg:text-[4.6rem]">
               Nucleaire geneeskunde,
-              <br className="hidden sm:block" /> <span className="italic text-jade-700">helder</span>{' '}
-              uitgelegd.
+              <br className="hidden sm:block" />{' '}
+              <span className="italic text-jade-700">helder</span> uitgelegd.
             </h1>
 
             <p className="lede mt-6 max-w-xl">
-              Van botscan tot 177Lu-PSMA: begrijp wat er in uw lichaam gebeurt, hoe straling werkt en wat
-              u zelf kunt voorbereiden. Voor patiënten, studenten en klinische teams — open source en
-              vendor-neutraal.
+              Van botscan tot 177Lu-PSMA: begrijp wat er in uw lichaam gebeurt, hoe straling werkt
+              en wat u zelf kunt voorbereiden. Voor patiënten, studenten en klinische teams — open
+              source en vendor-neutraal.
             </p>
 
             <form
@@ -187,7 +190,9 @@ function HeroVisual() {
             <p className="font-mono text-3xs uppercase tracking-[0.16em] text-white/70">
               specimencollectie
             </p>
-            <p className="text-sm font-medium text-white/90">Synthetische beelden, geen patiëntdata</p>
+            <p className="text-sm font-medium text-white/90">
+              Synthetische beelden, geen patiëntdata
+            </p>
           </div>
           <CircleDot size={16} className="text-jade-400" />
         </div>
@@ -199,9 +204,13 @@ function HeroVisual() {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-jade-50 text-jade-700">
             <Clock size={13} />
           </span>
-          <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">halvering</span>
+          <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+            halvering
+          </span>
         </div>
-        <p className="mt-2 font-display text-2xl leading-none tracking-tight text-ink-950">6,01 uur</p>
+        <p className="mt-2 font-display text-2xl leading-none tracking-tight text-ink-950">
+          6,01 uur
+        </p>
         <p className="mt-1 text-xs text-ink-500">Technetium-99m</p>
       </div>
 
@@ -212,7 +221,9 @@ function HeroVisual() {
           </span>
           <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">dosis</span>
         </div>
-        <p className="mt-2 font-display text-2xl leading-none tracking-tight text-ink-950">4,2 mSv</p>
+        <p className="mt-2 font-display text-2xl leading-none tracking-tight text-ink-950">
+          4,2 mSv
+        </p>
         <p className="mt-1 text-xs text-ink-500">botscan, indicatief</p>
       </div>
     </div>
@@ -220,4 +231,3 @@ function HeroVisual() {
 }
 
 /* ------------------------------------------------------------------ Paths */
-

@@ -69,8 +69,8 @@ export function TherapyPage() {
           <div className="rounded-2xl border border-ink-100 bg-white/70 p-4 shadow-soft">
             <p className="flex items-center gap-2 text-2xs text-ink-500">
               <ShieldCheck size={14} className="shrink-0 text-jade-600" />
-              Uw afdeling geeft altijd een persoonlijk, juridisch geldig leefregelschema. Deze pagina
-              helpt u begrijpen waaróm die regels bestaan.
+              Uw afdeling geeft altijd een persoonlijk, juridisch geldig leefregelschema. Deze
+              pagina helpt u begrijpen waaróm die regels bestaan.
             </p>
           </div>
         }
@@ -85,7 +85,11 @@ export function TherapyPage() {
 
         {[
           { key: 'beide', title: 'Gericht op genezing of controle', items: grouped.beide },
-          { key: 'palliatief', title: 'Gericht op verlichting en kwaliteit van leven', items: grouped.palliatief },
+          {
+            key: 'palliatief',
+            title: 'Gericht op verlichting en kwaliteit van leven',
+            items: grouped.palliatief,
+          },
         ].map((group) => (
           <section key={group.key} className="mt-12">
             <div className="mb-5 flex items-center gap-3">
@@ -105,7 +109,9 @@ export function TherapyPage() {
                     id={`therapy-${therapy.slug}`}
                     className={cn(
                       'overflow-hidden rounded-3xl border bg-white transition-all duration-300',
-                      open ? 'border-ink-200 shadow-lift' : 'border-ink-100 shadow-soft hover:border-ink-200'
+                      open
+                        ? 'border-ink-200 shadow-lift'
+                        : 'border-ink-100 shadow-soft hover:border-ink-200'
                     )}
                   >
                     <h3>
@@ -194,7 +200,11 @@ export function TherapyPage() {
                         </div>
 
                         <div className="space-y-4">
-                          <Panel title="Leefregels na toediening" icon={<Radio size={13} />} tone="jade">
+                          <Panel
+                            title="Leefregels na toediening"
+                            icon={<Radio size={13} />}
+                            tone="jade"
+                          >
                             <ul className="space-y-2">
                               {therapy.safetyRules.map((rule) => (
                                 <li key={rule} className="flex gap-2 text-xs">
@@ -247,6 +257,8 @@ export function TherapyPage() {
             title="Werkt uw afdeling met een ander protocol?"
             body="Protocollen verschillen. Deel uw lokale leefregels of dosimetrie-aanpak, zodat we de algemene uitleg scherper kunnen maken."
             subject="Therapieprotocol feedback"
+            page="Radionuclidetherapie"
+            issuePath="/therapie"
           />
         </div>
 
@@ -254,7 +266,8 @@ export function TherapyPage() {
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">
-                Theranostiek: <span className="italic text-jade-300">eerst kijken, dan behandelen.</span>
+                Theranostiek:{' '}
+                <span className="italic text-jade-300">eerst kijken, dan behandelen.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
                 Bij theranostiek bepaalt een diagnostische scan met hetzelfde molecuul of een

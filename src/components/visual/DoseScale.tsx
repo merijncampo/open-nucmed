@@ -26,7 +26,9 @@ export function DoseScale({ className }: { className?: string }) {
   const sorted = useMemo(() => [...REFERENCE_DOSES].sort((a, b) => a.mSv - b.mSv), []);
 
   return (
-    <div className={cn('rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8', className)}>
+    <div
+      className={cn('rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8', className)}
+    >
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold tracking-tight text-ink-950">
@@ -79,8 +81,7 @@ export function DoseScale({ className }: { className?: string }) {
               </span>
               <span className="col-span-2 row-start-1 text-right font-mono text-2xs tabular-nums text-ink-700 sm:col-span-1 sm:row-start-1">
                 <span className="sm:hidden">{dose.label.includes('scan') ? '' : ''}</span>
-                {nlNumber(dose.mSv, 2)}{' '}
-                <span className="text-ink-400">mSv</span>
+                {nlNumber(dose.mSv, 2)} <span className="text-ink-400">mSv</span>
               </span>
             </li>
           );
@@ -88,9 +89,9 @@ export function DoseScale({ className }: { className?: string }) {
       </ul>
 
       <p className="mt-6 border-t border-ink-100 pt-4 text-xs leading-relaxed text-ink-400">
-        Bij een therapeutische behandeling liggen de doses bewust veel hoger (tientallen tot honderden
-        mSv), omdat het doel bestraling van tumorweefsel is. Uw arts weegt bij elke aanvraag nut en
-        stralingsbelasting af volgens het ALARA-principe.
+        Bij een therapeutische behandeling liggen de doses bewust veel hoger (tientallen tot
+        honderden mSv), omdat het doel bestraling van tumorweefsel is. Uw arts weegt bij elke
+        aanvraag nut en stralingsbelasting af volgens het ALARA-principe.
       </p>
     </div>
   );

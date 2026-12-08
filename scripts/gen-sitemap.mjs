@@ -1,9 +1,40 @@
 // Generates public/sitemap.xml and public/robots.txt from the route table and
 // the content layer, so new procedures, cases and updates are discoverable
 // without manual edits.  Runs automatically after a prerender.
+//
+// Determinism: `<lastmod>` is the date of the last commit that touched content,
+// not "today". A clock date would differ on every run, so the maintenance
+// workflow could never report "no drift" and every build would produce a diff.
+// `SOURCE_DATE_EPOCH` is honoured for reproducible builds.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = 'https://open-nucmed.org';
+
+const contentDate = () => {
+  const epoch = process.env.SOURCE_DATE_EPOCH;
+  if (epoch && /^\d+$/.test(epoch))
+    return new Date(Number(epoch) * 1000).toISOString().slice(0, 10);
+  const gitDate = (args) => {
+    try {
+      const iso = execFileSync('git', ['log', '-1', '--format=%cs', ...args], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
+    } catch {
+      return null;
+    }
+  };
+  // Prefer "last time content changed"; a shallow clone may not know that, in which
+  // case the HEAD commit date is still stable across rebuilds of the same commit.
+  return (
+    gitDate(['--', 'src/content']) ??
+    gitDate([]) ??
+    // Not a git checkout at all (a tarball): the clock is the last resort.
+    new Date().toISOString().slice(0, 10)
+  );
+};
 
 // `src/routes.ts` is the single source of truth for which routes exist. Parse the
 // literal `path: '...'` entries (and their `sitemap: false` opt-outs) instead of
@@ -72,11 +103,14 @@ const urls = routeBlocks
     urlFor(route.path).map((path) => ({
       path,
       priority: priorities[route.path] ?? 0.5,
-      changefreq: route.path.endsWith('/:slug') || route.path.startsWith('onderzoeken') ? 'monthly' : 'yearly',
+      changefreq:
+        route.path.endsWith('/:slug') || route.path.startsWith('onderzoeken')
+          ? 'monthly'
+          : 'yearly',
     }))
   );
 
-const today = new Date().toISOString().slice(0, 10);
+const lastmod = contentDate();
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -84,7 +118,7 @@ ${urls
   .map(
     (u) => `  <url>
     <loc>${BASE}${u.path}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority.toFixed(1)}</priority>
   </url>`

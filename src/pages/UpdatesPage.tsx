@@ -56,9 +56,7 @@ export function UpdatesPage() {
                   >
                     {update.category}
                   </span>
-                  <span className="font-mono text-2xs text-ink-400">
-                    {formatDate(update.date)}
-                  </span>
+                  <span className="font-mono text-2xs text-ink-400">{formatDate(update.date)}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">
@@ -141,8 +139,8 @@ export function UpdateDetailPage() {
           <div className="mt-8 rounded-2xl border border-ink-100 bg-white p-5">
             <p className="text-xs leading-relaxed text-ink-500">
               Deze update is onderdeel van ons redactionele proces. Bij inhoudelijke correcties
-              vermelden we altijd de datum en de verantwoordelijke redacteur. Ziet u een fout? Meld het
-              via de contactpagina.
+              vermelden we altijd de datum en de verantwoordelijke redacteur. Ziet u een fout? Meld
+              het via de contactpagina.
             </p>
           </div>
 

@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite-node scripts/prerender.tsx",
+    "build": "npm run typecheck && vite build && vite-node scripts/prerender.tsx",
     "build:spa": "tsc --noEmit && vite build",
     "preview": "node scripts/serve-dist.mjs",
     "serve:dist": "node scripts/serve-dist.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "smoke": "vite-node scripts/smoke-test.tsx",
     "audit:ui": "node scripts/audit.mjs",
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
@@ -18,7 +20,9 @@
     "check:security": "node scripts/check-security.mjs",
     "readme": "node scripts/update-readme.mjs",
     "check:content": "vite-node scripts/check-content.ts",
-    "assets": "node scripts/gen-logo.mjs && cp public/og-image.png docs/social-preview.png"
+    "assets": "node scripts/gen-logo.mjs && cp public/og-image.png docs/social-preview.png",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -31,7 +35,7 @@
   },
   "devDependencies": {
     "@types/d3-geo": "^3.1.1",
-    "@types/node": "^20.12.7",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@types/topojson-client": "^3.1.5",
@@ -40,11 +44,13 @@
     "cheerio": "^1.2.0",
     "d3-geo": "^3.1.2",
     "postcss": "^8.4.38",
+    "prettier": "3.10.2",
     "tailwindcss": "^3.4.3",
     "topojson-client": "^3.1.0",
     "typescript": "^5.2.2",
     "vite": "^8.4.1",
     "vite-node": "^6.0.0",
+    "vitest": "5.1.2",
     "world-atlas": "^2.0.2"
   },
   "description": "Open-source, vendor-neutraal kennisplatform voor nucleaire geneeskunde.",

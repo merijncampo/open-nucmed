@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Lightbulb,
-  RotateCcw,
-  Trophy,
-  XCircle,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Trophy, XCircle } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
 import { QUIZ_QUESTIONS, QUIZ_SESSION_LENGTH } from '../content/academy';
@@ -43,7 +36,10 @@ export function QuizPage() {
 
   const current = questions[step];
   const answered = answers[step];
-  const score = answers.reduce<number>((acc, a, i) => (a === questions[i].answer ? acc + 1 : acc), 0);
+  const score = answers.reduce<number>(
+    (acc, a, i) => (a === questions[i].answer ? acc + 1 : acc),
+    0
+  );
 
   const select = (option: number) => {
     if (answered !== null) return;
@@ -92,7 +88,13 @@ export function QuizPage() {
                   </span>
                   <span>{current.topic}</span>
                 </div>
-                <div className="flex gap-1" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={QUESTION_COUNT}>
+                <div
+                  className="flex gap-1"
+                  role="progressbar"
+                  aria-valuenow={step + 1}
+                  aria-valuemin={1}
+                  aria-valuemax={QUESTION_COUNT}
+                >
                   {questions.map((_, i) => (
                     <span
                       key={i}
@@ -119,11 +121,7 @@ export function QuizPage() {
                   {current.question}
                 </h2>
 
-                <ul
-                  className="mt-6 space-y-2"
-                  role="radiogroup"
-                  aria-labelledby="quiz-question"
-                >
+                <ul className="mt-6 space-y-2" role="radiogroup" aria-labelledby="quiz-question">
                   {current.options.map((option, i) => {
                     const isCorrect = i === current.answer;
                     const isChosen = answered === i;
@@ -138,9 +136,13 @@ export function QuizPage() {
                           onClick={() => select(i)}
                           className={cn(
                             'flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all duration-200',
-                            !showState && 'border-ink-150 hover:border-ink-300 hover:bg-global-wash/60',
+                            !showState &&
+                              'border-ink-150 hover:border-ink-300 hover:bg-global-wash/60',
                             showState && isCorrect && 'border-jade-300 bg-jade-50 text-jade-900',
-                            showState && isChosen && !isCorrect && 'border-ember-300 bg-ember-50 text-ember-900',
+                            showState &&
+                              isChosen &&
+                              !isCorrect &&
+                              'border-ember-300 bg-ember-50 text-ember-900',
                             showState && !isChosen && !isCorrect && 'border-ink-100 text-ink-400',
                             showState && !isChosen && 'cursor-default'
                           )}
@@ -215,14 +217,28 @@ export function QuizPage() {
   );
 }
 
-function ResultCard({ score, total, onRestart }: { score: number; total: number; onRestart: () => void }) {
+function ResultCard({
+  score,
+  total,
+  onRestart,
+}: {
+  score: number;
+  total: number;
+  onRestart: () => void;
+}) {
   const pct = Math.round((score / total) * 100);
   const verdict =
     pct >= 85
       ? { title: 'Uitstekend', body: 'U beheerst de basisprincipes en de klinische nuances goed.' }
       : pct >= 60
-        ? { title: 'Goed bezig', body: 'Een solide basis. Herlees de uitleg bij de gemiste vragen.' }
-        : { title: 'Nog even oefenen', body: 'Begin bij de modules stralingsfysica en interpretatie.' };
+        ? {
+            title: 'Goed bezig',
+            body: 'Een solide basis. Herlees de uitleg bij de gemiste vragen.',
+          }
+        : {
+            title: 'Nog even oefenen',
+            body: 'Begin bij de modules stralingsfysica en interpretatie.',
+          };
 
   return (
     <div className="rounded-3xl border border-ink-100 bg-white p-8 text-center shadow-lift sm:p-10">
@@ -234,7 +250,9 @@ function ResultCard({ score, total, onRestart }: { score: number; total: number;
 
       <div className="mx-auto mt-7 max-w-xs">
         <div className="flex items-baseline justify-center gap-1">
-          <span className="font-display text-6xl leading-none tracking-tight text-ink-950">{score}</span>
+          <span className="font-display text-6xl leading-none tracking-tight text-ink-950">
+            {score}
+          </span>
           <span className="text-xl font-medium text-ink-400">/ {total}</span>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-global-mist">

@@ -5,13 +5,18 @@ import { THERAPIES } from '../content/therapies';
 import { ACADEMY_MODULES, CASES } from '../content/academy';
 import type { SearchEntry } from './types';
 
+/**
+ * Fold a string for matching: lowercase, strip diacritics, and treat every
+ * non-alphanumeric character (including hyphens) as a word break. Keeping the
+ * hyphen would make the slug `schildklier-opname` unmatchable against the title
+ * `Schildklieropname`, which is exactly how a user copies a URL.
+ */
 const normalize = (value: string) =>
   value
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
 const SEARCH_INDEX: SearchEntry[] = [
@@ -96,10 +101,42 @@ const SEARCH_INDEX: SearchEntry[] = [
     keywords: [v.hospital, v.city, v.summary].join(' '),
     kind: 'pagina' as const,
   })),
-  { id: 'p-voorbereiding', title: 'Voorbereiding per onderzoek', section: 'Pagina', description: 'Nuchter, medicatie en instructies per tracer.', href: '/voorbereiding', keywords: 'nuchter medicatie instructies infuus', kind: 'pagina' },
-  { id: 'p-veiligheid', title: 'Stralingsveiligheid thuis', section: 'Pagina', description: 'Leefregels, afstand, zwangerschap en kinderen.', href: '/veiligheid', keywords: 'straling afstand kinderen zwanger leefregels', kind: 'pagina' },
-  { id: 'p-praktisch', title: 'Praktische informatie', section: 'Pagina', description: 'Parkeren, duur, kleding, wat mee te nemen.', href: '/praktisch', keywords: 'parkeren duur kleding afspraak', kind: 'pagina' },
-  { id: 'p-locaties', title: 'Afdelingen in Nederland', section: 'Pagina', description: 'Interactieve kaart met nucleair geneeskundige afdelingen.', href: '/locaties', keywords: 'kaart ziekenhuis provincie adres', kind: 'locatie' },
+  {
+    id: 'p-voorbereiding',
+    title: 'Voorbereiding per onderzoek',
+    section: 'Pagina',
+    description: 'Nuchter, medicatie en instructies per tracer.',
+    href: '/voorbereiding',
+    keywords: 'nuchter medicatie instructies infuus',
+    kind: 'pagina',
+  },
+  {
+    id: 'p-veiligheid',
+    title: 'Stralingsveiligheid thuis',
+    section: 'Pagina',
+    description: 'Leefregels, afstand, zwangerschap en kinderen.',
+    href: '/veiligheid',
+    keywords: 'straling afstand kinderen zwanger leefregels',
+    kind: 'pagina',
+  },
+  {
+    id: 'p-praktisch',
+    title: 'Praktische informatie',
+    section: 'Pagina',
+    description: 'Parkeren, duur, kleding, wat mee te nemen.',
+    href: '/praktisch',
+    keywords: 'parkeren duur kleding afspraak',
+    kind: 'pagina',
+  },
+  {
+    id: 'p-locaties',
+    title: 'Afdelingen in Nederland',
+    section: 'Pagina',
+    description: 'Interactieve kaart met nucleair geneeskundige afdelingen.',
+    href: '/locaties',
+    keywords: 'kaart ziekenhuis provincie adres',
+    kind: 'locatie',
+  },
 ];
 
 interface SearchResult extends SearchEntry {

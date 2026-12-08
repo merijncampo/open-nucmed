@@ -42,7 +42,23 @@ site.
 | Automatically delete head branches | idem → Pull requests | aan | houdt de branchlijst schoon na een merge |
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
-| Branch protection op `main` | Settings → Branches | vereis de `verify`-check | dan kan er geen niet-groene commit landen |
+| Branch protection op `main` | Settings → Branches | vereis de checks `build · verify · …`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen |
+| Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
+
+## Workflows die na de eerste push verschijnen
+
+Vijf workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
+performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks) en
+`maintenance` (dependency-audit + het verversen van afgeleide bestanden). De eerste drie hebben een
+check met een vaste naam; die namen gebruik je bij *Require status checks to pass*:
+
+```text
+build · verify · security · content · smoke
+lighthouse · accessibility · budgets
+audit workflows
+```
+
+`scorecard` schrijft alleen naar de Security-tab en hoeft niet verplicht te zijn.
 
 ## Release
 

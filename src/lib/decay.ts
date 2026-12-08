@@ -12,14 +12,18 @@ export const halfLivesElapsed = (halfLifeSeconds: number, elapsedSeconds: number
 export function formatDuration(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return '0 s';
   if (totalSeconds < 90) return `${Number(totalSeconds.toFixed(1)).toString().replace('.', ',')} s`;
-  if (totalSeconds < 5400) return `${Math.round(totalSeconds / 60)} min`;
+  // Switch at the hour boundary: "60 min" next to "1,5 uur" reads like two
+  // different formats on one screen.
+  if (totalSeconds < 3600) return `${Math.round(totalSeconds / 60)} min`;
   if (totalSeconds < 172800) {
     const hours = totalSeconds / 3600;
     return `${Number(hours.toFixed(1)).toString().replace('.', ',')} uur`;
   }
   const days = totalSeconds / 86400;
   if (days < 30) return `${Number(days.toFixed(1)).toString().replace('.', ',')} dagen`;
-  return `${Number((days / 30.4).toFixed(1)).toString().replace('.', ',')} maanden`;
+  return `${Number((days / 30.4).toFixed(1))
+    .toString()
+    .replace('.', ',')} maanden`;
 }
 
 export function formatActivity(bq: number): { value: string; unit: string } {

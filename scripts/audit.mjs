@@ -57,7 +57,11 @@ for (const { f, s } of src) {
   const ariaModal = s.match(/aria-modal/g)?.length ?? 0;
   if (dialogs > ariaModal) a11y.push(`${f}: ${dialogs} dialogs, ${ariaModal} aria-modal`);
   if (/<img /.test(s) && !/alt=/.test(s)) a11y.push(`${f}: <img> without alt`);
-  if (/<button(?![^>]*(aria-label|aria-labelledby))[^>]*>\s*<(svg|[A-Z]\w*)[^>]*\/?>\s*<\/button>/.test(s))
+  if (
+    /<button(?![^>]*(aria-label|aria-labelledby))[^>]*>\s*<(svg|[A-Z]\w*)[^>]*\/?>\s*<\/button>/.test(
+      s
+    )
+  )
     a11y.push(`${f}: icon-only button possibly missing aria-label`);
   const h1 = s.match(/<h1[\s>]/g)?.length ?? 0;
   if (h1 > 1) a11y.push(`${f}: ${h1} <h1> elements`);
@@ -74,18 +78,25 @@ for (const { f, s } of src) {
     hexes.get(m[0]).add(f);
   }
 }
-report('hardcoded hex colours outside the palette', [...hexes].map(([h, fs]) => `${h}  ${[...fs].join(', ')}`));
+report(
+  'hardcoded hex colours outside the palette',
+  [...hexes].map(([h, fs]) => `${h}  ${[...fs].join(', ')}`)
+);
 
 // 5. TODO / FIXME / placeholder code
 const todos = [];
 for (const { f, s } of src) {
   const lines = s.split('\n');
   lines.forEach((l, i) => {
-    if (/\b(TODO|FIXME|XXX|HACK|placeholder text|lorem)\b/i.test(l)) todos.push(`${f}:${i + 1}  ${l.trim().slice(0, 90)}`);
+    if (/\b(TODO|FIXME|XXX|HACK|placeholder text|lorem)\b/i.test(l))
+      todos.push(`${f}:${i + 1}  ${l.trim().slice(0, 90)}`);
   });
 }
 report('todos / placeholders', todos);
 
 // 6. Largest files (possible god components)
 const sizes = src.map(({ f, s }) => [f, s.split('\n').length]).sort((a, b) => b[1] - a[1]);
-report('largest files (lines)', sizes.slice(0, 8).map(([f, n]) => `${String(n).padStart(5)}  ${f}`));
+report(
+  'largest files (lines)',
+  sizes.slice(0, 8).map(([f, n]) => `${String(n).padStart(5)}  ${f}`)
+);

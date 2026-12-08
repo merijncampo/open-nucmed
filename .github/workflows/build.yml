@@ -19,19 +19,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  build-and-verify:
+    name: build · verify · security · content · smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+          # `gen-sitemap.mjs` reads the last content commit for `<lastmod>`; a
+          # shallow clone would silently fall back to the HEAD date.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Typecheck -> bundle -> prerender all routes -> generate sitemap.
+      # Source formatting (Prettier). Cheap and deterministic: fail in seconds.
+      - run: npm run format:check
+      # Unit tests: formatting helpers, decay maths, search ranking, content
+      # invariants and route-table rules. No build output needed.
+      - run: npm test
+      # Typecheck (app + tests + build scripts) -> bundle -> prerender every
+      # route -> generate sitemap.
       - run: npm run build
       # Structural QA on the prerendered HTML (headings, meta, links, ARIA refs).
       - run: npm run verify

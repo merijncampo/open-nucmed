@@ -1,7 +1,4 @@
-import {
-  ArrowRight,
-  Clock,
-} from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SectionHeading } from '../ui/Card';
 import { ButtonLink } from '../ui/Button';
@@ -14,7 +11,14 @@ import { cn } from '../../lib/utils';
 
 export function FeaturedProcedures() {
   const featured = PROCEDURES.filter((p) =>
-    ['botscan', 'psma-pet-ct', 'fdg-pet-ct', 'myocardperfusie', 'longembolie-vq', 'nierfunctie'].includes(p.slug)
+    [
+      'botscan',
+      'psma-pet-ct',
+      'fdg-pet-ct',
+      'myocardperfusie',
+      'longembolie-vq',
+      'nierfunctie',
+    ].includes(p.slug)
   );
 
   return (
@@ -44,7 +48,11 @@ export function FeaturedProcedures() {
                     <Scintigram
                       image={{
                         pattern:
-                          proc.category === 'cardio' ? 'cardiac' : proc.category === 'long' ? 'thorax' : 'wholebody',
+                          proc.category === 'cardio'
+                            ? 'cardiac'
+                            : proc.category === 'long'
+                              ? 'thorax'
+                              : 'wholebody',
                         hotspots: [
                           { x: 0.5, y: 0.42, r: 0.16, intensity: 0.8 },
                           { x: 0.42, y: 0.6, r: 0.09, intensity: 0.65 },

@@ -26,7 +26,9 @@ Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
 Een PR wordt alleen gemerged als deze stappen lokaal én in CI groen zijn:
 
 ```bash
-npm run build          # typecheck → bundle → alle routes prerenderen → sitemap
+npm run format:check   # Prettier: één stijl voor de hele repo
+npm test               # unittests voor formatteren, verval, zoeken, inhoud en routes
+npm run build          # typecheck (app, tests, scripts) → bundle → prerenderen → sitemap
 npm run verify         # koppen, canonical/OG/JSON-LD, id's, ARIA-refs, interne links en ankers
 npm run check:css      # elke Tailwind-klasse bestaat in de gecompileerde CSS
 npm run check:security # geen inline scripts/styles/handlers, externe origins, header-drift, secrets
@@ -34,6 +36,15 @@ npm run check:content  # slugs, nucliden, doses, quizantwoorden en datums
 npm run smoke          # elke route rendert zonder crash
 npm audit --omit=dev --audit-level=high
 ```
+
+Formatteer je code met `npm run format` (Prettier schrijft de bestanden); `npm run format:check`
+is dezelfde controle zonder te schrijven en is wat CI doet. Prose (README, `docs/*.md`) staat in
+`.prettierignore`: die is handmatig afgebroken en Prettier zou er alleen ruis van maken.
+
+Een **test** toevoegen kan zonder browser: de suites in `tests/` draaien op `vitest` tegen de pure
+logica (`src/lib/*`, `src/content/*`, `src/routes.ts`). `npm run test:watch` houdt ze mee tijdens
+het ontwikkelen. Nieuwe inhoud hoeft geen nieuwe test: `tests/content.test.ts` en
+`tests/routes.test.ts` controleren elke procedure, therapie en route die je toevoegt automatisch.
 
 Draai ze vóór je pusht; CI doet exact hetzelfde en blokkeert anders.
 

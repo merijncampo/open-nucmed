@@ -33,7 +33,12 @@ const SUBJECTS = [
 ];
 
 export function ContactPage() {
-  const [form, setForm] = useState<FormState>({ name: '', email: '', subject: SUBJECTS[0], message: '' });
+  const [form, setForm] = useState<FormState>({
+    name: '',
+    email: '',
+    subject: SUBJECTS[0],
+    message: '',
+  });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 
@@ -47,7 +52,8 @@ export function ContactPage() {
   const validate = (): boolean => {
     const next: Errors = {};
     if (form.name.trim().length < 2) next.name = 'Vul uw naam in (minimaal 2 tekens).';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)) next.email = 'Vul een geldig e-mailadres in.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email))
+      next.email = 'Vul een geldig e-mailadres in.';
     if (form.message.trim().length < 20) next.message = 'Beschrijf uw vraag in minimaal 20 tekens.';
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -101,8 +107,8 @@ export function ContactPage() {
                   Uw bericht is klaargezet
                 </h2>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-500">
-                  Uw e-mailprogramma opent met het bericht. Verstuur het daar om het bij ons te laten
-                  aankomen. Geen e-mailprogramma? Mail ons direct op{' '}
+                  Uw e-mailprogramma opent met het bericht. Verstuur het daar om het bij ons te
+                  laten aankomen. Geen e-mailprogramma? Mail ons direct op{' '}
                   <a className="text-cobalt-700 underline" href={`mailto:${SITE.contact.email}`}>
                     {SITE.contact.email}
                   </a>
@@ -120,7 +126,9 @@ export function ContactPage() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
-                <h2 className="text-lg font-semibold tracking-tight text-ink-950">Stuur een bericht</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                  Stuur een bericht
+                </h2>
                 <p className="mt-1 text-xs text-ink-500">
                   Velden met een <span aria-hidden="true">*</span> zijn verplicht.
                 </p>
@@ -237,7 +245,9 @@ export function ContactPage() {
             </Alert>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5">
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">Direct</h2>
+              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
+                Direct
+              </h2>
               <ul className="mt-3 space-y-2">
                 <li>
                   <a

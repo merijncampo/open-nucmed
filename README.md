@@ -114,11 +114,13 @@ searchable plain-language glossary. `⌘K` / `Ctrl+K` searches all of it from an
 
 ## Quality gate
 
-Six checks run on **every push and pull request**, and the same six are listed on
+Eight checks run on **every push and pull request**, and the same eight are listed on
 [`/status`](https://open-nucmed.org/status) with the live numbers of the build you are looking at:
 
 | Check | What it proves |
-| --- | --- |
+| --- |
+| `npm run format:check` | One formatting contract for the whole repo (Prettier) — no drive-by whitespace diffs. |
+| `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG/JSON-LD, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
@@ -126,13 +128,20 @@ Six checks run on **every push and pull request**, and the same six are listed o
 | `npm run check:content` | Clinical integrity: unique slugs, isotopes that exist, plausible effective doses, therapeutic doses annotated, quiz answers in range, ISO dates. |
 | `npm run smoke` | Server-renders every route and fails on a crash or an empty tree. |
 
-Plus `npm audit --omit=dev --audit-level=high` and an OpenSSF Scorecard run every week.
+Plus `npm audit --omit=dev --audit-level=high` on every push, and weekly runs of Lighthouse CI
+against the prerendered build (accessibility ≥ 98, performance ≥ 92), a
+[zizmor](https://docs.zizmor.sh) audit of the workflows themselves, and OpenSSF Scorecard.
+
+Every action in `.github/workflows/` is pinned to a commit hash, so a retagged or compromised
+action cannot change what runs on `main`.
+
 Run the whole gate locally in one go:
 
 ```bash
-npm ci && npm run build && npm run verify && npm run check:css \
-  && npm run check:security && npm run check:content && npm run smoke
+npm ci && npm run format:check && npm test && npm run build && npm run verify \
+  && npm run check:css && npm run check:security && npm run check:content && npm run smoke
 ```
+
 The point is not the badges; it is that **content errors fail the build** instead of reaching a
 patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 
@@ -173,7 +182,10 @@ npm run preview    # serve dist/client exactly like production
 | `npm run build` | `tsc --noEmit`, production bundle, static prerender, sitemap. |
 | `npm run build:spa` | Bundle only (no prerender) — useful for quick checks. |
 | `npm run preview` | Static server with directory-index + SPA fallback. |
-| `npm run typecheck` | TypeScript only. |
+| `npm test` | Vitest suite over the pure logic: formatting, decay maths, search, content invariants, route table. |
+| `npm run test:watch` | The same suite in watch mode while you work. |
+| `npm run format` / `format:check` | Prettier, writing / verifying. |
+| `npm run typecheck` | TypeScript for the app, the tests and the build scripts (three configs). |
 | `npm run smoke` | Server-renders every route in the route table and asserts that none crash or render empty. |
 | `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
 | `npm run check:css` | Confirms every `className` token in `src/` resolves in the compiled CSS. |
@@ -212,6 +224,7 @@ npm run sitemap                 # sitemap.xml + robots.txt from the route table
 │   ├── lib/                    # types, hooks, decay maths, search, SEO, palette
 │   ├── data/nl-geo.ts          # generated Netherlands outline + projection
 │   └── styles/global.css       # design tokens + component classes
+├── tests/                      # Vitest: formatting, decay, search, content, routes
 ├── scripts/                    # prerender, smoke test, audits, asset generators
 └── public/                     # icons, OG image, manifest, robots, sitemap, _headers
 ```

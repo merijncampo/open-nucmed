@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  Building2,
-  MapPin,
-  Navigation,
-  Search,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { Building2, MapPin, Navigation, Search, SlidersHorizontal, X } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { EmptyState } from '../components/ui/Feedback';
 import { Tabs } from '../components/ui/Overlay';
@@ -21,7 +14,7 @@ const project = (lat: number, lng: number) => {
   const { scale, tx, ty } = NL_GEO.projection;
   return {
     x: scale * ((lng * Math.PI) / 180) + tx,
-    y: ty - scale * Math.log(Math.tan(Math.PI / 4 + ((lat * Math.PI) / 180) / 2)),
+    y: ty - scale * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 180 / 2)),
   };
 };
 
@@ -42,7 +35,12 @@ export function LocationsPage() {
   });
 
   const provinces = useMemo(
-    () => ['alle', ...Array.from(new Set(HOSPITALS.map((h) => h.province))).sort((a, b) => a.localeCompare(b, 'nl'))],
+    () => [
+      'alle',
+      ...Array.from(new Set(HOSPITALS.map((h) => h.province))).sort((a, b) =>
+        a.localeCompare(b, 'nl')
+      ),
+    ],
     []
   );
 
@@ -108,7 +106,13 @@ export function LocationsPage() {
                     <stop offset="100%" stopColor={PALETTE.mist} />
                   </linearGradient>
                   <filter id="pinShadow" x="-80%" y="-80%" width="260%" height="260%">
-                    <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" floodColor={PALETTE.ink[900]} floodOpacity="0.25" />
+                    <feDropShadow
+                      dx="0"
+                      dy="1.2"
+                      stdDeviation="1.2"
+                      floodColor={PALETTE.ink[900]}
+                      floodOpacity="0.25"
+                    />
                   </filter>
                 </defs>
 
@@ -122,15 +126,33 @@ export function LocationsPage() {
                 />
 
                 {/* Wadden islands are included in the path already; add subtle texture */}
-                <path d={NL_PATH} fill="none" stroke={PALETTE.ink[200]} strokeWidth="0.25" opacity="0.7" />
+                <path
+                  d={NL_PATH}
+                  fill="none"
+                  stroke={PALETTE.ink[200]}
+                  strokeWidth="0.25"
+                  opacity="0.7"
+                />
 
                 {/* Province guide lines (lat/lon grid) */}
                 <g opacity="0.25" stroke={PALETTE.ink[300]} strokeWidth="0.4" strokeDasharray="2 4">
                   {[0.25, 0.5, 0.75].map((f) => (
-                    <line key={`h${f}`} x1="0" y1={NL_GEO.height * f} x2={NL_GEO.width} y2={NL_GEO.height * f} />
+                    <line
+                      key={`h${f}`}
+                      x1="0"
+                      y1={NL_GEO.height * f}
+                      x2={NL_GEO.width}
+                      y2={NL_GEO.height * f}
+                    />
                   ))}
                   {[0.25, 0.5, 0.75].map((f) => (
-                    <line key={`v${f}`} x1={NL_GEO.width * f} y1="0" x2={NL_GEO.width * f} y2={NL_GEO.height} />
+                    <line
+                      key={`v${f}`}
+                      x1={NL_GEO.width * f}
+                      y1="0"
+                      x2={NL_GEO.width * f}
+                      y2={NL_GEO.height}
+                    />
                   ))}
                 </g>
 
@@ -330,8 +352,8 @@ export function LocationsPage() {
 
         <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-400">
           Dit overzicht is bedoeld als educatieve oriëntatie en is niet uitputtend. Controleer
-          beschikbaarheid en openingstijden altijd bij het ziekenhuis zelf. Mist u een afdeling? Laat het
-          ons weten via de contactpagina.
+          beschikbaarheid en openingstijden altijd bij het ziekenhuis zelf. Mist u een afdeling?
+          Laat het ons weten via de contactpagina.
         </p>
       </div>
     </>

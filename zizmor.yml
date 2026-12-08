@@ -1,0 +1,13 @@
+# zizmor configuration — static analysis of the workflows themselves.
+#
+#   pip install zizmor && zizmor --pedantic .github/workflows
+#
+# Pinning every action to a commit hash is the right default for a repository
+# that others can open PRs against, and this site has no reason to depend on a
+# mutable tag. The hashes below are the ones behind the major versions the
+# workflows already used; Dependabot bumps them with the version in the comment.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        '*': hash-pin

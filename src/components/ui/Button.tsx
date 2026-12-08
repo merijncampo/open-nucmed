@@ -33,7 +33,11 @@ function classes({ variant = 'primary', size = 'md', className, fullWidth }: Bas
   return cn(variantClass[variant], sizeClass[size], fullWidth && 'w-full', className);
 }
 
-const Inner = ({ iconLeft, iconRight, children }: Pick<BaseProps, 'iconLeft' | 'iconRight' | 'children'>) => {
+const Inner = ({
+  iconLeft,
+  iconRight,
+  children,
+}: Pick<BaseProps, 'iconLeft' | 'iconRight' | 'children'>) => {
   // Icon-only usage (no visible text, name from `aria-label`) centres the glyph;
   // normal buttons use `display: contents` so the flex layout of the button applies.
   const iconOnly = !children && Boolean(iconLeft || iconRight);
@@ -63,7 +67,8 @@ const Inner = ({ iconLeft, iconRight, children }: Pick<BaseProps, 'iconLeft' | '
 export function Button({
   type = 'button',
   ...props
-}: BaseProps & React.ButtonHTMLAttributes<HTMLButtonElement> & { type?: 'button' | 'submit' | 'reset' }) {
+}: BaseProps &
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { type?: 'button' | 'submit' | 'reset' }) {
   const { className, variant, size, fullWidth, iconLeft, iconRight, children, ...rest } = props;
   return (
     <button
@@ -95,8 +100,8 @@ export function ButtonLink({
     return (
       <a href={to} className={cls} target="_blank" rel="noreferrer noopener" onClick={onClick}>
         <Inner iconLeft={iconLeft} iconRight={iconRight}>
-        {children}
-      </Inner>
+          {children}
+        </Inner>
       </a>
     );
   }

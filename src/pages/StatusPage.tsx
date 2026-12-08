@@ -49,7 +49,9 @@ function WeightBars({ files }: { files: Array<{ file: string; bytes: number }> }
             className="group block w-full text-left"
           >
             <div className="flex items-baseline justify-between gap-3 font-mono text-2xs uppercase tracking-[0.12em]">
-              <span className={cn('transition-colors', isActive ? 'text-jade-700' : 'text-ink-500')}>
+              <span
+                className={cn('transition-colors', isActive ? 'text-jade-700' : 'text-ink-500')}
+              >
                 {file.file}
               </span>
               <span className="tabular-nums text-ink-700">{KB(file.bytes)}</span>
@@ -67,8 +69,8 @@ function WeightBars({ files }: { files: Array<{ file: string; bytes: number }> }
         );
       })}
       <p className="pt-1 text-2xs leading-relaxed text-ink-400">
-        Gzip-gewichten van de daadwerkelijke build. Klik een balk voor nadruk; verder is er
-        niets te meten — er is geen tracker.
+        Gzip-gewichten van de daadwerkelijke build. Klik een balk voor nadruk; verder is er niets te
+        meten — er is geen tracker.
       </p>
     </div>
   );
@@ -118,7 +120,11 @@ function DisclosureDemo() {
                 </span>
               </button>
             </h3>
-            <div id={`demo-panel-${index}`} hidden={!isOpen} className="px-4 pb-4 text-xs leading-relaxed text-ink-600">
+            <div
+              id={`demo-panel-${index}`}
+              hidden={!isOpen}
+              className="px-4 pb-4 text-xs leading-relaxed text-ink-600"
+            >
               {item.a}
             </div>
           </div>
@@ -153,8 +159,16 @@ export function StatusPage() {
         label: 'Academie',
         detail: `${CASES.length} casussen, ${QUIZ_QUESTIONS.length} quizvragen, isotopenlab, curriculum`,
       },
-      { id: 'patiënt', label: 'Kennisbank', detail: `${stats.nuclides} nucliden met halveringstijd, emissie en productie` },
-      { id: 'academie', label: 'Zoeken', detail: 'één index over alle modules, met ⌘K vanaf elke pagina' },
+      {
+        id: 'patiënt',
+        label: 'Kennisbank',
+        detail: `${stats.nuclides} nucliden met halveringstijd, emissie en productie`,
+      },
+      {
+        id: 'academie',
+        label: 'Zoeken',
+        detail: 'één index over alle modules, met ⌘K vanaf elke pagina',
+      },
     ],
     [stats.nuclides]
   );
@@ -176,7 +190,9 @@ export function StatusPage() {
         <section aria-labelledby="cijfers">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">Live uit de build</p>
+              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">
+                Live uit de build
+              </p>
               <h2 id="cijfers" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
                 Wat er in deze build zit
               </h2>
@@ -195,8 +211,13 @@ export function StatusPage() {
               { label: 'Nucliden', value: stats.nuclides, note: 'referentietabel' },
               { label: 'Sitemap-URL’s', value: stats.sitemapUrls, note: 'noindex uitgesloten' },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft">
-                <dd className="font-display text-3xl leading-none text-ink-950 tabular-nums">{item.value}</dd>
+              <div
+                key={item.label}
+                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+              >
+                <dd className="font-display text-3xl leading-none text-ink-950 tabular-nums">
+                  {item.value}
+                </dd>
                 <dt className="mt-2 text-xs font-semibold text-ink-800">{item.label}</dt>
                 <p className="mt-0.5 text-2xs text-ink-400">{item.note}</p>
               </div>
@@ -230,7 +251,11 @@ export function StatusPage() {
             <ul className="mt-5 space-y-3">
               {stats.quality.map((item) => (
                 <li key={item.label} className="flex items-start gap-2.5">
-                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-jade-700" aria-hidden="true" />
+                  <CheckCircle2
+                    size={16}
+                    className="mt-0.5 shrink-0 text-jade-700"
+                    aria-hidden="true"
+                  />
                   <span className="text-sm text-ink-800">
                     <strong className="font-semibold text-ink-950">{item.label}</strong>
                     <span className="block text-xs text-ink-600">{item.detail}</span>
@@ -255,14 +280,18 @@ export function StatusPage() {
               </h2>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-ink-500">
-              Elke push en pull request naar <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-2xs">main</code>{' '}
-              draait hetzelfde script. Faalt er één, dan gaat de wijziging niet door.
+              Elke push en pull request naar{' '}
+              <code className="rounded bg-ink-100 px-1 py-0.5 font-mono text-2xs">main</code> draait
+              hetzelfde script. Faalt er één, dan gaat de wijziging niet door.
             </p>
           </div>
 
           <ol className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {stats.checks.map((check, index) => (
-              <li key={check.name} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft">
+              <li
+                key={check.name}
+                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft"
+              >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
                     {String(index + 1).padStart(2, '0')}
@@ -311,9 +340,10 @@ export function StatusPage() {
               Toegankelijk, niet alleen knap
             </h2>
             <p className="mt-3 max-w-prose text-sm leading-relaxed text-ink-600">
-              Alles wat open- en dichtklapt heeft een echte knop, <code className="font-mono text-2xs">aria-expanded</code>{' '}
-              en een zichtbare focusring. De demo hiernaast is dezelfde component als op de
-              FAQ-pagina — probeer hem met alleen een toetsenbord.
+              Alles wat open- en dichtklapt heeft een echte knop,{' '}
+              <code className="font-mono text-2xs">aria-expanded</code> en een zichtbare focusring.
+              De demo hiernaast is dezelfde component als op de FAQ-pagina — probeer hem met alleen
+              een toetsenbord.
             </p>
             <ul className="mt-5 space-y-2">
               {[
@@ -336,7 +366,9 @@ export function StatusPage() {
         <section aria-labelledby="modules">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">Wat zit erin</p>
+              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">
+                Wat zit erin
+              </p>
               <h2 id="modules" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
                 {visible.length} van {capability.length} modules
               </h2>
@@ -363,7 +395,10 @@ export function StatusPage() {
 
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {visible.map((item) => (
-              <li key={item.label} className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft">
+              <li
+                key={item.label}
+                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+              >
                 <p className="text-sm font-semibold text-ink-950">{item.label}</p>
                 <p className="mt-1 text-xs leading-relaxed text-ink-500">{item.detail}</p>
               </li>
@@ -372,7 +407,10 @@ export function StatusPage() {
         </section>
 
         {/* Run it ----------------------------------------------------- */}
-        <section className="overflow-hidden rounded-3xl bg-ink-950 p-6 text-white sm:p-9" aria-labelledby="draaien">
+        <section
+          className="overflow-hidden rounded-3xl bg-ink-950 p-6 text-white sm:p-9"
+          aria-labelledby="draaien"
+        >
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <div className="flex items-center gap-2 text-jade-300">
@@ -383,19 +421,25 @@ export function StatusPage() {
                 Twee commando’s, geen configuratie
               </h2>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-white/70">
-                Geen env-variabelen, geen database, geen API-sleutels. Node 22 of nieuwer en je
-                hebt de hele site lokaal — inclusief de 45 voorgerenderde pagina’s.
+                Geen env-variabelen, geen database, geen API-sleutels. Node 22 of nieuwer en je hebt
+                de hele site lokaal — inclusief de 45 voorgerenderde pagina’s.
               </p>
 
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-1.5">
-                <code className="min-w-0 flex-1 truncate px-2 font-mono text-xs text-jade-200">{START}</code>
+                <code className="min-w-0 flex-1 truncate px-2 font-mono text-xs text-jade-200">
+                  {START}
+                </code>
                 <button
                   type="button"
                   onClick={() => copy(START)}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-2xs font-semibold text-ink-950 transition-colors hover:bg-jade-100"
                   aria-label={copied ? 'Kopieerd' : 'Kopieer commando'}
                 >
-                  {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                  {copied ? (
+                    <Check size={12} aria-hidden="true" />
+                  ) : (
+                    <Copy size={12} aria-hidden="true" />
+                  )}
                   {copied ? 'Gekopieerd' : 'Kopieer'}
                 </button>
               </div>
@@ -434,13 +478,19 @@ export function StatusPage() {
                   ['Beeldmateriaal', 'Synthetisch — geen patiëntdata'],
                   ['Tracking', 'Geen. Geen cookies, geen analytics'],
                 ].map(([term, value]) => (
-                  <div key={term} className="flex justify-between gap-3 border-b border-white/10 pb-2.5 last:border-0">
+                  <div
+                    key={term}
+                    className="flex justify-between gap-3 border-b border-white/10 pb-2.5 last:border-0"
+                  >
                     <dt className="text-white/70">{term}</dt>
                     <dd className="text-right font-medium text-white">{value}</dd>
                   </div>
                 ))}
               </dl>
-              <Link to="/over" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-jade-300 transition-colors hover:text-jade-200">
+              <Link
+                to="/over"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-jade-300 transition-colors hover:text-jade-200"
+              >
                 Over dit platform <ArrowRight size={12} aria-hidden="true" />
               </Link>
             </div>

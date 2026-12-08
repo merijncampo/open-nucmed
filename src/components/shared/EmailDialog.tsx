@@ -70,8 +70,8 @@ export function EmailDialog({
         </div>
 
         <Alert tone="warning" title="Geen medische vragen">
-          Stel via dit kanaal geen vragen over uw eigen onderzoek of uitslag. Neem daarvoor contact op
-          met uw behandelend arts of de afdeling nucleaire geneeskunde.
+          Stel via dit kanaal geen vragen over uw eigen onderzoek of uitslag. Neem daarvoor contact
+          op met uw behandelend arts of de afdeling nucleaire geneeskunde.
         </Alert>
       </div>
     </Dialog>

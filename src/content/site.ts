@@ -63,6 +63,9 @@ export const FOOTER_GROUPS = [
   },
 ] as const;
 
+/** Date a human last read the clinical content end to end (ISO). */
+export const CONTENT_REVIEWED = '2026-12-06';
+
 /** Headline numbers, derived so they cannot drift from the content. */
 export const COUNTS = {
   procedures: PROCEDURES.length,

@@ -21,16 +21,17 @@ concurrency:
 
 jobs:
   audit:
+    name: dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       issues: write # open a tracking issue when audit fails
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -40,29 +41,38 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Summary
         if: always()
+        # The step outcome is passed through the environment, never interpolated
+        # into the shell: `${{ }}` in a `run:` block is the classic injection sink.
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
         run: |
           {
             echo "### Dependency audit"
             echo ""
             echo "| | |"
             echo "| --- | --- |"
-            echo "| Result | ${{ steps.audit.outcome }} |"
+            echo "| Result | $AUDIT_OUTCOME |"
             echo "| Commit | \`${GITHUB_SHA:0:7}\` |"
             echo ""
             echo "Dependabot handles patch/minor updates weekly; this job is the alarm bell."
           } >> "$GITHUB_STEP_SUMMARY"
 
   refresh:
+    name: refresh derived assets
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write # push the chore/refresh-derived-assets branch
+      pull-requests: write # open the refresh PR
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+          # Full history: `gen-sitemap.mjs` takes `<lastmod>` from the last commit
+          # that touched `src/content`. On a shallow clone it would fall back to the
+          # HEAD date and this job would open a PR on every run.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm

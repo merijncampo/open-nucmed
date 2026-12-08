@@ -50,7 +50,9 @@ export function ProceduresPage() {
           .toLowerCase()
           .includes(q);
       return matchFilter && matchQuery;
-    }).sort((a, b) => (sort === 'az' ? a.title.localeCompare(b.title, 'nl') : a.dose.mSv - b.dose.mSv));
+    }).sort((a, b) =>
+      sort === 'az' ? a.title.localeCompare(b.title, 'nl') : a.dose.mSv - b.dose.mSv
+    );
   }, [filter, query, sort]);
 
   return (
@@ -208,7 +210,9 @@ export function ProceduresPage() {
         )}
 
         <div className={cn('mt-12 rounded-3xl border border-sand-200 bg-sand-50/60 p-6 sm:p-8')}>
-          <h2 className="text-base font-semibold text-ink-900">Protocol verschilt per ziekenhuis</h2>
+          <h2 className="text-base font-semibold text-ink-900">
+            Protocol verschilt per ziekenhuis
+          </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-600">
             Wachttijden, activiteiten en voorbereiding verschillen per afdeling en leverancier. De
             uitleg hier is algemeen en educatief. Volg altijd de brief en instructies van uw eigen

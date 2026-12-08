@@ -82,7 +82,11 @@ export function FaqPage() {
               />
             </div>
 
-            <Tabs items={TOPICS.map((t) => ({ id: t.id, label: t.label }))} value={topic} onChange={setTopic} />
+            <Tabs
+              items={TOPICS.map((t) => ({ id: t.id, label: t.label }))}
+              value={topic}
+              onChange={setTopic}
+            />
 
             {filtered.length === 0 ? (
               <EmptyState
@@ -145,8 +149,8 @@ export function FaqPage() {
                 Staat uw vraag er niet bij?
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-jade-900/70">
-                Bel bij medische vragen altijd uw eigen afdeling of behandelend arts. Voor vragen over
-                deze website kunt u ons bereiken.
+                Bel bij medische vragen altijd uw eigen afdeling of behandelend arts. Voor vragen
+                over deze website kunt u ons bereiken.
               </p>
               <button
                 onClick={() => setEmailOpen(true)}

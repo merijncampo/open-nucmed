@@ -1,5 +1,9 @@
 // WCAG 2.1 contrast audit for the design tokens actually used as text colours.
-const hex = (h) => h.replace('#', '').match(/../g).map((x) => parseInt(x, 16) / 255);
+const hex = (h) =>
+  h
+    .replace('#', '')
+    .match(/../g)
+    .map((x) => parseInt(x, 16) / 255);
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
   const [r, g, b] = hex(h).map(lin);
@@ -21,14 +25,37 @@ const BG = {
 // Text colours used on the dark sections. Low-opacity white is blended over the
 // surface first, because that is what the eye (and WCAG) actually measures.
 const blend = (fg, bg, alpha) => {
-  const [f, b] = [fg.replace('#', ''), bg.replace('#', '')].map((h) => h.match(/../g).map((x) => parseInt(x, 16)));
-  return '#' + f.map((c, i) => Math.round(alpha * c + (1 - alpha) * b[i]).toString(16).padStart(2, '0')).join('');
+  const [f, b] = [fg.replace('#', ''), bg.replace('#', '')].map((h) =>
+    h.match(/../g).map((x) => parseInt(x, 16))
+  );
+  return (
+    '#' +
+    f
+      .map((c, i) =>
+        Math.round(alpha * c + (1 - alpha) * b[i])
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')
+  );
 };
 const FG = {
-  'ink-300': '#63777a', 'ink-350': '#5c7679', 'ink-400': '#516a6c', 'ink-500': '#4f6a6d',
-  'ink-600': '#3b5356', 'ink-700': '#2b3f42', 'ink-800': '#1d2c2f', 'ink-900': '#101b1e',
-  'jade-600': '#0f8165', 'jade-700': '#0d6753', 'jade-800': '#0d5244', 'jade-300': '#77d7b3',
-  'cobalt-600': '#2149eb', 'cobalt-700': '#1a37d8', 'ember-600': '#e9420a', 'ember-700': '#c12f0b',
+  'ink-300': '#63777a',
+  'ink-350': '#5c7679',
+  'ink-400': '#516a6c',
+  'ink-500': '#4f6a6d',
+  'ink-600': '#3b5356',
+  'ink-700': '#2b3f42',
+  'ink-800': '#1d2c2f',
+  'ink-900': '#101b1e',
+  'jade-600': '#0f8165',
+  'jade-700': '#0d6753',
+  'jade-800': '#0d5244',
+  'jade-300': '#77d7b3',
+  'cobalt-600': '#2149eb',
+  'cobalt-700': '#1a37d8',
+  'ember-600': '#e9420a',
+  'ember-700': '#c12f0b',
   'sand-700': '#8c6e4b',
 };
 
@@ -46,8 +73,6 @@ for (const [name, color] of Object.entries(FG)) {
 }
 const fmt = (n) => n.toFixed(2);
 
-
-
 console.log('FG'.padEnd(12) + 'on paper  on white  on wash   verdict');
 for (const name of Object.keys(FG)) {
   const onPaper = rows.find((r) => r.name === name && r.bg === 'paper').r;
@@ -57,7 +82,11 @@ for (const name of Object.keys(FG)) {
   let verdict = 'AA tekst';
   if (onPaper < 4.5) verdict = onPaper >= 3 ? 'alleen groot/UI' : 'ONVOLDOENDE';
   console.log(
-    name.padEnd(12) + fmt(onPaper).padEnd(10) + fmt(onWhite).padEnd(10) + fmt(onWash).padEnd(10) + verdict
+    name.padEnd(12) +
+      fmt(onPaper).padEnd(10) +
+      fmt(onWhite).padEnd(10) +
+      fmt(onWash).padEnd(10) +
+      verdict
   );
 }
 
@@ -66,6 +95,11 @@ console.log('FG'.padEnd(12) + 'on ink-950  on ink-900  verdict');
 for (const [name, color] of Object.entries(ON_DARK)) {
   const a = ratio(color, BG.ink950);
   const b = ratio(color, BG.ink900);
-  console.log(name.padEnd(12) + fmt(a).padEnd(12) + fmt(b).padEnd(12) + (Math.min(a, b) >= 4.5 ? 'AA tekst' : 'TE LAAG'));
+  console.log(
+    name.padEnd(12) +
+      fmt(a).padEnd(12) +
+      fmt(b).padEnd(12) +
+      (Math.min(a, b) >= 4.5 ? 'AA tekst' : 'TE LAAG')
+  );
 }
 console.log('');

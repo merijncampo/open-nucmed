@@ -121,7 +121,7 @@ export default {
           from: { opacity: '0', transform: 'scale(0.96)' },
           to: { opacity: '1', transform: 'scale(1)' },
         },
-        'orbit': {
+        orbit: {
           from: { transform: 'rotate(0deg)' },
           to: { transform: 'rotate(360deg)' },
         },
@@ -130,10 +130,10 @@ export default {
           '70%': { transform: 'scale(1.6)', opacity: '0' },
           '100%': { transform: 'scale(1.6)', opacity: '0' },
         },
-        'shimmer': {
+        shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
-        'drift': {
+        drift: {
           '0%, 100%': { transform: 'translate3d(0,0,0)' },
           '50%': { transform: 'translate3d(0,-10px,0)' },
         },
@@ -142,10 +142,10 @@ export default {
         'fade-up': 'fade-up 0.55s cubic-bezier(0.32, 0.72, 0, 1) both',
         'fade-in': 'fade-in 0.4s ease both',
         'scale-in': 'scale-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both',
-        'orbit': 'orbit 26s linear infinite',
+        orbit: 'orbit 26s linear infinite',
         'pulse-ring': 'pulse-ring 2.6s ease-out infinite',
-        'shimmer': 'shimmer 1.8s infinite',
-        'drift': 'drift 9s ease-in-out infinite',
+        shimmer: 'shimmer 1.8s infinite',
+        drift: 'drift 9s ease-in-out infinite',
       },
     },
   },

@@ -38,7 +38,11 @@ const externalOrigins = new Set();
 let blankTargets = 0;
 
 for (const file of htmlFiles) {
-  const route = '/' + relative(ROOT, file).replace(/\/index\.html$/, '').replace(/^index\.html$/, '');
+  const route =
+    '/' +
+    relative(ROOT, file)
+      .replace(/\/index\.html$/, '')
+      .replace(/^index\.html$/, '');
   const html = readFileSync(file, 'utf8');
   const doc = load(html);
 
@@ -58,7 +62,8 @@ for (const file of htmlFiles) {
   doc('*').each((_i, el) => {
     const attribs = el.attribs ?? {};
     for (const name of Object.keys(attribs)) {
-      if (/^on[a-z]+$/.test(name)) problems.push(`${route}: inline handler ${name} on <${el.tagName}>`);
+      if (/^on[a-z]+$/.test(name))
+        problems.push(`${route}: inline handler ${name} on <${el.tagName}>`);
     }
   });
 
@@ -95,22 +100,41 @@ notes.push(`${htmlFiles.length} HTML files scanned, ${blankTargets} window-openi
 const served = readFileSync('scripts/serve-dist.mjs', 'utf8');
 const servedCsp = served.match(/const CSP = \[([\s\S]*?)\]\.join\('; '\)/)?.[1] ?? '';
 const normalize = (value) => value.replace(/\s+/g, ' ').trim();
-const servedPolicy = normalize(servedCsp.replace(/\/\/[^\n]*/g, '').replace(/["',]/g, ' ').replace(/\s+/g, ' '));
+const servedPolicy = normalize(
+  servedCsp
+    .replace(/\/\/[^\n]*/g, '')
+    .replace(/["',]/g, ' ')
+    .replace(/\s+/g, ' ')
+);
 
 const headersFile = readFileSync('public/_headers', 'utf8');
 const headerCsp = headersFile.match(/Content-Security-Policy: (.+)/)?.[1] ?? '';
-for (const directive of ['default-src', 'script-src', 'img-src', 'font-src', 'object-src', 'base-uri', 'form-action']) {
-  if (!servedPolicy.includes(directive)) problems.push(`serve-dist.mjs CSP is missing ${directive}`);
+for (const directive of [
+  'default-src',
+  'script-src',
+  'img-src',
+  'font-src',
+  'object-src',
+  'base-uri',
+  'form-action',
+]) {
+  if (!servedPolicy.includes(directive))
+    problems.push(`serve-dist.mjs CSP is missing ${directive}`);
   if (!headerCsp.includes(directive)) problems.push(`public/_headers CSP is missing ${directive}`);
 }
 // The preview must not send frame-ancestors (it is embedded); production must.
-if (servedPolicy.includes('frame-ancestors')) problems.push('preview CSP must not set frame-ancestors (preview is iframed)');
-if (!headerCsp.includes("frame-ancestors 'none'")) problems.push('public/_headers must set frame-ancestors none');
-if (!/Strict-Transport-Security/.test(headersFile)) problems.push('public/_headers is missing HSTS');
-if (!/X-Content-Type-Options: nosniff/.test(headersFile)) problems.push('public/_headers is missing nosniff');
+if (servedPolicy.includes('frame-ancestors'))
+  problems.push('preview CSP must not set frame-ancestors (preview is iframed)');
+if (!headerCsp.includes("frame-ancestors 'none'"))
+  problems.push('public/_headers must set frame-ancestors none');
+if (!/Strict-Transport-Security/.test(headersFile))
+  problems.push('public/_headers is missing HSTS');
+if (!/X-Content-Type-Options: nosniff/.test(headersFile))
+  problems.push('public/_headers is missing nosniff');
 
 // --- 6: secrets & source maps ---------------------------------------------
-const suspicious = /(?:api[_-]?key|secret|passwd|password|private[_-]?key|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})/i;
+const suspicious =
+  /(?:api[_-]?key|secret|passwd|password|private[_-]?key|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})/i;
 for (const file of allFiles.filter((f) => /\.(js|json|html|xml|txt)$/.test(f))) {
   if (file.includes('/assets/') && file.endsWith('.js')) {
     // Bundled vendor code legitimately contains words like "secret"; only flag
@@ -131,4 +155,6 @@ if (problems.length) {
   console.log('✓ security checks passed');
 }
 notes.forEach((n) => console.log('  ' + n));
-console.log(`  external origins referenced: ${externalOrigins.size === 0 ? 'none' : [...externalOrigins].join(', ')}`);
+console.log(
+  `  external origins referenced: ${externalOrigins.size === 0 ? 'none' : [...externalOrigins].join(', ')}`
+);

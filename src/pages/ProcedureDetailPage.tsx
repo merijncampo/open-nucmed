@@ -59,7 +59,10 @@ function ProcedureDetail() {
   const [tab, setTab] = useState<'voorbereiding' | 'verloop' | 'nazorg'>('voorbereiding');
 
   const related = useMemo(
-    () => PROCEDURES.filter((p) => p.category === procedure.category && p.slug !== procedure.slug).slice(0, 3),
+    () =>
+      PROCEDURES.filter(
+        (p) => p.category === procedure.category && p.slug !== procedure.slug
+      ).slice(0, 3),
     [procedure.category, procedure.slug]
   );
 
@@ -115,7 +118,8 @@ function ProcedureDetail() {
             {procedure.subtitle} · {procedure.modality} · {procedure.tracer}
           </p>
           <p className="mt-1 text-xs">
-            Wachttijd {procedure.uptake} · scanduur {procedure.duration} · indicatief {mSv(procedure.dose.mSv)} mSv
+            Wachttijd {procedure.uptake} · scanduur {procedure.duration} · indicatief{' '}
+            {mSv(procedure.dose.mSv)} mSv
           </p>
           <hr className="my-4 border-black/20" />
         </div>
@@ -150,8 +154,15 @@ function ProcedureDetail() {
               </h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {procedure.indications.map((ind) => (
-                  <li key={ind} className="flex items-start gap-2 rounded-xl border border-ink-100 bg-white p-3">
-                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-jade-600" aria-hidden="true" />
+                  <li
+                    key={ind}
+                    className="flex items-start gap-2 rounded-xl border border-ink-100 bg-white p-3"
+                  >
+                    <CheckCircle2
+                      size={15}
+                      className="mt-0.5 shrink-0 text-jade-600"
+                      aria-hidden="true"
+                    />
                     <span className="text-xs leading-relaxed text-ink-600">{ind}</span>
                   </li>
                 ))}
@@ -173,7 +184,11 @@ function ProcedureDetail() {
                 </button>
               </div>
 
-              <div role="tablist" aria-label="Fases van het onderzoek" className="mt-4 flex gap-1 border-b border-ink-100 print:hidden">
+              <div
+                role="tablist"
+                aria-label="Fases van het onderzoek"
+                className="mt-4 flex gap-1 border-b border-ink-100 print:hidden"
+              >
                 {tabs.map((t) => (
                   <button
                     key={t.id}
@@ -225,7 +240,11 @@ function ProcedureDetail() {
                   <ul className="space-y-2.5">
                     {procedure.patientNotes.map((note) => (
                       <li key={note} className="flex gap-2 text-xs">
-                        <Droplets size={14} className="mt-0.5 shrink-0 text-jade-600" aria-hidden="true" />
+                        <Droplets
+                          size={14}
+                          className="mt-0.5 shrink-0 text-jade-600"
+                          aria-hidden="true"
+                        />
                         <span>{note}</span>
                       </li>
                     ))}
@@ -250,28 +269,34 @@ function ProcedureDetail() {
                   {isTherapeutic ? (
                     <>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                        Dit is een <strong className="font-semibold text-ink-900">therapeutische dosis</strong>:
-                        het stralingsdoel is hier het behandelen van weefsel, niet het maken van een
-                        afbeelding. Vergelijken met een röntgenfoto zegt daarom niets — de dosis wordt
-                        bewust hoog gekozen en vooraf per patiënt berekend
+                        Dit is een{' '}
+                        <strong className="font-semibold text-ink-900">therapeutische dosis</strong>
+                        : het stralingsdoel is hier het behandelen van weefsel, niet het maken van
+                        een afbeelding. Vergelijken met een röntgenfoto zegt daarom niets — de dosis
+                        wordt bewust hoog gekozen en vooraf per patiënt berekend
                         {procedure.dose.note ? ` (${procedure.dose.note})` : ''}.
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                        Uw afdeling bespreekt de verwachte effectieve dosis en de leefregels vooraf met u.
+                        Uw afdeling bespreekt de verwachte effectieve dosis en de leefregels vooraf
+                        met u.
                       </p>
                     </>
                   ) : (
                     <>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
-                        Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer 2,5 mSv
-                        en een CT van het abdomen ongeveer 10 mSv. De {mSv(procedure.dose.mSv)} mSv
-                        hierboven is een landelijk gemiddelde schatting
-                        {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol afwijken.
+                        Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer
+                        2,5 mSv en een CT van het abdomen ongeveer 10 mSv. De{' '}
+                        {mSv(procedure.dose.mSv)} mSv hierboven is een landelijk gemiddelde
+                        schatting
+                        {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol
+                        afwijken.
                       </p>
                       <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-global-mist">
                         <div
                           className="h-full bg-gradient-to-r from-jade-400 to-jade-600"
-                          style={{ width: `${Math.min(100, (procedure.dose.mSv / DOSE_SCALE_MAX) * 100)}%` }}
+                          style={{
+                            width: `${Math.min(100, (procedure.dose.mSv / DOSE_SCALE_MAX) * 100)}%`,
+                          }}
                         />
                       </div>
                       <div className="mt-1.5 flex justify-between font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
@@ -285,7 +310,11 @@ function ProcedureDetail() {
             </section>
 
             <div className="mt-10">
-              <ContactCta subject={`Correctie: ${procedure.title}`} />
+              <ContactCta
+                subject={`Correctie: ${procedure.title}`}
+                page={procedure.title}
+                issuePath={`/onderzoeken/${procedure.slug}`}
+              />
             </div>
 
             {related.length > 0 && (
@@ -303,9 +332,15 @@ function ProcedureDetail() {
                       <p className="text-sm font-semibold text-ink-900 group-hover:text-jade-800">
                         {r.title}
                       </p>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-400">{r.purpose}</p>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-400">
+                        {r.purpose}
+                      </p>
                       <span className="mt-3 flex items-center gap-1 text-xs font-medium text-ink-600">
-                        Bekijken <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
+                        Bekijken{' '}
+                        <ArrowRight
+                          size={11}
+                          className="transition-transform group-hover:translate-x-0.5"
+                        />
                       </span>
                     </Link>
                   ))}
@@ -380,13 +415,26 @@ function ProcedureDetail() {
             <RelatedLinks
               title="Handig bij dit onderzoek"
               links={[
-                { to: '/voorbereiding', label: 'Voorbereiding per onderzoek', description: 'Nuchter, medicatie en kleding' },
-                { to: '/veiligheid', label: 'Stralingsveiligheid thuis', description: 'Leefregels en afstand' },
+                {
+                  to: '/voorbereiding',
+                  label: 'Voorbereiding per onderzoek',
+                  description: 'Nuchter, medicatie en kleding',
+                },
+                {
+                  to: '/veiligheid',
+                  label: 'Stralingsveiligheid thuis',
+                  description: 'Leefregels en afstand',
+                },
                 { to: '/faq', label: 'Veelgestelde vragen', description: 'Korte antwoorden' },
               ]}
             />
 
-            <ButtonLink to="/onderzoeken" variant="ghost" className="-ml-3" iconLeft={<ArrowLeft size={14} />}>
+            <ButtonLink
+              to="/onderzoeken"
+              variant="ghost"
+              className="-ml-3"
+              iconLeft={<ArrowLeft size={14} />}
+            >
               Terug naar overzicht
             </ButtonLink>
           </aside>
@@ -402,7 +450,10 @@ function StepList({ steps }: { steps: string[] }) {
       {steps.map((step, i) => (
         <li key={step} className="relative flex gap-4 pb-6 last:pb-0">
           {i < steps.length - 1 && (
-            <span className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-ink-150" aria-hidden="true" />
+            <span
+              className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-ink-150"
+              aria-hidden="true"
+            />
           )}
           <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-150 bg-white font-mono text-2xs text-ink-500">
             {String(i + 1).padStart(2, '0')}

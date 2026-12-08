@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, MessageSquare } from 'lucide-react';
+import { ArrowRight, GitFork, MessageSquare } from 'lucide-react';
+import { SITE } from '../../content/site';
 import { EmailDialog } from './EmailDialog';
 
 /**
@@ -11,12 +12,26 @@ export function ContactCta({
   title = 'Klopt er iets niet, of mist u iets?',
   body = 'Inhoudelijke correcties worden beoordeeld door de medische redactie. Reageer met de pagina en, indien mogelijk, een bron.',
   subject = 'Feedback op OpenNucMed',
+  page,
+  issuePath,
 }: {
   title?: string;
   body?: string;
   subject?: string;
+  /** Human-readable page name, used in the prefilled issue title. */
+  page?: string;
+  /** Site path of this page, so the prefilled issue says where to look. */
+  issuePath?: string;
 }) {
   const [open, setOpen] = useState(false);
+
+  // A prefilled GitHub issue, with no patient data in it: a clinician who spots a
+  // wrong dose usually has a GitHub account but not the editorial mailbox. The
+  // issue form asks for a source, which is exactly what a correction needs.
+  const issueUrl =
+    `${SITE.contact.github}/issues/new?template=medische-fout.yml` +
+    `&title=${encodeURIComponent(`[inhoud] ${page ?? subject}`)}` +
+    `&location=${encodeURIComponent(issuePath ? `https://open-nucmed.org${issuePath}` : '')}`;
 
   return (
     <>
@@ -30,9 +45,20 @@ export function ContactCta({
             <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{body}</p>
           </div>
         </div>
-        <button onClick={() => setOpen(true)} className="btn-outline btn-sm">
-          Correctie melden <ArrowRight size={13} />
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => setOpen(true)} className="btn-outline btn-sm">
+            Correctie melden <ArrowRight size={13} />
+          </button>
+          <a
+            href={issueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost btn-sm"
+            aria-label="Correctie als GitHub-issue melden (opent in een nieuw tabblad)"
+          >
+            <GitFork size={13} aria-hidden="true" /> Op GitHub
+          </a>
+        </div>
       </div>
 
       <EmailDialog

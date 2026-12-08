@@ -1,9 +1,4 @@
-import {
-  ArrowRight,
-  GraduationCap,
-  ScanLine,
-  Stethoscope,
-} from 'lucide-react';
+import { ArrowRight, GraduationCap, ScanLine, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SectionHeading } from '../ui/Card';
 import { Reveal } from '../shared/Reveal';
@@ -27,8 +22,7 @@ const PATHS = [
     icon: ScanLine,
     eyebrow: 'Ik wil begrijpen',
     title: 'Zoek uw onderzoek op',
-    description:
-      `${COUNTS.procedures} onderzoeken van A–Z met tracer, tijdsduur, stralingsdosis en praktische tips.`,
+    description: `${COUNTS.procedures} onderzoeken van A–Z met tracer, tijdsduur, stralingsdosis en praktische tips.`,
     cta: 'Alle onderzoeken',
     tone: 'cobalt' as const,
     tags: ['Botscan', 'PET/CT', 'SPECT'],
@@ -95,7 +89,9 @@ export function Paths() {
                 <p className="mt-6 font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
                   {path.eyebrow}
                 </p>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">{path.title}</h3>
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
+                  {path.title}
+                </h3>
                 <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-500">
                   {path.description}
                 </p>

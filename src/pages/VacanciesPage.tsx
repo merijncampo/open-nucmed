@@ -31,8 +31,8 @@ export function VacanciesPage() {
 
       <div className="wrap py-12 sm:py-16">
         <Alert tone="info" title="Dit zijn voorbeeldvacatures">
-          De vacatures op deze pagina zijn illustratief voor de demo-opzet van het platform. Voor echte
-          vacatures verwijzen we naar de websites van de ziekenhuizen en naar werk.nl.
+          De vacatures op deze pagina zijn illustratief voor de demo-opzet van het platform. Voor
+          echte vacatures verwijzen we naar de websites van de ziekenhuizen en naar werk.nl.
         </Alert>
 
         <div className="mt-8 space-y-3">
@@ -43,7 +43,9 @@ export function VacanciesPage() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-ink-950">{vacancy.title}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                    {vacancy.title}
+                  </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-2xs text-ink-500">
                     <span className="flex items-center gap-1.5">
                       <Building2 size={12} /> {vacancy.hospital}

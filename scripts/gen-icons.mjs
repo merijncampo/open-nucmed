@@ -36,7 +36,10 @@ function renderIcon(size) {
   const px = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let ar = 0, ag = 0, ab = 0, aa = 0;
+      let ar = 0,
+        ag = 0,
+        ab = 0,
+        aa = 0;
       for (let sy = 0; sy < SS; sy++) {
         for (let sx = 0; sx < SS; sx++) {
           const u = (x + (sx + 0.5) / SS) / size;
@@ -47,12 +50,18 @@ function renderIcon(size) {
           if (nucleus(u, v)) col = PAPER;
           if (core(u, v)) col = INK;
           if (electron(u, v)) col = JADE;
-          ar += col[0]; ag += col[1]; ab += col[2]; aa += 255;
+          ar += col[0];
+          ag += col[1];
+          ab += col[2];
+          aa += 255;
         }
       }
       const n = SS * SS;
       const i = (y * size + x) * 4;
-      if (aa === 0) { px[i] = px[i + 1] = px[i + 2] = px[i + 3] = 0; continue; }
+      if (aa === 0) {
+        px[i] = px[i + 1] = px[i + 2] = px[i + 3] = 0;
+        continue;
+      }
       px[i] = Math.round(ar / (aa / 255));
       px[i + 1] = Math.round(ag / (aa / 255));
       px[i + 2] = Math.round(ab / (aa / 255));

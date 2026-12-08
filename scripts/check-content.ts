@@ -10,7 +10,12 @@
 import { PROCEDURES } from '../src/content/procedures';
 import { THERAPIES } from '../src/content/therapies';
 import { RADIONUCLIDES } from '../src/content/radionuclides';
-import { CASES, QUIZ_QUESTIONS, ACADEMY_MODULES, QUIZ_SESSION_LENGTH } from '../src/content/academy';
+import {
+  CASES,
+  QUIZ_QUESTIONS,
+  ACADEMY_MODULES,
+  QUIZ_SESSION_LENGTH,
+} from '../src/content/academy';
 import { FAQS, HOSPITALS, UPDATES, VACANCIES, GLOSSARY } from '../src/content/library';
 
 const issues: string[] = [];
@@ -23,16 +28,46 @@ const assertUnique = (label: string, ids: string[]) => {
   }
 };
 
-assertUnique('onderzoeken', PROCEDURES.map((p) => p.slug));
-assertUnique('therapieën', THERAPIES.map((t) => t.slug));
-assertUnique('nucliden', RADIONUCLIDES.map((r) => r.id));
-assertUnique('casussen', CASES.map((c) => c.id));
-assertUnique('vragen', QUIZ_QUESTIONS.map((q) => q.question));
-assertUnique('faq', FAQS.map((f) => f.id));
-assertUnique('afdelingen', HOSPITALS.map((h) => h.id));
-assertUnique('updates', UPDATES.map((u) => u.id));
-assertUnique('vacatures', VACANCIES.map((v) => v.id));
-assertUnique('begrippen', GLOSSARY.map((g) => g.term));
+assertUnique(
+  'onderzoeken',
+  PROCEDURES.map((p) => p.slug)
+);
+assertUnique(
+  'therapieën',
+  THERAPIES.map((t) => t.slug)
+);
+assertUnique(
+  'nucliden',
+  RADIONUCLIDES.map((r) => r.id)
+);
+assertUnique(
+  'casussen',
+  CASES.map((c) => c.id)
+);
+assertUnique(
+  'vragen',
+  QUIZ_QUESTIONS.map((q) => q.question)
+);
+assertUnique(
+  'faq',
+  FAQS.map((f) => f.id)
+);
+assertUnique(
+  'afdelingen',
+  HOSPITALS.map((h) => h.id)
+);
+assertUnique(
+  'updates',
+  UPDATES.map((u) => u.id)
+);
+assertUnique(
+  'vacatures',
+  VACANCIES.map((v) => v.id)
+);
+assertUnique(
+  'begrippen',
+  GLOSSARY.map((g) => g.term)
+);
 
 // --- radionuclide references ------------------------------------------------
 const knownNuclides = RADIONUCLIDES.flatMap((r) => [
@@ -42,7 +77,9 @@ const knownNuclides = RADIONUCLIDES.flatMap((r) => [
 ]);
 const referencesNuclide = (value: string) => {
   const needle = value.toLowerCase();
-  return knownNuclides.some((known) => needle.includes(known) || known.includes(needle.split(' ')[0]));
+  return knownNuclides.some(
+    (known) => needle.includes(known) || known.includes(needle.split(' ')[0])
+  );
 };
 
 for (const procedure of PROCEDURES) {
@@ -53,7 +90,9 @@ for (const procedure of PROCEDURES) {
   // "n.v.t." is legitimate for non-nuclear modalities such as DXA.
   if (/^n\.?v\.?t\.?$/i.test(procedure.radionuclide.trim())) continue;
   if (!referencesNuclide(procedure.radionuclide)) {
-    issues.push(`onderzoek ${procedure.slug}: radionuclide "${procedure.radionuclide}" staat niet in de referentie`);
+    issues.push(
+      `onderzoek ${procedure.slug}: radionuclide "${procedure.radionuclide}" staat niet in de referentie`
+    );
   }
 }
 
@@ -72,7 +111,9 @@ for (const procedure of PROCEDURES) {
   // Diagnostic studies sit roughly between 0,001 and 25 mSv; therapy is far higher
   // by design and must be marked as such.
   if (!isTherapy(procedure.modality) && dose > 25) {
-    issues.push(`onderzoek ${procedure.slug}: diagnostische dosis ${dose} mSv is onwaarschijnlijk hoog`);
+    issues.push(
+      `onderzoek ${procedure.slug}: diagnostische dosis ${dose} mSv is onwaarschijnlijk hoog`
+    );
   }
   if (isTherapy(procedure.modality) && !procedure.dose?.note) {
     issues.push(`onderzoek ${procedure.slug}: therapeutische dosis zonder toelichting (dose.note)`);
@@ -81,7 +122,8 @@ for (const procedure of PROCEDURES) {
 
 // --- nuclides ----------------------------------------------------------------
 for (const nuclide of RADIONUCLIDES) {
-  if (!(nuclide.halfLifeSeconds > 0)) issues.push(`nuclide ${nuclide.id}: halfLifeSeconds ongeldig`);
+  if (!(nuclide.halfLifeSeconds > 0))
+    issues.push(`nuclide ${nuclide.id}: halfLifeSeconds ongeldig`);
   if (!nuclide.halfLifeLabel) issues.push(`nuclide ${nuclide.id}: geen leesbaar halfwaardelabel`);
   if (!nuclide.clinicalUse) issues.push(`nuclide ${nuclide.id}: geen klinisch gebruik`);
 }
@@ -97,30 +139,38 @@ if (QUIZ_SESSION_LENGTH > QUIZ_QUESTIONS.length) {
 }
 
 QUIZ_QUESTIONS.forEach((question, index) => {
-  if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) {
+  if (
+    !Number.isInteger(question.answer) ||
+    question.answer < 0 ||
+    question.answer >= question.options.length
+  ) {
     issues.push(`quizvraag ${index + 1}: correct-index valt buiten de antwoorden`);
   }
-  if ((question.explanation ?? '').length < 30) issues.push(`quizvraag ${index + 1}: uitleg ontbreekt of is te kort`);
+  if ((question.explanation ?? '').length < 30)
+    issues.push(`quizvraag ${index + 1}: uitleg ontbreekt of is te kort`);
 });
 
 for (const teachingCase of CASES) {
-  if (!teachingCase.teachingPoints?.length) issues.push(`casus ${teachingCase.id}: geen leerpunten`);
+  if (!teachingCase.teachingPoints?.length)
+    issues.push(`casus ${teachingCase.id}: geen leerpunten`);
   if (!teachingCase.modality) issues.push(`casus ${teachingCase.id}: geen modaliteit`);
 }
 
 for (const academyModule of ACADEMY_MODULES) {
-  if (!academyModule.description) issues.push(`academiemodule ${academyModule.id}: geen omschrijving`);
-  if (!(academyModule.minutes > 0)) issues.push(`academiemodule ${academyModule.id}: ongeldige duur`);
+  if (!academyModule.description)
+    issues.push(`academiemodule ${academyModule.id}: geen omschrijving`);
+  if (!(academyModule.minutes > 0))
+    issues.push(`academiemodule ${academyModule.id}: ongeldige duur`);
   if (!Number.isInteger(academyModule.lessons) || academyModule.lessons <= 0) {
     issues.push(`academiemodule ${academyModule.id}: ongeldig aantal lessen`);
   }
 }
 
-
 // --- library -----------------------------------------------------------------
 for (const faq of FAQS) {
   if (!faq.question.trim().endsWith('?')) issues.push(`faq ${faq.id}: vraag eindigt niet op "?"`);
-  if (faq.answer.length < 80) issues.push(`faq ${faq.id}: antwoord is te kort (${faq.answer.length} tekens)`);
+  if (faq.answer.length < 80)
+    issues.push(`faq ${faq.id}: antwoord is te kort (${faq.answer.length} tekens)`);
   if (!faq.topic) issues.push(`faq ${faq.id}: geen onderwerp`);
 }
 
@@ -130,7 +180,8 @@ for (const hospital of HOSPITALS) {
 }
 
 for (const update of UPDATES) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(update.date)) issues.push(`update ${update.id}: datum niet ISO (${update.date})`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(update.date))
+    issues.push(`update ${update.id}: datum niet ISO (${update.date})`);
   if (!update.summary) issues.push(`update ${update.id}: geen samenvatting`);
 }
 

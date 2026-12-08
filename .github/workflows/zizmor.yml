@@ -1,0 +1,43 @@
+name: zizmor
+
+# Static analysis of the workflows themselves: unpinned actions, dangerous
+# `pull_request_target`, credential persistence, template-injection sinks.
+# Written by the same project as the tool, so it stays in step with the schema.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+  pull_request:
+    paths:
+      - '.github/**'
+  schedule:
+    - cron: '23 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zizmor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    name: audit workflows
+    name: audit workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.x'
+      - name: Install zizmor
+        run: pip install --disable-pip-version-check zizmor==1.33.1
+      # `--persona=pedantic` because these workflows are the trust boundary of a
+      # project nobody should have to audit twice. No SARIF upload: it needs
+      # `security-events: write`, and a read-only job is worth more here.
+      - name: Audit workflows
+        run: zizmor --pedantic --format=plain .github/workflows

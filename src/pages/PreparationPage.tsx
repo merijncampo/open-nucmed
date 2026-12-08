@@ -76,7 +76,10 @@ function buildChecklist(slug: string) {
 
 export function PreparationPage() {
   const [slug, setSlug] = useState<string>(PROCEDURES[0].slug);
-  const [checked, setChecked] = usePersistentState<Record<string, boolean>>('onm-prep-checklist', {});
+  const [checked, setChecked] = usePersistentState<Record<string, boolean>>(
+    'onm-prep-checklist',
+    {}
+  );
   const [query, setQuery] = useState('');
 
   useSeo({
@@ -138,7 +141,9 @@ export function PreparationPage() {
               </div>
               <div className="max-h-[22rem] space-y-1 overflow-y-auto pr-1">
                 {filtered.length === 0 && (
-                  <p className="px-2 py-4 text-center text-xs text-ink-400">Geen onderzoek gevonden.</p>
+                  <p className="px-2 py-4 text-center text-xs text-ink-400">
+                    Geen onderzoek gevonden.
+                  </p>
                 )}
                 {filtered.map((p) => (
                   <button
@@ -153,7 +158,10 @@ export function PreparationPage() {
                     )}
                   >
                     <span className="truncate">{p.title}</span>
-                    <ArrowRight size={12} className={p.slug === slug ? 'opacity-60' : 'text-ink-300'} />
+                    <ArrowRight
+                      size={12}
+                      className={p.slug === slug ? 'opacity-60' : 'text-ink-300'}
+                    />
                   </button>
                 ))}
               </div>
@@ -185,7 +193,14 @@ export function PreparationPage() {
                     </div>
                     <div className="relative h-12 w-12">
                       <svg viewBox="0 0 36 36" className="h-12 w-12 -rotate-90">
-                        <circle cx="18" cy="18" r="15.5" fill="none" stroke={PALETTE.ink[100]} strokeWidth="3" />
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.5"
+                          fill="none"
+                          stroke={PALETTE.ink[100]}
+                          strokeWidth="3"
+                        />
                         <circle
                           cx="18"
                           cy="18"
@@ -315,8 +330,8 @@ export function PreparationPage() {
             </div>
 
             <Alert tone="info" title="Deze checklist is algemeen" className="mt-6">
-              Uw afdeling kan extra instructies hebben, bijvoorbeeld over stoppen met medicatie of een
-              speciaal dieet. De brief van uw ziekenhuis gaat altijd voor.
+              Uw afdeling kan extra instructies hebben, bijvoorbeeld over stoppen met medicatie of
+              een speciaal dieet. De brief van uw ziekenhuis gaat altijd voor.
             </Alert>
 
             <div className="mt-6 flex flex-wrap gap-3">

@@ -40,7 +40,9 @@ export function SectionHeading({
     >
       <div className={cn('max-w-2xl', align === 'center' && 'mx-auto')}>
         {eyebrow && (
-          <div className={cn('mb-3 flex items-center gap-3', align === 'center' && 'justify-center')}>
+          <div
+            className={cn('mb-3 flex items-center gap-3', align === 'center' && 'justify-center')}
+          >
             <span className="h-px w-8 bg-ink-300" />
             <span className="eyebrow">{eyebrow}</span>
           </div>
@@ -48,22 +50,16 @@ export function SectionHeading({
         <h2 className="text-[1.75rem] font-semibold leading-[1.1] tracking-tighter text-ink-950 sm:text-4xl">
           {title}
         </h2>
-        {description && <p className="mt-3.5 text-base leading-relaxed text-ink-500">{description}</p>}
+        {description && (
+          <p className="mt-3.5 text-base leading-relaxed text-ink-500">{description}</p>
+        )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
-export function Stat({
-  value,
-  label,
-  detail,
-}: {
-  value: string;
-  label: string;
-  detail?: string;
-}) {
+export function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
     <div className="group">
       <div className="font-display text-4xl leading-none tracking-tighter text-ink-950 sm:text-5xl">
@@ -106,7 +102,12 @@ export function Panel({
     <div className={cn('rounded-2xl border p-5 sm:p-6', tones[tone], className)}>
       <div className="mb-3.5 flex items-center gap-2.5">
         {icon && (
-          <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg border', iconTones[tone])}>
+          <span
+            className={cn(
+              'flex h-8 w-8 items-center justify-center rounded-lg border',
+              iconTones[tone]
+            )}
+          >
             {icon}
           </span>
         )}

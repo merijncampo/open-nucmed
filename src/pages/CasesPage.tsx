@@ -81,7 +81,10 @@ export function CasesPage() {
                 </p>
                 <span className="mt-4 flex items-center gap-1 border-t border-ink-100 pt-3 text-2xs font-semibold text-jade-700">
                   Casus openen
-                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
+                  <ArrowRight
+                    size={12}
+                    className="transition-transform group-hover:translate-x-1"
+                  />
                 </span>
               </div>
             </Link>
@@ -156,7 +159,10 @@ export function CaseDetailPage() {
                     label={`Synthetisch beeld bij casus ${teachingCase.id}`}
                   />
                 </div>
-                <ScanChrome label={teachingCase.modality} meta={teachingCase.tracer.split(' ')[0]} />
+                <ScanChrome
+                  label={teachingCase.modality}
+                  meta={teachingCase.tracer.split(' ')[0]}
+                />
                 <div className="pointer-events-none absolute inset-0">
                   {revealed &&
                     teachingCase.images[0].hotspots
@@ -227,8 +233,8 @@ export function CaseDetailPage() {
                     Bevindingen zijn verborgen
                   </p>
                   <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-ink-400">
-                    Beschrijf eerst zelf wat u ziet: opnamepatroon, symmetrie, fysiologische structuren
-                    en afwijkende foci.
+                    Beschrijf eerst zelf wat u ziet: opnamepatroon, symmetrie, fysiologische
+                    structuren en afwijkende foci.
                   </p>
                 </div>
               )}
@@ -238,7 +244,10 @@ export function CaseDetailPage() {
               <h2 className="text-lg font-semibold tracking-tight text-ink-950">Leerpunten</h2>
               <ul className="mt-3 space-y-2">
                 {teachingCase.teachingPoints.map((point) => (
-                  <li key={point} className="flex gap-2.5 rounded-xl border border-ink-100 bg-white p-3.5">
+                  <li
+                    key={point}
+                    className="flex gap-2.5 rounded-xl border border-ink-100 bg-white p-3.5"
+                  >
                     <Lightbulb size={15} className="mt-0.5 shrink-0 text-sand-500" />
                     <span className="text-xs leading-relaxed text-ink-600">{point}</span>
                   </li>
@@ -247,10 +256,18 @@ export function CaseDetailPage() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-6">
-              <ButtonLink to="/academie/casussen" variant="ghost" iconLeft={<ArrowLeft size={14} />}>
+              <ButtonLink
+                to="/academie/casussen"
+                variant="ghost"
+                iconLeft={<ArrowLeft size={14} />}
+              >
                 Alle casussen
               </ButtonLink>
-              <ButtonLink to={`/academie/casussen/${next.id}`} variant="outline" iconRight={<ArrowRight size={14} />}>
+              <ButtonLink
+                to={`/academie/casussen/${next.id}`}
+                variant="outline"
+                iconRight={<ArrowRight size={14} />}
+              >
                 Volgende: {next.title.split(' ').slice(0, 3).join(' ')}…
               </ButtonLink>
             </div>
@@ -269,7 +286,10 @@ export function CaseDetailPage() {
                   ['Tracer', teachingCase.tracer],
                   ['Niveau', teachingCase.difficulty],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-3 border-b border-ink-100 pb-2 last:border-0">
+                  <div
+                    key={k}
+                    className="flex items-baseline justify-between gap-3 border-b border-ink-100 pb-2 last:border-0"
+                  >
                     <dt className="text-ink-400">{k}</dt>
                     <dd className="text-right font-medium text-ink-800">{v}</dd>
                   </div>

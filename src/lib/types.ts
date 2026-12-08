@@ -6,7 +6,16 @@
 
 type Modality = 'SPECT' | 'SPECT/CT' | 'PET/CT' | 'Planair' | 'Therapie';
 
-export type ProcedureCategory = 'bot' | 'cardio' | 'neuro' | 'oncologie' | 'nier' | 'long' | 'schildklier' | 'maag-darm' | 'overig';
+export type ProcedureCategory =
+  | 'bot'
+  | 'cardio'
+  | 'neuro'
+  | 'oncologie'
+  | 'nier'
+  | 'long'
+  | 'schildklier'
+  | 'maag-darm'
+  | 'overig';
 
 interface DoseNote {
   /** Indicative effective dose in mSv, educational estimate. */
@@ -65,7 +74,8 @@ export interface FAQItem {
   id: string;
   question: string;
   answer: string;
-  topic: 'algemeen' | 'voorbereiding' | 'veiligheid' | 'na-het-onderzoek' | 'kinderen' | 'zwangerschap';
+  topic:
+    'algemeen' | 'voorbereiding' | 'veiligheid' | 'na-het-onderzoek' | 'kinderen' | 'zwangerschap';
 }
 
 export interface Radionuclide {

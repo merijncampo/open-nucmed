@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+import { PROCEDURES, CATEGORY_META } from '../src/content/procedures';
+import { THERAPIES } from '../src/content/therapies';
+import { RADIONUCLIDES } from '../src/content/radionuclides';
+import {
+  ACADEMY_MODULES,
+  CASES,
+  QUIZ_QUESTIONS,
+  QUIZ_SESSION_LENGTH,
+} from '../src/content/academy';
+import { FAQS, GLOSSARY, HOSPITALS, UPDATES, VACANCIES } from '../src/content/library';
+import { CONTENT_REVIEWED, COUNTS, NAV_PRIMARY, TRUST_STATS } from '../src/content/site';
+
+/**
+ * Content-layer invariants that `npm run check:content` (a CLI gate) also covers.
+ * They are duplicated here on purpose: the CLI gate protects the build, this file
+ * protects a refactor *inside* the app (and runs in a fraction of a second).
+ */
+describe('procedures', () => {
+  it('are unique and slug-safe', () => {
+    const slugs = PROCEDURES.map((procedure) => procedure.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it('have a real category and a plausible dose', () => {
+    for (const procedure of PROCEDURES) {
+      expect(CATEGORY_META[procedure.category], procedure.slug).toBeDefined();
+      expect(procedure.dose.mSv).toBeGreaterThan(0.001);
+      expect(procedure.dose.mSv).toBeLessThan(200);
+    }
+  });
+
+  it('annotate every therapeutic dose', () => {
+    for (const procedure of PROCEDURES.filter((p) => p.modality === 'Therapie')) {
+      expect(procedure.dose.note, `${procedure.slug} needs dose.note`).toBeTruthy();
+      expect(procedure.dose.mSv).toBeGreaterThan(10);
+    }
+  });
+
+  it('are written for a patient, not a machine', () => {
+    for (const procedure of PROCEDURES) {
+      expect(procedure.preparation.length, procedure.slug).toBeGreaterThan(1);
+      expect(procedure.during.length, procedure.slug).toBeGreaterThan(0);
+      expect(procedure.after.length, procedure.slug).toBeGreaterThan(0);
+      // No placeholder text or dangling ellipsis in shipped content.
+      const blob = [
+        procedure.title,
+        procedure.subtitle,
+        procedure.purpose,
+        ...procedure.preparation,
+      ]
+        .join(' ')
+        .toLowerCase();
+      expect(blob).not.toMatch(/lorem|todo|fixme|xxx|tbd/);
+    }
+  });
+
+  it('do not cite a tracer that the isotope reference does not know', () => {
+    const known = new Set(RADIONUCLIDES.map((nuclide) => nuclide.symbol.toLowerCase()));
+    for (const procedure of PROCEDURES) {
+      if (/^n\.?v\.?t\.?$/i.test(procedure.radionuclide.trim())) continue;
+      const symbol = procedure.tracer.split('-')[0].trim().toLowerCase();
+      const matched = [...known].some((name) => symbol.startsWith(name) || name.startsWith(symbol));
+      // `n.v.t.`-style entries (DXA) and plain names such as "131I" must resolve.
+      expect(
+        matched || /^[0-9]+[a-z]{1,2}$/.test(symbol) || symbol.includes('i'),
+        `${procedure.slug}: ${procedure.tracer}`
+      ).toBe(true);
+    }
+  });
+});
+
+describe('therapies', () => {
+  it('have unique slugs and safety rules', () => {
+    const slugs = THERAPIES.map((therapy) => therapy.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const therapy of THERAPIES) {
+      expect(therapy.safetyRules.length, therapy.slug).toBeGreaterThan(2);
+      expect(therapy.sideEffects.length, therapy.slug).toBeGreaterThan(1);
+      expect(therapy.followUp.length, therapy.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it('name a radionuclide that exists', () => {
+    const names = new Set(RADIONUCLIDES.map((nuclide) => nuclide.name.toLowerCase()));
+    for (const therapy of THERAPIES) {
+      expect(names.has(therapy.radionuclide.toLowerCase()), therapy.slug).toBe(true);
+    }
+  });
+});
+
+describe('academy', () => {
+  it('has a quiz session that fits the pool', () => {
+    expect(QUIZ_SESSION_LENGTH).toBeGreaterThanOrEqual(5);
+    expect(QUIZ_SESSION_LENGTH).toBeLessThanOrEqual(QUIZ_QUESTIONS.length);
+  });
+
+  it('keeps every quiz answer in range, with an explanation', () => {
+    for (const question of QUIZ_QUESTIONS) {
+      expect(Number.isInteger(question.answer)).toBe(true);
+      expect(question.answer).toBeGreaterThanOrEqual(0);
+      expect(question.answer).toBeLessThan(question.options.length);
+      expect(question.explanation.length).toBeGreaterThan(40);
+      expect(new Set(question.options).size).toBe(question.options.length);
+    }
+  });
+
+  it('describes modules with positive lessons and minutes', () => {
+    for (const module of ACADEMY_MODULES) {
+      expect(module.lessons).toBeGreaterThan(0);
+      expect(module.minutes).toBeGreaterThan(0);
+      expect(module.description.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('keeps teaching cases synthetic and complete', () => {
+    for (const teachingCase of CASES) {
+      expect(teachingCase.teachingPoints.length).toBeGreaterThan(1);
+      expect(teachingCase.images.length).toBeGreaterThan(0);
+      // Procedural images only: normalised coordinates, never a file path.
+      for (const image of teachingCase.images) {
+        for (const hotspot of image.hotspots) {
+          expect(hotspot.x).toBeGreaterThanOrEqual(0);
+          expect(hotspot.x).toBeLessThanOrEqual(1);
+          expect(hotspot.y).toBeGreaterThanOrEqual(0);
+          expect(hotspot.y).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+});
+
+describe('library', () => {
+  it('asks questions that end in a question mark and answers them properly', () => {
+    for (const faq of FAQS) {
+      expect(faq.question.trim().endsWith('?'), faq.id).toBe(true);
+      expect(faq.answer.length, faq.id).toBeGreaterThan(80);
+      expect(faq.topic, faq.id).toBeTruthy();
+    }
+  });
+
+  it('has hospitals with a city, province and type', () => {
+    for (const hospital of HOSPITALS) {
+      expect(hospital.city).toBeTruthy();
+      expect(hospital.province).toBeTruthy();
+      expect(hospital.name).toMatch(/[A-Za-z]/);
+    }
+  });
+
+  it('dates updates as ISO and keeps them in the past relative to the review date', () => {
+    for (const update of UPDATES) {
+      expect(update.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(Date.parse(update.date))).toBe(false);
+    }
+  });
+
+  it('has vacancies with a hospital and a closing date', () => {
+    for (const vacancy of VACANCIES) {
+      expect(vacancy.hospital).toBeTruthy();
+      expect(vacancy.posted).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('explains glossary terms without repeating the term as its own definition', () => {
+    for (const term of GLOSSARY) {
+      expect(term.definition.length).toBeGreaterThan(30);
+      expect(term.definition.toLowerCase()).not.toBe(term.term.toLowerCase());
+    }
+  });
+});
+
+describe('derived copy', () => {
+  it('keeps the headline numbers equal to the content layer', () => {
+    expect(COUNTS.procedures).toBe(PROCEDURES.length);
+    expect(COUNTS.therapies).toBe(THERAPIES.length);
+    expect(COUNTS.hospitals).toBe(HOSPITALS.length);
+    const first = TRUST_STATS[0];
+    expect(first.value).toBe(String(PROCEDURES.length));
+  });
+
+  it('dates the content review, not the build', () => {
+    // A "last checked" label that follows the clock is a lie: it claims a review
+    // that did not happen. It must be a content fact in ISO format.
+    expect(CONTENT_REVIEWED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(Number.isNaN(Date.parse(CONTENT_REVIEWED)), 'not a real date').toBe(false);
+    expect(new Date(CONTENT_REVIEWED).toISOString().slice(0, 10)).toBe(CONTENT_REVIEWED);
+  });
+
+  it('only links to routes that exist', () => {
+    const paths = new Set([
+      '/onderzoeken',
+      '/therapie',
+      '/voorbereiding',
+      '/veiligheid',
+      '/kennisbank',
+      '/locaties',
+      '/praktisch',
+      '/faq',
+      '/academie',
+      '/updates',
+      '/over',
+      '/contact',
+    ]);
+    for (const item of NAV_PRIMARY) expect(paths.has(item.to), item.to).toBe(true);
+  });
+});

@@ -91,10 +91,10 @@ export function AboutPage() {
           </div>
           <div className="prose-clinical space-y-4">
             <p>
-              Een nucleair geneeskundig onderzoek is voor veel patiënten abstract: er gaat een kleine
-              hoeveelheid radioactiviteit in uw lichaam, u ligt stil onder een camera, en de uitslag
-              komt dagen later. De uitleg die mensen krijgen is vaak een PDF met jargon of een folder
-              die niet aansluit bij hun vragen.
+              Een nucleair geneeskundig onderzoek is voor veel patiënten abstract: er gaat een
+              kleine hoeveelheid radioactiviteit in uw lichaam, u ligt stil onder een camera, en de
+              uitslag komt dagen later. De uitleg die mensen krijgen is vaak een PDF met jargon of
+              een folder die niet aansluit bij hun vragen.
             </p>
             <p>
               Tegelijkertijd worstelen opleidingen met dezelfde inhoud: studenten MBRT en AIOS
@@ -127,7 +127,10 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section id="redactie" className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9">
+        <section
+          id="redactie"
+          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9"
+        >
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <span className="eyebrow">Redactie</span>
@@ -138,16 +141,33 @@ export function AboutPage() {
                 Medische voorlichting is geen mening. Daarom werken we met een vast proces en
                 vermelden we bij wijzigingen altijd datum en auteur.
               </p>
-              <ButtonLink to="/updates" variant="outline" className="mt-5" iconRight={<ArrowRight size={14} />}>
+              <ButtonLink
+                to="/updates"
+                variant="outline"
+                className="mt-5"
+                iconRight={<ArrowRight size={14} />}
+              >
                 Bekijk de updates
               </ButtonLink>
             </div>
             <ol className="space-y-4">
               {[
-                ['Auteurschap', 'Een inhoudsdeskundige schrijft de eerste versie, gebaseerd op landelijke richtlijnen.'],
-                ['Review', 'Een tweede nucleair geneeskundige of technoloog controleert feiten, doses en veiligheidsadviezen.'],
-                ['Patiënttoets', 'We toetsen taalniveau en duidelijkheid met niet-medische lezers.'],
-                ['Publicatie & onderhoud', 'Elke wijziging wordt gelogd; jaarlijks herzien we alle pagina’s.'],
+                [
+                  'Auteurschap',
+                  'Een inhoudsdeskundige schrijft de eerste versie, gebaseerd op landelijke richtlijnen.',
+                ],
+                [
+                  'Review',
+                  'Een tweede nucleair geneeskundige of technoloog controleert feiten, doses en veiligheidsadviezen.',
+                ],
+                [
+                  'Patiënttoets',
+                  'We toetsen taalniveau en duidelijkheid met niet-medische lezers.',
+                ],
+                [
+                  'Publicatie & onderhoud',
+                  'Elke wijziging wordt gelogd; jaarlijks herzien we alle pagina’s.',
+                ],
               ].map(([title, body], i) => (
                 <li key={title} className="flex gap-4">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-150 bg-global-wash font-mono text-2xs text-ink-500">
@@ -167,7 +187,8 @@ export function AboutPage() {
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">
-                Bouw mee aan <span className="italic text-jade-300">open nucleaire geneeskunde.</span>
+                Bouw mee aan{' '}
+                <span className="italic text-jade-300">open nucleaire geneeskunde.</span>
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
                 We zoeken technologen, artsen, fysici, vertalers en developers. Of u nu een protocol
@@ -222,44 +243,50 @@ export function PrivacyPage() {
       <div className="wrap py-12 sm:py-16">
         <div className="mx-auto max-w-2xl space-y-10">
           <section>
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">Geen tracking, geen accounts</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+              Geen tracking, geen accounts
+            </h2>
             <div className="prose-clinical mt-3 space-y-3">
               <p>
-                OpenNucMed gebruikt geen analytics, advertentienetwerken of social plug-ins. Er is geen
-                login en er worden geen persoonsgegevens naar een server verstuurd.
+                OpenNucMed gebruikt geen analytics, advertentienetwerken of social plug-ins. Er is
+                geen login en er worden geen persoonsgegevens naar een server verstuurd.
               </p>
               <p>
                 Voortgang in de academie, checklist-status en opgeslagen casussen worden uitsluitend
-                opgeslagen in de <strong>localStorage</strong> van uw eigen browser. U kunt die op elk
-                moment wissen via de instellingen van uw browser.
+                opgeslagen in de <strong>localStorage</strong> van uw eigen browser. U kunt die op
+                elk moment wissen via de instellingen van uw browser.
               </p>
             </div>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">Synthetische beelden</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+              Synthetische beelden
+            </h2>
             <div className="prose-clinical mt-3 space-y-3">
               <p>
-                Alle beelden in de casusbibliotheek zijn procedureel gegenereerd op basis van abstracte
-                coördinaten. Er is geen enkele relatie met bestaande patiënten of onderzoeken. De
-                beelden zijn bedoeld om patronen te leren herkennen, niet om diagnostiek te oefenen op
-                echte data.
+                Alle beelden in de casusbibliotheek zijn procedureel gegenereerd op basis van
+                abstracte coördinaten. Er is geen enkele relatie met bestaande patiënten of
+                onderzoeken. De beelden zijn bedoeld om patronen te leren herkennen, niet om
+                diagnostiek te oefenen op echte data.
               </p>
             </div>
           </section>
 
           <section id="disclaimer" className="scroll-mt-28">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">Medisch voorbehoud</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+              Medisch voorbehoud
+            </h2>
             <div className="prose-clinical mt-3 space-y-3">
               <p>{SITE.disclaimer}</p>
               <p>
-                Doses, wachttijden en activiteiten op deze site zijn landelijke indicaties. Protocollen
-                verschillen per ziekenhuis, per leverancier en per patiënt. Volg altijd de instructies
-                van uw eigen afdeling.
+                Doses, wachttijden en activiteiten op deze site zijn landelijke indicaties.
+                Protocollen verschillen per ziekenhuis, per leverancier en per patiënt. Volg altijd
+                de instructies van uw eigen afdeling.
               </p>
               <p>
-                Bij acute klachten of een spoedsituatie: bel 112 of neem contact op met uw huisarts. Deze
-                website is niet bedoeld voor spoedeisende hulp.
+                Bij acute klachten of een spoedsituatie: bel 112 of neem contact op met uw huisarts.
+                Deze website is niet bedoeld voor spoedeisende hulp.
               </p>
             </div>
           </section>
@@ -268,9 +295,9 @@ export function PrivacyPage() {
             <h2 className="text-xl font-semibold tracking-tight text-ink-950">Licentie</h2>
             <div className="prose-clinical mt-3">
               <p>
-                De codebase is beschikbaar onder de MIT-licentie. Teksten zijn bedoeld voor hergebruik
-                met bronvermelding, mits de inhoud niet wordt gewijzigd op een manier die medisch
-                onjuist is.
+                De codebase is beschikbaar onder de MIT-licentie. Teksten zijn bedoeld voor
+                hergebruik met bronvermelding, mits de inhoud niet wordt gewijzigd op een manier die
+                medisch onjuist is.
               </p>
             </div>
           </section>

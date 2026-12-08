@@ -479,10 +479,14 @@ export const PROCEDURES: Procedure[] = [
       'Kwantificering van een portosystemische shunt',
       'Evaluatie van miltfunctie na trauma',
     ],
-    preparation: ['Nuchter wordt vaak gevraagd, maar volg het advies van uw afdeling.'],
+    preparation: [
+      'Nuchter wordt vaak gevraagd, maar volg het advies van uw afdeling.',
+      'Meld zwangerschap of borstvoeding vooraf; de afdeling past het protocol dan aan.',
+      'U krijgt de injectie in een armader; een infuus is niet nodig.',
+    ],
     during: [
       'Injectie in een armader, direct gevolgd door een reeks opnames.',
-      'U ligt stil; soms wordt ook een SPECT gemaakt.',
+      'U ligt stil; soms wordt ook een SPECT/CT gemaakt om lever en milt inzichtelijk te maken.',
     ],
     after: ['U kunt direct naar huis.'],
     caveat: genericCaveat,
@@ -567,7 +571,10 @@ export const PROCEDURES: Procedure[] = [
       'Veneuze of lymfatische oorzaak van zwelling',
       'Evaluatie van lymfklierchirurgie',
     ],
-    preparation: ['Geen specifieke voorbereiding; draag kleding die makkelijk uit kan.'],
+    preparation: [
+      'Geen specifieke voorbereiding; draag kleding die makkelijk uit kan.',
+      'Vertel het als u zwanger bent of borstvoeding geeft, en of u eerder in dit gebied geopereerd bent.',
+    ],
     during: [
       'U krijgt kleine prikken tussen de tenen of vingers.',
       'Daarna volgt een opeenvolging van opnames van 30–90 minuten, soms met lichte inspanning.',
@@ -648,7 +655,10 @@ export const PROCEDURES: Procedure[] = [
       'Galwegobstructie of lekkage na operatie',
       'Biliaire dyskinesie',
     ],
-    preparation: ['Nuchter 4–6 uur; soms een vetrijke maaltijd of CCK om de galblaas te stimuleren.'],
+    preparation: [
+      'Nuchter 4–6 uur; soms een vetrijke maaltijd of CCK om de galblaas te stimuleren.',
+      'Opioïden kunnen de galblaasontlediging remmen. Gebruikt u die? Meld het bij de afdeling.',
+    ],
     during: ['Injectie en directe opnames van 60–90 minuten.'],
     after: ['U kunt naar huis en weer eten.'],
     caveat: genericCaveat,

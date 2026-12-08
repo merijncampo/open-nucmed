@@ -46,13 +46,49 @@ const PAPER = [251, 250, 247];
 const JADE = [64, 189, 148];
 const MUTED = [255, 255, 255];
 
-drawText(px, W, H, 'OpenNucMed', { x: 150, y: 96, size: 40, weight: 'bold', color: PAPER, alpha: 1 });
-drawText(px, W, H, 'NUCLEAIRE GENEESKUNDE', { x: 151, y: 148, size: 15, weight: 'bold', tracking: 4, color: MUTED, alpha: 0.5 });
+drawText(px, W, H, 'OpenNucMed', {
+  x: 150,
+  y: 96,
+  size: 40,
+  weight: 'bold',
+  color: PAPER,
+  alpha: 1,
+});
+drawText(px, W, H, 'NUCLEAIRE GENEESKUNDE', {
+  x: 151,
+  y: 148,
+  size: 15,
+  weight: 'bold',
+  tracking: 4,
+  color: MUTED,
+  alpha: 0.5,
+});
 // Three short lines instead of two long ones: at this cap height a full
 // sentence would run into the atom mark on the right.
-drawText(px, W, H, 'Nucleaire', { x: 74, y: 234, size: 58, weight: 'regular', color: PAPER, alpha: 1 });
-drawText(px, W, H, 'geneeskunde,', { x: 74, y: 318, size: 58, weight: 'regular', color: PAPER, alpha: 1 });
-drawText(px, W, H, 'helder uitgelegd.', { x: 74, y: 402, size: 58, weight: 'bold', color: JADE, alpha: 1 });
+drawText(px, W, H, 'Nucleaire', {
+  x: 74,
+  y: 234,
+  size: 58,
+  weight: 'regular',
+  color: PAPER,
+  alpha: 1,
+});
+drawText(px, W, H, 'geneeskunde,', {
+  x: 74,
+  y: 318,
+  size: 58,
+  weight: 'regular',
+  color: PAPER,
+  alpha: 1,
+});
+drawText(px, W, H, 'helder uitgelegd.', {
+  x: 74,
+  y: 402,
+  size: 58,
+  weight: 'bold',
+  color: JADE,
+  alpha: 1,
+});
 drawText(px, W, H, 'Patiëntinformatie · isotopenlab · synthetische casussen', {
   x: 78,
   y: 486,
@@ -71,7 +107,14 @@ for (let y = pill.y; y < pill.y + pill.h; y++) {
     if (dx * dx + dy * dy <= pill.r * pill.r) blend(x, y, JADE, 1);
   }
 }
-drawText(px, W, H, 'open source · MIT', { x: 103, y: 538, size: 18, weight: 'bold', color: [255, 255, 255], alpha: 1 });
+drawText(px, W, H, 'open source · MIT', {
+  x: 103,
+  y: 538,
+  size: 18,
+  weight: 'bold',
+  color: [255, 255, 255],
+  alpha: 1,
+});
 
 // ---- atom mark, supersampled ----------------------------------------
 const S = 280;

@@ -17,7 +17,13 @@ nl.geometry.coordinates = nl.geometry.coordinates.filter((poly) =>
 const W = 560;
 const H = 660;
 const PAD = 22;
-const proj = geoMercator().fitExtent([[PAD, PAD], [W - PAD, H - PAD]], nl);
+const proj = geoMercator().fitExtent(
+  [
+    [PAD, PAD],
+    [W - PAD, H - PAD],
+  ],
+  nl
+);
 const path = geoPath(proj);
 
 let d = path(nl);
@@ -27,7 +33,7 @@ const scale = proj.scale();
 const [tx, ty] = proj.translate();
 const project = (lon, lat) => [
   scale * ((lon * Math.PI) / 180) + tx,
-  ty - scale * Math.log(Math.tan(Math.PI / 4 + ((lat * Math.PI) / 180) / 2)),
+  ty - scale * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 180 / 2)),
 ];
 
 const checks = [
@@ -39,7 +45,12 @@ const checks = [
 ];
 for (const [name, lon, lat] of checks) {
   const [x, y] = project(lon, lat);
-  console.log(name.padEnd(10), x.toFixed(1), y.toFixed(1), x >= 0 && x <= W && y >= 0 && y <= H ? 'OK' : 'OUT');
+  console.log(
+    name.padEnd(10),
+    x.toFixed(1),
+    y.toFixed(1),
+    x >= 0 && x <= W && y >= 0 && y <= H ? 'OK' : 'OUT'
+  );
 }
 console.log('scale', scale.toFixed(2), 'translate', tx.toFixed(2), ty.toFixed(2));
 

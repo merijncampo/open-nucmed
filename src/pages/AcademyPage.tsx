@@ -43,8 +43,7 @@ const TOOLS = [
     to: '/academie/quiz',
     icon: BookOpenCheck,
     title: 'Kennisquiz',
-    description:
-      'Vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
+    description: 'Vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
     meta: `${QUIZ_SESSION_LENGTH} vragen`,
   },
   {
@@ -69,7 +68,9 @@ export function AcademyPage() {
   const percent = Math.round((completed / ACADEMY_MODULES.length) * 100);
 
   const toggleModule = (id: string) =>
-    setDone((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+    setDone((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id]
+    );
 
   useSeo({
     title: 'Academie voor nucleaire geneeskunde',
@@ -169,7 +170,10 @@ export function AcademyPage() {
                     </p>
                     <span className="mt-5 flex items-center gap-1 text-xs font-semibold text-jade-700">
                       Starten
-                      <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                      <ArrowRight
+                        size={14}
+                        className="transition-transform group-hover:translate-x-1"
+                      />
                     </span>
                   </Link>
                 )}
@@ -183,7 +187,10 @@ export function AcademyPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">Curriculum</span>
-              <h2 id="curriculum" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="curriculum"
+                className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+              >
                 {ACADEMY_MODULES.length} modulaire leertrajecten
               </h2>
             </div>
@@ -194,84 +201,96 @@ export function AcademyPage() {
 
           <div className="mt-6 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
             <div className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-left">
-              <caption className="sr-only">
-                Overzicht van academiemodules met niveau, duur en of u de module al hebt afgerond
-              </caption>
-              <thead className="border-b border-ink-100 bg-global-wash/50">
-                <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                  <th scope="col" className="px-4 py-3 sm:px-6">Module</th>
-                  <th scope="col" className="hidden px-4 py-3 md:table-cell">Niveau</th>
-                  <th scope="col" className="hidden px-4 py-3 sm:table-cell">Duur</th>
-                  <th scope="col" className="px-4 py-3 sm:px-6">Afgerond</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink-100">
-                {ACADEMY_MODULES.map((mod) => {
-                  const isDone = done.includes(mod.id);
-                  return (
-                  <tr key={mod.id} id={mod.id} className="group transition-colors hover:bg-global-wash/40">
-                    <td className="px-4 py-4 sm:px-6">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-global-wash text-ink-500">
-                          {mod.tag === 'Fysica' ? (
-                            <Atom size={14} />
-                          ) : mod.tag === 'Radiochemie' ? (
-                            <FlaskConical size={14} />
-                          ) : mod.tag === 'Radiologie' ? (
-                            <Microscope size={14} />
-                          ) : mod.tag === 'Veiligheid' ? (
-                            <Target size={14} />
-                          ) : mod.tag === 'Oncologie' ? (
-                            <Sparkles size={14} />
-                          ) : (
-                            <GraduationCap size={14} />
-                          )}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-ink-900">
-                            {mod.title}
-                          </p>
-                          <p className="mt-0.5 hidden text-xs text-ink-400 sm:block">
-                            {mod.lessons} lessen · {mod.tag}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="hidden px-4 py-4 md:table-cell">
-                      <span className="chip">{mod.level}</span>
-                    </td>
-                    <td className="hidden px-4 py-4 sm:table-cell">
-                      <span className="flex items-center gap-1 text-xs text-ink-500">
-                        <Clock size={11} /> {mod.minutes} min
-                      </span>
-                    </td>
-                    <td className="px-4 py-4 sm:px-6">
-                      <div className="flex items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => toggleModule(mod.id)}
-                          aria-pressed={isDone}
-                          aria-label={`${mod.title} ${isDone ? 'weer openzetten' : 'als afgerond markeren'}`}
-                          className={cn(
-                            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors',
-                            isDone
-                              ? 'border-jade-500 bg-jade-500 text-white'
-                              : 'border-ink-200 bg-white text-transparent hover:border-jade-300 hover:text-jade-200'
-                          )}
-                        >
-                          <Check size={13} aria-hidden="true" />
-                        </button>
-                        <span className="font-mono text-2xs tabular-nums text-ink-400">
-                          {isDone ? 'klaar' : 'open'}
-                        </span>
-                      </div>
-                    </td>
+              <table className="w-full min-w-[34rem] text-left">
+                <caption className="sr-only">
+                  Overzicht van academiemodules met niveau, duur en of u de module al hebt afgerond
+                </caption>
+                <thead className="border-b border-ink-100 bg-global-wash/50">
+                  <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                    <th scope="col" className="px-4 py-3 sm:px-6">
+                      Module
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 md:table-cell">
+                      Niveau
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 sm:table-cell">
+                      Duur
+                    </th>
+                    <th scope="col" className="px-4 py-3 sm:px-6">
+                      Afgerond
+                    </th>
                   </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-ink-100">
+                  {ACADEMY_MODULES.map((mod) => {
+                    const isDone = done.includes(mod.id);
+                    return (
+                      <tr
+                        key={mod.id}
+                        id={mod.id}
+                        className="group transition-colors hover:bg-global-wash/40"
+                      >
+                        <td className="px-4 py-4 sm:px-6">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-global-wash text-ink-500">
+                              {mod.tag === 'Fysica' ? (
+                                <Atom size={14} />
+                              ) : mod.tag === 'Radiochemie' ? (
+                                <FlaskConical size={14} />
+                              ) : mod.tag === 'Radiologie' ? (
+                                <Microscope size={14} />
+                              ) : mod.tag === 'Veiligheid' ? (
+                                <Target size={14} />
+                              ) : mod.tag === 'Oncologie' ? (
+                                <Sparkles size={14} />
+                              ) : (
+                                <GraduationCap size={14} />
+                              )}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-ink-900">
+                                {mod.title}
+                              </p>
+                              <p className="mt-0.5 hidden text-xs text-ink-400 sm:block">
+                                {mod.lessons} lessen · {mod.tag}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="hidden px-4 py-4 md:table-cell">
+                          <span className="chip">{mod.level}</span>
+                        </td>
+                        <td className="hidden px-4 py-4 sm:table-cell">
+                          <span className="flex items-center gap-1 text-xs text-ink-500">
+                            <Clock size={11} /> {mod.minutes} min
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 sm:px-6">
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleModule(mod.id)}
+                              aria-pressed={isDone}
+                              aria-label={`${mod.title} ${isDone ? 'weer openzetten' : 'als afgerond markeren'}`}
+                              className={cn(
+                                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors',
+                                isDone
+                                  ? 'border-jade-500 bg-jade-500 text-white'
+                                  : 'border-ink-200 bg-white text-transparent hover:border-jade-300 hover:text-jade-200'
+                              )}
+                            >
+                              <Check size={13} aria-hidden="true" />
+                            </button>
+                            <span className="font-mono text-2xs tabular-nums text-ink-400">
+                              {isDone ? 'klaar' : 'open'}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -285,7 +304,11 @@ export function AcademyPage() {
                 Recente leercasussen
               </h2>
             </div>
-            <ButtonLink to="/academie/casussen" variant="outline" iconRight={<ArrowRight size={14} />}>
+            <ButtonLink
+              to="/academie/casussen"
+              variant="outline"
+              iconRight={<ArrowRight size={14} />}
+            >
               Alle casussen
             </ButtonLink>
           </div>
@@ -306,7 +329,9 @@ export function AcademyPage() {
                 <h3 className="mt-3 text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">
                   {c.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-500">{c.indication}</p>
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-500">
+                  {c.indication}
+                </p>
                 <div className="mt-4 flex items-center gap-3 border-t border-ink-100 pt-3 text-xs text-ink-400">
                   <span>{c.patientAge} jr</span>
                   <span aria-hidden="true">·</span>

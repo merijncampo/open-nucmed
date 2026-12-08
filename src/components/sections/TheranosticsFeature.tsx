@@ -1,9 +1,4 @@
-import {
-  Activity,
-  ArrowRight,
-  Atom,
-  Target,
-} from 'lucide-react';
+import { Activity, ArrowRight, Atom, Target } from 'lucide-react';
 import { ButtonLink } from '../ui/Button';
 import { Scintigram } from '../visual/Scintigram';
 import { THERAPIES } from '../../content/therapies';
@@ -13,7 +8,10 @@ export function TheranosticsFeature() {
 
   return (
     <section className="relative overflow-hidden bg-ink-950 py-20 text-white sm:py-24">
-      <div className="pointer-events-none absolute inset-0 bg-dots opacity-[0.15]" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-dots opacity-[0.15]"
+        aria-hidden="true"
+      />
       <div
         className="pointer-events-none absolute -right-20 top-1/3 h-[28rem] w-[28rem] rounded-full bg-jade-600/20 blur-3xl"
         aria-hidden="true"
@@ -30,8 +28,9 @@ export function TheranosticsFeature() {
             Dezelfde target, <span className="italic text-jade-300">een andere lading.</span>
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">
-            Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor de
-            receptor draagt; daarna kan een radionuclide met bètastraling precies dát weefsel behandelen.
+            Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor
+            de receptor draagt; daarna kan een radionuclide met bètastraling precies dát weefsel
+            behandelen.
           </p>
 
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
@@ -49,7 +48,10 @@ export function TheranosticsFeature() {
                 detail: 'Bestraalt dezelfde cellen',
               },
             ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <div
+                key={item.title}
+                className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+              >
                 <div className="flex items-center gap-2 text-jade-300">
                   <item.icon size={15} />
                   <span className="font-mono text-3xs uppercase tracking-[0.16em]">

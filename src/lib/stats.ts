@@ -6,6 +6,7 @@
  * never drift from reality — the numbers *are* the build output.
  */
 import { useEffect, useState } from 'react';
+import { CONTENT_REVIEWED } from '../content/site';
 
 interface ProjectStats {
   pages: number;
@@ -34,7 +35,7 @@ const EMPTY: ProjectStats = {
   faqs: 14,
   hospitals: 24,
   sitemapUrls: 44,
-  reviewed: '2026-12-06',
+  reviewed: CONTENT_REVIEWED,
   css: '12,3 kB',
   files: [
     { file: 'index.js', bytes: 37456 },
@@ -47,11 +48,33 @@ const EMPTY: ProjectStats = {
     { label: '0 externe requests', detail: 'geen CDN, analytics of fonts van derden' },
   ],
   checks: [
-    { name: 'build', command: 'npm run build', detail: 'typecheck → alle pagina’s prerenderen → sitemap' },
+    {
+      name: 'format',
+      command: 'npm run format:check',
+      detail: 'Prettier: één stijl voor de hele repo',
+    },
+    {
+      name: 'test',
+      command: 'npm test',
+      detail: 'unittests: formatteren, verval, zoeken, inhoud en routes',
+    },
+    {
+      name: 'build',
+      command: 'npm run build',
+      detail: 'typecheck → alle pagina’s prerenderen → sitemap',
+    },
     { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links' },
     { name: 'css', command: 'npm run check:css', detail: 'elke klasse bestaat in de build' },
-    { name: 'security', command: 'npm run check:security', detail: 'CSP, headers, secrets, source maps' },
-    { name: 'content', command: 'npm run check:content', detail: 'slugs, nucliden, doses en quizantwoorden' },
+    {
+      name: 'security',
+      command: 'npm run check:security',
+      detail: 'CSP, headers, secrets, source maps',
+    },
+    {
+      name: 'content',
+      command: 'npm run check:content',
+      detail: 'slugs, nucliden, doses en quizantwoorden',
+    },
     { name: 'smoke', command: 'npm run smoke', detail: 'elke route server-rendert' },
   ],
 };

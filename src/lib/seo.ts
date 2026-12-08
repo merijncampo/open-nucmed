@@ -39,7 +39,14 @@ const JSONLD_ID = 'open-nucmed-jsonld';
  * Client-side document head management for the SPA.
  * Keeps titles, descriptions, OG/Twitter cards and JSON-LD in sync per route.
  */
-export function useSeo({ title, description, path = '/', type = 'website', noindex, jsonLd }: SeoOptions) {
+export function useSeo({
+  title,
+  description,
+  path = '/',
+  type = 'website',
+  noindex,
+  jsonLd,
+}: SeoOptions) {
   useEffect(() => {
     const fullTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
     document.title = fullTitle;

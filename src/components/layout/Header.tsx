@@ -82,8 +82,12 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
           <div className="wrap flex items-center justify-center gap-3 py-2 text-center text-2xs">
             <Sparkles size={13} className="shrink-0 text-jade-300" aria-hidden="true" />
             <p className="truncate">
-              <span className="font-semibold">Nieuw:</span> landelijke richtlijn PSMA PET/CT is bijgewerkt —
-              <Link to="/updates/update-psma-2026" className="ml-1 underline decoration-white/35 underline-offset-2 hover:decoration-white">
+              <span className="font-semibold">Nieuw:</span> landelijke richtlijn PSMA PET/CT is
+              bijgewerkt —
+              <Link
+                to="/updates/update-psma-2026"
+                className="ml-1 underline decoration-white/35 underline-offset-2 hover:decoration-white"
+              >
                 lees de toelichting
               </Link>
             </p>
@@ -154,7 +158,9 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
               className={({ isActive }) =>
                 cn(
                   'hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors md:flex',
-                  isActive ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-950'
+                  isActive
+                    ? 'bg-ink-900 text-white'
+                    : 'text-ink-600 hover:bg-ink-50 hover:text-ink-950'
                 )
               }
             >
@@ -206,7 +212,9 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
                       className={({ isActive }) =>
                         cn(
                           'flex items-center justify-between rounded-xl px-3 py-2.5 text-base transition-colors',
-                          isActive ? 'bg-white font-semibold text-ink-950 shadow-soft' : 'text-ink-600 hover:bg-white/60'
+                          isActive
+                            ? 'bg-white font-semibold text-ink-950 shadow-soft'
+                            : 'text-ink-600 hover:bg-white/60'
                         )
                       }
                     >

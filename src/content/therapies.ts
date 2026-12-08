@@ -184,6 +184,7 @@ export const THERAPIES: Therapy[] = [
     ],
     safetyRules: [
       'Volg de persoonlijke stralingsadviezen van de afdeling.',
+      'Houd de eerste dagen meer afstand tot zwangeren en jonge kinderen.',
       'Meld koorts of hevige pijn direct.',
     ],
     sideEffects: ['Post-embolisatiesyndroom', 'Vermoeidheid', 'Tijdelijke leverschade'],
@@ -230,6 +231,7 @@ export const THERAPIES: Therapy[] = [
     safetyRules: [
       'Drink extra en plas frequent in de eerste 24 uur.',
       'Beperk nauw contact enkele dagen.',
+      'Uw afdeling meet zo nodig de straling bij ontslag en geeft persoonlijke leefregels mee.',
     ],
     sideEffects: ['Tijdelijke beenmergdepressie', 'Flare van botpijn', 'Misselijkheid'],
     followUp: ['Bloedbeeld na 3–4 weken', 'Pijnscore en analgeticagebruik'],

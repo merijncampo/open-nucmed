@@ -23,7 +23,10 @@ export function NotFoundPage() {
 
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-30 mask-fade-b" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-grid opacity-30 mask-fade-b"
+        aria-hidden="true"
+      />
       <div className="wrap relative flex min-h-[72vh] flex-col items-center justify-center py-24 text-center">
         <div className="relative mb-8">
           <div className="absolute inset-0 flex items-center justify-center">
@@ -41,8 +44,8 @@ export function NotFoundPage() {
           Deze tracer is <span className="italic text-jade-700">vervallen.</span>
         </h1>
         <p className="lede mx-auto mt-4 max-w-md text-base">
-          De pagina die u zoekt bestaat niet meer of is verplaatst. Misschien vindt u hieronder wat u
-          zocht.
+          De pagina die u zoekt bestaat niet meer of is verplaatst. Misschien vindt u hieronder wat
+          u zocht.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">

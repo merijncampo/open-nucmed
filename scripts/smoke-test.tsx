@@ -26,7 +26,12 @@ for (const route of ROUTES) {
   if (route.path === '*') continue;
 
   if (route.path === '') {
-    targets.push({ url: '/', pattern: '*', element: route.load, expect: ['Nucleaire geneeskunde'] });
+    targets.push({
+      url: '/',
+      pattern: '*',
+      element: route.load,
+      expect: ['Nucleaire geneeskunde'],
+    });
   } else if (route.path === 'onderzoeken/:slug') {
     for (const p of PROCEDURES) {
       targets.push({
