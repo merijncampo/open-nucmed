@@ -30,18 +30,19 @@ COPY scripts ./scripts
 COPY public ./public
 COPY tests ./tests
 
-# The same gate CI runs, minus the checks that need a browser or the network.
-RUN npm run typecheck \
- && npm run build \
- && npm test \
- && npm run verify \
- && npm run check:a11y \
- && npm run check:budget \
- && npm run check:copy \
- && npm run check:security \
- && npm run check:css \
- && npm run check:content \
- && npm run smoke
+# The same gate CI runs, one layer per check: a failure names the check in the
+# build output, and a rebuild only re-runs from the first layer that changed.
+RUN npm run typecheck
+RUN npm run build
+RUN npm test
+RUN npm run verify
+RUN npm run check:a11y
+RUN npm run check:budget
+RUN npm run check:copy
+RUN npm run check:security
+RUN npm run check:css
+RUN npm run check:content
+RUN npm run smoke
 
 FROM ${NGINX_IMAGE} AS runtime
 
