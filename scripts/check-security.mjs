@@ -139,9 +139,19 @@ if (!/X-Content-Type-Options: nosniff/.test(headersFile))
 // A Docker image is a deployment target like any other, and the easiest way to
 // lose a header is to serve the files with a stock nginx. These checks keep the
 // Dockerfile honest against the same CSP the static hosts get.
-const dockerfile = readFileSync('Dockerfile', 'utf8');
-const nginxConf = readFileSync('deploy/nginx/default.conf', 'utf8');
-const headerSnippet = readFileSync('deploy/nginx/snippets/open-nucmed-headers.conf', 'utf8');
+const readDeployFile = (path) => {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    // The Docker builder runs this gate too; if the file is not there, the image
+    // would ship without a checked config, so that is a failure, not a skip.
+    problems.push(`${path} is missing — the Docker gate needs it in the build context`);
+    return '';
+  }
+};
+const dockerfile = readDeployFile('Dockerfile');
+const nginxConf = readDeployFile('deploy/nginx/default.conf');
+const headerSnippet = readDeployFile('deploy/nginx/snippets/open-nucmed-headers.conf');
 
 if (!/AS builder/.test(dockerfile) || !/AS runtime/.test(dockerfile)) {
   problems.push('Dockerfile must use a builder and a runtime stage');

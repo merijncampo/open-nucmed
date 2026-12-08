@@ -30,6 +30,11 @@ COPY scripts ./scripts
 COPY public ./public
 COPY tests ./tests
 
+# `check:security` reads the container config as part of the gate, so the
+# builder needs it too. It is not copied into the runtime stage.
+COPY Dockerfile ./
+COPY deploy ./deploy
+
 # The same gate CI runs, one layer per check: a failure names the check in the
 # build output, and a rebuild only re-runs from the first layer that changed.
 RUN npm run typecheck
