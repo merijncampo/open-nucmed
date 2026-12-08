@@ -270,11 +270,25 @@ export function HotlabPage() {
 
           {/* Result */}
           <div className="space-y-5">
-            <section aria-labelledby="result" className="card overflow-hidden" aria-live="polite">
+            <section aria-labelledby="result" className="card overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4">
                 <h2 id="result" className="text-base font-semibold text-ink-900">
                   Uw resultaat
                 </h2>
+                {/* One sentence for screen readers: a live region on the whole card
+                    would re-read every number on each slider step. */}
+                <p aria-live="polite" className="sr-only">
+                  {`${number(run.purity * 100, 1)} procent zuiver, ${number(
+                    run.patientMBq,
+                    0
+                  )} megabecquerel in de spuit, ${
+                    worst === 'ok'
+                      ? 'product bruikbaar'
+                      : worst === 'warn'
+                        ? 'aandachtspunt'
+                        : 'afkeuren'
+                  }.`}
+                </p>
                 <span
                   className={cn(
                     'chip',
