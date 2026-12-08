@@ -59,7 +59,7 @@ voorwaarde is ("publieke OSS-activiteit in de 90 dagen vóór de aanvraag").
 > third-party requests (CSP without `unsafe-inline` for scripts or styles), WCAG 2.2 AA contrast
 > measured per colour token *and* axe-core over every prerendered page, first load 103 kB gzip
 > (React 73 kB with a year-long cache, our code 15,5 kB, CSS 12,3 kB, shared content 2,3 kB) with
-> a CI budget. Every commit passes ten gates that type-check three TypeScript projects, run 59
+> a CI budget. Every commit passes ten gates that type-check three TypeScript projects, run 60
 > unit tests on the pure logic, prerender, structurally verify the HTML (headings, ARIA
 > references, every internal link and anchor), audit accessibility with axe, enforce the weight
 > budget, check that every Tailwind class exists in the compiled CSS, run a CSP/secret scan, and
