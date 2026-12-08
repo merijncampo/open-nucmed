@@ -30,9 +30,10 @@ COPY scripts ./scripts
 COPY public ./public
 COPY tests ./tests
 
-# `check:security` reads the container config as part of the gate, so the
-# builder needs it too. It is not copied into the runtime stage.
-COPY Dockerfile ./
+# The gate reads the deployment config (check:security and tests/deploy.test.ts),
+# so the builder gets the files that describe the container. None of this is
+# copied into the runtime stage — see the runtime COPY below.
+COPY Dockerfile docker-compose.yml ./
 COPY deploy ./deploy
 
 # The same gate CI runs, one layer per check: a failure names the check in the
