@@ -44,7 +44,7 @@ site.
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Branch protection op `main` | Settings → Branches | vereis de checks `build · verify · …`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
-| Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder deze vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
+| Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
 
 ## Workflows die na de eerste push verschijnen
 
