@@ -7,7 +7,8 @@
 <p align="center">
   <strong>Open-source, vendor-neutral patient information and training for nuclear medicine.</strong><br>
   18 procedures · 8 radionuclide therapies · 12 isotopes · synthetic PET/CT &amp; SPECT cases<br>
-  Dutch-language, WCAG 2.2 AA, self-hostable, <em>no backend, no cookies, no trackers</em>.
+  Dutch-language, WCAG 2.2 AA (audited with axe on every page), self-hostable,
+  <em>no backend, no cookies, no trackers</em>.
 </p>
 
 <p align="center">
@@ -18,7 +19,9 @@
   <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
-  <a href="#quality-gate"><img alt="WCAG 2.2 AA" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
+  <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
+  <img alt="Tests: 62 passing" src="https://img.shields.io/badge/tests-62%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 103 kB gzip" src="https://img.shields.io/badge/first%20load-103%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
