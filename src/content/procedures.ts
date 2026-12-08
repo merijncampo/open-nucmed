@@ -300,7 +300,7 @@ export const PROCEDURES: Procedure[] = [
     modality: 'Therapie',
     tracer: '131I-natriumjodide',
     radionuclide: 'Jodium-131',
-    activity: '1.1–3.7 GBq (ablatief) / 400–800 MBq (Graves)',
+    activity: '1,1–3,7 GBq (ablatief) / 400–800 MBq (Graves)',
     uptake: 'n.v.t.',
     duration: 'één opname, ambulant',
     dose: { mSv: 50, note: 'therapeutisch, doelbewust hoog' },

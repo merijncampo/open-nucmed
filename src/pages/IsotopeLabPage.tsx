@@ -20,6 +20,7 @@ import {
   halfLivesElapsed,
   TIME_PRESETS,
 } from '../lib/decay';
+import { number } from '../lib/format';
 import { PALETTE } from '../lib/palette';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
@@ -233,7 +234,7 @@ export function IsotopeLabPage() {
                   </span>
                 </div>
                 <p className="mt-2 font-display text-4xl leading-none tracking-tight text-ink-950">
-                  {result.percent < 1 ? result.percent.toFixed(2) : result.percent.toFixed(1)}
+                  {number(result.percent, result.percent < 1 ? 2 : 1)}
                   <span className="ml-0.5 text-base">%</span>
                 </p>
               </div>
@@ -246,7 +247,7 @@ export function IsotopeLabPage() {
                   </span>
                 </div>
                 <p className="mt-2 font-display text-4xl leading-none tracking-tight text-ink-950">
-                  {result.halfLives.toFixed(2)}
+                  {number(result.halfLives, 2)}
                   <span className="ml-1 font-sans text-base font-semibold text-ink-400">× T½</span>
                 </p>
               </div>
@@ -361,9 +362,9 @@ export function IsotopeLabPage() {
                 Na <strong className="font-semibold text-ink-800">{formatDuration(elapsed)}</strong>{' '}
                 is nog{' '}
                 <strong className="font-semibold text-ink-800">
-                  {result.percent.toFixed(result.percent < 1 ? 2 : 1)}%
+                  {number(result.percent, result.percent < 1 ? 2 : 1)}%
                 </strong>{' '}
-                van de activiteit over. Dat komt overeen met {result.halfLives.toFixed(2)}{' '}
+                van de activiteit over. Dat komt overeen met {number(result.halfLives, 2)}{' '}
                 halveringstijden.
               </p>
             </div>

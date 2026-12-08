@@ -22,3 +22,12 @@ export function mSv(value: number): string {
   if (value < 10) return trim(value, 1);
   return Math.round(value).toString();
 }
+
+/**
+ * Format a plain number with Dutch decimals and no unnecessary trailing zeros.
+ * Used wherever a `toFixed()` would otherwise print `6.3` instead of `6,3`.
+ */
+export function number(value: number, decimals: number): string {
+  if (!Number.isFinite(value)) return '—';
+  return trim(value, decimals);
+}

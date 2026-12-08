@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mSv } from '../src/lib/format';
+import { mSv, number } from '../src/lib/format';
 
 /**
  * The dose formatter is the one place where a wrong character reaches a patient:
@@ -46,5 +46,15 @@ describe('mSv()', () => {
 
   it('shows zero as a plain zero', () => {
     expect(mSv(0)).toBe('0');
+  });
+});
+
+describe('number()', () => {
+  it('formats with a Dutch comma and drops trailing zeros', () => {
+    expect(number(6.25, 2)).toBe('6,25');
+    expect(number(6.3, 2)).toBe('6,3');
+    expect(number(4, 2)).toBe('4');
+    expect(number(0.125, 2)).toBe('0,13');
+    expect(number(Number.NaN, 1)).toBe('—');
   });
 });

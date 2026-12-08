@@ -188,6 +188,25 @@ describe('derived copy', () => {
     expect(HEADLINE_COUNTS.hospitals).toBe(HOSPITALS.length);
   });
 
+  it('writes every decimal with a comma, never a point', () => {
+    // Found by hand once: `1.1–3.7 GBq` in the ablation protocol. Dutch clinical
+    // text uses a decimal comma, and a point reads as a thousands separator (or as
+    // English) to a patient. Numbers inside identifiers (`99mTc`, `18F-PSMA-1007`)
+    // have no separator and are unaffected.
+    // Only string leaves: `dose: { mSv: 4.2 }` is a number, and a number has no
+    // separator until something formats it (which `mSv()` and `number()` do).
+    const strings: string[] = [];
+    const collect = (value: unknown) => {
+      if (typeof value === 'string') strings.push(value);
+      else if (Array.isArray(value)) value.forEach(collect);
+      else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    };
+    collect([PROCEDURES, THERAPIES, RADIONUCLIDES, FAQS, GLOSSARY]);
+
+    const matches = strings.flatMap((text) => text.match(/\d+\.\d+/g) ?? []);
+    expect(matches, `English decimal separator in: ${matches.join(', ')}`).toEqual([]);
+  });
+
   it('keeps the header shortcuts in step with the procedures', () => {
     // `featured.ts` exists so the header does not import the whole content file
     // (that put ~15 kB gzip of procedure text in the first load). The price is a
