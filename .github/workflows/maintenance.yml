@@ -115,6 +115,11 @@ jobs:
           BRANCH=chore/refresh-derived-assets
           git config user.name "open-nucmed-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # `persist-credentials: false` deliberately leaves no credential in the
+          # checkout (so a compromised step cannot push), which means the push below
+          # has to carry the token itself. `gh` reads the same token from GH_TOKEN.
+          git remote set-url origin \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git checkout -B "$BRANCH"
           git add -A
           git commit -m "chore: refresh derived assets and README metrics"
