@@ -116,32 +116,56 @@ jobs:
           echo "container did not answer within 60s"; docker logs open-nucmed; exit 1
 
       - name: Assert routing, headers and status codes
+        shell: bash
         run: |
-          set -euo pipefail
-          status() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$1"; }
+          # Every failing assertion becomes an annotation, so the reason is
+          # visible even when the raw job log is not. No `set -e`: the point is to
+          # report all of them at once, then fail.
+          fail=0
+          base=http://127.0.0.1:8080
+          note() { echo "::error title=container contract::$1"; fail=1; }
+          code() { curl -s -o /dev/null -w '%{http_code}' "$base$1" || echo 000; }
+          head_of() { curl -sI "$base$1" | tr -d '\r'; }
 
-          test "$(status /)" = 200
-          test "$(status /academie/hotlab)" = 200
-          test "$(status /academie/hotlab/)" = 200
-          test "$(status /onderzoeken/botscan)" = 200
-          test "$(status /bestaatniet)" = 404
-          test "$(status /sitemap.xml)" = 200
-          test "$(status /robots.txt)" = 200
+          expect() { [ "$(code "$1")" = "$2" ] || note "$1 → $(code "$1"), expected $2"; }
+          expect / 200
+          expect /academie/hotlab 200
+          expect /academie/hotlab/ 200
+          expect /onderzoeken/botscan 200
+          expect /bestaatniet 404
+          expect /sitemap.xml 200
+          expect /robots.txt 200
 
-          headers=$(curl -sI http://127.0.0.1:8080/)
+          home=$(head_of /)
           for h in Content-Security-Policy X-Content-Type-Options X-Frame-Options \
-                   Referrer-Policy Permissions-Policy Cross-Origin-Opener-Policy; do
-            echo "$headers" | grep -qi "^$h:" || { echo "missing $h"; exit 1; }
+                   Referrer-Policy Permissions-Policy Cross-Origin-Opener-Policy \
+                   Cross-Origin-Resource-Policy; do
+            grep -qi "^$h:" <<<"$home" || note "response header missing on /: $h"
           done
-          # The 404 must carry the same headers, not a bare nginx error page.
-          notfound=$(curl -sI http://127.0.0.1:8080/bestaatniet)
-          echo "$notfound" | grep -qi '^Content-Security-Policy:' || { echo "404 without CSP"; exit 1; }
-          # Hashed assets are immutable, HTML is not.
-          asset=$(curl -sI http://127.0.0.1:8080/assets/$(curl -s http://127.0.0.1:8080/ | grep -o 'assets/index-[^"]*\.js' | head -1 | cut -d/ -f2) | tr -d '\r')
-          echo "$asset" | grep -qi 'immutable' || { echo "asset not immutable"; exit 1; }
-          echo "$headers" | grep -qi 'must-revalidate' || { echo "HTML not revalidating"; exit 1; }
-          # The container must run as non-root.
-          test "$(docker exec open-nucmed id -u)" = "101"
+          grep -qi 'max-age=0, must-revalidate' <<<"$home" || note "HTML is not revalidating"
+
+          # A 404 must be a real 404 *with* the headers, not a bare nginx page.
+          nf=$(head_of /bestaatniet)
+          grep -qi '^Content-Security-Policy:' <<<"$nf" || note "404 without CSP"
+          grep -qi "frame-ancestors 'none'" <<<"$nf" || note "404 without frame-ancestors"
+
+          # The hashed bundle is immutable; take the URL from the page itself so
+          # this keeps working when the hash changes.
+          asset=$(grep -o -m1 '/assets/index-[A-Za-z0-9_-]*\.js' <<<"$(curl -s "$base/")" || true)
+          if [ -z "$asset" ]; then
+            note "no /assets/index-*.js referenced from /"
+          else
+            grep -qi immutable <<<"$(head_of "$asset")" || note "$asset is not immutable"
+            grep -qi '^Content-Security-Policy:' <<<"$(head_of "$asset")" || note "$asset lost its CSP"
+          fi
+
+          # The whole point of the unprivileged base image.
+          uid=$(docker exec open-nucmed id -u 2>/dev/null || echo "?")
+          [ "$uid" = "101" ] || note "container runs as UID $uid, expected 101"
+
+          echo "---"
+          echo "assertions done, failures: $fail"
+          exit "$fail"
 
       - name: Stop the container
         if: always()
