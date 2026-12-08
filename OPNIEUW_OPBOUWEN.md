@@ -188,7 +188,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **59 tests in 6 suites**, ~1 s, geen browser |
+| Unit tests | `npm test` | **60 tests in 6 suites**, ~1 s, geen browser |
 | Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **47 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
 | Toegankelijkheid | `npm run check:a11y` | axe-core over **47 pagina's**, WCAG 2.2 A/AA: **1.139 checks geslaagd, 0 schendingen** |
 | Gewichtsbudget | `npm run check:budget` | eerste lading 103,1 kB gzip (React 73,0 · entry 15,5 · CSS 12,3 · shared 2,3) — binnen budget |

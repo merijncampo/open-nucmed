@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ROUTES, ALIASES } from '../src/routes';
 import { SITE } from '../src/content/site';
+import { PROCEDURES } from '../src/content/procedures';
+import { CASES } from '../src/content/academy';
+import { UPDATES } from '../src/content/library';
+import type { HeadIndex } from '../src/lib/head-index';
 
 /**
  * The route table is the single source of truth for the router, the prerenderer
@@ -56,6 +60,37 @@ describe('route table', () => {
     for (const route of ROUTES.filter((candidate) => candidate.path.includes(':'))) {
       expect(route.headFor, route.path).toBeTypeOf('function');
     }
+  });
+
+  it('gives every parameterised route its own title and description', () => {
+    // The static `head` is only a fallback. What a crawler and a shared link see
+    // is `headFor`, so it has to resolve for every real slug — and the result has
+    // to pass the same length rules as the fallback.
+    const index: HeadIndex = {
+      procedures: PROCEDURES.map((p) => ({ slug: p.slug, title: p.title, purpose: p.purpose })),
+      cases: CASES.map((c) => ({ id: c.id, title: c.title, indication: c.indication })),
+      updates: UPDATES.map((u) => ({ id: u.id, title: u.title, summary: u.summary })),
+    };
+
+    const target = (path: string, params: Record<string, string>) => {
+      const route = ROUTES.find((candidate) => candidate.path === path);
+      expect(route, path).toBeDefined();
+      const head = route!.headFor!(params, index);
+      expect(head, `${path} ${JSON.stringify(params)}`).not.toBeNull();
+      return head!;
+    };
+
+    for (const procedure of PROCEDURES) {
+      const head = target('onderzoeken/:slug', { slug: procedure.slug });
+      expect(head.description.length, procedure.slug).toBeGreaterThanOrEqual(50);
+      expect(head.description.length, procedure.slug).toBeLessThanOrEqual(165);
+    }
+    for (const teachingCase of CASES) target('academie/casussen/:id', { id: teachingCase.id });
+    for (const update of UPDATES) target('updates/:id', { id: update.id });
+
+    // An unknown id must fall back to the static head, not throw or render "null".
+    const route = ROUTES.find((candidate) => candidate.path === 'onderzoeken/:slug')!;
+    expect(route.headFor!({ slug: 'bestaat-niet' }, index)).toBeNull();
   });
 
   it('aliases old URLs to real routes', () => {
