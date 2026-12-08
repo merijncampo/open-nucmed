@@ -327,6 +327,20 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
 
+### Continuous verification of the container
+
+`.github/workflows/docker.yml` builds the image for **amd64 and arm64** on every
+push, runs the full gate inside the builder, and then starts the container to
+assert the contract with `curl`: 200 for real routes, 404 (with headers) for a
+typo, `immutable` for hashed assets, `must-revalidate` for HTML, UID 101. A
+version tag additionally publishes a signed multi-arch image with SBOM and
+provenance to `ghcr.io/merijncampo/open-nucmed`.
+
+That workflow is not decoration — it caught a real bug: nginx answered
+`/academie/hotlab` with a 301 to the slash form where the static hosts answer
+200. The config now resolves `$uri/index.html` directly, and
+`tests/deploy.test.ts` keeps it that way.
+
 ### Security headers
 
 Security headers ship with the repo, not as an afterthought:

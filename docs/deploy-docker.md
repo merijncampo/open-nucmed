@@ -94,7 +94,21 @@ publiek; een login is niet nodig.
 
 ---
 
-## C. Wat je kunt verifiëren (en waarom dat niet hoeft te worden geloofd)
+## C. Wat al is aangetoond, en wat niet
+
+Eerlijk over de grenzen: dit is **niet** op een fysieke NAS getest. Wat wél is
+gebeurd, in GitHub Actions op de commits van deze repo:
+
+| Gecontroleerd | Resultaat |
+| --- | --- |
+| Image bouwt voor `linux/amd64` (DXP) | ✅ de volledige poort (typecheck, 127 tests, build, a11y, budget, copy, security, css, content, smoke) draait ín de builder |
+| Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ idem, via QEMU |
+| Container start en beantwoordt requests | ✅ job *run the image* |
+| Routing, statuscodes, headers, UID 101 | ✅ per assertie een annotation; nu allemaal groen |
+
+Wat dat **niet** dekt: UGOS Pro's eigen Project-UI, jouw netwerk, je reverse
+proxy en je certificaten. Die stappen hieronder zijn de documentatie van UGREEN
+zelf, geen gemeten resultaat.
 
 De `docker`-workflow bouwt het image op **beide architecturen**, start het, en
 controleert daarna met `curl` dat:
@@ -106,9 +120,16 @@ controleert daarna met `curl` dat:
 - `/assets/*` `immutable` cachet en HTML `must-revalidate`
 - de container als **UID 101** draait, niet als root
 
-Dezelfde eigenschappen worden lokaal bewaakt door `npm run check:security`, dat
-de nginx-config, `public/_headers` en `vercel.json` met elkaar vergelijkt en
-faalt zodra één van de drie een header kwijt is.
+Dezelfde eigenschappen worden lokaal bewaakt door `npm run check:security` (dat
+de nginx-config met `public/_headers` vergelijkt en faalt zodra een header
+verdwijnt) en door `tests/deploy.test.ts` (33 tests over routing, headers,
+`npm ci`, UID 101 en de read-only compose-instellingen).
+
+> Waarom dit zo streng is: de eerste versie van deze config gaf voor
+> `/academie/hotlab` een **301** naar de slash-vorm, terwijl elke static host er
+> **200** geeft. Dat is precies het soort verschil dat je nooit met de hand
+> ontdekt en dat wél je deel-links en je SEO raakt. De smoke-job ving het, en de
+> config resolveert nu `$uri/index.html` direct.
 
 ### Zelf proberen zonder NAS
 
