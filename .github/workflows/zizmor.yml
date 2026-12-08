@@ -24,7 +24,6 @@ concurrency:
 jobs:
   zizmor:
     name: audit workflows
-    name: audit workflows
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
