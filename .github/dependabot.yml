@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Wait a week before adopting a new release: the window in which a hijacked or
+    # broken publish is usually yanked. This project has no deadline that is worth
+    # being the first to install a compromised package for.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       # Keep the build toolchain in one PR instead of ten.
@@ -16,9 +21,34 @@ updates:
     labels: [dependencies]
     commit-message:
       prefix: chore
+    # Declined majors, on the record instead of closed by hand every week:
+    #  - React 19 adds ~21 kB gzip to the client bundle (the whole app is ~21 kB),
+    #    for features this static site does not use. Revisit when a feature needs it.
+    #  - Tailwind 4 and TypeScript 7 are rewrites of the build, not upgrades: config
+    #    format, plugin API and type-check semantics change together.
+    #  - @types/node follows the runtime we actually ship (.nvmrc = 22), not the
+    #    newest release. `npm audit` still covers security fixes in 22.x.
+    ignore:
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    # Same reasoning, and it matters more here: an action runs with a token.
+    cooldown:
+      default-days: 7
     labels: [dependencies, ci]

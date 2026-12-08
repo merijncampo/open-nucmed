@@ -39,4 +39,5 @@ jobs:
       # project nobody should have to audit twice. No SARIF upload: it needs
       # `security-events: write`, and a read-only job is worth more here.
       - name: Audit workflows
-        run: zizmor --pedantic --format=plain .github/workflows
+        # `.github` (not just `workflows`) so `dependabot.yml` is audited too.
+        run: zizmor --pedantic --format=plain .github
