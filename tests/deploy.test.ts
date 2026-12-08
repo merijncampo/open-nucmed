@@ -1,0 +1,174 @@
+/**
+ * The deployment contract, as tests rather than as hope.
+ *
+ * There is no Docker daemon in this environment, so the nginx config cannot be
+ * executed here — it is executed in CI (`.github/workflows/docker.yml`, job
+ * "run the image"). What *can* be checked locally is the part that actually goes
+ * wrong: that the config expresses the same routing and header rules as the
+ * reference server, and that the compose file keeps the safety flags.
+ *
+ * The reference is `scripts/serve-dist.mjs`: it is what the preview and the
+ * documentation are verified against, so agreement with it is the definition of
+ * "correct" for a self-hosted copy.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const nginx = readFileSync('deploy/nginx/default.conf', 'utf8');
+const headers = readFileSync('deploy/nginx/snippets/open-nucmed-headers.conf', 'utf8');
+const compose = readFileSync('docker-compose.yml', 'utf8');
+const dockerfile = readFileSync('Dockerfile', 'utf8');
+const reference = readFileSync('scripts/serve-dist.mjs', 'utf8');
+const publicHeaders = readFileSync('public/_headers', 'utf8');
+
+/** Directives only: a comment cannot break a check, and cannot satisfy one. */
+const directives = nginx.replace(/#[^\n]*/g, '');
+
+const headerValue = (source: string, name: string) => {
+  const match = source.match(new RegExp(`add_header ${name} "([^"]+)"`, 'i'));
+  return match?.[1] ?? null;
+};
+
+describe('nginx config: routing', () => {
+  it('resolves a directory route to its index.html without a redirect', () => {
+    // The 301 regression CI caught: `$uri/` answers /academie/hotlab with a
+    // redirect, while the reference server answers 200.
+    expect(directives).toMatch(/try_files \$uri\/index\.html \$uri =404/);
+    expect(directives).not.toMatch(/try_files[^;]*\$uri\/\s/);
+  });
+
+  it('never falls back to a catch-all that would 200 a typo', () => {
+    expect(directives).not.toMatch(/try_files[^;]*\/index\.html\s*;/);
+    expect(directives).toMatch(/error_page 404 \/404\.html/);
+  });
+
+  it('serves the root without a directory redirect', () => {
+    expect(directives).toMatch(/location = \/ \{/);
+  });
+
+  it('turns a 403 into a 404 so a denied path does not confirm existence', () => {
+    expect(directives).toMatch(/error_page 403 =404 \/404\.html/);
+  });
+
+  it('caches hashed assets for a year and HTML not at all', () => {
+    expect(nginx).toMatch(/location \/assets\//);
+    expect(nginx).toMatch(/immutable/);
+    expect(nginx).toMatch(/max-age=0, must-revalidate/);
+  });
+
+  it('stays a static server: no proxying, no directory listing, no version banner', () => {
+    expect(directives).not.toMatch(/proxy_pass/);
+    expect(directives).toContain('autoindex off');
+    expect(directives).toContain('server_tokens off');
+  });
+
+  it('listens on the port the compose file publishes', () => {
+    expect(directives).toMatch(/listen 8080/);
+    const published = compose.match(/\$\{OPEN_NUCMED_PORT:-(\d+)\}:(\d+)/);
+    expect(published?.[2]).toBe('8080');
+  });
+});
+
+describe('nginx config: headers', () => {
+  const required = [
+    'Content-Security-Policy',
+    'Strict-Transport-Security',
+    'X-Content-Type-Options',
+    'X-Frame-Options',
+    'Referrer-Policy',
+    'Permissions-Policy',
+    'Cross-Origin-Opener-Policy',
+    'Cross-Origin-Resource-Policy',
+    'X-Permitted-Cross-Domain-Policies',
+  ];
+
+  it.each(required)('sends %s', (name) => {
+    expect(headers).toContain(`add_header ${name} `);
+  });
+
+  it.each(required.filter((name) => name !== 'Strict-Transport-Security'))(
+    'sends %s with `always`, so a 404 carries it too',
+    (name) => {
+      const line = headers.split('\n').find((l) => l.startsWith(`add_header ${name} `));
+      expect(line?.trim().endsWith('always;')).toBe(true);
+    }
+  );
+
+  it('repeats the header set in every location that sets its own header', () => {
+    // nginx replaces rather than merges the inherited add_header list.
+    const locations = directives.split(/location [^{]+\{/).slice(1);
+    for (const block of locations) {
+      if (/add_header/.test(block)) {
+        expect(block).toContain('include /etc/nginx/snippets/open-nucmed-headers.conf;');
+      }
+    }
+  });
+
+  it('uses the same CSP as the static hosts', () => {
+    const csp = headerValue(headers, 'Content-Security-Policy');
+    expect(csp).not.toBeNull();
+    expect(csp).toBe(publicHeaders.match(/Content-Security-Policy: (.+)/)?.[1]);
+    // The reference server deliberately omits frame-ancestors (it is iframed);
+    // production — and therefore self-hosting — must not.
+    expect(csp).toContain("frame-ancestors 'none'");
+    // (`serve-dist.mjs` mentions it only in a comment explaining the difference.)
+    expect(reference).toMatch(/const CSP = \[[\s\S]*?\]\.join/);
+    expect(reference.match(/const CSP = \[([\s\S]*?)\]\.join/)?.[1]).not.toContain(
+      'frame-ancestors'
+    );
+  });
+
+  it('keeps HSTS, referrer and permissions policy identical to the static hosts', () => {
+    for (const name of ['Strict-Transport-Security', 'Referrer-Policy', 'Permissions-Policy']) {
+      const expected = publicHeaders.match(new RegExp(`${name}: (.+)`))?.[1];
+      expect(headerValue(headers, name)).toBe(expected);
+    }
+  });
+});
+
+describe('container runtime', () => {
+  it('serves from the unprivileged nginx image on a non-root user', () => {
+    expect(dockerfile).toMatch(/nginxinc\/nginx-unprivileged/);
+    expect(dockerfile).toMatch(/^USER 101$/m);
+  });
+
+  it('installs from the lockfile only', () => {
+    expect(dockerfile).toContain('npm ci');
+    expect(dockerfile).not.toMatch(/npm install/);
+  });
+
+  it('copies the finished build, not the sources, into the runtime stage', () => {
+    expect(dockerfile).toMatch(/COPY --from=builder[^\n]*dist\/client/);
+    const runtime = dockerfile.slice(dockerfile.indexOf('AS runtime'));
+    expect(runtime).not.toMatch(/COPY --from=builder[^\n]*\bsrc\b/);
+  });
+
+  it('runs the same gate inside the build', () => {
+    for (const check of [
+      'npm run typecheck',
+      'npm run build',
+      'npm test',
+      'npm run check:a11y',
+      'npm run check:security',
+      'npm run smoke',
+    ]) {
+      expect(dockerfile).toContain(check);
+    }
+  });
+
+  it('keeps the container read-only, capability-free and restartable', () => {
+    expect(compose).toContain('read_only: true');
+    expect(compose).toContain('cap_drop:');
+    expect(compose).toContain('no-new-privileges:true');
+    expect(compose).toContain('restart: unless-stopped');
+    // nginx needs writable cache/run dirs even when the rootfs is read-only.
+    expect(compose).toMatch(/tmpfs:/);
+    expect(compose).toMatch(/\/var\/cache\/nginx/);
+    expect(compose).toMatch(/\/var\/run/);
+  });
+
+  it('does not require any secret to build or run', () => {
+    expect(compose).not.toMatch(/secrets:|PASSWORD|TOKEN|API_KEY/i);
+    expect(dockerfile).not.toMatch(/ENV .*(TOKEN|PASSWORD|SECRET)/i);
+  });
+});

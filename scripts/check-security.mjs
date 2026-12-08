@@ -210,13 +210,14 @@ if (!headerSnippet.includes("frame-ancestors 'none'")) {
 }
 // nginx must not invent a 200 for a missing page.
 const nginxDirectives = nginxConf.replace(/#[^\n]*/g, '');
-if (/try_files[^;]*\/index\.html/.test(nginxDirectives)) {
+// A catch-all (`try_files ... /index.html;`) would answer 200 for every typo.
+if (/try_files[^;]*\/index\.html\s*;/.test(nginxDirectives)) {
   problems.push(
-    'deploy/nginx/default.conf falls back to index.html — unknown URLs would return 200'
+    'deploy/nginx/default.conf falls back to /index.html — unknown URLs would return 200'
   );
 }
-if (!/try_files \$uri \$uri\/ =404/.test(nginxDirectives)) {
-  problems.push('deploy/nginx/default.conf must resolve $uri $uri/ and then return 404');
+if (!/try_files[^;]*=404/.test(nginxDirectives)) {
+  problems.push('deploy/nginx/default.conf has no try_files that ends in =404');
 }
 // The server block must be immutable for hashed assets and no-cache for HTML.
 if (!/location \/assets\//.test(nginxConf) || !/immutable/.test(nginxConf)) {
