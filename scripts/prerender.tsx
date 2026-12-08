@@ -147,6 +147,11 @@ const measureBuild = async () => {
         detail: 'eerste lading (React, entry, css) onder 120 kB gzip',
       },
       {
+        name: 'copy',
+        command: 'npm run check:copy',
+        detail: 'komma’s, eenheden en lekwaarden in wat de bezoeker leest',
+      },
+      {
         name: 'a11y',
         command: 'npm run check:a11y',
         detail: `axe-core over ${targets.filter((t) => t.url !== '/404').length} pagina’s, WCAG 2.2 A/AA`,

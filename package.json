@@ -16,6 +16,7 @@
     "audit:ui": "node scripts/audit.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:budget": "node scripts/check-budget.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
     "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "verify": "node scripts/verify-dist.mjs",

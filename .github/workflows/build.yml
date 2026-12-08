@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-and-verify:
-    name: build · a11y · budget · verify · security · content · smoke
+    name: build · a11y · budget · copy · verify · security · content · smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,6 +47,8 @@ jobs:
       - run: npm run check:a11y
       # First-load weight: the shell must not import the content layer.
       - run: npm run check:budget
+      # Typography in the rendered text: Dutch decimals, no leaked undefined.
+      - run: npm run check:copy
       # Structural QA on the prerendered HTML (headings, meta, links, ARIA refs).
       - run: npm run verify
       # Every Tailwind class used in src/ must exist in the compiled CSS.

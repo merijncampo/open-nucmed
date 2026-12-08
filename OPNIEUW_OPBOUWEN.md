@@ -190,6 +190,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
 | Unit tests | `npm test` | **62 tests in 6 suites**, ~1 s, geen browser |
 | Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **47 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 44 URL's |
+| Tekst en typografie | `npm run check:copy` | 47 pagina's: geen decimale punt voor een eenheid, geen `undefined`/`NaN`, geen dubbele spatie of spatie vóór een leesteken |
 | Toegankelijkheid | `npm run check:a11y` | axe-core over **47 pagina's**, WCAG 2.2 A/AA: **1.139 checks geslaagd, 0 schendingen** |
 | Gewichtsbudget | `npm run check:budget` | eerste lading 103,1 kB gzip (React 73,0 · entry 15,5 · CSS 12,3 · shared 2,3) — binnen budget |
 | Smoke (SSR van elke route) | `npm run smoke` | **46/46 routes** renderen, geen crash, geen lege output |

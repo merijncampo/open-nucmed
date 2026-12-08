@@ -64,6 +64,11 @@ const EMPTY: ProjectStats = {
       detail: 'eerste lading onder 120 kB gzip',
     },
     {
+      name: 'copy',
+      command: 'npm run check:copy',
+      detail: 'Nederlandse komma en geen lekwaarden in de tekst',
+    },
+    {
       name: 'a11y',
       command: 'npm run check:a11y',
       detail: 'axe-core op elke pagina, WCAG 2.2 A/AA',

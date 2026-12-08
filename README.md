@@ -114,7 +114,7 @@ searchable plain-language glossary. `⌘K` / `Ctrl+K` searches all of it from an
 
 ## Quality gate
 
-Ten checks run on **every push and pull request**, and the same ten are listed on
+Eleven checks run on **every push and pull request**, and the same eleven are listed on
 [`/status`](https://open-nucmed.org/status) with the live numbers of the build you are looking at:
 
 | Check | What it proves |
@@ -122,6 +122,7 @@ Ten checks run on **every push and pull request**, and the same ten are listed o
 | `npm run format:check` | One formatting contract for the whole repo (Prettier) — no drive-by whitespace diffs. |
 | `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
 | `npm run check:budget` | The first load — React, entry chunk, shared chunk, CSS — against the budgets in `scripts/check-budget.mjs` (120 kB total, 103,1 kB today). Catches a shell component importing the content layer. |
+| `npm run check:copy` | The text itself: no English decimal separator before a unit, no `undefined`/`NaN`, no double spaces, no space before punctuation. The gate that would have caught `6.3 %` in the isotope lab. |
 | `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.139 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG/JSON-LD, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves. |
@@ -141,7 +142,7 @@ Run the whole gate locally in one go:
 
 ```bash
 npm ci && npm run format:check && npm test && npm run build && npm run check:a11y \
-  && npm run check:budget \
+  && npm run check:budget && npm run check:copy \
   && npm run verify \
   && npm run check:css && npm run check:security && npm run check:content && npm run smoke
 ```
@@ -194,6 +195,7 @@ npm run preview    # serve dist/client exactly like production
 | `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
 | `npm run check:a11y` | axe-core over every prerendered page: WCAG 2.2 A/AA, zero violations, three seconds, no browser. |
 | `npm run check:budget` | Gzipped first load against the budget in `scripts/check-budget.mjs`. |
+| `npm run check:copy` | Typography and leaked values in the rendered text, per block. |
 | `npm run check:css` | Confirms every `className` token in `src/` resolves in the compiled CSS. |
 | `npm run check:security` | CSP-relevant markup (no inline scripts/styles/handlers), external origins, header drift, secrets, source maps. |
 | `npm run check:content` | Clinical content gate: unique slugs, known nuclides, plausible doses, therapy doses annotated, quiz answers in range, ISO dates. |
