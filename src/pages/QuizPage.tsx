@@ -91,9 +91,11 @@ export function QuizPage() {
                 <div
                   className="flex gap-1"
                   role="progressbar"
+                  aria-label="Voortgang van de quiz"
                   aria-valuenow={step + 1}
                   aria-valuemin={1}
                   aria-valuemax={QUESTION_COUNT}
+                  aria-valuetext={`vraag ${step + 1} van ${QUESTION_COUNT}`}
                 >
                   {questions.map((_, i) => (
                     <span
@@ -121,13 +123,13 @@ export function QuizPage() {
                   {current.question}
                 </h2>
 
-                <ul className="mt-6 space-y-2" role="radiogroup" aria-labelledby="quiz-question">
+                <div className="mt-6 space-y-2" role="radiogroup" aria-labelledby="quiz-question">
                   {current.options.map((option, i) => {
                     const isCorrect = i === current.answer;
                     const isChosen = answered === i;
                     const showState = answered !== null;
                     return (
-                      <li key={option}>
+                      <div key={option}>
                         <button
                           type="button"
                           role="radio"
@@ -168,10 +170,10 @@ export function QuizPage() {
                           </span>
                           <span className="flex-1">{option}</span>
                         </button>
-                      </li>
+                      </div>
                     );
                   })}
-                </ul>
+                </div>
 
                 <p className="sr-only" aria-live="polite">
                   {answered !== null

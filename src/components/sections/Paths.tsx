@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { SectionHeading } from '../ui/Card';
 import { Reveal } from '../shared/Reveal';
 import { cn } from '../../lib/utils';
-import { COUNTS } from '../../content/site';
+import { COUNTS } from '../../content/counts';
 
 const PATHS = [
   {

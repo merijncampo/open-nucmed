@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react';
-import { PROCEDURES } from './content/procedures';
-import { CASES } from './content/academy';
-import { UPDATES } from './content/library';
+// Only the fields `headFor` needs, typed structurally so this module does not pull
+// the whole content layer into the entry chunk. Every route is lazy, but the head
+// metadata is needed before the first paint — the titles are cheap, the bodies are
+// not. `import type` guarantees these never become runtime imports.
+import type { HeadIndex } from './lib/head-index';
 
 /**
  * Single route table shared by:
@@ -23,8 +25,12 @@ interface RouteDef {
   /** Relative import of the page module. */
   load: () => Promise<{ default: ComponentType }>;
   head: RouteHead;
-  /** Head overrides for parameterised routes, resolved at prerender time. */
-  headFor?: (params: Record<string, string>) => RouteHead | null;
+  /**
+   * Head overrides for parameterised routes, resolved at prerender time (and on
+   * the client once the page's own content module has loaded). The `index` is
+   * passed in rather than imported so the route table stays free of content.
+   */
+  headFor?: (params: Record<string, string>, index: HeadIndex) => RouteHead | null;
   /** Excluded from the prerender pass (client-only or noindex). */
   noindex?: boolean;
   /** Included in sitemap.xml. */
@@ -62,8 +68,8 @@ export const ROUTES: RouteDef[] = [
       description:
         'Uitleg over een nucleair geneeskundig onderzoek: wat er gebeurt, hoe u zich voorbereidt en wat u daarna kunt verwachten.',
     },
-    headFor: ({ slug }) => {
-      const procedure = PROCEDURES.find((p) => p.slug === slug);
+    headFor: ({ slug }, index) => {
+      const procedure = index.procedures?.find((p) => p.slug === slug);
       return procedure
         ? { title: `${procedure.title} — wat u kunt verwachten`, description: procedure.purpose }
         : null;
@@ -162,8 +168,8 @@ export const ROUTES: RouteDef[] = [
       description:
         'Redactionele toelichting bij een inhoudelijke wijziging: wat er veranderde, waarom, en wat dat betekent voor de pagina.',
     },
-    headFor: ({ id }) => {
-      const update = UPDATES.find((u) => u.id === id);
+    headFor: ({ id }, index) => {
+      const update = index.updates?.find((u) => u.id === id);
       return update ? { title: update.title, description: update.summary } : null;
     },
     sitemap: true,
@@ -251,8 +257,8 @@ export const ROUTES: RouteDef[] = [
       description:
         'Synthetische casus met bevindingen, impressie en leerpunten — om patroonherkenning te oefenen zonder patiëntgegevens.',
     },
-    headFor: ({ id }) => {
-      const teachingCase = CASES.find((c) => c.id === id);
+    headFor: ({ id }, index) => {
+      const teachingCase = index.cases?.find((c) => c.id === id);
       return teachingCase
         ? { title: `Casus: ${teachingCase.title}`, description: teachingCase.indication }
         : null;

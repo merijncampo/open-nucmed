@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-and-verify:
-    name: build · verify · security · content · smoke
+    name: build · a11y · budget · verify · security · content · smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,6 +43,10 @@ jobs:
       # Typecheck (app + tests + build scripts) -> bundle -> prerender every
       # route -> generate sitemap.
       - run: npm run build
+      # WCAG 2.2 A/AA on every prerendered page, with axe-core in jsdom.
+      - run: npm run check:a11y
+      # First-load weight: the shell must not import the content layer.
+      - run: npm run check:budget
       # Structural QA on the prerendered HTML (headings, meta, links, ARIA refs).
       - run: npm run verify
       # Every Tailwind class used in src/ must exist in the compiled CSS.

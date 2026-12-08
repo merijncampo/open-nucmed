@@ -5,6 +5,10 @@ import { THERAPIES } from '../content/therapies';
 import { ACADEMY_MODULES, CASES } from '../content/academy';
 import type { SearchEntry } from './types';
 
+// Re-exported so existing importers keep working; the palette imports the module
+// directly to avoid pulling the index into the entry chunk.
+export { SEARCH_SUGGESTIONS } from './search-suggestions';
+
 /**
  * Fold a string for matching: lowercase, strip diacritics, and treat every
  * non-alphanumeric character (including hyphens) as a word break. Keeping the
@@ -139,7 +143,7 @@ const SEARCH_INDEX: SearchEntry[] = [
   },
 ];
 
-interface SearchResult extends SearchEntry {
+export interface SearchResult extends SearchEntry {
   score: number;
   snippet: string;
 }
@@ -152,6 +156,8 @@ const KIND_BOOST: Record<SearchEntry['kind'], number> = {
   locatie: 6,
   pagina: 4,
 };
+
+export type SearchFn = (query: string, limit?: number) => SearchResult[];
 
 export function searchAll(rawQuery: string, limit = 12): SearchResult[] {
   const q = normalize(rawQuery);
@@ -194,14 +200,3 @@ export function searchAll(rawQuery: string, limit = 12): SearchResult[] {
 
   return results;
 }
-
-export const SEARCH_SUGGESTIONS = [
-  'botscan',
-  'PSMA',
-  'nuchter',
-  'zwangerschap',
-  '131I',
-  'longembolie',
-  'leefregels',
-  'schildklier',
-];

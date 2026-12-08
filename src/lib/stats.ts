@@ -59,6 +59,16 @@ const EMPTY: ProjectStats = {
       detail: 'unittests: formatteren, verval, zoeken, inhoud en routes',
     },
     {
+      name: 'budget',
+      command: 'npm run check:budget',
+      detail: 'eerste lading onder 120 kB gzip',
+    },
+    {
+      name: 'a11y',
+      command: 'npm run check:a11y',
+      detail: 'axe-core op elke pagina, WCAG 2.2 A/AA',
+    },
+    {
       name: 'build',
       command: 'npm run build',
       detail: 'typecheck → alle pagina’s prerenderen → sitemap',

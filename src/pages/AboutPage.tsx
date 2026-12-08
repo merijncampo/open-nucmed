@@ -14,7 +14,8 @@ import {
 import { PageHeader } from '../components/shared/PageHeader';
 import { Stat } from '../components/ui/Card';
 import { ButtonLink } from '../components/ui/Button';
-import { SITE, TRUST_STATS } from '../content/site';
+import { TRUST_STATS } from '../content/counts';
+import { SITE } from '../content/site';
 import { useSeo } from '../lib/seo';
 
 const PRINCIPLES = [

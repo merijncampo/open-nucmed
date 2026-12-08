@@ -1,6 +1,6 @@
 import { Reveal } from '../shared/Reveal';
 import { Stat } from '../ui/Card';
-import { TRUST_STATS } from '../../content/site';
+import { TRUST_STATS } from '../../content/counts';
 
 /* -------------------------------------------------------------- Trust bar */
 

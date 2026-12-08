@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CornerDownLeft, Search } from 'lucide-react';
-import { searchAll, SEARCH_SUGGESTIONS } from '../../lib/search';
+import { SEARCH_SUGGESTIONS } from '../../lib/search-suggestions';
+import type { SearchFn, SearchResult } from '../../lib/search';
 import { useDebounced, useDialogFocus, useEscape, useScrollLock } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 
@@ -18,7 +19,36 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const dialogRef = useRef<HTMLDivElement>(null);
   const debounced = useDebounced(query, 120);
 
-  const results = useMemo(() => searchAll(debounced, 8), [debounced]);
+  // The index is every procedure, therapy and department description: ~30 kB of
+  // text that a visitor who never opens ⌘K should not download. The palette is on
+  // screen before anyone has typed two characters, so the chunk arrives in time;
+  // `pending` caches the promise so a slow import is not started twice.
+  const pending = useRef<Promise<SearchFn> | null>(null);
+  const search = useRef<SearchFn | null>(null);
+  const [results, setResults] = useState<SearchResult[]>([]);
+
+  useEffect(() => {
+    if (!open || search.current) return;
+    let cancelled = false;
+    pending.current ??= import('../../lib/search').then((m) => m.searchAll);
+    pending.current
+      .then((fn) => {
+        if (cancelled) return;
+        search.current = fn;
+        setResults(fn(debounced, 8));
+      })
+      .catch(() => {
+        /* A failed chunk must not break the dialog: the page links still work. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, debounced]);
+
+  // Re-run the query as the (debounced) text changes, once the index has landed.
+  useEffect(() => {
+    if (search.current) setResults(search.current(debounced, 8));
+  }, [debounced]);
 
   useScrollLock(open);
   useEscape(open, onClose);

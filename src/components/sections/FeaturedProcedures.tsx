@@ -5,7 +5,7 @@ import { ButtonLink } from '../ui/Button';
 import { Reveal } from '../shared/Reveal';
 import { Scintigram } from '../visual/Scintigram';
 import { CATEGORY_META, PROCEDURES } from '../../content/procedures';
-import { COUNTS } from '../../content/site';
+import { COUNTS } from '../../content/counts';
 import { mSv } from '../../lib/format';
 import { cn } from '../../lib/utils';
 

@@ -21,7 +21,7 @@ import { useCopy } from '../lib/hooks';
 import { useSeo } from '../lib/seo';
 import { useStats } from '../lib/stats';
 import { CASES, QUIZ_QUESTIONS } from '../content/academy';
-import { COUNTS } from '../content/site';
+import { COUNTS } from '../content/counts';
 import { cn } from '../lib/utils';
 
 const REPO = 'https://github.com/merijncampo/open-nucmed';
@@ -211,15 +211,20 @@ export function StatusPage() {
               { label: 'Nucliden', value: stats.nuclides, note: 'referentietabel' },
               { label: 'Sitemap-URL’s', value: stats.sitemapUrls, note: 'noindex uitgesloten' },
             ].map((item) => (
+              // Term first, then description: that is the order a definition list
+              // expects (axe: definition-list). The number stays on top visually
+              // because <dd> gets `order-first` in this flex column.
               <div
                 key={item.label}
-                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+                className="flex flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
               >
-                <dd className="font-display text-3xl leading-none text-ink-950 tabular-nums">
-                  {item.value}
+                <dt className="order-last mt-2 text-xs font-semibold text-ink-800">{item.label}</dt>
+                <dd className="contents">
+                  <span className="order-first font-display text-3xl leading-none text-ink-950 tabular-nums">
+                    {item.value}
+                  </span>
+                  <span className="order-last mt-0.5 text-2xs text-ink-400">{item.note}</span>
                 </dd>
-                <dt className="mt-2 text-xs font-semibold text-ink-800">{item.label}</dt>
-                <p className="mt-0.5 text-2xs text-ink-400">{item.note}</p>
               </div>
             ))}
           </dl>
@@ -238,6 +243,23 @@ export function StatusPage() {
             <div className="mt-6">
               <WeightBars files={stats.files} />
             </div>
+            <p className="mt-5 border-t border-ink-100 pt-4 text-xs leading-relaxed text-ink-500">
+              Gzip-gewichten van de vier bestanden die een eerste bezoek binnenhaalt; de balken zijn
+              relatief ten opzichte van het grootste bestand. Samen{' '}
+              <strong className="font-semibold text-ink-800">
+                {KB(stats.files.reduce((sum, file) => sum + file.bytes, 0))}
+              </strong>
+              , waarvan React{' '}
+              {Math.round(
+                ((stats.files.find((f) => f.file.startsWith('react'))?.bytes ?? 0) /
+                  Math.max(
+                    1,
+                    stats.files.reduce((sum, file) => sum + file.bytes, 0)
+                  )) *
+                  100
+              )}
+              %. Routes, de zoekindex en de kaart laden pas wanneer je ze opent.
+            </p>
           </div>
 
           <div className="rounded-3xl border border-jade-200 bg-jade-50/60 p-6 sm:p-8">

@@ -55,7 +55,7 @@ performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF
 check met een vaste naam; die namen gebruik je bij *Require status checks to pass*:
 
 ```text
-build · verify · security · content · smoke
+build · a11y · budget · verify · security · content · smoke
 lighthouse · accessibility · budgets
 audit workflows
 ```

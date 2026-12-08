@@ -30,6 +30,8 @@ npm run format:check   # Prettier: één stijl voor de hele repo
 npm test               # unittests voor formatteren, verval, zoeken, inhoud en routes
 npm run build          # typecheck (app, tests, scripts) → bundle → prerenderen → sitemap
 npm run verify         # koppen, canonical/OG/JSON-LD, id's, ARIA-refs, interne links en ankers
+npm run check:a11y      # axe-core over elke voorgerenderde pagina, WCAG 2.2 A/AA
+npm run check:budget   # eerste lading onder 40 kB gzip
 npm run check:css      # elke Tailwind-klasse bestaat in de gecompileerde CSS
 npm run check:security # geen inline scripts/styles/handlers, externe origins, header-drift, secrets
 npm run check:content  # slugs, nucliden, doses, quizantwoorden en datums

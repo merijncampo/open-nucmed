@@ -139,13 +139,18 @@ function GlossarySection() {
       ) : (
         <dl className="grid gap-3 sm:grid-cols-2">
           {terms.map((entry) => (
+            // A <dt> may not be wrapped in a <div> (axe: dlitem). The unit moves into
+            // the term itself, which also reads better in a screen reader: "SUV,
+            // eenheid" instead of a stray span after the term.
             <div key={entry.term} className="rounded-2xl border border-ink-100 bg-white p-5">
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className="text-base font-semibold text-ink-950">{entry.term}</dt>
-                <span className="font-mono text-2xs uppercase tracking-[0.1em] text-ink-400">
-                  {entry.unit}
-                </span>
-              </div>
+              <dt className="text-base font-semibold text-ink-950">
+                {entry.term}
+                {entry.unit ? (
+                  <span className="ml-2 font-mono text-2xs font-normal uppercase tracking-[0.1em] text-ink-400">
+                    {entry.unit}
+                  </span>
+                ) : null}
+              </dt>
               <dd className="mt-1.5 text-xs leading-relaxed text-ink-500">{entry.definition}</dd>
             </div>
           ))}

@@ -97,8 +97,8 @@ export function LocationsPage() {
               <svg
                 viewBox={`0 0 ${NL_GEO.width} ${NL_GEO.height}`}
                 className="mx-auto h-auto max-h-[34rem] w-full"
-                role="img"
-                aria-label="Kaart van Nederland met nucleair geneeskundige afdelingen"
+                role="group"
+                aria-label="Kaart van Nederland met nucleair geneeskundige afdelingen. Elke afdeling is met Tab te bereiken; de lijst ernaast bevat dezelfde afdelingen."
               >
                 <defs>
                   <linearGradient id="landFill" x1="0" y1="0" x2="0.4" y2="1">

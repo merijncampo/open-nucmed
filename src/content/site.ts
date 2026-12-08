@@ -1,7 +1,3 @@
-import { PROCEDURES } from './procedures';
-import { THERAPIES } from './therapies';
-import { HOSPITALS } from './library';
-
 export const SITE = {
   name: 'OpenNucMed',
   tagline: 'Nucleaire geneeskunde, helder uitgelegd.',
@@ -19,14 +15,6 @@ export const SITE = {
     github: 'https://github.com/merijncampo/open-nucmed',
   },
 } as const;
-
-export const NAV_PRIMARY = [
-  { to: '/onderzoeken', label: 'Onderzoeken' },
-  { to: '/therapie', label: 'Therapie' },
-  { to: '/voorbereiding', label: 'Voorbereiding' },
-  { to: '/veiligheid', label: 'Stralingsveiligheid' },
-  { to: '/kennisbank', label: 'Kennisbank' },
-] as const;
 
 export const FOOTER_GROUPS = [
   {
@@ -65,17 +53,3 @@ export const FOOTER_GROUPS = [
 
 /** Date a human last read the clinical content end to end (ISO). */
 export const CONTENT_REVIEWED = '2026-12-06';
-
-/** Headline numbers, derived so they cannot drift from the content. */
-export const COUNTS = {
-  procedures: PROCEDURES.length,
-  therapies: THERAPIES.length,
-  hospitals: HOSPITALS.length,
-} as const;
-
-export const TRUST_STATS = [
-  { value: String(COUNTS.procedures), label: 'onderzoeken uitgelegd', detail: 'van botscan tot PSMA PET/CT' },
-  { value: String(COUNTS.therapies), label: 'therapieën', detail: 'inclusief 177Lu-PSMA en PRRT' },
-  { value: String(COUNTS.hospitals), label: 'afdelingen op de kaart', detail: 'academisch en perifeer' },
-  { value: '100%', label: 'open source', detail: 'MIT-licentie, self-hostbaar' },
-] as const;

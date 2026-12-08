@@ -80,12 +80,21 @@ export function Scintigram({
     [colors]
   );
 
+  // `label=""` means decorative: the card's heading already says what this is, so
+  // announcing "synthetic scintigram" again is noise. `role="img"` with an empty
+  // label is an axe violation (svg-img-alt); the fix is to hide it from the
+  // accessibility tree instead.
+  const decorative = label === '';
+  const accessibleName = label || 'Synthetisch scintigram voor onderwijsdoeleinden';
+
   return (
     <svg
       viewBox="0 0 100 116"
       className={cn('h-full w-full', className)}
-      role="img"
-      aria-label={label ?? 'Synthetisch scintigram voor onderwijsdoeleinden'}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? true : undefined}
+      focusable={decorative ? 'false' : undefined}
+      aria-label={decorative ? undefined : accessibleName}
     >
       <defs>
         <radialGradient id={`hot-${uid}`} cx="50%" cy="50%" r="50%">

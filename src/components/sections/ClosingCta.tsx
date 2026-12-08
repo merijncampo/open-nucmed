@@ -1,6 +1,6 @@
 import { ArrowRight, MapPin } from 'lucide-react';
 import { ButtonLink } from '../ui/Button';
-import { COUNTS } from '../../content/site';
+import { COUNTS } from '../../content/counts';
 
 export function ClosingCta() {
   return (

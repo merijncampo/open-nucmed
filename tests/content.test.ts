@@ -9,7 +9,10 @@ import {
   QUIZ_SESSION_LENGTH,
 } from '../src/content/academy';
 import { FAQS, GLOSSARY, HOSPITALS, UPDATES, VACANCIES } from '../src/content/library';
-import { CONTENT_REVIEWED, COUNTS, NAV_PRIMARY, TRUST_STATS } from '../src/content/site';
+import { COUNTS, TRUST_STATS } from '../src/content/counts';
+import { CONTENT_REVIEWED } from '../src/content/site';
+import { HEADLINE_COUNTS, NAV_PRIMARY } from '../src/content/nav';
+import { FEATURED_PROCEDURES } from '../src/content/featured';
 
 /**
  * Content-layer invariants that `npm run check:content` (a CLI gate) also covers.
@@ -177,6 +180,26 @@ describe('derived copy', () => {
     expect(COUNTS.hospitals).toBe(HOSPITALS.length);
     const first = TRUST_STATS[0];
     expect(first.value).toBe(String(PROCEDURES.length));
+
+    // The shell prints these without loading the content files (see
+    // `src/content/nav.ts`), so the literal values are the contract.
+    expect(HEADLINE_COUNTS.procedures).toBe(PROCEDURES.length);
+    expect(HEADLINE_COUNTS.therapies).toBe(THERAPIES.length);
+    expect(HEADLINE_COUNTS.hospitals).toBe(HOSPITALS.length);
+  });
+
+  it('keeps the header shortcuts in step with the procedures', () => {
+    // `featured.ts` exists so the header does not import the whole content file
+    // (that put ~15 kB gzip of procedure text in the first load). The price is a
+    // duplicated list; this test is what makes the duplication safe.
+    expect(FEATURED_PROCEDURES.map((p) => p.slug)).toEqual(
+      PROCEDURES.slice(0, FEATURED_PROCEDURES.length).map((p) => p.slug)
+    );
+    for (const shortcut of FEATURED_PROCEDURES) {
+      const procedure = PROCEDURES.find((p) => p.slug === shortcut.slug);
+      expect(procedure, shortcut.slug).toBeDefined();
+      expect(shortcut.title).toBe(procedure!.title);
+    }
   });
 
   it('dates the content review, not the build', () => {

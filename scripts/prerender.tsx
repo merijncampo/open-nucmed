@@ -23,6 +23,7 @@ import { PROCEDURES } from '../src/content/procedures';
 import { CASES } from '../src/content/academy';
 import { UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
+import type { HeadIndex } from '../src/lib/head-index';
 import { setStats, statsSnapshot } from '../src/lib/stats';
 
 const CLIENT_DIR = join(process.cwd(), 'dist/client');
@@ -90,7 +91,9 @@ const measureBuild = async () => {
   for (const file of readdirSync(assetsDir)) {
     if (!/\.(js|css)$/.test(file)) continue;
     const base = file.replace(/-[A-Za-z0-9_-]{8}\.(js|css)$/, '.$1');
-    if (!/^(index|react)\.(js|css)$/.test(base)) continue;
+    // `site` is the shared content chunk; `react` is the framework. Those three
+    // are exactly what a first visit downloads.
+    if (!/^(index|site|react)\.(js|css)$/.test(base)) continue;
     weights.push({ file: base, bytes: gzipSync(readFileSync(join(assetsDir, file))).length });
   }
   weights.sort((a, b) => b.bytes - a.bytes);
@@ -118,7 +121,10 @@ const measureBuild = async () => {
     // HTML was generated, and a "last checked" label must say when a human did.
     reviewed: contentReviewed,
     css: css ? `${(css.bytes / 1024).toFixed(1).replace('.', ',')} kB` : '—',
-    files: weights.slice(0, 3),
+    // Everything a first visit downloads: react + entry + shared content + CSS.
+    // Truncating to three used to hide the CSS from the table that claims to show
+    // the weight of the build.
+    files: weights,
     quality: [
       { label: 'WCAG 2.2 AA', detail: 'alle tekst ≥ 4,5:1, gemeten per token' },
       { label: 'CSP zonder unsafe-inline', detail: 'geen inline scripts, stijlen of on*-handlers' },
@@ -134,6 +140,16 @@ const measureBuild = async () => {
         name: 'test',
         command: 'npm test',
         detail: 'unittests voor formatteren, verval, zoeken, inhoud en routes',
+      },
+      {
+        name: 'budget',
+        command: 'npm run check:budget',
+        detail: 'eerste lading (React, entry, css) onder 120 kB gzip',
+      },
+      {
+        name: 'a11y',
+        command: 'npm run check:a11y',
+        detail: `axe-core over ${targets.filter((t) => t.url !== '/404').length} pagina’s, WCAG 2.2 A/AA`,
       },
       {
         name: 'build',
@@ -180,6 +196,15 @@ const fullTitle = (title: string) =>
 
 const contentReviewed = CONTENT_REVIEWED;
 
+// The route table deliberately does not import the content layer (that would put
+// every procedure in the entry chunk); the prerender already has it, so it hands
+// it over for the parameterised routes' <title>/description.
+const HEAD_INDEX: HeadIndex = {
+  procedures: PROCEDURES.map((p) => ({ slug: p.slug, title: p.title, purpose: p.purpose })),
+  cases: CASES.map((c) => ({ id: c.id, title: c.title, indication: c.indication })),
+  updates: UPDATES.map((u) => ({ id: u.id, title: u.title, summary: u.summary })),
+};
+
 await measureBuild();
 
 let ok = 0;
@@ -191,7 +216,7 @@ for (const target of targets) {
     console.warn('no route definition for', target.url);
     continue;
   }
-  const head = def.headFor?.(target.params) ?? def.head;
+  const head = def.headFor?.(target.params, HEAD_INDEX) ?? def.head;
 
   try {
     const Page = (await def.load()).default;

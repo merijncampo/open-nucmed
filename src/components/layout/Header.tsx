@@ -16,8 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
-import { COUNTS, NAV_PRIMARY } from '../../content/site';
-import { PROCEDURES } from '../../content/procedures';
+import { HEADLINE_COUNTS, NAV_PRIMARY } from '../../content/nav';
+import { FEATURED_PROCEDURES } from '../../content/featured';
 import { useHotkey, usePersistentState } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 import { Sheet } from '../ui/Overlay';
@@ -232,7 +232,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
               <Stethoscope size={12} /> Populaire onderzoeken
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {PROCEDURES.slice(0, 5).map((p) => (
+              {FEATURED_PROCEDURES.map((p) => (
                 <Link
                   key={p.slug}
                   to={`/onderzoeken/${p.slug}`}
@@ -252,7 +252,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
               <BookOpen size={13} /> MIT-licentie
             </span>
             <span className="flex items-center gap-1.5">
-              <MapPin size={13} /> {COUNTS.hospitals} afdelingen
+              <MapPin size={13} /> {HEADLINE_COUNTS.hospitals} afdelingen
             </span>
           </div>
         </nav>

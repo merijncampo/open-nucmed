@@ -114,13 +114,15 @@ searchable plain-language glossary. `⌘K` / `Ctrl+K` searches all of it from an
 
 ## Quality gate
 
-Eight checks run on **every push and pull request**, and the same eight are listed on
+Ten checks run on **every push and pull request**, and the same ten are listed on
 [`/status`](https://open-nucmed.org/status) with the live numbers of the build you are looking at:
 
 | Check | What it proves |
 | --- |
 | `npm run format:check` | One formatting contract for the whole repo (Prettier) — no drive-by whitespace diffs. |
 | `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
+| `npm run check:budget` | The first load — React, entry chunk, shared chunk, CSS — against the budgets in `scripts/check-budget.mjs` (120 kB total, 103,1 kB today). Catches a shell component importing the content layer. |
+| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.139 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG/JSON-LD, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
@@ -138,7 +140,9 @@ action cannot change what runs on `main`.
 Run the whole gate locally in one go:
 
 ```bash
-npm ci && npm run format:check && npm test && npm run build && npm run verify \
+npm ci && npm run format:check && npm test && npm run build && npm run check:a11y \
+  && npm run check:budget \
+  && npm run verify \
   && npm run check:css && npm run check:security && npm run check:content && npm run smoke
 ```
 
@@ -188,6 +192,8 @@ npm run preview    # serve dist/client exactly like production
 | `npm run typecheck` | TypeScript for the app, the tests and the build scripts (three configs). |
 | `npm run smoke` | Server-renders every route in the route table and asserts that none crash or render empty. |
 | `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
+| `npm run check:a11y` | axe-core over every prerendered page: WCAG 2.2 A/AA, zero violations, three seconds, no browser. |
+| `npm run check:budget` | Gzipped first load against the budget in `scripts/check-budget.mjs`. |
 | `npm run check:css` | Confirms every `className` token in `src/` resolves in the compiled CSS. |
 | `npm run check:security` | CSP-relevant markup (no inline scripts/styles/handlers), external origins, header drift, secrets, source maps. |
 | `npm run check:content` | Clinical content gate: unique slugs, known nuclides, plausible doses, therapy doses annotated, quiz answers in range, ISO dates. |
@@ -250,6 +256,12 @@ Supporting files:
 - **Type**: Instrument Serif for editorial display, Inter for UI, JetBrains Mono for data/labels.
 - **Components** live in `src/components/ui` and are styled with `@layer components` classes (`.card`, `.btn-primary`, `.chip`, `.field`, `.skeleton`) so markup stays readable.
 - **Motion** is subtle and short, and everything collapses under `prefers-reduced-motion`.
+- **Weight**: the first load is 103,1 kB gzip — React 73,0, our code 15,5, CSS 12,3, shared content 2,3.
+  `scripts/check-budget.mjs` fails the build above those individual budgets and above 120 kB in total.
+  React has a year-long immutable cache; routes, the ⌘K index, the map and the quiz are lazy. The shell
+  never imports the content layer: `src/content/nav.ts` holds the numbers the header prints, and a test
+  keeps them equal to the real arrays. Splitting those apart took the entry chunk from 39,4 kB to
+  15,5 kB gzip, which is why the budget exists.
 
 ### Accessibility
 
