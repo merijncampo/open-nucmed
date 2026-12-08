@@ -19,6 +19,14 @@ interface RouteHead {
   description: string;
 }
 
+/** What a route contributes to the structured data in its pre-rendered HTML. */
+interface RouteSchema {
+  /** `website` for the home page, `article` for an update, otherwise a medical page. */
+  kind?: 'website' | 'article' | 'medical';
+  /** The route whose content is the FAQ list: adds an FAQPage node. */
+  faqs?: boolean;
+}
+
 interface RouteDef {
   /** React Router path. Use '*' for the not-found route. */
   path: string;
@@ -31,6 +39,8 @@ interface RouteDef {
    * passed in rather than imported so the route table stays free of content.
    */
   headFor?: (params: Record<string, string>, index: HeadIndex) => RouteHead | null;
+  /** Structured-data metadata for the prerendered HTML. */
+  schema?: RouteSchema;
   /** Excluded from the prerender pass (client-only or noindex). */
   noindex?: boolean;
   /** Included in sitemap.xml. */
@@ -47,6 +57,7 @@ export const ROUTES: RouteDef[] = [
         'Open-source kennisplatform over nucleaire geneeskunde: begrijpelijke patiëntinformatie, klinische naslag en interactieve oefenmodules.',
     },
     sitemap: true,
+    schema: { kind: 'website' },
   },
   {
     path: 'onderzoeken',
@@ -112,6 +123,7 @@ export const ROUTES: RouteDef[] = [
       description: 'Antwoorden over straling, voorbereiding, zwangerschap en nazorg.',
     },
     sitemap: true,
+    schema: { faqs: true },
   },
   {
     path: 'zoeken',
@@ -173,6 +185,7 @@ export const ROUTES: RouteDef[] = [
       return update ? { title: update.title, description: update.summary } : null;
     },
     sitemap: true,
+    schema: { kind: 'article' },
   },
   {
     path: 'vacatures',

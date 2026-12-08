@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 62 passing" src="https://img.shields.io/badge/tests-62%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 72 passing" src="https://img.shields.io/badge/tests-72%20passing-1ba17c?style=flat-square">
   <img alt="First load: 103 kB gzip" src="https://img.shields.io/badge/first%20load-103%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -128,7 +128,7 @@ Eleven checks run on **every push and pull request**, and the same eleven are li
 | `npm run check:copy` | The text itself: no English decimal separator before a unit, no `undefined`/`NaN`, no double spaces, no space before punctuation. The gate that would have caught `6.3 %` in the isotope lab. |
 | `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.139 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
-| `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG/JSON-LD, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves. |
+| `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves — plus structured data: the breadcrumb the page shows **is** the trail the JSON-LD publishes, the FAQ page carries its questions, an update carries its article. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
 | `npm run check:security` | No inline scripts/styles/`on*` handlers, no external origins, header drift, secrets or source maps. |
 | `npm run check:content` | Clinical integrity: unique slugs, isotopes that exist, plausible effective doses, therapeutic doses annotated, quiz answers in range, ISO dates. |
@@ -195,7 +195,7 @@ npm run preview    # serve dist/client exactly like production
 | `npm run format` / `format:check` | Prettier, writing / verifying. |
 | `npm run typecheck` | TypeScript for the app, the tests and the build scripts (three configs). |
 | `npm run smoke` | Server-renders every route in the route table and asserts that none crash or render empty. |
-| `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, JSON-LD, ids, ARIA refs, alt text, layout risks. |
+| `npm run verify` | Structural QA on the prerendered HTML: headings, canonical/OG, ids, ARIA refs, alt text, layout risks, and structured data that matches the page (visible breadcrumb = published trail, FAQ questions, articles). |
 | `npm run check:a11y` | axe-core over every prerendered page: WCAG 2.2 A/AA, zero violations, three seconds, no browser. |
 | `npm run check:budget` | Gzipped first load against the budget in `scripts/check-budget.mjs`. |
 | `npm run check:copy` | Typography and leaked values in the rendered text, per block. |

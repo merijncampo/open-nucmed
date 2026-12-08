@@ -24,7 +24,8 @@ import { RelatedLinks } from '../components/shared/RelatedLinks';
 import { ContactCta } from '../components/shared/ContactCta';
 import { Scintigram } from '../components/visual/Scintigram';
 import { CATEGORY_META, PROCEDURES } from '../content/procedures';
-import { breadcrumbLd, medicalLd, useSeo } from '../lib/seo';
+import { useSeo } from '../lib/seo';
+import type { TrailCrumb } from '../lib/schema';
 import { mSv } from '../lib/format';
 import { cn } from '../lib/utils';
 
@@ -66,19 +67,20 @@ function ProcedureDetail() {
     [procedure.category, procedure.slug]
   );
 
+  // One list for the visible breadcrumb and the JSON-LD (see PageHeader). The
+  // category crumb is a filter view of /onderzoeken — there is no per-category URL.
+  const trail: TrailCrumb[] = [{ name: 'Onderzoeken', path: '/onderzoeken' }];
+
   useSeo({
     title: `${procedure.title} — wat u kunt verwachten`,
     description: procedure.purpose,
     path: `/onderzoeken/${procedure.slug}`,
-    jsonLd: {
-      '@graph': [
-        medicalLd(procedure.title, procedure.purpose),
-        breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Onderzoeken', path: '/onderzoeken' },
-          { name: procedure.title, path: `/onderzoeken/${procedure.slug}` },
-        ]),
-      ],
+    schema: {
+      procedure: {
+        title: procedure.title,
+        purpose: procedure.purpose,
+        category: { name: meta.label, path: '/onderzoeken' },
+      },
     },
   });
 
@@ -93,11 +95,7 @@ function ProcedureDetail() {
       <PageHeader
         eyebrow={`Onderzoek · ${meta.label}`}
         title={procedure.title}
-        breadcrumbs={[
-          { label: 'Onderzoeken', to: '/onderzoeken' },
-          { label: meta.label, to: '/onderzoeken' },
-          { label: procedure.title },
-        ]}
+        breadcrumbs={[...trail, { name: procedure.title }]}
         description={procedure.purpose}
         meta={
           <>

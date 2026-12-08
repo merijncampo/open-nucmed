@@ -6,7 +6,7 @@ import { EmailDialog } from '../components/shared/EmailDialog';
 import { EmptyState } from '../components/ui/Feedback';
 import { Tabs } from '../components/ui/Overlay';
 import { FAQS } from '../content/library';
-import { faqLd, useSeo } from '../lib/seo';
+import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
 
 const TOPICS = [
@@ -30,7 +30,9 @@ export function FaqPage() {
     description:
       'Antwoorden op de meest gestelde vragen over nucleair geneeskundige onderzoeken, straling, zwangerschap, voorbereiding en nazorg.',
     path: '/faq',
-    jsonLd: faqLd(FAQS.map((f) => ({ question: f.question, answer: f.answer }))),
+    // The node search engines read for a question list. The trail comes from the
+    // breadcrumb the page renders (see `src/lib/trail.ts`).
+    schema: { faqs: FAQS },
   });
 
   const filtered = useMemo(() => {

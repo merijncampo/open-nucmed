@@ -40,6 +40,101 @@ for (const asset of readdirSync(ROOT)) {
   }
 }
 
+/**
+ * Structured data is only worth shipping when it describes *this* page.
+ *
+ * The bug this exists for: every page used to receive the same hard-coded
+ * "MedicalWebPage + BreadcrumbList", so the FAQ page advertised no questions and
+ * an update advertised no article, while the visible page said otherwise. A
+ * parseable block is not enough; the graph must name the thing the page is and
+ * its trail must end at the page's own URL.
+ */
+const checkSchema = (route, graph, $) => {
+  const nodes = graph['@graph'] ?? [graph];
+  if (!Array.isArray(nodes) || nodes.length === 0) {
+    add(route, 'JSON-LD has no @graph nodes');
+    return;
+  }
+  for (const node of nodes) {
+    if (!node['@type']) add(route, 'JSON-LD node without @type');
+  }
+  const types = new Set(nodes.map((n) => n['@type']));
+  const expected = SITE + (route === '/' || route === '/404' ? '' : route);
+
+  // Exactly one trail, and it must end at this page rather than at the site root.
+  const trails = nodes.filter((n) => n['@type'] === 'BreadcrumbList');
+  if (route === '/' && trails.length > 0) add(route, 'BreadcrumbList on the home page');
+  if (trails.length > 1) add(route, `${trails.length} BreadcrumbLists`);
+  if (trails.length === 1 && route !== '/') {
+    const items = trails[0].itemListElement ?? [];
+    for (const [index, item] of items.entries()) {
+      if (!item.name) add(route, `breadcrumb ${index + 1} has no name`);
+      if (!item.item) add(route, `breadcrumb ${index + 1} has no item URL`);
+      else if (!item.item.startsWith(SITE))
+        add(route, `breadcrumb URL is not absolute: ${item.item}`);
+      if (!Number.isInteger(item.position)) add(route, `breadcrumb ${index + 1} has no position`);
+    }
+    const last = items.at(-1);
+    if (last && last.item !== expected) {
+      add(route, `breadcrumb ends at ${last.item}, not at ${expected}`);
+    }
+    const positions = items.map((i) => i.position);
+    if (positions.some((p, i) => p !== i + 1)) add(route, 'breadcrumb positions are not 1..n');
+  }
+
+  // The visible breadcrumb and the published trail must be the same list. This is
+  // the invariant that broke silently: a component rendered "Casussen" while the
+  // JSON-LD said "Casusbibliotheek". Both now come from the rendered nav, so a
+  // mismatch means someone reintroduced a hand-written second trail.
+  const visible = $('nav[aria-label="Kruimelpad"] li')
+    .toArray()
+    .map((el) => $(el).text().replace(/\s+/g, ' ').trim());
+  const published = trails.length === 1 ? trails[0].itemListElement.map((i) => i.name) : [];
+  if (visible.length > 1 && JSON.stringify(visible) !== JSON.stringify(published)) {
+    add(
+      route,
+      `breadcrumb mismatch: the page shows "${visible.join(' > ')}", the schema says "${published.join(' > ')}"`
+    );
+  }
+
+  // The page's own type. A FAQ list without FAQPage tells search engines nothing.
+  if (route === '/') {
+    if (!types.has('WebSite')) add(route, 'home page is not a WebSite node');
+  } else if (![...types].some((t) => ['MedicalWebPage', 'Article'].includes(t))) {
+    add(route, 'page has no MedicalWebPage or Article node');
+  }
+
+  if (route === '/faq') {
+    const faq = nodes.find((n) => n['@type'] === 'FAQPage');
+    if (!faq) add(route, 'FAQ page has no FAQPage node');
+    else if (!Array.isArray(faq.mainEntity) || faq.mainEntity.length < 5) {
+      add(route, `FAQPage lists ${faq.mainEntity?.length ?? 0} questions`);
+    } else {
+      for (const entry of faq.mainEntity) {
+        if (entry['@type'] !== 'Question' || !entry.name || !entry.acceptedAnswer?.text) {
+          add(route, 'FAQPage entry is not a complete Question/Answer pair');
+          break;
+        }
+      }
+    }
+  }
+
+  if (/^\/updates\/[^/]+$/.test(route)) {
+    const article = nodes.find((n) => n['@type'] === 'Article');
+    if (!article) add(route, 'update has no Article node');
+    else if (!article.headline || !article.datePublished || !article.author?.name) {
+      add(route, 'Article lacks headline, date or author');
+    }
+  }
+
+  if (/^\/onderzoeken\/[^/]+$/.test(route)) {
+    const page = nodes.find((n) => n['@type'] === 'MedicalWebPage');
+    if (!page?.about || page.about['@type'] !== 'MedicalProcedure') {
+      add(route, 'procedure page does not describe a MedicalProcedure');
+    }
+  }
+};
+
 const problems = [];
 const warn = [];
 const add = (file, message) => problems.push(`${file}  ${message}`);
@@ -108,6 +203,7 @@ for (const file of files) {
     try {
       const parsed = JSON.parse($(el).text());
       if (!parsed['@context']) add(route, 'JSON-LD without @context');
+      checkSchema(route, parsed, $);
     } catch {
       add(route, 'JSON-LD is not valid JSON');
     }

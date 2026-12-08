@@ -56,7 +56,7 @@ const EMPTY: ProjectStats = {
     {
       name: 'test',
       command: 'npm test',
-      detail: 'unittests: formatteren, verval, zoeken, inhoud en routes',
+      detail: 'unittests: formatteren, verval, zoeken, inhoud, routes en structured data',
     },
     {
       name: 'budget',
@@ -78,7 +78,11 @@ const EMPTY: ProjectStats = {
       command: 'npm run build',
       detail: 'typecheck → alle pagina’s prerenderen → sitemap',
     },
-    { name: 'verify', command: 'npm run verify', detail: 'koppen, meta, ARIA-refs, interne links' },
+    {
+      name: 'verify',
+      command: 'npm run verify',
+      detail: 'koppen, meta, ARIA-refs, links en JSON-LD dat de pagina klopt',
+    },
     { name: 'css', command: 'npm run check:css', detail: 'elke klasse bestaat in de build' },
     {
       name: 'security',

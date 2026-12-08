@@ -1,5 +1,16 @@
 import { useEffect } from 'react';
 import { SITE } from '../content/site';
+import { buildSchema, type SchemaInput } from './schema';
+import { readVisibleTrail } from './trail';
+import type { FAQItem } from './types';
+
+/** What a page can say about itself beyond title and description. */
+export interface SeoSchema {
+  kind?: 'website' | 'article' | 'medical';
+  faqs?: FAQItem[];
+  procedure?: SchemaInput['procedure'];
+  article?: SchemaInput['article'];
+}
 
 interface SeoOptions {
   title: string;
@@ -7,7 +18,7 @@ interface SeoOptions {
   path?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  jsonLd?: Record<string, unknown>;
+  schema?: SeoSchema;
 }
 
 const absolute = (path = '/') => `${SITE.url}${path === '/' ? '' : path}`;
@@ -32,7 +43,12 @@ function setLink(rel: string, href: string) {
   el.href = href;
 }
 
-/** The prerenderer replaces the shell's JSON-LD; reuse that node so pages never duplicate it. */
+/**
+ * The prerendered HTML carries one JSON-LD block with a stable id; the client
+ * rewrites that node instead of appending a second one. Both sides go through
+ * `buildSchema`, so the graph a crawler reads before hydration is the graph the
+ * app keeps afterwards — not "MedicalWebPage, plus a stray FAQPage".
+ */
 const JSONLD_ID = 'open-nucmed-jsonld';
 
 /**
@@ -45,7 +61,7 @@ export function useSeo({
   path = '/',
   type = 'website',
   noindex,
-  jsonLd,
+  schema,
 }: SeoOptions) {
   useEffect(() => {
     const fullTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
@@ -65,46 +81,33 @@ export function useSeo({
 
     setLink('canonical', absolute(path));
 
-    // The prerendered shell already carries a MedicalWebPage + BreadcrumbList graph.
-    // Page-specific data (FAQ, article, …) is added as one extra node next to it,
-    // and replaced on navigation instead of piling up.
-    const existing = document.getElementById(JSONLD_ID) as HTMLScriptElement | null;
-    if (jsonLd) {
-      const script = existing ?? document.createElement('script');
+    let script = document.getElementById(JSONLD_ID) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
       script.type = 'application/ld+json';
       script.id = JSONLD_ID;
-      script.textContent = JSON.stringify({ '@context': 'https://schema.org', ...jsonLd });
-      if (!script.isConnected) document.head.appendChild(script);
-    } else {
-      existing?.remove();
+      document.head.appendChild(script);
     }
-  }, [title, description, path, type, noindex, jsonLd]);
+    const kind = schema?.kind ?? (type === 'article' ? 'article' : 'medical');
+    script.textContent = JSON.stringify(
+      buildSchema({
+        url: absolute(path),
+        site: { name: SITE.name, url: SITE.url },
+        // Read from the breadcrumb the page just rendered: one source of truth for
+        // the crumb a reader sees and the crumb a crawler reads.
+        breadcrumbs: readVisibleTrail(document).map((crumb) => ({
+          ...crumb,
+          path: crumb.path?.startsWith('/') ? crumb.path : '/',
+        })),
+        page: { title: fullTitle, description },
+        website:
+          kind === 'website'
+            ? { description, searchPath: '/zoeken?q={search_term_string}' }
+            : undefined,
+        article: kind === 'article' ? schema?.article : undefined,
+        procedure: schema?.procedure,
+        faqs: schema?.faqs,
+      })
+    );
+  }, [title, description, path, type, noindex, schema]);
 }
-
-export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map((item, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: item.name,
-    item: absolute(item.path),
-  })),
-});
-
-export const faqLd = (faqs: { question: string; answer: string }[]) => ({
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.question,
-    acceptedAnswer: { '@type': 'Answer', text: f.answer },
-  })),
-});
-
-export const medicalLd = (name: string, description: string) => ({
-  '@type': 'MedicalWebPage',
-  name,
-  description,
-  inLanguage: 'nl-NL',
-  audience: { '@type': 'Patient' },
-  lastReviewed: new Date().toISOString().slice(0, 10),
-});

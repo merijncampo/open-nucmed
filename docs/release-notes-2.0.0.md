@@ -18,7 +18,7 @@ voorgerenderde en geteste statische site.
 
 - Elke route wordt **voorgerenderd** (`react-dom/server`): 47 pagina's plus een echte
   `404.html` met status 404.
-- **Elf poorten** per commit: `format:check`, 62 unit tests, `build`, `check:a11y` (axe-core,
+- **Elf poorten** per commit: `format:check`, 72 unit tests, `build`, `check:a11y` (axe-core,
   WCAG 2.2 A/AA over elke pagina), `check:budget` (eerste lading), `check:copy` (typografie in
   de gerenderde tekst), `verify` (structuur/ARIA/ankers), `check:css`, `check:security`
   (CSP, secrets), `check:content` (klinische inhoud) en `smoke`.

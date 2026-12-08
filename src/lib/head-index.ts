@@ -14,6 +14,10 @@ export interface HeadIndexItem {
   slug: string;
   title: string;
   purpose: string;
+  /** Display label of the procedure's category, for the breadcrumb trail. */
+  category?: string;
+  /** That category's tab id on /onderzoeken (the `#filter=` target). */
+  categoryId?: string;
 }
 
 export interface HeadIndex {

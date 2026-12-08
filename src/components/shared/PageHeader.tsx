@@ -2,30 +2,43 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import type { TrailCrumb } from '../../lib/schema';
 
-function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {
+/**
+ * A crumb is either a plain `{ label, to }` or a `TrailCrumb` step from
+ * `src/routes.ts`. Passing the trail straight through means the JSON-LD and the
+ * visible breadcrumb cannot disagree — they are the same list, rendered twice.
+ */
+export type Crumb = { label: string; to?: string } | TrailCrumb;
+
+const crumbLabel = (crumb: Crumb) => ('label' in crumb ? crumb.label : crumb.name);
+const crumbTarget = (crumb: Crumb) => ('label' in crumb ? crumb.to : (crumb.path ?? '/'));
+
+function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const all: Crumb[] = [{ label: 'Home', to: '/' }, ...items];
   return (
     <nav aria-label="Kruimelpad" className="mb-6">
       <ol className="flex flex-wrap items-center gap-1.5 text-2xs text-ink-400">
-        <li>
-          <Link to="/" className="transition-colors hover:text-ink-800">
-            Home
-          </Link>
-        </li>
-        {items.map((item, i) => (
-          <li key={`${item.label}-${i}`} className="flex items-center gap-1.5">
-            <ChevronRight size={12} className="text-ink-250" aria-hidden="true" />
-            {item.to ? (
-              <Link to={item.to} className="transition-colors hover:text-ink-800">
-                {item.label}
-              </Link>
-            ) : (
-              <span aria-current="page" className="text-ink-700">
-                {item.label}
-              </span>
-            )}
-          </li>
-        ))}
+        {all.map((item, i) => {
+          const isLast = i === all.length - 1;
+          // The last crumb is this page: never a link, and it links to the trail's
+          // filter view when the page itself is a tab of a listing.
+          const to = isLast ? undefined : crumbTarget(item);
+          return (
+            <li key={`${crumbLabel(item)}-${i}`} className="flex items-center gap-1.5">
+              {i > 0 && <ChevronRight size={12} className="text-ink-250" aria-hidden="true" />}
+              {to ? (
+                <Link to={to} className="transition-colors hover:text-ink-800">
+                  {crumbLabel(item)}
+                </Link>
+              ) : (
+                <span aria-current="page" className="text-ink-700">
+                  {crumbLabel(item)}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </nav>
   );
@@ -45,7 +58,7 @@ export function PageHeader({
   title: React.ReactNode;
   accent?: React.ReactNode;
   description?: React.ReactNode;
-  breadcrumbs?: { label: string; to?: string }[];
+  breadcrumbs?: Crumb[];
   meta?: React.ReactNode;
   aside?: React.ReactNode;
   className?: string;

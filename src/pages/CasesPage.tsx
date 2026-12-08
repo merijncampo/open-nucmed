@@ -21,6 +21,7 @@ import { CASES } from '../content/academy';
 import { usePersistentState } from '../lib/hooks';
 import { pushNotice } from '../lib/notices';
 import { useSeo } from '../lib/seo';
+import type { TrailCrumb } from '../lib/schema';
 import { cn } from '../lib/utils';
 
 export function CasesPage() {
@@ -103,6 +104,14 @@ export function CaseDetailPage() {
   const index = CASES.findIndex((c) => c.id === id);
   const next = CASES[(index + 1) % CASES.length];
 
+  // The trail is rendered here and read back by `useSeo`, so the visible
+  // breadcrumb and the JSON-LD are one list. The title (not the case id) is what
+  // the visitor sees, which is also what the schema should say.
+  const trail: TrailCrumb[] = [
+    { name: 'Academie', path: '/academie' },
+    { name: 'Casussen', path: '/academie/casussen' },
+  ];
+
   useSeo({
     title: teachingCase ? `Casus: ${teachingCase.title}` : 'Casus niet gevonden',
     description: teachingCase?.indication ?? 'Deze casus bestaat niet.',
@@ -130,11 +139,7 @@ export function CaseDetailPage() {
       <PageHeader
         eyebrow={`Casus · ${teachingCase.difficulty}`}
         title={teachingCase.title}
-        breadcrumbs={[
-          { label: 'Academie', to: '/academie' },
-          { label: 'Casussen', to: '/academie/casussen' },
-          { label: teachingCase.id },
-        ]}
+        breadcrumbs={[...trail, { name: teachingCase.title }]}
         description={teachingCase.indication}
         meta={
           <>

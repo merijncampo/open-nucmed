@@ -6,6 +6,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { UPDATES } from '../content/library';
 import { formatDate } from '../lib/hooks';
 import { useSeo } from '../lib/seo';
+import type { TrailCrumb } from '../lib/schema';
 import { cn } from '../lib/utils';
 
 const CATEGORY_STYLE: Record<string, string> = {
@@ -84,21 +85,20 @@ export function UpdateDetailPage() {
   const { id = '' } = useParams();
   const update = UPDATES.find((u) => u.id === id);
 
+  const trail: TrailCrumb[] = [{ name: 'Updates', path: '/updates' }];
+
   useSeo({
     title: update ? update.title : 'Update niet gevonden',
     description: update?.summary ?? 'Deze update bestaat niet.',
     path: `/updates/${id}`,
     type: 'article',
     noindex: !update,
-    jsonLd: update
-      ? {
-          '@type': 'Article',
-          headline: update.title,
-          datePublished: update.date,
-          author: { '@type': 'Person', name: update.author },
-          description: update.summary,
-        }
-      : undefined,
+    schema: {
+      kind: 'article',
+      article: update
+        ? { headline: update.title, date: update.date, author: update.author }
+        : undefined,
+    },
   });
 
   if (!update) {
@@ -118,7 +118,7 @@ export function UpdateDetailPage() {
       <PageHeader
         eyebrow={`Update · ${update.category}`}
         title={update.title}
-        breadcrumbs={[{ label: 'Updates', to: '/updates' }, { label: update.category }]}
+        breadcrumbs={[...trail, { name: update.title }]}
         description={update.summary}
         meta={
           <>

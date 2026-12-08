@@ -18,18 +18,7 @@ export function HomePage() {
     title: 'Nucleaire geneeskunde, helder uitgelegd',
     description: SITE.description,
     path: '/',
-    jsonLd: {
-      '@type': 'WebSite',
-      name: SITE.name,
-      url: SITE.url,
-      description: SITE.description,
-      inLanguage: 'nl-NL',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${SITE.url}/zoeken?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
-      },
-    },
+    schema: { kind: 'website' },
   });
 
   return (

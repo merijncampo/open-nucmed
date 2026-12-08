@@ -19,12 +19,14 @@ import { load } from 'cheerio';
 import { ROUTES } from '../src/routes';
 import { CONTENT_REVIEWED } from '../src/content/site';
 import { Layout } from '../src/components/layout/Layout';
-import { PROCEDURES } from '../src/content/procedures';
+import { CATEGORY_META, PROCEDURES } from '../src/content/procedures';
 import { CASES } from '../src/content/academy';
-import { UPDATES } from '../src/content/library';
+import { FAQS, UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
 import type { HeadIndex } from '../src/lib/head-index';
 import { setStats, statsSnapshot } from '../src/lib/stats';
+import { buildSchema } from '../src/lib/schema';
+import { trailFromList, type CrumbItem } from '../src/lib/trail';
 
 const CLIENT_DIR = join(process.cwd(), 'dist/client');
 
@@ -139,7 +141,7 @@ const measureBuild = async () => {
       {
         name: 'test',
         command: 'npm test',
-        detail: 'unittests voor formatteren, verval, zoeken, inhoud en routes',
+        detail: 'unittests voor formatteren, verval, zoeken, inhoud, routes en structured data',
       },
       {
         name: 'budget',
@@ -164,7 +166,7 @@ const measureBuild = async () => {
       {
         name: 'verify',
         command: 'npm run verify',
-        detail: 'koppen, meta, ARIA-refs, interne links en ankers',
+        detail: 'koppen, meta, ARIA-refs, links, ankers en JSON-LD dat de pagina klopt',
       },
       {
         name: 'css',
@@ -205,7 +207,13 @@ const contentReviewed = CONTENT_REVIEWED;
 // every procedure in the entry chunk); the prerender already has it, so it hands
 // it over for the parameterised routes' <title>/description.
 const HEAD_INDEX: HeadIndex = {
-  procedures: PROCEDURES.map((p) => ({ slug: p.slug, title: p.title, purpose: p.purpose })),
+  procedures: PROCEDURES.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    purpose: p.purpose,
+    category: CATEGORY_META[p.category].label,
+    categoryId: p.category,
+  })),
   cases: CASES.map((c) => ({ id: c.id, title: c.title, indication: c.indication })),
   updates: UPDATES.map((u) => ({ id: u.id, title: u.title, summary: u.summary })),
 };
@@ -321,32 +329,60 @@ for (const target of targets) {
     $('link[rel="canonical"]').attr('href', canonical);
     $('meta[name="robots"]').attr('content', def.noindex ? 'noindex,nofollow' : 'index,follow');
 
-    // Replace the site-level JSON-LD with page-specific graph data.
+    // Replace the site-level JSON-LD with the graph this route actually owns.
+    //
+    // This used to be hard-coded to "MedicalWebPage + BreadcrumbList" for every
+    // page, which silently threw away everything the page itself declared: the
+    // FAQ page had no FAQPage node despite rendering all fourteen questions, and
+    // an update had no Article. Type, trail and FAQ list now come from the route
+    // table (`schema`), with the content index supplying the real names.
+    const procedure = target.params.slug
+      ? PROCEDURES.find((p) => p.slug === target.params.slug)
+      : undefined;
+    const update = target.params.id ? UPDATES.find((u) => u.id === target.params.id) : undefined;
+
+    // The trail comes from the rendered <nav aria-label="Kruimelpad"> — the exact
+    // words and links the visitor sees, through the same reader the app uses.
+    // A page without a breadcrumb publishes no trail; a page with one publishes
+    // exactly that trail, so the two can never disagree.
+    // cheerio has no DOM; hand it the same two facts (`name`, `href`) and reuse
+    // the shared conversion so build and browser cannot diverge again.
+    const visibleItems: CrumbItem[] = $('nav[aria-label="Kruimelpad"] li')
+      .toArray()
+      .map((item) => ({
+        name: $(item).text(),
+        href: $(item).find('a').attr('href'),
+      }));
+    const visible = trailFromList(visibleItems);
+    const breadcrumbs = visible.length > 1 ? visible : [];
+
+    const schema = buildSchema({
+      url: canonical,
+      site: { name: SITE.name, url: SITE.url },
+      breadcrumbs,
+      page: { title, description },
+      website:
+        def.schema?.kind === 'website'
+          ? { description, searchPath: '/zoeken?q={search_term_string}' }
+          : undefined,
+      article:
+        def.schema?.kind === 'article' && update
+          ? { headline: update.title, date: update.date, author: update.author }
+          : undefined,
+      procedure: procedure
+        ? {
+            title: procedure.title,
+            purpose: procedure.purpose,
+            category: { name: CATEGORY_META[procedure.category].label, path: '/onderzoeken' },
+          }
+        : undefined,
+      faqs: def.schema?.faqs ? FAQS : undefined,
+    });
+
     $('script[type="application/ld+json"]')
       .first()
       .replaceWith(
-        `<script type="application/ld+json">${JSON.stringify({
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'MedicalWebPage',
-              name: title,
-              description,
-              url: canonical,
-              inLanguage: 'nl-NL',
-              isAccessibleForFree: true,
-            },
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
-                ...(target.url === '/'
-                  ? []
-                  : [{ '@type': 'ListItem', position: 2, name: head.title, item: canonical }]),
-              ],
-            },
-          ],
-        })}</script>`
+        `<script type="application/ld+json" id="open-nucmed-jsonld">${JSON.stringify(schema)}</script>`
       );
 
     // Make the shell's inline fallback copy match the page for no-JS users.
