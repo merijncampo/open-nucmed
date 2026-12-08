@@ -317,9 +317,13 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
 
 - **Netlify / Vercel / Cloudflare Pages** — build command `npm run build`, publish directory `dist/client`.
 - **GitHub Pages / sub-path** — works out of the box: bundle URLs are root-absolute, public files are route-relative.
-- **Docker / nginx** — serve `dist/client`; real files first, then the static 404 page:
-  `error_page 404 /404.html;` with `try_files $uri $uri/ =404;`. Every route the site knows
-  is prerendered, so a fallback to `index.html` is not needed.
+- **Docker / NAS (Ugreen UGOS Pro, Synology, Unraid, any host)** — one command:
+  `docker compose up -d --build`, then `http://<nas-ip>:8080`. The image is unprivileged
+  (UID 101), read-only, `cap_drop: ALL`, health-checked, and sends exactly the same
+  security headers as the static hosts. Multi-arch (amd64 + arm64), so a DXP and a
+  DH4300 Plus run the same image. See **[docs/deploy-docker.md](docs/deploy-docker.md)**.
+- **Prebuilt image** — `ghcr.io/merijncampo/open-nucmed:latest`, published on a version
+  tag with SBOM and provenance, without needing a registry login.
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
 
@@ -332,6 +336,7 @@ Security headers ship with the repo, not as an afterthought:
 | [`public/_headers`](public/_headers) | Netlify, Cloudflare Pages (and copied into the build) |
 | [`vercel.json`](vercel.json) | Vercel |
 | [`scripts/serve-dist.mjs`](scripts/serve-dist.mjs) | local preview and self-hosting |
+| [`deploy/nginx/snippets/open-nucmed-headers.conf`](deploy/nginx/snippets/open-nucmed-headers.conf) | the Docker image |
 
 The policy is deliberately strict: `default-src 'self'`, **no `unsafe-inline` for scripts or
 styles**, `object-src 'none'`, `frame-ancestors 'none'`, HSTS with preload, `nosniff`,
@@ -374,9 +379,9 @@ Every push and pull request to `main` runs `npm ci` → build → `verify` → `
 
 ## Roadmap
 
-Short version: i18n (NL/EN/DE) and one-click deploy templates are next; both are
-deliberately deferred, with the reasoning in
-[`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) (Dutch).
+Short version: i18n (NL/EN/DE) is the one open item; it is deliberately deferred,
+with the reasoning below and in [`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) (Dutch).
+Docker/self-hosting is done — `docker compose up -d --build` and you own the copy.
 
 - [x] Design system, prerendering, sitemap, accessibility pass
 - [x] Synthetic case library, isotope lab, quiz
@@ -384,7 +389,7 @@ deliberately deferred, with the reasoning in
 - [x] Hotlab labelling simulator with a window/level viewport grid
 - [x] Automated content tests (`npm run check:content`)
 - [ ] i18n: extract copy into translation files (NL/EN/DE)
-- [ ] One-click deploy templates (GitHub Pages, Netlify, Docker)
+- [x] Deploy: Docker image for NAS/self-hosting (multi-arch, published to GHCR)
 
 ### Why i18n is deferred (not abandoned)
 

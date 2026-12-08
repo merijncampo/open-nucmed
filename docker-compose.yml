@@ -1,0 +1,64 @@
+# OpenNucMed on a NAS (UGOS Pro / Synology / Unraid) or any Docker host.
+#
+#   docker compose up -d --build      → http://<nas-ip>:8080
+#
+# Two services on purpose:
+#   web       the site itself, unprivileged, no shell, read-only root filesystem
+#   (comment) a reverse proxy is *your* choice — the site only speaks HTTP on 8080
+#             and expects TLS to be terminated in front of it.
+#
+# The image is built locally by default. If you would rather pull a prebuilt one
+# from GitHub Container Registry, comment out `build:` and set `image:` to
+#   ghcr.io/merijncampo/open-nucmed:latest        (or :2.0.0, or a commit sha)
+# `docker compose pull && docker compose up -d` then updates it.
+
+name: open-nucmed
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+    image: open-nucmed:local
+    container_name: open-nucmed
+    restart: unless-stopped
+    ports:
+      # Host 8080 → container 8080. Change the left side if 8080 is taken on your
+      # NAS (UGOS Pro itself uses 9999 and 9443; NPM wants 80/443/81).
+      - '${OPEN_NUCMED_PORT:-8080}:8080'
+    # The image serves static files; it never needs to write.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://127.0.0.1:8080/']
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+# Optional: uncomment to put the site behind Nginx Proxy Manager on the same
+# host. Then point an NPM proxy host at http://open-nucmed:8080 and let NPM do
+# the Let's Encrypt certificate — the site itself needs nothing else.
+#
+# networks:
+#   default:
+#     name: npm_default
+#     external: true
+
+# If you keep the NAS offline and reach it over VPN/Tailscale only, that is the
+# safest setup: no port is forwarded on your router at all.

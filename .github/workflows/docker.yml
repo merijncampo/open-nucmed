@@ -1,0 +1,148 @@
+name: docker
+
+# Builds the same image you would run on a NAS, and publishes it to GHCR only
+# when a version tag is pushed. Every push and PR builds it once (without
+# pushing) so a broken Dockerfile or nginx config fails here, not in your house.
+#
+# No secrets are needed: GHCR accepts the workflow's own GITHUB_TOKEN, which is
+# granted exactly `contents: read` and `packages: write` for this job.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build image (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write # publish the image to GHCR (unused on a PR: no login)
+      id-token: write # keyless provenance for the published image
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # DXP models are x86-64; the DH4300 Plus is ARM64. One image, both.
+        platform: [linux/amd64, linux/arm64]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU (cross-architecture build)
+        uses: docker/setup-qemu-action@49b3bc8e6bdd4a60e6116a5414239cba5943d3cf # v3.2.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          # latest only tracks main; a tag produces 2.0.0, 2.0 and the commit sha.
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=long
+
+      # The gate runs inside the image builder too (typecheck, tests, the
+      # eleven checks). This step only proves the image builds on both
+      # architectures and that it starts and answers on its own port.
+      - name: Build and load (test the image, not the tag)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          push: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
+          provenance: true
+          sbom: true
+
+  # A published image is only useful if it actually serves the site. This job
+  # builds for the runner's own architecture, starts the container, and checks
+  # the routing and the headers the nginx config promises.
+  smoke:
+    name: run the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build locally
+        run: docker build -t open-nucmed:test .
+
+      - name: Start it
+        run: docker run -d --name open-nucmed -p 8080:8080 --read-only --tmpfs /tmp --tmpfs /var/cache/nginx --tmpfs /var/run --cap-drop ALL open-nucmed:test
+
+      - name: Wait for the health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "container did not answer within 60s"; docker logs open-nucmed; exit 1
+
+      - name: Assert routing, headers and status codes
+        run: |
+          set -euo pipefail
+          status() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$1"; }
+
+          test "$(status /)" = 200
+          test "$(status /academie/hotlab)" = 200
+          test "$(status /academie/hotlab/)" = 200
+          test "$(status /onderzoeken/botscan)" = 200
+          test "$(status /bestaatniet)" = 404
+          test "$(status /sitemap.xml)" = 200
+          test "$(status /robots.txt)" = 200
+
+          headers=$(curl -sI http://127.0.0.1:8080/)
+          for h in Content-Security-Policy X-Content-Type-Options X-Frame-Options \
+                   Referrer-Policy Permissions-Policy Cross-Origin-Opener-Policy; do
+            echo "$headers" | grep -qi "^$h:" || { echo "missing $h"; exit 1; }
+          done
+          # The 404 must carry the same headers, not a bare nginx error page.
+          notfound=$(curl -sI http://127.0.0.1:8080/bestaatniet)
+          echo "$notfound" | grep -qi '^Content-Security-Policy:' || { echo "404 without CSP"; exit 1; }
+          # Hashed assets are immutable, HTML is not.
+          asset=$(curl -sI http://127.0.0.1:8080/assets/$(curl -s http://127.0.0.1:8080/ | grep -o 'assets/index-[^"]*\.js' | head -1 | cut -d/ -f2) | tr -d '\r')
+          echo "$asset" | grep -qi 'immutable' || { echo "asset not immutable"; exit 1; }
+          echo "$headers" | grep -qi 'must-revalidate' || { echo "HTML not revalidating"; exit 1; }
+          # The container must run as non-root.
+          test "$(docker exec open-nucmed id -u)" = "101"
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f open-nucmed

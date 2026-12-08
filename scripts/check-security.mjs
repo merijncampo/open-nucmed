@@ -12,7 +12,9 @@
  *  4. <meta name="referrer"> / viewport sanity,
  *  5. the deployment headers in public/_headers match the CSP served by
  *     scripts/serve-dist.mjs (so preview and production cannot drift),
- *  6. no secrets or source maps in the build.
+ *  6. no secrets or source maps in the build,
+ *  7. the Docker runtime sends the same headers as the static hosts, runs
+ *     unprivileged, and serves nothing it was not given.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -131,6 +133,88 @@ if (!/Strict-Transport-Security/.test(headersFile))
   problems.push('public/_headers is missing HSTS');
 if (!/X-Content-Type-Options: nosniff/.test(headersFile))
   problems.push('public/_headers is missing nosniff');
+
+// --- 5b: the container config must keep the same guarantees ---------------
+//
+// A Docker image is a deployment target like any other, and the easiest way to
+// lose a header is to serve the files with a stock nginx. These checks keep the
+// Dockerfile honest against the same CSP the static hosts get.
+const dockerfile = readFileSync('Dockerfile', 'utf8');
+const nginxConf = readFileSync('deploy/nginx/default.conf', 'utf8');
+const headerSnippet = readFileSync('deploy/nginx/snippets/open-nucmed-headers.conf', 'utf8');
+
+if (!/AS builder/.test(dockerfile) || !/AS runtime/.test(dockerfile)) {
+  problems.push('Dockerfile must use a builder and a runtime stage');
+}
+if (!/nginxinc\/nginx-unprivileged/.test(dockerfile)) {
+  problems.push('Dockerfile runtime must be the unprivileged nginx image (UID != 0)');
+}
+if (!/^USER\s+(?!root)/m.test(dockerfile)) {
+  problems.push('Dockerfile must end on a non-root USER');
+}
+if (/COPY\s+\.\s+\./.test(dockerfile)) {
+  problems.push('Dockerfile copies the whole context — use explicit COPY of dist/ and deploy/');
+}
+if (/npm (?:install|i)\b/.test(dockerfile) || /--no-optional/.test(dockerfile)) {
+  problems.push('Dockerfile must use `npm ci` (reproducible, lockfile-only)');
+}
+if (!/HEALTHCHECK/.test(dockerfile)) problems.push('Dockerfile has no HEALTHCHECK');
+
+// Every security header the static hosts send must also be set by nginx.
+for (const header of [
+  'Content-Security-Policy',
+  'Strict-Transport-Security',
+  'X-Content-Type-Options',
+  'X-Frame-Options',
+  'Referrer-Policy',
+  'Permissions-Policy',
+  'Cross-Origin-Opener-Policy',
+  'Cross-Origin-Resource-Policy',
+]) {
+  if (!headerSnippet.includes(header))
+    problems.push(`deploy/nginx/snippets/open-nucmed-headers.conf is missing ${header}`);
+}
+if (!/add_header Content-Security-Policy "default-src 'self'/.test(headerSnippet)) {
+  problems.push(
+    "deploy/nginx/snippets/open-nucmed-headers.conf CSP does not start with default-src 'self'"
+  );
+}
+// The snippet must be included wherever caching is set, because nginx replaces
+// (not extends) the inherited header set inside a nested location block.
+const includeCount = (
+  nginxConf.match(/include \/etc\/nginx\/snippets\/open-nucmed-headers\.conf;/g) ?? []
+).length;
+if (includeCount < 3) {
+  problems.push(
+    `deploy/nginx/default.conf includes the header snippet only ${includeCount}x — nested locations lose the headers`
+  );
+}
+if (
+  /script-src[^;]*unsafe-inline/.test(headerSnippet) ||
+  /default-src[^;]*unsafe-inline/.test(headerSnippet)
+) {
+  problems.push('deploy/nginx/snippets/open-nucmed-headers.conf allows unsafe-inline for scripts');
+}
+if (!headerSnippet.includes("frame-ancestors 'none'")) {
+  problems.push("deploy/nginx/snippets/open-nucmed-headers.conf must set frame-ancestors 'none'");
+}
+// nginx must not invent a 200 for a missing page.
+const nginxDirectives = nginxConf.replace(/#[^\n]*/g, '');
+if (/try_files[^;]*\/index\.html/.test(nginxDirectives)) {
+  problems.push(
+    'deploy/nginx/default.conf falls back to index.html — unknown URLs would return 200'
+  );
+}
+if (!/try_files \$uri \$uri\/ =404/.test(nginxDirectives)) {
+  problems.push('deploy/nginx/default.conf must resolve $uri $uri/ and then return 404');
+}
+// The server block must be immutable for hashed assets and no-cache for HTML.
+if (!/location \/assets\//.test(nginxConf) || !/immutable/.test(nginxConf)) {
+  problems.push('deploy/nginx/default.conf does not cache /assets/ immutably');
+}
+// A static-only image must not proxy anything.
+if (/proxy_pass/.test(nginxConf))
+  problems.push('deploy/nginx/default.conf proxies a request (static site)');
 
 // --- 6: secrets & source maps ---------------------------------------------
 const suspicious =

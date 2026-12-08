@@ -1,0 +1,136 @@
+# OpenNucMed in Docker — ook op je eigen NAS
+
+Deze site is **volledig statisch**: 48 voorgerenderde HTML-pagina's, een paar
+hashed JS/CSS-bestanden, fonts en afbeeldingen. Er is geen database, geen
+server-side code, geen cookie, geen externe API en geen account. Dat maakt hem
+ideaal voor een NAS: één klein image, geen data om te back-uppen, en hij blijft
+werken als je internet er even uit ligt.
+
+Er zijn twee manieren om hem te draaien:
+
+| Manier | Wanneer | Wat je nodig hebt |
+| --- | --- | --- |
+| **A. Image bouwen** (aanbevolen voor Ugreen) | Je wilt niets van een registry afhankelijk maken | Docker op de NAS, dit project op de NAS |
+| **B. Kant-en-klaar image** | Je wilt alleen een compose-bestand plakken | Docker + internet (GitHub Container Registry) |
+
+---
+
+## A. Op een Ugreen NAS (UGOS Pro, Docker → Project)
+
+UGOS Pro heeft een **Project**-functie waarmee je een `docker-compose.yml` plakt en
+op *Deploy* drukt — geen SSH nodig. (Docker werkt op de DXP-modellen en de
+DH4300 Plus; de DH2300 ondersteunt het niet officieel.)
+
+1. **App Center → Docker** installeren en openen (het heet in de UI ook wel
+   *Container Manager*).
+2. Zet dit project in een gedeelde map, bijvoorbeeld
+   `/volume1/docker/open-nucmed` — via **File Station** een map aanmaken en de
+   repo uitpakken, of vanaf je laptop:
+   `scp -r open-nucmed/ admin@nas:/volume1/docker/`.
+   > Alleen een git-clone kan ook, maar dan moet je op de NAS `git` hebben en
+   > `npm` om te bouwen. Het image bouwt zichzelf, dus dat is niet nodig: de
+   > Dockerfile doet `npm ci` + de volledige kwaliteitspoort in de builder-stage.
+3. **Docker → Project → Create** → naam `open-nucmed` → projectpad
+   `/volume1/docker/open-nucmed` → plak de inhoud van `docker-compose.yml` uit
+   deze repo → **Deploy**.
+   De eerste build duurt een paar minuten (dependencies + 48 pagina's
+   prerenderen + de poorten); daarna is een rebuild seconden dankzij de cache.
+4. Open `http://<nas-ip>:8080`. Klaar.
+5. Wil je een eigen poort? Zet `OPEN_NUCMED_PORT=8090` in een `.env` naast het
+   compose-bestand (zie `.env.example`), of pas de linkerkant van `ports:` aan.
+   > UGOS Pro gebruikt zelf 9999 en 9443. Nginx Proxy Manager wil 80/443/81.
+   > Kies dus iets anders dan die poorten.
+
+### HTTPS en een eigen domeinnaam
+
+De container spreekt **alleen HTTP op 8080** en gaat ervan uit dat TLS ervoor
+wordt afgehandeld. Twee routes:
+
+- **Nginx Proxy Manager** (aanbevolen, ook als Docker-app op de NAS): proxy host
+  → forward naar `http://<nas-ip>:8080` (of `http://open-nucmed:8080` als je de
+  netwerk-regel onderaan `docker-compose.yml` aanzet), SSL → *Request a new
+  certificate*, *Force SSL* aan. NPM zet HSTS al; de container zet het ook, dus
+  je krijgt geen dubbele waarde maar wel de strengste.
+- **Alleen intern** (VPN/Tailscale): dan hoef je niets te forwarden en is
+  `http://<nas-ip>:8080` binnen je netwerk genoeg. Dit is de veiligste opzet:
+  geen enkele poort open naar buiten.
+
+### Wat het image bewust niet heeft
+
+| Niet aanwezig | Waarom |
+| --- | --- |
+| Poorten 80/443 | TLS hoort bij de proxy ervoor, niet bij de app |
+| Een database of volume | Er is niets om te bewaren; de container is `read_only` |
+| Een shell-tools-set | Runtime is `nginx-unprivileged`; alleen `wget` voor de healthcheck |
+| Node.js | De builder-stage heeft Node, het runtime-image niet |
+| Analytics of externe requests | De CSP staat alleen `'self'` toe |
+
+---
+
+## B. Kant-en-klaar image van GHCR
+
+Bij een versie-tag (`v2.0.0`) publiceert de `docker`-workflow een multi-arch
+image (amd64 + arm64) met SBOM en provenance:
+
+```yaml
+services:
+  web:
+    image: ghcr.io/merijncampo/open-nucmed:latest   # of :2.0.0, of een sha
+    container_name: open-nucmed
+    restart: unless-stopped
+    ports: ['8080:8080']
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+```
+
+`docker compose pull && docker compose up -d` om te updaten. Het image is
+publiek; een login is niet nodig.
+
+> **Architectuur.** DXP-modellen zijn x86-64 (amd64), de DH4300 Plus is ARM64.
+> Het image is multi-arch, dus Docker kiest automatisch de juiste. Controleer bij
+> twijfel met `uname -m` op de NAS (`x86_64` of `aarch64`).
+
+---
+
+## C. Wat je kunt verifiëren (en waarom dat niet hoeft te worden geloofd)
+
+De `docker`-workflow bouwt het image op **beide architecturen**, start het, en
+controleert daarna met `curl` dat:
+
+- `/`, `/academie/hotlab`, `/academie/hotlab/`, `/onderzoeken/botscan` → **200**
+- `/bestaatniet` → **404** (geen 200-met-SPA-shell, wat een stock nginx doet)
+- `/sitemap.xml` en `/robots.txt` → **200**
+- elke securityheader aanwezig is, **ook op de 404**
+- `/assets/*` `immutable` cachet en HTML `must-revalidate`
+- de container als **UID 101** draait, niet als root
+
+Dezelfde eigenschappen worden lokaal bewaakt door `npm run check:security`, dat
+de nginx-config, `public/_headers` en `vercel.json` met elkaar vergelijkt en
+faalt zodra één van de drie een header kwijt is.
+
+### Zelf proberen zonder NAS
+
+```bash
+docker compose up -d --build
+curl -sI http://localhost:8080/ | grep -i content-security-policy
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/bestaatniet   # 404
+docker compose down
+```
+
+---
+
+## D. Back-up en onderhoud
+
+- **Back-up:** niet nodig voor de site zelf (het image is reproduceerbaar uit
+  deze repo). Bewaar wel je `.env` en je proxy-configuratie.
+- **Updaten:** `git pull && docker compose up -d --build`, of bij GHCR
+  `docker compose pull && docker compose up -d`.
+- **Logs:** `docker compose logs -f web` (begrensd op 3 × 10 MB).
+- **Schijfruimte:** het runtime-image is enkele tientallen MB's; de builder-stage
+  staat niet in het uiteindelijke image.
+- **Offline:** de site doet nul externe requests, dus hij werkt ook zonder
+  internet — handig in een onderwijsruimte of een klinische setting met een
+  geïsoleerd netwerk. Dat is precies waarom er geen CDN, geen analytics en geen
+  fonts van derden in zitten.
