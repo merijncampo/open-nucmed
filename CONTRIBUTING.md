@@ -89,7 +89,13 @@ draaien. Commit de PNG's die je maakt, zodat de README geen dode afbeeldingen to
   zijn de uitzondering (`style-src-attr`).
 - Toegankelijkheid is niet optioneel: één `<h1>`, logische kopvolgorde, zichtbare focus,
   `aria-*` die naar bestaande id's wijst, en respect voor `prefers-reduced-motion`.
-  `npm run verify` controleert het merendeel automatisch.
+  `npm run verify` controleert de structuur en `npm run check:a11y` draait axe-core over elke
+  pagina (WCAG 2.2 A/AA). Een nieuwe pagina die daarop faalt, komt er niet in.
+- **De shell laadt geen inhoud.** Header, footer en layout horen in de entry-chunk; importeer
+  daar geen enkel `src/content/*`-bestand. Wat de shell nodig heeft staat in
+  `src/content/nav.ts` (labels en twee getallen, met een test die ze aan de echte arrays
+  koppelt) of `src/content/featured.ts`. `npm run check:budget` faalt boven 120 kB gzip en
+  noemt dan precies deze oorzaak.
 - Contrast: tekst haalt 4,5:1. Nieuwe kleuren horen in `tailwind.config.js` **en** in
   `scripts/contrast.mjs`.
 

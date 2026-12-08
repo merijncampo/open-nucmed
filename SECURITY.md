@@ -60,9 +60,14 @@ Deze maatregelen zitten in de repo en worden bij elke build gecontroleerd
   behalve wat nodig is (niets), COOP/CORP.
 - **Geen source maps** in de build, dus geen originele broncode in de browser.
 - **`npm audit --omit=dev --audit-level=high`** is een CI-stap; Dependabot houdt
-  dependencies en Actions-acties bij.
+  dependencies en Actions-acties bij, met een wachttijd van zeven dagen na een release zodat
+  een teruggetrokken of gekaapte publicatie er niet meteen in komt.
+- **Alle GitHub Actions op een commit-hash.** Een tag kan verplaatst worden; de hash die hier
+  staat niet. `zizmor --pedantic` controleert dat bij elke wijziging aan `.github/`, naast
+  template-injection, `pull_request_target` en credential-persistentie.
 - **CI met least privilege**: `permissions: contents: read`,
-  `persist-credentials: false`, korte timeouts, concurrency-cancel.
+  `persist-credentials: false`, korte timeouts, concurrency-cancel. De enige job met
+  schrijfrechten is de refresh-bot, en alleen op de branch die hij zelf aanmaakt.
 - **OpenSSF Scorecard** draait wekelijks en publiceert de score in *Security*.
 - **Geen secrets in de repo of in de build** — er is niets om te lekken; de `check:security`
   stap faalt als er een credential-achtige string in de bundle opduikt.
