@@ -43,14 +43,16 @@ COPY tests ./tests
 COPY Dockerfile docker-compose.yml ./
 COPY deploy ./deploy
 
-# ...and two more things the tests assert on by reading them, because they are
-# checked rather than trusted: the repository's own metadata (issue forms, the
-# pull-request template, FUNDING.yml — tests/github.test.ts) and the written
-# sponsoring agreement (tests/funding.test.ts). Leaving them out made the image
-# build fail on a missing FILE, not on a broken test, which is the wrong reason.
+# ...and the files the tests assert on by reading them, because they are checked
+# rather than trusted: the repository's own metadata (issue forms, the
+# pull-request template, FUNDING.yml — tests/github.test.ts), the written
+# sponsoring agreement (tests/funding.test.ts) and .dockerignore itself
+# (tests/docker-context.test.ts). Leaving them out made the image build fail on a
+# missing FILE, not on a broken test, which is the wrong reason.
 COPY .github ./.github
 COPY CITATION.cff ./
 COPY docs/sponsoring.md ./docs/sponsoring.md
+COPY .dockerignore ./
 
 # The same gate CI runs, one layer per check: a failure names the check in the
 # build output, and a rebuild only re-runs from the first layer that changed.

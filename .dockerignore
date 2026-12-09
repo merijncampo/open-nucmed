@@ -1,16 +1,17 @@
-# Everything the image does not need. The builder stage copies only what it
-# builds from (package*.json, src, scripts, public, tests, config), so this file
-# mostly keeps the context small and keeps local secrets out of the daemon.
+# Everything the image does not need, and nothing else.
 #
-# Two exceptions, because the test suite reads them: .github/ (issue forms and
-# FUNDING.yml) and docs/sponsoring.md. A gate that reads a file needs that file
-# in the build context — otherwise the image fails on a missing file rather than
-# on a real problem.
+# The builder stage copies a hand-written list of paths (see the Dockerfile), so
+# this file mostly keeps the context small and keeps local secrets out of the
+# daemon. Three exceptions, because the test suite reads them: the repository
+# metadata (.github/), the sponsoring agreement (docs/sponsoring.md) and
+# .dockerignore itself. A gate that reads a file needs that file in the build
+# context, otherwise the image fails on a missing file rather than on a problem.
+#
+# Order matters: Docker applies the *last* matching pattern, so every exception
+# sits at the bottom, after the broad exclusion that would otherwise swallow it.
+
 .git
 .gitignore
-.github/*
-!.github/FUNDING.yml
-!.github/ISSUE_TEMPLATE
 node_modules
 dist
 dist-ssr
@@ -24,8 +25,14 @@ coverage
 .vscode
 .idea
 OPNIEUW_OPBOUWEN.md
-docs/*
-!docs/sponsoring.md
 README.md
 *.md
+docs/*
+.github/*
+
+# --- exceptions (must stay last) -------------------------------------------
 !LICENSE
+!docs/sponsoring.md
+!.github/FUNDING.yml
+!.github/ISSUE_TEMPLATE
+!.github/PULL_REQUEST_TEMPLATE.md

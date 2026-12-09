@@ -23,9 +23,6 @@ const readPaths = new Set<string>();
 for (const file of readdirSync('tests').filter((name) => name.endsWith('.test.ts'))) {
   const source = readFileSync(join('tests', file), 'utf8');
   for (const match of source.matchAll(/(?:readFileSync|existsSync)\(\s*'([^']+)'/g)) {
-    // .dockerignore/Dockerfile are read to check the contract itself, not shipped
-    // into the image; the rest must be present in the builder stage.
-    if (/^(\.dockerignore|Dockerfile)$/.test(match[1])) continue;
     if (!match[1].startsWith('src/') && !match[1].startsWith('tests/')) readPaths.add(match[1]);
   }
 }
@@ -42,11 +39,27 @@ const covers = (path: string) =>
     return clean === path || path.startsWith(`${clean}/`) || clean === '.';
   });
 
-const ignored = (path: string) =>
-  dockerignore.some((pattern) => {
-    if (pattern.startsWith('!')) return false;
-    return pattern === path || path.startsWith(pattern.replace(/\*$/, ''));
-  });
+/**
+ * Docker's rule, faithfully enough to be useful: patterns are evaluated in order,
+ * the *last* match wins, `!` re-includes, and a pattern only matches a directory
+ * when it names the whole directory (`docs/*` does not exempt `docs/` itself).
+ */
+const isIgnored = (path: string): boolean => {
+  let ignored = false;
+  for (const raw of dockerignore) {
+    const negate = raw.startsWith('!');
+    const pattern = (negate ? raw.slice(1) : raw).replace(/^\.\//, '').replace(/\/$/, '');
+    if (!pattern) continue;
+    // `docs/*` matches docs/x but not docs; `docs` matches docs and docs/x.
+    const matches =
+      path === pattern ||
+      (pattern.endsWith('/*')
+        ? path.startsWith(`${pattern.slice(0, -2)}/`)
+        : path.startsWith(`${pattern}/`));
+    if (matches) ignored = !negate;
+  }
+  return ignored;
+};
 
 describe('docker build context', () => {
   it('finds the paths the tests actually read', () => {
@@ -63,8 +76,22 @@ describe('docker build context', () => {
   });
 
   it('does not exclude those files from the build context', () => {
-    const excluded = [...readPaths].filter((path) => ignored(path) && !covers(path));
-    expect(excluded, `copied but .dockerignore keeps them out: ${excluded.join(', ')}`).toEqual([]);
+    const excluded = [...readPaths].filter((path) => isIgnored(path));
+    expect(excluded, `.dockerignore keeps them out of the image: ${excluded.join(', ')}`).toEqual(
+      []
+    );
+  });
+
+  it('leaves the whole repository available except for a short deny list', () => {
+    // The build context is small on purpose, but a file that ships is only
+    // excluded if the entry is deliberate. A broad `*.md` is fine because the
+    // two Markdown files the tests read are re-included at the bottom.
+    expect(isIgnored('docs/sponsoring.md')).toBe(false);
+    expect(isIgnored('.github/ISSUE_TEMPLATE/bug.yml')).toBe(false);
+    expect(isIgnored('.github/FUNDING.yml')).toBe(false);
+    expect(isIgnored('docs/social-preview.png')).toBe(true);
+    expect(isIgnored('node_modules/left-pad/index.js')).toBe(true);
+    expect(isIgnored('.git/config')).toBe(true);
   });
 
   it('keeps the metadata the tests check, with an explicit un-ignore', () => {
