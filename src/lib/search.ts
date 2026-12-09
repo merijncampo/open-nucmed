@@ -138,6 +138,17 @@ const SEARCH_INDEX: SearchEntry[] = [
     kind: 'pagina' as const,
   })),
   {
+    id: 'p-leefregels-kalender',
+    title: 'Leefregels tot wanneer?',
+    section: 'Stralingsveiligheid',
+    description:
+      'Per behandeling de periode met extra maatregelen, als kalenderdatum — met strenger advies bij kinderen of een zwangere huisgenoot.',
+    href: '/veiligheid#leefregelkalender',
+    keywords:
+      'leefregels duur hoe lang kalender datum kinderen zwanger borstvoeding thuis na therapie',
+    kind: 'pagina',
+  },
+  {
     id: 'p-bronnen',
     title: 'Bronnen en onderbouwing',
     section: 'Pagina',

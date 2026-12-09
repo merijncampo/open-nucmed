@@ -17,6 +17,15 @@ import { PageHeader } from '../components/shared/PageHeader';
 import { Alert } from '../components/ui/Feedback';
 import { DoseScale } from '../components/visual/DoseScale';
 import { useSeo } from '../lib/seo';
+import {
+  RULE_SCENARIOS,
+  remainingLabel,
+  ruleWindow,
+  scenarioForTherapy,
+  stricterAdvice,
+  therapyOptions,
+} from '../lib/household';
+import { THERAPIES } from '../content/therapies';
 import { cn } from '../lib/utils';
 
 const RULES = [
@@ -42,48 +51,30 @@ const RULES = [
   },
 ];
 
-const SCENARIOS = [
-  {
-    id: 'diagnostisch',
-    label: 'Diagnostisch onderzoek',
-    detail: 'botscan, PET/CT, SPECT/CT, longscan',
-    days: '0–1 dag',
-    rules: [
-      'Geen aparte slaapkamer nodig, tenzij uw afdeling dit adviseert.',
-      'Drink de rest van de dag extra en plas frequent.',
-      'Vermijd langdurig huid-op-huidcontact met baby’s in de eerste uren.',
-      'U kunt gewoon werken, reizen en koken. Zwangeren hoeven niet te worden gemeden.',
-    ],
-  },
-  {
-    id: 'therapie-laag',
-    label: 'Therapie, lage dosis',
-    detail: '131I bij hyperthyreoïdie',
-    days: '3–7 dagen',
-    rules: [
-      'Houd 1 meter afstand tot zwangeren en kinderen onder 12 jaar.',
-      'Slaap de eerste nachten niet naast een partner als dat kan.',
-      'Gebruik apart bestek en was na in een heet programma.',
-      'Gebruik betrouwbare anticonceptie bij kinderwens uitstel.',
-    ],
-  },
-  {
-    id: 'therapie-hoog',
-    label: 'Therapie, hoge dosis',
-    detail: '131I-ablatie, 177Lu-PSMA, PRRT',
-    days: '7–14 dagen',
-    rules: [
-      'Uw afdeling meet de straling bij ontslag en geeft een persoonlijk advies.',
-      'Nauw contact met zwangeren en kinderen onder 12 jaar beperken tot 1–2 meter.',
-      'Reizen met het openbaar vervoer kan, maar vermijd langdurig naast een kind zitten.',
-      'Houd de eerste 48 uur afstand van huisdieren die op schoot liggen.',
-    ],
-  },
-] as const;
-
 export function SafetyPage() {
-  const [scenario, setScenario] = useState<(typeof SCENARIOS)[number]['id']>('diagnostisch');
-  const active = useMemo(() => SCENARIOS.find((s) => s.id === scenario)!, [scenario]);
+  const [scenario, setScenario] = useState<(typeof RULE_SCENARIOS)[number]['id']>('diagnostisch');
+  const active = useMemo(() => RULE_SCENARIOS.find((s) => s.id === scenario)!, [scenario]);
+
+  /** Today in the visitor's own timezone; the countdown is about their calendar. */
+  const today = useMemo(() => {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60_000;
+    return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+  }, []);
+  const [treatmentDate, setTreatmentDate] = useState(today);
+  const [therapySlug, setTherapySlug] = useState(THERAPIES[0].slug);
+  const [situations, setSituations] = useState<string[]>([]);
+
+  const therapies = useMemo(() => therapyOptions(), []);
+  const chosenTherapy = THERAPIES.find((therapy) => therapy.slug === therapySlug) ?? THERAPIES[0];
+  const window = useMemo(
+    () => ruleWindow(scenarioForTherapy(chosenTherapy), treatmentDate, today),
+    [chosenTherapy, treatmentDate, today]
+  );
+  const advice = useMemo(
+    () => stricterAdvice(window.scenario.id, situations),
+    [window.scenario.id, situations]
+  );
 
   useSeo({
     title: 'Stralingsveiligheid na een onderzoek',
@@ -193,7 +184,7 @@ export function SafetyPage() {
           </div>
 
           <div role="tablist" aria-label="Soort onderzoek" className="flex flex-wrap gap-2">
-            {SCENARIOS.map((s) => (
+            {RULE_SCENARIOS.map((s) => (
               <button
                 key={s.id}
                 role="tab"
@@ -235,10 +226,168 @@ export function SafetyPage() {
               <p className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
                 Aandachtspunt
               </p>
-              <p className="mt-2 font-display text-3xl leading-none text-ink-950">{active.days}</p>
+              <p className="mt-2 font-display text-3xl leading-none text-ink-950">
+                {active.days.max === 0
+                  ? 'enkele uren'
+                  : active.days.min === active.days.max
+                    ? `${active.days.max} dagen`
+                    : `${active.days.min}–${active.days.max} dagen`}
+              </p>
               <p className="mt-1.5 text-2xs leading-relaxed text-ink-500">
                 Typische periode waarin extra maatregelen gelden. Uw persoonlijke advies kan
                 afwijken op basis van activiteit en dosimetrie.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Leefregels als kalender ---------------------------------------- */}
+        <section className="mt-16" aria-labelledby="leefregelkalender">
+          <div className="mb-5">
+            <span className="eyebrow">Uw situatie</span>
+            <h2
+              id="leefregelkalender"
+              className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+            >
+              Tot wanneer gelden de leefregels?
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-500">
+              Vul de datum van uw behandeling in. U ziet tot welke dag de extra maatregelen
+              gebruikelijk zijn — en wat er strenger wordt als er kinderen of een zwangere
+              huisgenoot in huis zijn.
+            </p>
+          </div>
+
+          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8 lg:grid-cols-[1fr_1.1fr]">
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="therapy-picker" className="field-label">
+                  Behandeling
+                </label>
+                <select
+                  id="therapy-picker"
+                  className="field"
+                  value={therapySlug}
+                  onChange={(event) => setTherapySlug(event.target.value)}
+                >
+                  {therapies.map((therapy) => (
+                    <option key={therapy.slug} value={therapy.slug}>
+                      {therapy.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="treatment-date" className="field-label">
+                  Datum van de toediening
+                </label>
+                <input
+                  id="treatment-date"
+                  type="date"
+                  className="field"
+                  value={treatmentDate}
+                  max={today}
+                  onChange={(event) => setTreatmentDate(event.target.value || today)}
+                />
+                <p className="mt-1 text-2xs text-ink-400">
+                  In de toekomst plannen? Dat mag; de telling begint dan later.
+                </p>
+              </div>
+
+              <fieldset>
+                <legend className="field-label">In uw huishouden</legend>
+                <div className="mt-1 space-y-1.5">
+                  {[
+                    { id: 'kinderen onder 12 in huis', label: 'Kinderen onder 12 jaar' },
+                    { id: 'zwangere huisgenoot', label: 'Een zwangere huisgenoot' },
+                    { id: 'borstvoeding', label: 'Borstvoeding' },
+                    { id: 'openbaar vervoer naar het werk', label: 'Openbaar vervoer naar werk' },
+                  ].map((option) => (
+                    <label
+                      key={option.id}
+                      className="flex items-start gap-2.5 text-sm text-ink-700"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={situations.includes(option.id)}
+                        onChange={(event) =>
+                          setSituations((prev) =>
+                            event.target.checked
+                              ? [...prev, option.id]
+                              : prev.filter((item) => item !== option.id)
+                          )
+                        }
+                        className="mt-0.5 h-4 w-4 rounded border-ink-300 text-jade-600"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-2xs text-ink-400">
+                  Deze keuzes blijven in dit venster; er wordt niets verstuurd of opgeslagen.
+                </p>
+              </fieldset>
+            </div>
+
+            <div className="rounded-2xl border border-ink-100 bg-global-wash/50 p-5">
+              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
+                {window.scenario.label}
+              </p>
+              <p className="mt-2 font-display text-3xl leading-tight text-ink-950">
+                {window.active
+                  ? remainingLabel(window)
+                  : window.started
+                    ? 'De periode is voorbij'
+                    : 'Nog niet begonnen'}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-600">
+                {window.scenario.days.max === 0
+                  ? 'Na een diagnostisch onderzoek gelden geen leefregels meer; de eerste uren zijn de enige waarin extra drinken en afstand helpen.'
+                  : `Gebruikelijk tot en met ${window.untilLabel}. Dat is de bovengrens van wat de afdeling adviseert — niet een dag waarop u plotseling van alles mag.`}
+              </p>
+              {!window.started && (
+                <p className="mt-2 text-xs text-ink-500">
+                  Deze datum ligt in de toekomst; de periode start op de dag van de toediening.
+                </p>
+              )}
+
+              <div className="mt-4 border-t border-ink-150 pt-4">
+                <p className="text-xs font-semibold text-ink-900">
+                  Wat dat in de praktijk betekent
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {window.scenario.rules.map((rule) => (
+                    <li key={rule} className="flex gap-2 text-xs leading-relaxed text-ink-600">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1 h-1 w-1 shrink-0 rounded-full bg-jade-500"
+                      />
+                      {rule}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {advice.length > 0 && (
+                <div className="mt-4 rounded-xl border border-jade-200 bg-jade-50/70 p-4">
+                  <p className="text-xs font-semibold text-jade-900">Strenger in uw situatie</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {advice.map((item) => (
+                      <li key={item} className="text-xs leading-relaxed text-jade-900/80">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="mt-4 text-2xs leading-relaxed text-ink-500">
+                Uw afdeling meet bij ontslag en kan een kortere of langere periode geven. Dat
+                persoonlijke advies gaat altijd voor.{' '}
+                <Link to="/contact" className="underline">
+                  Twijfelt u? Vraag het na.
+                </Link>
               </p>
             </div>
           </div>

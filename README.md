@@ -97,7 +97,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Procedures** | 18 procedures (bone scan → PSMA PET/CT), filterable by category, with tracer, activity, uptake time, indicative effective dose, step-by-step preparation and aftercare. Print-optimised one-pager per procedure. |
 | **Therapy** | 8 radionuclide therapies including ¹³¹I, ¹⁷⁷Lu-PSMA, PRRT, ²²³Ra and SIRT: mechanism, indications, safety rules, side effects, follow-up. |
 | **Preparation** | Interactive, persisted checklist per procedure (fasting, medication, hydration, clothing, pregnancy). |
-| **Radiation safety** | Explainer on ionising radiation plus an interactive dose-perspective chart and scenario-based household rules after diagnostics vs. therapy. |
+| **Radiation safety** | Explainer on ionising radiation, an interactive dose-perspective chart, scenario-based household rules, and a **rule calendar**: enter the treatment date and see until which day the extra measures apply, plus what gets stricter with children or a pregnant housemate. |
 | **Locations** | Bespoke SVG map of the Netherlands (no map engine, no tiles) with 24 departments, filters by province and type. |
 | **Practical / FAQ** | Day-of logistics, 14 answered questions, print support. |
 | **Preparation** | Per-procedure checklist that survives a reload, plus a **timeline of the day**: pick your appointment time and see intake, injection, the wait, the scan and when you can expect to leave — with a clock time only where one is actually knowable. |
