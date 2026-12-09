@@ -2,7 +2,8 @@ import { RADIONUCLIDES } from '../content/radionuclides';
 import { FAQS, HOSPITALS, UPDATES, VACANCIES } from '../content/library';
 import { PROCEDURES } from '../content/procedures';
 import { THERAPIES } from '../content/therapies';
-import { ACADEMY_MODULES, CASES } from '../content/academy';
+import { ACADEMY_MODULES, CASES, QUIZ_QUESTIONS } from '../content/academy';
+import { GLOSSARY } from '../content/library';
 import type { SearchEntry } from './types';
 
 // Re-exported so existing importers keep working; the palette imports the module
@@ -24,6 +25,37 @@ const normalize = (value: string) =>
     .trim();
 
 const SEARCH_INDEX: SearchEntry[] = [
+  // The glossary holds the shortest, most searchable definitions on the site —
+  // "wat is een tracer" is a real question, and it had no entry at all.
+  ...GLOSSARY.map((g) => ({
+    id: `gl-${g.term.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    title: g.term,
+    section: 'Begrip',
+    description: g.definition,
+    href: '/kennisbank#glossary',
+    keywords: [g.unit, g.definition].join(' '),
+    kind: 'begrip' as const,
+  })),
+  // Quiz topics and the tools themselves are destinations a student looks for
+  // by name; without an entry, searching "hotlab" returned nothing.
+  {
+    id: 'quiz-topic',
+    title: 'Kennisquiz',
+    section: 'Academie',
+    description: `${QUIZ_QUESTIONS.length} vragen over fysica, interpretatie, veiligheid en therapie.`,
+    href: '/academie/quiz',
+    keywords: 'quiz toets vragen oefenen kennistoets',
+    kind: 'academie' as const,
+  },
+  {
+    id: 'hotlab-tool',
+    title: 'Hotlab',
+    description: 'Simulator: elueer de generator, label de tracer en zie rendement en zuiverheid.',
+    section: 'Academie',
+    href: '/academie/hotlab',
+    keywords: 'hotlab generator elutie labeling rendement pertechnetaat technetium',
+    kind: 'academie' as const,
+  },
   ...PROCEDURES.map((p) => ({
     id: `proc-${p.slug}`,
     title: p.title,
@@ -152,6 +184,9 @@ const KIND_BOOST: Record<SearchEntry['kind'], number> = {
   onderzoek: 12,
   therapie: 10,
   faq: 8,
+  // A definition is often the shortest path to the answer ("wat is ALARA"),
+  // so it ranks above a generic page.
+  begrip: 9,
   academie: 6,
   locatie: 6,
   pagina: 4,
@@ -173,7 +208,12 @@ export function searchAll(rawQuery: string, limit = 12): SearchResult[] {
 
     let score = 0;
 
-    if (title === q) score += 120;
+    if (title === q) {
+      // An exact title match wins outright. A glossary term is a real answer,
+      // but a query equal to a *destination's* name ("hotlab" → the simulator)
+      // must not lose to a definition that happens to share the word.
+      score += 500;
+    }
     if (title.startsWith(q)) score += 70;
     if (title.includes(q)) score += 45;
     if (desc.includes(q)) score += 18;

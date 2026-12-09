@@ -182,5 +182,5 @@ export interface SearchEntry {
   description: string;
   href: string;
   keywords: string;
-  kind: 'onderzoek' | 'therapie' | 'faq' | 'locatie' | 'academie' | 'pagina';
+  kind: 'onderzoek' | 'therapie' | 'faq' | 'locatie' | 'academie' | 'begrip' | 'pagina';
 }

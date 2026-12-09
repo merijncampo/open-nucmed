@@ -177,12 +177,12 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 'q2',
     question: 'Waarom is een V/Q-scan vaak geschikter dan CTPA bij jonge vrouwen?',
     options: [
-      'De V/Q-scan is sneller klaar',
       'De effectieve dosis is ongeveer tien keer lager',
+      'De V/Q-scan is sneller klaar',
       'CTPA werkt niet bij jonge patiënten',
       'De V/Q-scan gebruikt geen radioactiviteit',
     ],
-    answer: 1,
+    answer: 0,
     explanation:
       'Een V/Q-SPECT geeft rond 1–2 mSv, terwijl een CTPA vaak 5–10 mSv geeft, met extra stralingsbelasting voor de borstklier. Bij jongere patiënten en zwangeren weegt dit verschil sterk.',
     topic: 'Stralingsveiligheid',
@@ -192,11 +192,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Wat betekent een SUVmax van 12 in een longlaesie op FDG-PET/CT?',
     options: [
       'Bewijs voor maligniteit',
-      'Een hoge glucosemetabolisme-waarde, passend bij onder andere maligniteit of actieve inflammatie',
       'Een meetfout',
       'Een waarde in mSv',
+      'Een hoge glucosemetabolisme-waarde, passend bij onder andere maligniteit of actieve inflammatie',
     ],
-    answer: 1,
+    answer: 3,
     explanation:
       'SUVmax is een semikwantitatieve maat voor FDG-opname. Een hoge waarde is suggestief maar niet bewijzend: ook tuberculose, sarcoïdose en een abces geven hoge SUV-waarden.',
     topic: 'Interpretatie',
@@ -215,11 +215,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Wat is de eerste en belangrijkste maatregel na een therapeutische 131I-dosis?',
     options: [
       'Zo min mogelijk drinken om de blaas te sparen',
-      'Frequent plassen en veel drinken om de blaasdosis te verlagen',
       'Twee dagen in bed blijven',
+      'Frequent plassen en veel drinken om de blaasdosis te verlagen',
       'Meteen weer autorijden en sporten',
     ],
-    answer: 1,
+    answer: 2,
     explanation:
       'De urinewegen zijn de belangrijkste excretieroute. Veel drinken en frequent plassen verlaagt de stralingsdosis in blaas en nieren aanzienlijk.',
     topic: 'Therapie',
@@ -229,11 +229,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Wat beschrijft het ALARA-principe?',
     options: [
       'Straling is altijd schadelijk',
-      'Dosis zo laag als redelijkerwijs mogelijk houden',
       'Elke scan is verplicht',
       'Alleen alfastraling is gevaarlijk',
+      'Dosis zo laag als redelijkerwijs mogelijk houden',
     ],
-    answer: 1,
+    answer: 3,
     explanation:
       'ALARA = As Low As Reasonably Achievable. Optimaliseer tijd, afstand en afscherming zonder de diagnostische kwaliteit of klinische noodzaak te ondermijnen.',
     topic: 'Stralingsveiligheid',
@@ -243,11 +243,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Waarom moet een patiënt bij FDG-PET/CT nuchter zijn?',
     options: [
       'Om misselijkheid te voorkomen',
-      'Om competitie tussen glucose en FDG om opname te minimaliseren',
       'Omdat contrast anders niet werkt',
+      'Om competitie tussen glucose en FDG om opname te minimaliseren',
       'Om straling sneller uit te plassen',
     ],
-    answer: 1,
+    answer: 2,
     explanation:
       'FDG concurreert met glucose om dezelfde transporters. Een verhoogd bloedglucose verlaagt de tumoropname en daarmee de gevoeligheid van het onderzoek.',
     topic: 'Interpretatie',
@@ -255,8 +255,13 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q8',
     question: 'Bij welke tracer ziet u fysiologisch intense opname in de speekselklieren op PET?',
-    options: ['18F-FDG', '68Ga-DOTATATE', '18F-PSMA', '99mTc-MDP'],
-    answer: 1,
+    options: [
+      '18F-FDG',
+      '18F-PSMA',
+      '99mTc-MDP',
+      '68Ga-DOTATATE',
+    ],
+    answer: 3,
     explanation:
       'DOTATATE bindt aan somatostatine-receptoren, die in speekselklieren, hypofyse, milt en bijnieren fysiologisch aanwezig zijn.',
     topic: 'Interpretatie',
@@ -279,12 +284,12 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 'q10',
     question: 'Welke bewering over de effectieve dosis van een botscan is juist?',
     options: [
-      'Ongeveer 0,1 mSv',
       'Ongeveer 4 mSv',
+      'Ongeveer 0,1 mSv',
       'Ongeveer 50 mSv',
       'Ongeveer 100 mSv',
     ],
-    answer: 1,
+    answer: 0,
     explanation:
       'Een botscan met 500–700 MBq 99mTc-HDP geeft ongeveer 4 mSv. Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is circa 2,5 mSv.',
     topic: 'Stralingsveiligheid',
@@ -292,10 +297,66 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q11',
     question: 'Welke tracer is receptor-specifiek voor prostaatkankercellen?',
-    options: ['18F-FDG', '18F-PSMA-1007', '99mTc-MAA', '123I-FP-CIT'],
-    answer: 1,
+    options: ['18F-PSMA-1007', '18F-FDG', '99mTc-MAA', '123I-FP-CIT'],
+    answer: 0,
     explanation:
       'PSMA (prostaat-specifiek membraanantigeen) is sterk verhoogd op prostaatkankercellen. FDG is niet specifiek en minder gevoelig bij prostaatkanker.',
+    topic: 'Oncologie',
+  },
+  {
+    id: 'q13',
+    question: 'Hoe localiseert een SPECT-camera de gammastraling van een tracer?',
+    options: [
+      'Met een supergeleidende magneet',
+      'Met een röntgenbuis die door de patiënt schijnt',
+      'Met een loodcollimator en een NaI(Tl)-kristal met fotomultiplierbuizen',
+      'Door de vervaltijd van de tracer te meten',
+    ],
+    answer: 2,
+    explanation:
+      'De collimator laat alleen gamma’s uit één richting door; het NaI(Tl)-kristal zet ze om in lichtflitsen, die fotomultiplierbuizen versterken en omzetten in een positie. Zonder collimator is er geen richtingsinformatie en dus geen beeld.',
+    topic: 'Fysica',
+  },
+  {
+    id: 'q14',
+    question: 'Hoeveel van de beginactiviteit is er over na drie halveringstijden?',
+    options: [
+      'Ongeveer 33 % van de beginwaarde',
+      'Ongeveer 50 % van de beginwaarde',
+      'Ongeveer 12,5 % van de beginwaarde',
+      'Er is dan niets meer over',
+    ],
+    answer: 2,
+    explanation:
+      'Elke halveringstijd halveert de activiteit: 50 %, dan 25 %, dan 12,5 %. Bij technetium-99m (6,01 uur) is dat na ongeveer achttien uur — de reden dat een gemorste dosis na een werkdag grotendeels vervallen is.',
+    topic: 'Fysica',
+  },
+  {
+    id: 'q15',
+    question: 'Waarom is PSMA-PET/CT gevoeliger dan een botscan bij prostaatkanker?',
+    options: [
+      'Omdat een botscan te lang duurt om kleine tumoren te zien',
+      'Omdat PSMA bindt aan een eiwit dat prostaatkankercellen sterk tot expressie brengen, ook buiten het skelet',
+      'Omdat PSMA-PET/CT geen radioactieve tracer gebruikt',
+      'Omdat een botscan alle prostaatkankercellen mist',
+    ],
+    answer: 1,
+    explanation:
+      'Een botscan toont alleen botreactie op een metastase. PSMA bindt aan het prostaat-specifieke membraanantigeen en maakt daardoor ook lymfeklier- en orgaametastasen zichtbaar, vaak al bij een veel lagere PSA-waarde.',
+    topic: 'Oncologie',
+  },
+  {
+    id: 'q16',
+    question: 'Wat is de belangrijkste reden voor een diagnostische scan vóór 177Lu-PSMA-therapie?',
+    options: [
+      'De nierfunctie meten',
+      'Het gewicht van de patiënt bepalen',
+      'De schildklier blokkeren',
+      'Vaststellen of de tumor PSMA tot expressie brengt',
+    ],
+    answer: 3,
+    explanation:
+      'De theranostiek-gedachte: alleen tumoren met voldoende PSMA-opname hebben baat bij 177Lu-PSMA. De diagnostische scan met een PSMA-tracer voorspelt dus of de therapie zin heeft.',
     topic: 'Oncologie',
   },
   {

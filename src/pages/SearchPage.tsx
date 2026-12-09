@@ -13,6 +13,7 @@ const KIND_STYLES: Record<string, string> = {
   therapie: 'bg-ember-50 text-ember-700 border-ember-200',
   faq: 'bg-cobalt-50 text-cobalt-700 border-cobalt-200',
   locatie: 'bg-sand-100 text-sand-700 border-sand-300',
+  begrip: 'bg-jade-50 text-jade-800 border-jade-200',
   academie: 'bg-ink-100 text-ink-700 border-ink-200',
   pagina: 'bg-global-wash text-ink-600 border-ink-200',
 };
@@ -144,9 +145,11 @@ export function SearchPage() {
                           ? 'Veelgestelde vragen'
                           : kind === 'locatie'
                             ? 'Locaties'
-                            : kind === 'academie'
-                              ? 'Academie'
-                              : 'Pagina’s'}
+                            : kind === 'begrip'
+                              ? 'Begrip'
+                              : kind === 'academie'
+                                ? 'Academie'
+                                : 'Pagina’s'}
                   </h2>
                   <ul className="space-y-2">
                     {items.map((r) => (

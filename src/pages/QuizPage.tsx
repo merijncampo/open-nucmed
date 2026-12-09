@@ -1,8 +1,24 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Trophy, XCircle } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  History,
+  Lightbulb,
+  RotateCcw,
+  Trophy,
+  XCircle,
+} from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
 import { QUIZ_QUESTIONS, QUIZ_SESSION_LENGTH } from '../content/academy';
+import { usePersistentState } from '../lib/hooks';
+import {
+  buildSession,
+  missedQuestions,
+  topicBreakdown,
+  type SessionQuestion,
+  type TopicScore,
+} from '../lib/quiz';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
 
@@ -11,21 +27,58 @@ const QUESTION_COUNT = QUIZ_SESSION_LENGTH;
 
 export function QuizPage() {
   const [seed, setSeed] = useState(0);
-  const questions = useMemo(() => {
-    // Deterministic shuffle per seed so a replay gives a different order.
-    const pool = [...QUIZ_QUESTIONS];
-    let s = seed * 9301 + 49297;
-    for (let i = pool.length - 1; i > 0; i--) {
-      s = (s * 9301 + 49297) % 233280;
-      const j = Math.floor((s / 233280) * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, QUESTION_COUNT);
-  }, [seed]);
+  // Selection and per-session option order live in src/lib/quiz.ts: deterministic
+  // per seed, and the correct answer is shuffled across the positions instead of
+  // always sitting where the content file put it.
+  const questions = useMemo(() => buildSession(QUIZ_QUESTIONS, QUESTION_COUNT, seed), [seed]);
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(Array(QUESTION_COUNT).fill(null));
   const [finished, setFinished] = useState(false);
+  // The server render always starts at question 1 with nothing answered; the
+  // "here is where you left off" note appears only after the effect below has
+  // actually restored a session, so the prerendered HTML and the first client
+  // render still match.
+  const [restored, setRestored] = useState(false);
+
+  // Progress, kept in this browser only (same storage as the academy checklist).
+  // A session is worth resuming; a score without its questions is worthless, so
+  // the seed travels with the answers and the option order stays reproducible.
+  const [progress, setProgress] = usePersistentState<{
+    seed: number;
+    step: number;
+    answers: (number | null)[];
+    finished: boolean;
+    runs: number;
+    best: number | null;
+  }>('onm-quiz-progress', {
+    seed: 0,
+    step: 0,
+    answers: Array(QUESTION_COUNT).fill(null),
+    finished: false,
+    runs: 0,
+    best: null,
+  });
+
+  // Hydrate once from storage. Comparing the shape keeps a stale entry (from an
+  // older question count) from breaking the session.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    if (hydrated) return;
+    setHydrated(true);
+    if (progress.answers?.length !== QUESTION_COUNT) return;
+    setSeed(progress.seed);
+    setStep(Math.min(progress.step, QUESTION_COUNT - 1));
+    setAnswers(
+      progress.answers.map((answer, index) =>
+        answer !== null && index < QUESTION_COUNT ? answer : null
+      )
+    );
+    setFinished(progress.finished);
+    if (progress.step > 0 || progress.answers.some((answer) => answer !== null)) {
+      setRestored(true);
+    }
+  }, [hydrated, progress, QUESTION_COUNT]);
 
   useSeo({
     title: 'Kennisquiz nucleaire geneeskunde',
@@ -37,9 +90,39 @@ export function QuizPage() {
   const current = questions[step];
   const answered = answers[step];
   const score = answers.reduce<number>(
-    (acc, a, i) => (a === questions[i].answer ? acc + 1 : acc),
+    (acc, answer, index) => (answer !== null && answer === questions[index].answer ? acc + 1 : acc),
     0
   );
+  const breakdown = topicBreakdown(questions, answers);
+  const missed = missedQuestions(questions, answers);
+
+  // Persist progress on every change, but only after hydration — otherwise the
+  // first render would overwrite a session the reader left open yesterday.
+  useEffect(() => {
+    if (!hydrated) return;
+    const done = answers.every((answer) => answer !== null);
+    setProgress((previous) => ({
+      seed,
+      step,
+      answers,
+      finished: finished && done,
+      runs: previous.runs,
+      best: previous.best,
+    }));
+  }, [hydrated, seed, step, answers, finished, setProgress]);
+
+  // A finished session updates the run counter and the personal best exactly
+  // once per completion, not once per render.
+  const recorded = useRef<number | null>(null);
+  useEffect(() => {
+    if (!finished || recorded.current === seed) return;
+    recorded.current = seed;
+    setProgress((previous) => ({
+      ...previous,
+      runs: previous.runs + 1,
+      best: previous.best === null ? score : Math.max(previous.best, score),
+    }));
+  }, [finished, seed, score, setProgress]);
 
   const select = (option: number) => {
     if (answered !== null) return;
@@ -51,7 +134,8 @@ export function QuizPage() {
   };
 
   const restart = () => {
-    setSeed((s) => s + 1);
+    setRestored(false);
+    setSeed((currentSeed) => currentSeed + 1);
     setStep(0);
     setAnswers(Array(QUESTION_COUNT).fill(null));
     setFinished(false);
@@ -70,6 +154,12 @@ export function QuizPage() {
             <span className="chip-jade">{QUESTION_COUNT} vragen</span>
             <span className="chip">directe uitleg</span>
             <span className="chip">geen account</span>
+            {progress.runs > 0 && (
+              <span className="chip-cobalt">
+                beste score {progress.best} / {QUESTION_COUNT} · {progress.runs}{' '}
+                {progress.runs === 1 ? 'ronde' : 'rondes'}
+              </span>
+            )}
           </>
         }
       />
@@ -77,16 +167,41 @@ export function QuizPage() {
       <div className="wrap py-10 sm:py-14">
         <div className="mx-auto max-w-2xl">
           {finished ? (
-            <ResultCard score={score} total={QUESTION_COUNT} onRestart={restart} />
+            <ResultCard
+              score={score}
+              total={QUESTION_COUNT}
+              breakdown={breakdown}
+              missed={missed}
+              best={progress.best}
+              runs={progress.runs}
+              onRestart={restart}
+            />
           ) : (
             <>
+              {restored && (
+                <p className="mb-4 flex items-start gap-2 rounded-2xl border border-cobalt-200/70 bg-cobalt-50/50 px-4 py-3 text-xs leading-relaxed text-cobalt-900">
+                  <History size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Je gaat verder waar je gebleven was — vraag {step + 1}. Je voortgang staat
+                    alleen in deze browser.{' '}
+                    <button
+                      type="button"
+                      onClick={restart}
+                      className="font-semibold underline decoration-cobalt-300 underline-offset-2"
+                    >
+                      Opnieuw beginnen
+                    </button>
+                  </span>
+                </p>
+              )}
+
               {/* Progress */}
               <div className="mb-6">
                 <div className="mb-2 flex items-center justify-between font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
                   <span>
                     Vraag {step + 1} / {QUESTION_COUNT}
                   </span>
-                  <span>{current.topic}</span>
+                  <span>{current.source.topic}</span>
                 </div>
                 <div
                   className="flex gap-1"
@@ -120,7 +235,7 @@ export function QuizPage() {
                   id="quiz-question"
                   className="text-lg font-semibold leading-snug tracking-tight text-ink-950 sm:text-xl"
                 >
-                  {current.question}
+                  {current.source.question}
                 </h2>
 
                 <div className="mt-6 space-y-2" role="radiogroup" aria-labelledby="quiz-question">
@@ -189,7 +304,7 @@ export function QuizPage() {
                       <Lightbulb size={12} /> Uitleg
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-ink-700">
-                      {current.explanation}
+                      {current.source.explanation}
                     </p>
                   </div>
                 )}
@@ -222,10 +337,18 @@ export function QuizPage() {
 function ResultCard({
   score,
   total,
+  breakdown,
+  missed,
+  best,
+  runs,
   onRestart,
 }: {
   score: number;
   total: number;
+  breakdown: TopicScore[];
+  missed: SessionQuestion[];
+  best: number | null;
+  runs: number;
   onRestart: () => void;
 }) {
   const pct = Math.round((score / total) * 100);
@@ -243,34 +366,122 @@ function ResultCard({
           };
 
   return (
-    <div className="rounded-3xl border border-ink-100 bg-white p-8 text-center shadow-lift sm:p-10">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
-        <Trophy size={28} />
-      </div>
-      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-950">{verdict.title}</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{verdict.body}</p>
-
-      <div className="mx-auto mt-7 max-w-xs">
-        <div className="flex items-baseline justify-center gap-1">
-          <span className="font-display text-6xl leading-none tracking-tight text-ink-950">
-            {score}
-          </span>
-          <span className="text-xl font-medium text-ink-400">/ {total}</span>
+    <div className="rounded-3xl border border-ink-100 bg-white p-8 shadow-lift sm:p-10">
+      <div className="text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
+          <Trophy size={28} />
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-global-mist">
+        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-950">{verdict.title}</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{verdict.body}</p>
+
+        <div className="mx-auto mt-7 max-w-xs">
+          <div className="flex items-baseline justify-center gap-1">
+            <span className="font-display text-6xl leading-none tracking-tight text-ink-950">
+              {score}
+            </span>
+            <span className="text-xl font-medium text-ink-400">/ {total}</span>
+          </div>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-jade-400 to-jade-600 transition-[width] duration-700"
-            style={{ width: `${pct}%` }}
-          />
+            className="mt-4 h-2 overflow-hidden rounded-full bg-global-mist"
+            role="progressbar"
+            aria-label="Aantal juiste antwoorden"
+            aria-valuenow={score}
+            aria-valuemin={0}
+            aria-valuemax={total}
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-jade-400 to-jade-600 transition-[width] duration-700"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p className="mt-2 font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
+            {pct}% correct
+          </p>
+          {runs > 0 && best !== null && (
+            <p className="mt-1 text-2xs text-ink-500">
+              Persoonlijk beste: {best} / {total} · {runs} {runs === 1 ? 'ronde' : 'rondes'}
+              {score >= best ? ' — dat is je beste tot nu toe.' : '.'}
+            </p>
+          )}
         </div>
-        <p className="mt-2 font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
-          {pct}% correct
-        </p>
       </div>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
+      {/*
+        What to reread, not just how many were right. A score of 5/8 tells a
+        student nothing actionable; "2 van 3 goed over stralingsveiligheid" does.
+        The list is ordered weakest topic first by topicBreakdown().
+      */}
+      {breakdown.length > 1 && (
+        <section className="mt-8 border-t border-ink-100 pt-6" aria-labelledby="quiz-breakdown">
+          <h3
+            id="quiz-breakdown"
+            className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400"
+          >
+            Per onderwerp
+          </h3>
+          <ul className="mt-3 space-y-2">
+            {breakdown.map((entry) => {
+              const share = Math.round((entry.correct / entry.asked) * 100);
+              return (
+                <li key={entry.topic} className="flex items-center gap-3">
+                  <span className="w-36 shrink-0 truncate text-xs text-ink-700">{entry.topic}</span>
+                  <span
+                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-global-mist"
+                    aria-hidden="true"
+                  >
+                    <span
+                      className={cn(
+                        'block h-full rounded-full',
+                        share === 100
+                          ? 'bg-jade-500'
+                          : share >= 50
+                            ? 'bg-cobalt-500'
+                            : 'bg-ember-500'
+                      )}
+                      style={{ width: `${entry.asked === 0 ? 0 : share}%` }}
+                    />
+                  </span>
+                  <span className="w-14 shrink-0 text-right font-mono text-2xs tabular-nums text-ink-500">
+                    {entry.correct} / {entry.asked}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {missed.length > 0 && (
+        <section className="mt-6" aria-labelledby="quiz-reread">
+          <h3
+            id="quiz-reread"
+            className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400"
+          >
+            Deze nog eens doornemen
+          </h3>
+          <ul className="mt-3 space-y-3">
+            {missed.map((question) => (
+              <li
+                key={question.source.id}
+                className="rounded-2xl border border-ink-100 bg-global-wash/40 p-4"
+              >
+                <p className="text-sm font-medium text-ink-900">{question.source.question}</p>
+                <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-jade-800">
+                  <CheckCircle2 size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>{question.options[question.answer]}</span>
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-ink-600">
+                  {question.source.explanation}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-8 flex flex-wrap justify-center gap-3 border-t border-ink-100 pt-6">
         <button onClick={onRestart} className="btn-primary">
-          <RotateCcw size={14} /> Opnieuw proberen
+          <RotateCcw size={14} /> Nieuwe ronde
         </button>
         <ButtonLink to="/academie" variant="outline">
           Terug naar academie

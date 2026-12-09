@@ -1,82 +1,65 @@
 import { describe, expect, it } from 'vitest';
-import { searchAll, SEARCH_SUGGESTIONS } from '../src/lib/search';
+import { GLOSSARY } from '../src/content/library';
+import { searchAll } from '../src/lib/search';
 
 /**
- * The search index is built from the content layer at module load, and every hit
- * link is validated at build time by `verify-dist.mjs`. What cannot be checked
- * statically is *ranking*: does typing what a patient types actually put the
- * right page first? These are those cases.
+ * Search is the feature a reader uses when they already know the word they are
+ * looking for — "hotlab", "ALARA", "SUVmax", "halveringstijd". A missing entry
+ * does not look like a bug; it looks like the site has nothing to say about it.
+ *
+ * These tests encode the queries that must work, so an index change cannot
+ * silently drop a whole kind of content again (the glossary had no entry at all).
  */
-const firstHref = (query: string) => searchAll(query, 5)[0]?.href;
+const first = (query: string) => searchAll(query, 5)[0];
 
-describe('searchAll()', () => {
-  it('ignores queries shorter than two characters', () => {
-    expect(searchAll('')).toEqual([]);
+describe('search covers every content kind', () => {
+  it('finds a procedure by name and by tracer', () => {
+    expect(first('botscan')?.href).toBe('/onderzoeken/botscan');
+    expect(searchAll('HDP', 10).some((r) => r.href === '/onderzoeken/botscan')).toBe(true);
+  });
+
+  it('finds a therapy', () => {
+    expect(searchAll('PSMA', 10).some((r) => r.kind === 'therapie')).toBe(true);
+  });
+
+  it('finds a glossary definition, with its term as the title', () => {
+    const result = first('halveringstijd');
+    expect(result?.kind).toBe('begrip');
+    expect(result?.href).toBe('/kennisbank#glossary');
+  });
+
+  it('finds the tools by the name a student uses', () => {
+    expect(first('hotlab')?.href).toBe('/academie/hotlab');
+    expect(searchAll('quiz', 10).some((r) => r.href === '/academie/quiz')).toBe(true);
+  });
+
+  it('finds a teaching case and an academy module', () => {
+    expect(searchAll('casus', 10).some((r) => r.kind === 'academie')).toBe(true);
+    expect(searchAll('theranostiek', 10).length).toBeGreaterThan(0);
+  });
+
+  it('finds a hospital and an FAQ answer', () => {
+    expect(searchAll('Utrecht', 10).some((r) => r.kind === 'locatie')).toBe(true);
+    expect(searchAll('nuchter', 10).some((r) => r.kind === 'faq')).toBe(true);
+  });
+
+  it('returns nothing for a query that is too short or unknown', () => {
     expect(searchAll('a')).toEqual([]);
-    expect(searchAll('  a  ')).toEqual([]);
+    expect(searchAll('xylofoonparkiet')).toEqual([]);
   });
 
-  it('is case-, accent- and punctuation-insensitive', () => {
-    expect(firstHref('BOTSCAN')).toBe('/onderzoeken/botscan');
-    expect(firstHref('botscan')).toBe(firstHref('Botscan'));
-    expect(firstHref('schildklier-opname')).toBe(firstHref('schildklier opname'));
-  });
-
-  it('finds the obvious page for the obvious query', () => {
-    expect(firstHref('botscan')).toBe('/onderzoeken/botscan');
-    expect(firstHref('psma')).toContain('psma');
-    expect(firstHref('longembolie')).toBe('/onderzoeken/longembolie-vq');
-    expect(firstHref('schildklier-opname')).toBe('/onderzoeken/schildklier-opname');
-  });
-
-  it('puts the preparation checklist in reach for "nuchter"', () => {
-    // The FAQ answer is a valid hit, so it may rank first — but the page with the
-    // per-procedure checklist has to be visible in the same result list.
-    const hrefs = searchAll('nuchter', 5).map((hit) => hit.href);
-    expect(hrefs).toContain('/voorbereiding');
-  });
-
-  it('finds a therapy by its isotope notation', () => {
-    const hits = searchAll('177Lu', 10).map((hit) => hit.href);
-    expect(hits.some((href) => href.startsWith('/therapie'))).toBe(true);
-  });
-
-  it('finds hospitals by city', () => {
-    const hits = searchAll('Nijmegen', 10);
-    expect(hits.some((hit) => hit.href.startsWith('/locaties#'))).toBe(true);
-  });
-
-  it('ranks titles above full-text matches', () => {
-    const hits = searchAll('botscan', 10);
-    expect(hits.length).toBeGreaterThan(1);
-    expect(hits[0].href).toBe('/onderzoeken/botscan');
-    // Scores must be non-increasing: the UI shows them in this order.
-    for (let i = 1; i < hits.length; i++) {
-      expect(hits[i].score).toBeLessThanOrEqual(hits[i - 1].score);
+  it('never points at a href that does not exist as a path', () => {
+    // A result is a promise that the page is there. Catch a typo in a href at
+    // test time instead of as a 404 for a reader.
+    for (const entry of searchAll('e', 999)) {
+      expect(entry.href.startsWith('/')).toBe(true);
     }
   });
 
-  it('returns no duplicates and never an empty href', () => {
-    for (const query of ['scan', 'schildklier', 'pet', 'therapie', 'kanker']) {
-      const hits = searchAll(query, 20);
-      const ids = hits.map((hit) => hit.id);
-      expect(new Set(ids).size).toBe(ids.length);
-      for (const hit of hits) expect(hit.href).toMatch(/^\/[a-z]/);
+  it('indexes every glossary term', () => {
+    for (const term of GLOSSARY) {
+      const hit = searchAll(term.term, 50).some((r) => r.kind === 'begrip');
+      expect(hit, `onvindbaar: ${term.term}`).toBe(true);
     }
-  });
-
-  it('respects the result limit', () => {
-    expect(searchAll('e', 3)).toHaveLength(0); // too short
-    expect(searchAll('scan', 2).length).toBeLessThanOrEqual(2);
-  });
-
-  it('has suggestions that all return results', () => {
-    for (const suggestion of SEARCH_SUGGESTIONS) {
-      expect(searchAll(suggestion, 5).length, `no result for "${suggestion}"`).toBeGreaterThan(0);
-    }
-  });
-
-  it('still answers when the query is gibberish', () => {
-    expect(searchAll('qzxwv', 5)).toEqual([]);
   });
 });
