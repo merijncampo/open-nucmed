@@ -1,9 +1,16 @@
 # Everything the image does not need. The builder stage copies only what it
 # builds from (package*.json, src, scripts, public, tests, config), so this file
 # mostly keeps the context small and keeps local secrets out of the daemon.
+#
+# Two exceptions, because the test suite reads them: .github/ (issue forms and
+# FUNDING.yml) and docs/sponsoring.md. A gate that reads a file needs that file
+# in the build context — otherwise the image fails on a missing file rather than
+# on a real problem.
 .git
 .gitignore
-.github
+.github/*
+!.github/FUNDING.yml
+!.github/ISSUE_TEMPLATE
 node_modules
 dist
 dist-ssr
@@ -17,7 +24,8 @@ coverage
 .vscode
 .idea
 OPNIEUW_OPBOUWEN.md
-docs
+docs/*
+!docs/sponsoring.md
 README.md
 *.md
 !LICENSE
