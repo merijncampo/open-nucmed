@@ -37,6 +37,22 @@ if (existsSync(join(process.cwd(), 'public'))) {
 }
 const SHELL = readFileSync(join(CLIENT_DIR, 'index.html'), 'utf8');
 
+/**
+ * og:image (and twitter:image) must be absolute: social crawlers ignore a
+ * relative URL, so a shared link silently lost its preview card. The origin is
+ * known at build time (SITE_URL, see vite.config.ts). Done once on the shell,
+ * because every page starts from it — the per-route loop below only rewrites
+ * the icons, which do need to stay route-relative.
+ */
+const absoluteImages = (html: string): string =>
+  html.replace(
+    /(<meta (?:property="og:image"|name="twitter:image") content=")([^"]*)(")/g,
+    (_m, open: string, value: string, close: string) =>
+      `${open}${value.startsWith('http') ? value : `${SITE.url}${value.startsWith('/') ? '' : '/'}${value}`}${close}`
+  );
+
+const SHELL_ABS = absoluteImages(SHELL);
+
 interface PrerenderTarget {
   /** URL path, e.g. /onderzoeken/botscan */
   url: string;
@@ -288,7 +304,7 @@ for (const target of targets) {
       );
     }
 
-    const $ = load(SHELL);
+    const $ = load(SHELL_ABS);
     $('#root').html(appHtml);
 
     // Bundle assets stay root-absolute (safe at any route depth), while static
@@ -307,11 +323,10 @@ for (const target of targets) {
       const href = $(el).attr('href');
       if (href && !href.startsWith('http')) $(el).attr('href', relative(href) as string);
     });
-    $('meta[property="og:image"], meta[name="twitter:image"]').each((_i, el) => {
-      const content = $(el).attr('content');
-      if (content && !content.startsWith('http'))
-        $(el).attr('content', relative(content) as string);
-    });
+    // og:image must be an absolute URL: most crawlers and every social preview
+    // ignore a relative one, so a shared link lost its card. The build already
+    // knows the origin (SITE_URL), so use it here instead of the route-relative
+    // rewrite that the icons need.
 
     const title = fullTitle(head.title);
     const description = head.description;

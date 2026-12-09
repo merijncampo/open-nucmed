@@ -18,6 +18,13 @@ ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
 FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 
+# The canonical origin of this copy. Empty (the default) keeps the public site;
+# set it when the image is served from your own hostname, so canonical links,
+# og:image, the sitemap and robots.txt point at your domain instead of ours:
+#   docker compose up -d --build   with  SITE_URL=https://nucmed.example.nl
+ARG SITE_URL=""
+ENV SITE_URL=${SITE_URL}
+
 # Dependencies first: this layer is cached until the lockfile changes.
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts

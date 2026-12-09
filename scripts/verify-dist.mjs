@@ -11,9 +11,17 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { load } from 'cheerio';
+import { DEFAULT_SITE_URL } from '../src/lib/site-url.ts';
 
 const ROOT = 'dist/client';
-const SITE = 'https://open-nucmed.org';
+// The build's own origin, not a hard-coded one: a self-hosted copy built with
+// SITE_URL=https://hospital.example is correct with that origin, and this gate
+// must judge it against the origin it was actually built for.
+const SITE = (
+  process.env.SITE_URL ??
+  process.env.VITE_SITE_URL ??
+  'https://open-nucmed.org'
+).replace(/\/+$/, '');
 
 const files = [];
 const walk = (dir) => {
@@ -183,6 +191,16 @@ for (const file of files) {
 
   for (const prop of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type']) {
     if (!$(`meta[property="${prop}"]`).attr('content')) add(route, `missing ${prop}`);
+  }
+  // A relative og:image is silently ignored by every social crawler, which is
+  // how a shared link loses its preview card without anyone noticing.
+  for (const [selector, name] of [
+    ['meta[property="og:image"]', 'og:image'],
+    ['meta[name="twitter:image"]', 'twitter:image'],
+  ]) {
+    const value = $(selector).attr('content') ?? '';
+    if (!value.startsWith(`${SITE}/`))
+      add(route, `${name} is not absolute on this origin: ${value}`);
   }
   if (!$('meta[name="twitter:card"]').attr('content')) add(route, 'missing twitter:card');
 

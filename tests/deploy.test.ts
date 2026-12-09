@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_SITE_URL, isSelfHosted, resolveSiteUrl } from '../src/lib/site-url';
 
 const nginx = readFileSync('deploy/nginx/default.conf', 'utf8');
 const headers = readFileSync('deploy/nginx/snippets/open-nucmed-headers.conf', 'utf8');
@@ -170,5 +171,55 @@ describe('container runtime', () => {
   it('does not require any secret to build or run', () => {
     expect(compose).not.toMatch(/secrets:|PASSWORD|TOKEN|API_KEY/i);
     expect(dockerfile).not.toMatch(/ENV .*(TOKEN|PASSWORD|SECRET)/i);
+  });
+});
+
+describe('self-hosted origin (SITE_URL)', () => {
+  // The self-hosted story is only complete if the copy canonicalises to *its own*
+  // domain. A hospital running this image must not hand Google 45 URLs that
+  // belong to open-nucmed.org, and its shared links must show its own preview.
+  it('accepts an absolute origin and strips a trailing slash', () => {
+    expect(resolveSiteUrl('https://nucleair.ziekenhuis.nl/')).toBe(
+      'https://nucleair.ziekenhuis.nl'
+    );
+    expect(resolveSiteUrl('https://nucleair.ziekenhuis.nl')).toBe('https://nucleair.ziekenhuis.nl');
+    expect(resolveSiteUrl(' http://10.0.0.9:8080 ')).toBe('http://10.0.0.9:8080');
+  });
+
+  it('falls back to the public site when unset', () => {
+    expect(resolveSiteUrl(undefined)).toBe(DEFAULT_SITE_URL);
+    expect(resolveSiteUrl('')).toBe(DEFAULT_SITE_URL);
+  });
+
+  it('refuses anything that would corrupt every concatenated URL', () => {
+    // A path, a bare host or a relative value all produce broken canonicals.
+    for (const bad of [
+      'open-nucmed.org',
+      'nucleair.ziekenhuis.nl/portal',
+      'https://x.nl/a',
+      'ftp://x.nl',
+    ]) {
+      expect(() => resolveSiteUrl(bad)).toThrow(/absolute origin/);
+    }
+  });
+
+  it('recognises a copy as self-hosted, and the public site as not', () => {
+    expect(isSelfHosted(DEFAULT_SITE_URL)).toBe(false);
+    expect(isSelfHosted('https://nucleair.ziekenhuis.nl')).toBe(true);
+  });
+
+  it('has exactly one definition of the default origin', () => {
+    // vite.config.ts, gen-sitemap and verify-dist must import the constant rather
+    // than repeating the literal, or a self-hosted build passes a gate that
+    // checked the wrong domain.
+    for (const file of ['vite.config.ts', 'scripts/gen-sitemap.mjs', 'scripts/verify-dist.mjs']) {
+      expect(readFileSync(file, 'utf8')).toContain('site-url');
+    }
+    // The prerender rewrites canonical/og:url/JSON-LD per route from SITE.url, so
+    // the literal in the shell cannot reach the output — assert that it is SITE
+    // that drives it, not a string in the template.
+    const prerender = readFileSync('scripts/prerender.tsx', 'utf8');
+    expect(prerender).toContain('${SITE.url}');
+    expect(prerender).toContain(`$('link[rel="canonical"]').attr('href', canonical)`);
   });
 });

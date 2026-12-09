@@ -167,6 +167,45 @@ jobs:
           echo "assertions done, failures: $fail"
           exit "$fail"
 
+      # Self-hosting means *your* domain in the canonical URLs. This rebuild is
+      # nearly free (the dependency layers are cached); the point is to prove the
+      # SITE_URL knob reaches every absolute URL, not just the <link>.
+      - name: Rebuild with a custom origin
+        run: docker build --build-arg SITE_URL=https://nucmed.example.nl -t open-nucmed:origin .
+
+      - name: Assert the custom origin reached every absolute URL
+        shell: bash
+        run: |
+          fail=0
+          note() { echo "::error title=self-hosted origin::$1"; fail=1; }
+          file() { docker run --rm open-nucmed:origin cat "$1"; }
+
+          home=$(file /usr/share/nginx/html/index.html)
+          grep -q '<link rel="canonical" href="https://nucmed.example.nl">' <<<"$home" \
+            || note "canonical is not the configured origin"
+          grep -q 'og:image" content="https://nucmed.example.nl/og-image.png"' <<<"$home" \
+            || note "og:image is not absolute on the configured origin"
+          if grep -q 'https://open-nucmed.org' <<<"$home"; then
+            note "home page still points at the public origin"
+          fi
+
+          page=$(file /usr/share/nginx/html/status/index.html)
+          grep -q 'canonical" href="https://nucmed.example.nl/status"' <<<"$page" \
+            || note "nested route canonical is not on the configured origin"
+
+          sitemap=$(file /usr/share/nginx/html/sitemap.xml)
+          grep -q '<loc>https://nucmed.example.nl/' <<<"$sitemap" || note "sitemap uses another origin"
+          if grep -q 'https://open-nucmed.org' <<<"$sitemap"; then
+            note "sitemap still contains the public origin"
+          fi
+
+          file /usr/share/nginx/html/robots.txt | grep -q 'Sitemap: https://nucmed.example.nl/sitemap.xml' \
+            || note "robots.txt points at another sitemap"
+
+          echo "---"
+          echo "origin assertions done, failures: $fail"
+          exit "$fail"
+
       - name: Stop the container
         if: always()
         run: docker rm -f open-nucmed

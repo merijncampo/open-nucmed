@@ -41,6 +41,47 @@ DH4300 Plus; de DH2300 ondersteunt het niet officieel.)
    > UGOS Pro gebruikt zelf 9999 en 9443. Nginx Proxy Manager wil 80/443/81.
    > Kies dus iets anders dan die poorten.
 
+### Je eigen domein in de canonical URLs
+
+De build schrijft absolute URL's: canonical links, `og:url`, `og:image`, de
+sitemap, `robots.txt` en de JSON-LD. Standaard is dat `https://open-nucmed.org`.
+Draai je de site op je eigen hostname, zet dan `SITE_URL` — anders claimt jouw
+kopie de canonical URL van iemand anders, en dat is precies het signaal waarmee
+Google je pagina's uit de index houdt.
+
+```yaml
+# docker-compose.yml
+services:
+  web:
+    build:
+      args:
+        SITE_URL: https://nucmed.ziekenhuis.nl
+```
+
+Of, zonder het bestand aan te passen:
+
+```bash
+SITE_URL=https://nucmed.ziekenhuis.nl docker compose up -d --build
+```
+
+Daarna bevat élke pagina jouw origin:
+
+```
+<link rel="canonical" href="https://nucmed.ziekenhuis.nl/status">
+<meta property="og:image" content="https://nucmed.ziekenhuis.nl/og-image.png">
+<loc>https://nucmed.ziekenhuis.nl/onderzoeken/botscan</loc>
+```
+
+De waarde moet een **origin** zijn: `https://host` of `https://host:8080`, zonder
+pad en zonder slash aan het eind. Een pad erin gooit elke URL die eraan wordt
+geplakt stilletjes om zeep, dus de build weigert het met een duidelijke fout.
+Laat je `SITE_URL` leeg, dan verandert er niets en blijft het de publieke site.
+
+> Dit is geen belofte: de `docker`-workflow bouwt het image een tweede keer met
+> `SITE_URL=https://nucmed.example.nl` en controleert met `grep` dat de canonical,
+> `og:image`, de sitemap en `robots.txt` allemaal dat domein gebruiken en dat
+> `open-nucmed.org` nergens meer opduikt.
+
 ### HTTPS en een eigen domeinnaam
 
 De container spreekt **alleen HTTP op 8080** en gaat ervan uit dat TLS ervoor
@@ -105,6 +146,7 @@ gebeurd, in GitHub Actions op de commits van deze repo:
 | Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ idem, via QEMU |
 | Container start en beantwoordt requests | ✅ job *run the image* |
 | Routing, statuscodes, headers, UID 101 | ✅ per assertie een annotation; nu allemaal groen |
+| `SITE_URL` bereikt canonical, `og:image`, sitemap en `robots.txt` | ✅ tweede build in dezelfde job, gecontroleerd met `grep` |
 
 Wat dat **niet** dekt: UGOS Pro's eigen Project-UI, jouw netwerk, je reverse
 proxy en je certificaten. Die stappen hieronder zijn de documentatie van UGREEN

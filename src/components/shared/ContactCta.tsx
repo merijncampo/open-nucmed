@@ -31,7 +31,9 @@ export function ContactCta({
   const issueUrl =
     `${SITE.contact.github}/issues/new?template=medische-fout.yml` +
     `&title=${encodeURIComponent(`[inhoud] ${page ?? subject}`)}` +
-    `&location=${encodeURIComponent(issuePath ? `https://open-nucmed.org${issuePath}` : '')}`;
+    // The page the reader is actually on — a self-hosted copy reports its own
+    // URL, so a correction points at the copy that has the error.
+    `&location=${encodeURIComponent(issuePath ? `${SITE.url}${issuePath}` : '')}`;
 
   return (
     <>

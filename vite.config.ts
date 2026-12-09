@@ -1,5 +1,25 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { resolveSiteUrl } from './src/lib/site-url';
+
+/**
+ * One knob for a self-hosted domain.
+ *
+ * The origin is baked into the build: canonical links, og:url, og:image, the
+ * sitemap, robots.txt and the JSON-LD. For the public site that is
+ * https://open-nucmed.org; for a hospital running its own copy it is whatever
+ * hostname they put in front of it. `SITE_URL` (or `.env`) sets it, and it is
+ * exposed to the app as `import.meta.env.VITE_SITE_URL`, so `src/content/site.ts`
+ * and the post-build scripts read exactly one value.
+ *
+ * Validation lives in src/lib/site-url.ts so the tests can exercise the same
+ * rules the build enforces.
+ */
+const siteUrl = resolveSiteUrl(process.env.SITE_URL ?? process.env.VITE_SITE_URL);
+
+// Expose the resolved value to the app and to the prerender/sitemap scripts.
+process.env.VITE_SITE_URL = siteUrl;
+process.env.SITE_URL = siteUrl;
 
 export default defineConfig({
   plugins: [react()],
@@ -8,6 +28,9 @@ export default defineConfig({
   // References to public/ files are rewritten to relative paths by prerender.tsx
   // so the same build also runs from a sub-path.
   base: '/',
+  define: {
+    'import.meta.env.VITE_SITE_URL': JSON.stringify(siteUrl),
+  },
   server: {
     host: true,
     port: 3000,

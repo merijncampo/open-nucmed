@@ -7,9 +7,18 @@
 // workflow could never report "no drift" and every build would produce a diff.
 // `SOURCE_DATE_EPOCH` is honoured for reproducible builds.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { DEFAULT_SITE_URL } from '../src/lib/site-url.ts';
+import { join } from 'node:path';
 
-const BASE = 'https://open-nucmed.org';
+// The canonical origin is chosen once, in vite.config.ts (SITE_URL), and handed
+// to the post-build scripts through the environment. Falls back to the public
+// site so running this file on its own still produces a valid sitemap.
+const BASE = (
+  process.env.SITE_URL ??
+  process.env.VITE_SITE_URL ??
+  'https://open-nucmed.org'
+).replace(/\/+$/, '');
 
 const contentDate = () => {
   const epoch = process.env.SOURCE_DATE_EPOCH;
@@ -127,15 +136,23 @@ ${urls
 </urlset>
 `;
 
-writeFileSync('public/sitemap.xml', xml);
-writeFileSync(
-  'public/robots.txt',
-  `User-agent: *
+// Written twice: public/ is the tracked source of truth for the public site, and
+// dist/client is what the build actually serves. Without the second write the
+// image copy would still contain the URLs of the previous build.
+const robots = `User-agent: *
 Allow: /
 Disallow: /zoeken
 Disallow: /404
 
 Sitemap: ${BASE}/sitemap.xml
-`
+`;
+const written = [];
+for (const dir of ['public', 'dist/client']) {
+  if (!existsSync(dir)) continue;
+  writeFileSync(join(dir, 'sitemap.xml'), xml);
+  writeFileSync(join(dir, 'robots.txt'), robots);
+  written.push(dir);
+}
+console.log(
+  `wrote sitemap.xml (${urls.length} urls) and robots.txt for: ${written.join(', ')} (${BASE})`
 );
-console.log(`wrote public/sitemap.xml (${urls.length} urls) and public/robots.txt`);

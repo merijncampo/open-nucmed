@@ -324,6 +324,11 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
   DH4300 Plus run the same image. See **[docs/deploy-docker.md](docs/deploy-docker.md)**.
 - **Prebuilt image** — `ghcr.io/merijncampo/open-nucmed:latest`, published on a version
   tag with SBOM and provenance, without needing a registry login.
+- **Your own domain in every canonical URL** — build with `SITE_URL=https://your.host`
+  (compose: `build.args.SITE_URL`). Canonical links, `og:url`, `og:image`, the sitemap,
+  `robots.txt` and the JSON-LD all come from that one value, validated as a bare origin;
+  a copy that canonicalises to someone else's domain is invisible to search engines.
+  CI proves it: the container job rebuilds with a test origin and greps the output.
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
 

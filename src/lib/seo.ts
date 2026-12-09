@@ -76,6 +76,11 @@ export function useSeo({
     setMeta('property', 'og:site_name', SITE.name);
     setMeta('property', 'og:locale', SITE.locale);
     setMeta('name', 'twitter:card', 'summary_large_image');
+    // Absolute, like the prerendered shell: a relative image is ignored by every
+    // social crawler. Same origin as the canonical, so a self-hosted copy shows
+    // its own domain in its own preview card.
+    setMeta('property', 'og:image', `${SITE.url}/og-image.png`);
+    setMeta('name', 'twitter:image', `${SITE.url}/og-image.png`);
     setMeta('name', 'twitter:title', fullTitle);
     setMeta('name', 'twitter:description', description);
 

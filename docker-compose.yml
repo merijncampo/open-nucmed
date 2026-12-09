@@ -22,6 +22,10 @@ services:
       args:
         GIT_SHA: ${GIT_SHA:-local}
         BUILD_DATE: ${BUILD_DATE:-unknown}
+        # Your own domain. Empty = the public site (open-nucmed.org). Set it and
+        # every canonical URL, og:image and sitemap entry points at your host,
+        # which is what makes a self-hosted copy discoverable as *yours*.
+        SITE_URL: ${SITE_URL:-}
     image: open-nucmed:local
     container_name: open-nucmed
     restart: unless-stopped
