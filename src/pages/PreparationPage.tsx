@@ -19,6 +19,7 @@ import { Alert } from '../components/ui/Feedback';
 import { ButtonLink } from '../components/ui/Button';
 import { PROCEDURES } from '../content/procedures';
 import { usePersistentState } from '../lib/hooks';
+import { STORAGE_KEYS } from '../lib/progress';
 import { PALETTE } from '../lib/palette';
 import { pushNotice } from '../lib/notices';
 import { useSeo } from '../lib/seo';
@@ -77,7 +78,7 @@ function buildChecklist(slug: string) {
 export function PreparationPage() {
   const [slug, setSlug] = useState<string>(PROCEDURES[0].slug);
   const [checked, setChecked] = usePersistentState<Record<string, boolean>>(
-    'onm-prep-checklist',
+    STORAGE_KEYS.preparation,
     {}
   );
   const [query, setQuery] = useState('');

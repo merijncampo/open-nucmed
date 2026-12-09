@@ -16,9 +16,17 @@ import {
 import { PageHeader } from '../components/shared/PageHeader';
 import { Reveal } from '../components/shared/Reveal';
 import { ButtonLink } from '../components/ui/Button';
-import { ACADEMY_MODULES, CASES, QUIZ_SESSION_LENGTH } from '../content/academy';
+import { ACADEMY_MODULES, CASES, QUIZ_QUESTIONS, QUIZ_SESSION_LENGTH } from '../content/academy';
 import { RADIONUCLIDES } from '../content/radionuclides';
 import { usePersistentState } from '../lib/hooks';
+import {
+  academySummary,
+  parseQuizProgress,
+  quizSummary,
+  savedCases,
+  STORAGE_KEYS,
+  type QuizProgress,
+} from '../lib/progress';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
 
@@ -44,7 +52,7 @@ const TOOLS = [
     icon: BookOpenCheck,
     title: 'Kennisquiz',
     description: 'Vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
-    meta: `${QUIZ_SESSION_LENGTH} vragen`,
+    meta: `${QUIZ_SESSION_LENGTH} van ${QUIZ_QUESTIONS.length} vragen`,
   },
   {
     to: '/academie/hotlab',
@@ -62,9 +70,27 @@ const TOTAL_MINUTES = ACADEMY_MODULES.reduce((n, m) => n + m.minutes, 0);
 
 export function AcademyPage() {
   // Completed modules are the user's own bookkeeping, kept in this browser only.
-  const [done, setDone] = usePersistentState<string[]>('onm-academy-done', []);
-  const completed = ACADEMY_MODULES.filter((m) => done.includes(m.id)).length;
-  const percent = Math.round((completed / ACADEMY_MODULES.length) * 100);
+  const [done, setDone] = usePersistentState<string[]>(STORAGE_KEYS.academy, []);
+  const {
+    completed,
+    total: moduleCount,
+    percent,
+  } = academySummary(
+    done,
+    ACADEMY_MODULES.map((m) => m.id)
+  );
+
+  // What this reader has already done, on this device. Read once, validated in
+  // src/lib/progress.ts, so an old or hand-edited entry cannot break the page.
+  const [storedQuiz] = usePersistentState<QuizProgress | null>(STORAGE_KEYS.quiz, null);
+  const [storedCases] = usePersistentState<string[]>(STORAGE_KEYS.cases, []);
+  const quiz = quizSummary(parseQuizProgress(storedQuiz, QUIZ_SESSION_LENGTH), QUIZ_SESSION_LENGTH);
+  const savedCaseCount = savedCases(
+    storedCases,
+    CASES.map((c) => c.id)
+  ).length;
+  const hasProgress =
+    completed > 0 || Boolean(quiz && (quiz.answered > 0 || quiz.runs > 0)) || savedCaseCount > 0;
 
   const toggleModule = (id: string) =>
     setDone((current) =>
@@ -117,14 +143,66 @@ export function AcademyPage() {
               />
             </div>
             <p className="mt-2.5 text-2xs leading-relaxed text-ink-500">
-              {completed} van {ACADEMY_MODULES.length} modules afgerond · lokaal opgeslagen, geen
-              account nodig
+              {completed} van {moduleCount} modules afgerond · lokaal opgeslagen, geen account nodig
             </p>
+
+            {(quiz || savedCaseCount > 0) && (
+              <dl className="mt-4 space-y-2 border-t border-ink-100 pt-3.5 text-2xs">
+                {quiz && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-ink-500">Kennisquiz</dt>
+                    <dd className="text-right font-medium text-ink-800">
+                      {quiz.best !== null ? (
+                        <>
+                          beste {quiz.best}/{quiz.total}
+                          {quiz.runs > 0 && (
+                            <span className="font-normal text-ink-500">
+                              {' '}
+                              · {quiz.runs} {quiz.runs === 1 ? 'ronde' : 'rondes'}
+                            </span>
+                          )}
+                        </>
+                      ) : quiz.resumable ? (
+                        `${quiz.answered}/${quiz.total} beantwoord`
+                      ) : (
+                        'nog niet gedaan'
+                      )}
+                    </dd>
+                  </div>
+                )}
+                {savedCaseCount > 0 && (
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-ink-500">Bewaarde casussen</dt>
+                    <dd className="font-medium text-ink-800">{savedCaseCount}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+
+            {quiz?.resumable && (
+              <Link
+                to="/academie/quiz"
+                className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-cobalt-200/70 bg-cobalt-50/60 px-3 py-2.5 text-2xs font-semibold text-cobalt-900 transition-colors hover:bg-cobalt-50"
+              >
+                <span>Verder met de quiz — vraag {quiz.answered + 1}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         }
       />
 
       <div className="wrap py-12 sm:py-16">
+        {!hasProgress && (
+          <p className="mb-8 flex items-start gap-2 rounded-2xl border border-ink-100 bg-global-wash/50 px-4 py-3 text-xs leading-relaxed text-ink-600">
+            <Sparkles size={14} className="mt-0.5 shrink-0 text-jade-700" aria-hidden="true" />
+            <span>
+              Nog niets afgerond. Je voortgang — modules, quiz en bewaarde casussen — wordt alleen
+              in deze browser opgeslagen, zonder account en zonder iets naar een server te sturen.
+            </span>
+          </p>
+        )}
+
         {/* Tools */}
         <section aria-labelledby="tools">
           <h2 id="tools" className="sr-only">
@@ -173,7 +251,7 @@ export function AcademyPage() {
                 id="curriculum"
                 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
               >
-                {ACADEMY_MODULES.length} modulaire leertrajecten
+                {moduleCount} modulaire leertrajecten
               </h2>
             </div>
             <span className="chip">

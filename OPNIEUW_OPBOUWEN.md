@@ -188,7 +188,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **147 tests in 11 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **160 tests in 12 suites**, ~2 s, geen browser |
 | Deploy-contract | `tests/deploy.test.ts` | routing zonder catch-all, headers identiek aan `public/_headers`, UID 101, read-only compose, `SITE_URL`-validatie |
 | Container | `.github/workflows/docker.yml` | bouwt amd64 én arm64, start het image, controleert 200/404 + headers met curl, en bouwt opnieuw met een eigen `SITE_URL` |
 | Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **48 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 45 URL's |

@@ -12,6 +12,7 @@ import { PageHeader } from '../components/shared/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
 import { QUIZ_QUESTIONS, QUIZ_SESSION_LENGTH } from '../content/academy';
 import { usePersistentState } from '../lib/hooks';
+import { parseQuizProgress, STORAGE_KEYS } from '../lib/progress';
 import {
   buildSession,
   missedQuestions,
@@ -51,7 +52,7 @@ export function QuizPage() {
     finished: boolean;
     runs: number;
     best: number | null;
-  }>('onm-quiz-progress', {
+  }>(STORAGE_KEYS.quiz, {
     seed: 0,
     step: 0,
     answers: Array(QUESTION_COUNT).fill(null),
@@ -66,15 +67,14 @@ export function QuizPage() {
   useEffect(() => {
     if (hydrated) return;
     setHydrated(true);
-    if (progress.answers?.length !== QUESTION_COUNT) return;
-    setSeed(progress.seed);
-    setStep(Math.min(progress.step, QUESTION_COUNT - 1));
-    setAnswers(
-      progress.answers.map((answer, index) =>
-        answer !== null && index < QUESTION_COUNT ? answer : null
-      )
-    );
-    setFinished(progress.finished);
+    // Validated, not cast: the entry is reader-editable storage, and an old build
+    // may have written a different question count.
+    const stored = parseQuizProgress(progress, QUESTION_COUNT);
+    if (!stored) return;
+    setSeed(stored.seed);
+    setStep(stored.step);
+    setAnswers(stored.answers);
+    setFinished(stored.finished);
     if (progress.step > 0 || progress.answers.some((answer) => answer !== null)) {
       setRestored(true);
     }

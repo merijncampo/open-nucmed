@@ -19,6 +19,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { Scintigram, ScanChrome } from '../components/visual/Scintigram';
 import { CASES } from '../content/academy';
 import { usePersistentState } from '../lib/hooks';
+import { STORAGE_KEYS } from '../lib/progress';
 import { pushNotice } from '../lib/notices';
 import { useSeo } from '../lib/seo';
 import type { TrailCrumb } from '../lib/schema';
@@ -100,7 +101,7 @@ export function CaseDetailPage() {
   const { id = '' } = useParams();
   const teachingCase = CASES.find((c) => c.id === id);
   const [revealed, setRevealed] = useState(false);
-  const [saved, setSaved] = usePersistentState<string[]>('onm-saved-cases', []);
+  const [saved, setSaved] = usePersistentState<string[]>(STORAGE_KEYS.cases, []);
   const index = CASES.findIndex((c) => c.id === id);
   const next = CASES[(index + 1) % CASES.length];
 
