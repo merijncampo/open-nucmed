@@ -1,0 +1,70 @@
+name: Samenwerking of steun
+description: Een ziekenhuis, opleiding of leverancier die wil bijdragen — met de afspraken erbij.
+title: '[samenwerking] '
+labels: ['samenwerking']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lees eerst [de afspraken](https://open-nucmed.org/samenwerken): de inhoud is nooit te
+        koop, en er komen geen patiëntgegevens in dit project. Dit issue is openbaar — deel hier
+        geen namen van collega's of patiënten, en geen scanbeelden.
+
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Vanuit welke rol?
+      options:
+        - Ziekenhuis of afdeling nucleaire geneeskunde
+        - Opleiding (MBRT, AIOS, universiteit)
+        - Leverancier of fabrikant
+        - Zelfstandig professional (arts, technoloog, fysicus)
+        - Non-profit of stichting
+        - Anders
+    validations:
+      required: true
+
+  - type: dropdown
+    id: vorm
+    attributes:
+      label: Wat wil je bijdragen?
+      options:
+        - Inhoud reviewen (doses, protocollen, leefregels)
+        - Een afdelingstoets: onze voorbereidingsbrief naast die van jullie
+        - Casuïstiek of onderwijs (synthetisch, geen patiëntbeeld)
+        - Ontwikkeling of design
+        - Financiële steun
+        - Iets anders
+    validations:
+      required: true
+
+  - type: textarea
+    id: voorstel
+    attributes:
+      label: Kort voorstel
+      description: Wat wil je doen, met wie, en hoe lang? Eén alinea is genoeg.
+      placeholder: |
+        Wij willen graag twee pagina's nalezen per kwartaal, vanuit de afdeling ...
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: Contact
+      description: E-mail of organisatiepagina. Persoonlijke gegevens die je hier zet zijn openbaar.
+      placeholder: afdeling@ziekenhuis.nl
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Bevestig
+      options:
+        - label: Ik heb de afspraken op /samenwerken gelezen en weet dat de inhoud vendor-neutraal blijft.
+          required: true
+        - label: Dit voorstel bevat geen persoons- of patiëntgegevens en geen echte scanbeelden.
+          required: true
+        - label: Ik ben bevoegd om dit voorstel namens de organisatie te doen, of ik zeg erbij dat het nog niet zo is.
+          required: true

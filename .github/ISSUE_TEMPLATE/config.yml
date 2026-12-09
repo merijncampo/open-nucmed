@@ -13,6 +13,10 @@ contact_links:
     url: https://github.com/merijncampo/open-nucmed/issues/new?template=module-voorstel.yml
     about: Een nieuw onderwerp, een vertaling, een casus of een academiemodule voorstellen.
 
+  - name: Samenwerking of steun
+    url: https://github.com/merijncampo/open-nucmed/issues/new?template=samenwerking.yml
+    about: Een ziekenhuis, opleiding of leverancier die wil bijdragen. Lees eerst /samenwerken.
+
   - name: Beveiligingsprobleem melden (privé)
     url: https://github.com/merijncampo/open-nucmed/security/advisories/new
     about: Meld kwetsbaarheden privé, niet in een publiek issue. Zie SECURITY.md.

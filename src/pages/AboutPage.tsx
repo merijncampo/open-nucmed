@@ -358,7 +358,7 @@ export function PrivacyPage() {
             </div>
           </section>
 
-          <section>
+          <section id="licentie" className="scroll-mt-28">
             <h2 className="text-xl font-semibold tracking-tight text-ink-950">Licentie</h2>
             <div className="prose-clinical mt-3">
               <p>

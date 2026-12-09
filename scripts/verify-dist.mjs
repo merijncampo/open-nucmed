@@ -109,8 +109,11 @@ const checkSchema = (route, graph, $) => {
   // The page's own type. A FAQ list without FAQPage tells search engines nothing.
   if (route === '/') {
     if (!types.has('WebSite')) add(route, 'home page is not a WebSite node');
-  } else if (![...types].some((t) => ['MedicalWebPage', 'Article'].includes(t))) {
-    add(route, 'page has no MedicalWebPage or Article node');
+  } else if (![...types].some((t) => ['MedicalWebPage', 'Article', 'Organization'].includes(t))) {
+    // Organization is allowed for exactly one kind of page: the one about the
+    // project itself. Clinical pages must stay MedicalWebPage/Article, so this
+    // list stays short on purpose.
+    add(route, 'page has no MedicalWebPage, Article or Organization node');
   }
 
   if (route === '/faq') {

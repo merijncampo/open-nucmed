@@ -149,6 +149,17 @@ const SEARCH_INDEX: SearchEntry[] = [
     kind: 'pagina',
   },
   {
+    id: 'p-samenwerken',
+    title: 'Samenwerken en steunen',
+    section: 'Pagina',
+    description:
+      'Vijf manieren om bij te dragen, wat een samenwerking nooit oplevert, en waar een gift heen gaat.',
+    href: '/samenwerken',
+    keywords:
+      'samenwerken steunen doneren gift sponsor partner ziekenhuis opleiding review bijdragen doneer',
+    kind: 'pagina',
+  },
+  {
     id: 'p-bronnen',
     title: 'Bronnen en onderbouwing',
     section: 'Pagina',

@@ -21,8 +21,12 @@ interface RouteHead {
 
 /** What a route contributes to the structured data in its pre-rendered HTML. */
 interface RouteSchema {
-  /** `website` for the home page, `article` for an update, otherwise a medical page. */
-  kind?: 'website' | 'article' | 'medical';
+  /**
+   * `website` for the home page, `article` for an update, `organization` for a
+   * page about the project itself (who runs it, how it is funded) and otherwise
+   * a medical page.
+   */
+  kind?: 'website' | 'article' | 'organization' | 'medical';
   /** The route whose content is the FAQ list: adds an FAQPage node. */
   faqs?: boolean;
 }
@@ -204,6 +208,17 @@ export const ROUTES: RouteDef[] = [
       description: 'Waarom dit platform bestaat, hoe de redactie werkt en welke principes gelden.',
     },
     sitemap: true,
+  },
+  {
+    path: 'samenwerken',
+    load: () => import('./pages/PartnersPage').then((m) => ({ default: m.PartnersPage })),
+    head: {
+      title: 'Samenwerken en steunen',
+      description:
+        'Steun OpenNucMed met tijd of geld zonder de inhoud te beïnvloeden: reviewen, bijdragen, hergebruiken of doneren via een publiek grootboek.',
+    },
+    sitemap: true,
+    schema: { kind: 'organization' },
   },
   {
     path: 'status',

@@ -49,6 +49,7 @@ export const FOOTER_GROUPS = [
       { to: '/over#redactie', label: 'Medische redactie' },
       { to: '/updates', label: 'Redactionele updates' },
       { to: '/contact', label: 'Contact & feedback' },
+      { to: '/samenwerken', label: 'Samenwerken & steunen' },
       { to: '/status', label: 'Projectstatus & techniek' },
       { to: '/privacy', label: 'Privacy & disclaimer' },
     ],

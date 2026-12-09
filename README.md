@@ -20,8 +20,12 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 72 passing" src="https://img.shields.io/badge/tests-72%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 103 kB gzip" src="https://img.shields.io/badge/first%20load-103%20kB%20gzip-1ba17c?style=flat-square">
+  <img alt="Tests: 246 passing in 20 suites" src="https://img.shields.io/badge/tests-246%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/media/tour.webp" width="860" alt="Animated tour of OpenNucMed: the home page, a synthetic teaching case with a differential, the preparation timeline of the day, and the household-rule calendar">
 </p>
 
 <p align="center">
@@ -53,8 +57,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 12 |
-| Prerendered pages | 53 |
-| Sitemap URLs | 51 |
+| Prerendered pages | 54 |
+| Sitemap URLs | 52 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -86,6 +90,23 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
   <a href="https://open-nucmed.org/academie/quiz">quiz</a> ·
   <a href="https://open-nucmed.org/status">build status</a></sub>
 </p>
+
+### The three audiences, side by side
+
+| Patients | Students | Clinical teams |
+| --- | --- | --- |
+| [<img src="docs/assets/preparation.png" alt="Preparation page: a per-procedure checklist and the timeline of the day, from intake to leaving">](docs/assets/preparation.png) | [<img src="docs/assets/cases.png" alt="Case library: nine synthetic teaching cases across PET/CT, SPECT/CT and planar imaging">](docs/assets/cases.png) | [<img src="docs/assets/procedure.png" alt="Procedure page for PSMA PET/CT: purpose, tracer, activity, effective dose and the day plan">](docs/assets/procedure.png) |
+| A checklist that survives a reload, and a timeline that says when you go home — with a clock time only where one is actually knowable. | Choose a differential before the diagnosis is revealed; every image is procedurally generated, so no patient data is involved. | Tracer, activity, effective dose and the published uptake and scan time, with the source and its caveats. |
+
+| Interactive physics | Radiation safety | Quality, in public |
+| --- | --- | --- |
+| [<img src="docs/assets/isotope-lab.png" alt="Isotope lab: decay curve, remaining activity and half-life for a chosen radionuclide">](docs/assets/isotope-lab.png) | [<img src="docs/assets/safety.png" alt="Household-rule calendar: pick a treatment and a date to see until when the extra measures apply">](docs/assets/safety.png) | [<img src="docs/assets/status.png" alt="Status page with live build metrics and the checks every commit passes">](docs/assets/status.png) |
+| Real decay maths on real half-lives, with the assumptions labelled as assumptions. | Not a wall of rules: one calendar date, and only the advice that applies to your household. | Every commit runs the same gate; `/status` shows what shipped. |
+
+<p align="center">
+  <img src="docs/assets/mobile-home.png" width="260" alt="OpenNucMed home page on a phone">
+</p>
+
 
 ---
 
@@ -441,6 +462,37 @@ gate already enforces Dutch typography. A future translator starts with a real
 inventory, not a guess.
 
 ---
+
+
+## Supporting the project
+
+OpenNucMed is free, MIT-licensed and vendor-neutral, and it stays that way: **the content is
+never for sale.** A contribution — money, code, a department that reads along — cannot change
+a dose, a protocol, a case or a safety rule. That is not a formality; it is the reason a
+hospital can adopt this without asking who paid for the page.
+
+The full terms live in [`docs/sponsoring.md`](docs/sponsoring.md) and on
+<https://open-nucmed.org/samenwerken>. In short:
+
+| | |
+| --- | --- |
+| **What a supporter gets** | Name and logo on `/samenwerken`, a mention in the release notes, a quarterly update on what the money did |
+| **What a supporter never gets** | Influence on clinical content, a logo next to a dose table or on a patient page, the right to remove content, exclusivity |
+| **Where a gift goes** | Hosting and domain, **medical review** (the largest and most important cost), accessibility and translation, development |
+
+Ways to help that cost nothing and matter most, in order:
+
+1. **Review one page.** A single dose or aftercare rule checked against your department's
+   practice is worth more than a donation. → [medical error template](https://github.com/merijncampo/open-nucmed/issues/new?template=medische-fout.yml)
+2. **Contribute content or code.** → [`CONTRIBUTING.md`](CONTRIBUTING.md)
+3. **Host your own copy.** A hospital running the platform is the strongest signal that it
+   works. → `docker compose up -d --build`
+4. **Donate.** Online giving is not switched on yet: it appears only once there is a public
+   ledger where every euro in and out is visible. Until then, `samenwerken@open-nucmed.org`.
+
+Collaboration proposals go through the [*Samenwerking of steun*](https://github.com/merijncampo/open-nucmed/issues/new?template=samenwerking.yml)
+issue template. It is public on purpose.
+
 
 ## Contributing
 

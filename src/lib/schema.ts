@@ -30,6 +30,8 @@ export interface SchemaInput {
   };
   /** Updates: an Article node. */
   article?: { headline: string; date: string; author: string };
+  /** Project pages: an Organization node instead of a medical one. */
+  organization?: { email: string; github: string; license: string };
   /** FAQ page: the questions as an FAQPage. */
   faqs?: FAQItem[];
   /** Generic pages: the title and description used for the MedicalWebPage. */
@@ -86,6 +88,28 @@ function pageNode(input: SchemaInput): SchemaNode {
         '@type': 'SearchAction',
         target: `${input.site.url}${input.website.searchPath}`,
         'query-input': 'required name=search_term_string',
+      },
+    };
+  }
+
+  // A page about the project is not clinical content and must not claim to be:
+  // marking /samenwerken as a MedicalWebPage would tell a crawler that funding
+  // terms are medical advice.
+  if (input.organization) {
+    return {
+      '@type': 'Organization',
+      name: input.site.name,
+      url: input.url,
+      description: input.page.description,
+      email: input.organization.email,
+      sameAs: [input.organization.github],
+      inLanguage: 'nl-NL',
+      nonprofitStatus: 'https://schema.org/NonprofitType',
+      knowsAbout: ['Nucleaire geneeskunde', 'Stralingsbescherming', 'Medische beeldvorming'],
+      license: input.organization.license,
+      funding: {
+        '@type': 'Grant',
+        funder: { '@type': 'Organization', name: 'Open-source bijdragers' },
       },
     };
   }

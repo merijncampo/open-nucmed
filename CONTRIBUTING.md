@@ -12,6 +12,14 @@ laboranten, klinisch fysici) en **technisch** (developers, designers, vertalers)
 - Zet **nooit** persoonsgegevens, patiëntgegevens of scanbeelden van echte patiënten in een
   issue, commit of PR. Alle casuïstiek in deze repo is synthetisch.
 
+## Schenken of samenwerken
+
+Dit project vraagt niet om geld om te kunnen bestaan, maar een ziekenhuis dat meeleest of
+een gift die de medische review betaalt, helpt wel. De afspraken staan in
+[`docs/sponsoring.md`](docs/sponsoring.md) en op <https://open-nucmed.org/samenwerken>.
+De belangrijkste: **de inhoud is nooit te koop.** Wie een logo wil naast een dosistabel,
+krijgt een nee.
+
 ## Lokaal draaien
 
 ```bash
@@ -20,6 +28,22 @@ npm run dev      # http://localhost:3000
 ```
 
 Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
+
+## Screenshots en de demo-opname
+
+De beelden in de README worden niet met de hand gemaakt:
+
+```bash
+npm run build && npm run preview          # http://localhost:4173
+node scripts/screenshots.mjs              # docs/assets/*.png
+node scripts/capture-tour.mjs             # docs/media/tour.webp (+ .gif)
+```
+
+Beide scripts hebben Playwright nodig (`npm i --no-save playwright`). Op een machine zonder
+browser-download kun je een bestaande Chromium hergebruiken met
+`--cdp http://127.0.0.1:9222` en `PLAYWRIGHT_MODULE=/pad/naar/playwright-core/index.mjs`.
+De scripts controleren zelf dat de gefotografeerde pagina de juiste is: een screenshot van
+de verkeerde route is erger dan geen screenshot.
 
 ## De lat: wat CI controleert
 
@@ -65,23 +89,11 @@ Draai ze vóór je pusht; CI doet exact hetzelfde en blokkeert anders.
   het zoekregister, de voorbereidingschecklist en de sitemap. TypeScript klaagt als een
   verplicht veld ontbreekt (`src/lib/types.ts`).
 
-## Screenshots voor de README
-
-De README gebruikt één gegenereerd beeld (`docs/social-preview.png`) plus het logo. Wil je
-schermafbeeldingen toevoegen, maak ze dan uit een echte build in plaats van met de hand:
-
-```bash
-npm run build && npm run preview        # in een tweede terminal
-npm i --no-save playwright && npx playwright install chromium
-node scripts/screenshots.mjs            # schrijft docs/assets/*.png
-```
-
-Playwright is bewust **geen** dependency: het is groot en de repo moet met alleen `npm ci`
-draaien. Commit de PNG's die je maakt, zodat de README geen dode afbeeldingen toont.
-
 ## Technische bijdragen
 
-- **Eén route toevoegen**: component in `src/pages/`, één regel in `src/routes.ts`. Router,
+- **Eén route toevoegen**: component in `src/pages/`, één regel in `src/routes.ts`. De client-
+  router leidt zijn tabel af uit diezelfde lijst (`src/lib/router.ts`), dus er is geen tweede
+  plek om te vergeten. Router,
   prerender en sitemap volgen automatisch.
 - **Geen nieuwe runtime-dependency** zonder overleg; de site heeft er nu nul die iets van
   buiten haalt. Een dependency die requests naar derden doet, breekt de CSP.

@@ -1,7 +1,14 @@
-# Shows a "Sponsor" button on the repository. No funding platform is configured
-# yet, so the button stays hidden until one of these is filled in — an empty
-# placeholder would be worse than no button at all.
+# Het "Sponsor"-label op de repository.
+#
+# Alleen kanalen die écht bestaan horen hier te staan: een knop die naar niets
+# leidt kost meer vertrouwen dan geen knop. Op dit moment is er nog geen publiek
+# grootboek, dus GitHub Sponsors en Open Collective staan uit. Zet het kanaal aan
+# door hieronder de slug in te vullen én `OPEN_COLLECTIVE.slug` in
+# src/content/partners.ts — tests/funding.test.ts faalt als die twee uit elkaar
+# lopen, zodat de site en de repository nooit iets anders beloven.
 #
 # github: [merijncampo]
-# open_collective:
-# custom: ["https://open-nucmed.org/contact"]
+# open_collective: open-nucmed
+#
+# Kosten delen (hosting, review, vertalingen) kan ook zonder platform:
+# custom: ["https://open-nucmed.org/samenwerken"]

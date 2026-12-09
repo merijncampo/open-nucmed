@@ -188,10 +188,13 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **224 tests in 17 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **246 tests in 20 suites**, ~2 s, geen browser |
 | Feed | `tests/feed.test.ts` | Atom-feed gegenereerd uit de updates: geparsed op structuur, escapetekens, stabiele ids, nieuwste eerst |
 | Bronnen | `tests/sources.test.ts` | vier bronorganisaties met scope en publicatietype, alleen https, geen verzonnen jaartallen of documentnummers, disclaimer aanwezig op /over |
 | Casus | `scripts/check-content.ts` + `tests/content.test.ts` | 9 casussen: hotspot-coördinaten binnen het beeld, differentiaal met geldig antwoord dat bij de diagnose past, unieke id's |
+| Router | `tests/router.test.ts` | routetabel afgeleid uit `ROUTES`; een nieuwe route kan de rest niet meer verschuiven |
+| GitHub | `tests/github.test.ts` | issue-formulieren: verplichte velden, unieke id's, elke vorm gerouteerd, sponsorbestand zonder dode kanalen |
+| Steunen | `tests/funding.test.ts` | geen doneerlink zonder echt grootboek, site en FUNDING.yml gelijk, inhoud nooit te koop |
 | Leefregelkalender | `tests/household.test.ts` | behandeling + datum → één kalenderdag (bovengrens van het venster), aftelling in dagen, strenger advies per huishoudsituatie; geen dood vinkje |
 | Tijdlijn | `tests/timeline.test.ts` | per moment (intake, injectie, wachten, scan, vertrek) met een marge die zich opstapelt; alleen een kloktijd waar die vaststaat, nooit 25:10, geen tijdlijn voor therapie |
 | Dagindeling | `tests/day-plan.test.ts` | wachttijd + scanduur → één bereik per onderzoek, met de ruwe strings ernaast |
