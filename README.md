@@ -108,6 +108,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
 | **Hotlab simulator** | Elute a 99Mo/99mTc generator, label a tracer and read rendement, radiochemische zuiverheid and the extra dose of free pertechnetate. The generator curve, the decay-corrected activity and the yield follow from the real half-lives; the assumptions are labelled as assumptions. |
 | **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
+| **Day plan** | Every procedure page answers "how long will I be there?": the published uptake and scan time combined into one range ("reken op 1,5 tot 2,5 uur"), with both raw values still visible. Parsed defensively, never guessed. |
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
 | **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 

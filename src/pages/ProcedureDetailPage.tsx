@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Droplets,
+  Hourglass,
   Printer,
   Radio,
   ScanLine,
@@ -27,6 +28,7 @@ import { CATEGORY_META, PROCEDURES } from '../content/procedures';
 import { useSeo } from '../lib/seo';
 import type { TrailCrumb } from '../lib/schema';
 import { mSv } from '../lib/format';
+import { dayPlan, formatRange, hasDayPlan } from '../lib/day-plan';
 import { cn } from '../lib/utils';
 
 /** Upper bound of the comparison bar for diagnostic doses: an abdominal CT (~10 mSv). */
@@ -84,6 +86,12 @@ function ProcedureDetail() {
     },
   });
 
+  // "Hoe lang duurt het?" is not the camera time: a PSMA PET/CT with 60–120
+  // minutes of uptake and a 20–30 minute scan is a two-and-a-half-hour visit.
+  // Both raw strings stay visible; this only answers the question they leave
+  // open, and only when both can be parsed (see src/lib/day-plan.ts).
+  const plan = hasDayPlan(procedure) ? dayPlan(procedure.uptake, procedure.duration) : null;
+
   const tabs = [
     { id: 'voorbereiding' as const, label: 'Voorbereiding', count: procedure.preparation.length },
     { id: 'verloop' as const, label: 'Tijdens het onderzoek', count: procedure.during.length },
@@ -104,6 +112,11 @@ function ProcedureDetail() {
             <span className="chip">
               <Clock size={11} /> {procedure.duration}
             </span>
+            {plan && !plan.partial && (
+              <span className="chip-cobalt">
+                <Hourglass size={11} /> reken op {formatRange(plan.total)} ter plekke
+              </span>
+            )}
           </>
         }
       />
@@ -126,12 +139,22 @@ function ProcedureDetail() {
           {/* Main column */}
           <div className="min-w-0">
             {/* Facts strip */}
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100 sm:grid-cols-4">
+            <div
+              className={cn(
+                'grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100',
+                plan && !plan.partial ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
+              )}
+            >
               {[
                 { icon: Radio, label: 'Tracer', value: procedure.tracer.split(' ')[0] },
                 { icon: Syringe, label: 'Activiteit', value: procedure.activity },
                 { icon: Timer, label: 'Wachttijd', value: procedure.uptake },
                 { icon: ShieldCheck, label: 'Dosis', value: `${mSv(procedure.dose.mSv)} mSv` },
+                // The sum, not another input: this is the number a patient plans
+                // the day around ("reken op 2 tot 3 uur").
+                ...(plan && !plan.partial
+                  ? [{ icon: Hourglass, label: 'Ter plekke', value: formatRange(plan.total) }]
+                  : []),
               ].map((fact) => (
                 <div key={fact.label} className="bg-white p-4">
                   <fact.icon size={14} className="text-ink-350" aria-hidden="true" />

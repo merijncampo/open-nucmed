@@ -188,7 +188,11 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **160 tests in 12 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **180 tests in 13 suites**, ~2 s, geen browser |
+| Dagindeling | `tests/day-plan.test.ts` | wachttijd + scanduur → één bereik per onderzoek, met de ruwe strings ernaast |
+| Voortgang | `tests/progress.test.ts` | localStorage lezen als invoer: kapotte of verouderde entries degraderen naar "geen voortgang" |
+| Quiz | `tests/quiz.test.ts` | deterministische selectie, antwoordpositie geschud, onderwerpbias van de pool begrensd |
+| Zoeken | `tests/search.test.ts` | elke contentsoort vindbaar, inclusief glossarium en tools |
 | Deploy-contract | `tests/deploy.test.ts` | routing zonder catch-all, headers identiek aan `public/_headers`, UID 101, read-only compose, `SITE_URL`-validatie |
 | Container | `.github/workflows/docker.yml` | bouwt amd64 én arm64, start het image, controleert 200/404 + headers met curl, en bouwt opnieuw met een eigen `SITE_URL` |
 | Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **48 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 45 URL's |
