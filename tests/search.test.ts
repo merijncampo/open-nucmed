@@ -56,6 +56,12 @@ describe('search covers every content kind', () => {
     }
   });
 
+  it('finds the sources page by institution name', () => {
+    // A reviewer looking for "ICRP" is looking for the onderbouwing, not a FAQ.
+    expect(first('ICRP')?.href).toBe('/over#bronnen');
+    expect(first('bronnen')?.href).toBe('/over#bronnen');
+  });
+
   it('indexes every glossary term', () => {
     for (const term of GLOSSARY) {
       const hit = searchAll(term.term, 50).some((r) => r.kind === 'begrip');

@@ -112,6 +112,14 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
 | **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 
+### Sources
+
+`/over#bronnen` names the organisations the clinical content rests on (ICRP for effective
+doses, NNDC for nuclear data, EANM/NVNG for procedure guidance, ANVS for Dutch radiation
+protection), with the document *type* rather than a fabricated citation — and a plain
+statement that this is educational material, not a medical device or a protocol. A procedure
+page links there from the line that states its dose.
+
 ### Knowledge base
 Isotope reference table (12 nuclides: half-life, emission, energy, production, use) plus a
 searchable plain-language glossary. `⌘K` / `Ctrl+K` searches all of it from any page.

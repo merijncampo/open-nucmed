@@ -14,8 +14,10 @@ import {
 import { PageHeader } from '../components/shared/PageHeader';
 import { Stat } from '../components/ui/Card';
 import { ButtonLink } from '../components/ui/Button';
+import { Alert } from '../components/ui/Feedback';
 import { TRUST_STATS } from '../content/counts';
 import { SITE } from '../content/site';
+import { SOURCES, SOURCE_DISCLAIMER } from '../content/sources';
 import { useSeo } from '../lib/seo';
 
 const PRINCIPLES = [
@@ -126,6 +128,70 @@ export function AboutPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section
+          id="bronnen"
+          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9"
+        >
+          <span className="eyebrow">Onderbouwing</span>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+            Waar de getallen vandaan komen
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
+            Doses, halveringstijden en leefregels zijn geen meningen. Dit zijn de organisaties en
+            het type publicatie waarop de inhoud rust — met de vindplaats, zodat u het zelf kunt
+            nalezen en ons kunt tegenspreken op de plek waar het telt.
+          </p>
+
+          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            {SOURCES.map((source) => (
+              <div key={source.id} className="rounded-2xl border border-ink-100 p-5">
+                <dt className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+                  {source.scope}
+                </dt>
+                <dd className="mt-2">
+                  <p className="text-sm font-semibold text-ink-900">{source.institution}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{source.kind}</p>
+                  <p className="mt-2 flex flex-wrap gap-3">
+                    {source.links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium text-cobalt-700 underline decoration-cobalt-300 underline-offset-2"
+                      >
+                        {link.label}
+                        <span className="sr-only"> (opent in een nieuw venster)</span>
+                      </a>
+                    ))}
+                  </p>
+                  {source.note && (
+                    <p className="mt-2 border-t border-ink-100 pt-2 text-2xs leading-relaxed text-ink-500">
+                      {source.note}
+                    </p>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <Alert tone="warning" title="Educatief, geen medisch hulpmiddel" className="mt-6">
+            {SOURCE_DISCLAIMER}
+          </Alert>
+
+          <p className="mt-4 text-xs leading-relaxed text-ink-500">
+            Een fout gevonden?{' '}
+            <Link to="/contact" className="font-medium text-cobalt-700 underline">
+              Meld hem bij de redactie
+            </Link>{' '}
+            of open een issue op GitHub. Correcties worden gelogd op{' '}
+            <Link to="/updates" className="font-medium text-cobalt-700 underline">
+              de updatepagina
+            </Link>
+            .
+          </p>
         </section>
 
         <section

@@ -138,6 +138,16 @@ const SEARCH_INDEX: SearchEntry[] = [
     kind: 'pagina' as const,
   })),
   {
+    id: 'p-bronnen',
+    title: 'Bronnen en onderbouwing',
+    section: 'Pagina',
+    description:
+      'Op welke organisaties en publicaties de doses, halveringstijden en leefregels rusten.',
+    href: '/over#bronnen',
+    keywords: 'bron bronnen onderbouwing ICRP NNDC EANM NVNG ANVS richtlijn referentie evidentie',
+    kind: 'pagina',
+  },
+  {
     id: 'p-voorbereiding',
     title: 'Voorbereiding per onderzoek',
     section: 'Pagina',
