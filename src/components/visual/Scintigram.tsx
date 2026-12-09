@@ -28,6 +28,24 @@ const BODY_PATHS: Record<CaseImage['pattern'], { body: string; detail?: string }
     detail:
       'M50 30 C60 26 70 34 70 46 C70 58 62 66 54 70 M50 30 C40 26 30 34 30 46 C30 58 38 66 46 70',
   },
+  kidney: {
+    // Posterior view: two bean shapes either side of the spine, ureters implied.
+    body: 'M50 6 C58 6 64 10 64 16 L72 22 C78 28 80 40 79 54 C78 70 74 84 70 96 C66 106 60 110 50 110 C40 110 34 106 30 96 C26 84 22 70 21 54 C20 40 22 28 28 22 L36 16 C36 10 42 6 50 6 Z',
+    detail:
+      'M34 40 C40 34 47 36 48 44 C49 54 44 62 38 62 C32 62 29 52 34 40 M66 40 C60 34 53 36 52 44 C51 54 56 62 62 62 C68 62 71 52 66 40 M50 66 L50 92',
+  },
+  lungs: {
+    // Anterior view with two lobes and the mediastinum between them.
+    body: 'M50 6 C58 8 64 14 66 22 L78 30 C86 38 88 52 86 66 C84 80 78 92 70 96 C62 100 56 96 55 88 L54 70 L46 70 L45 88 C44 96 38 100 30 96 C22 92 16 80 14 66 C12 52 14 38 22 30 L34 22 C36 14 42 8 50 6 Z',
+    detail:
+      'M50 10 L50 66 M40 26 C34 38 33 54 36 68 M60 26 C66 38 67 54 64 68 M46 80 L46 96 M54 80 L54 96',
+  },
+  thyroid: {
+    // Neck: two lobes joined by the isthmus, with the trachea as a cold column.
+    body: 'M50 4 C60 4 66 10 66 18 L66 34 C74 36 80 42 80 52 C80 64 74 72 66 74 L62 92 C60 102 54 108 50 108 C46 108 40 102 38 92 L34 74 C26 72 20 64 20 52 C20 42 26 36 34 34 L34 18 C34 10 40 4 50 4 Z',
+    detail:
+      'M46 10 L46 70 M54 10 L54 70 M30 46 C38 42 44 44 46 52 M70 46 C62 42 56 44 54 52 M50 66 L50 84',
+  },
   skeleton: {
     body: 'M50 6 C56 6 60 10 60 16 C60 21 57 24 54 26 L60 30 C66 34 68 40 68 48 L66 74 C65 79 60 80 59 75 L58 56 L58 82 L57 104 C57 109 52 109 51 104 L50 84 L49 104 C48 109 43 109 43 104 L42 82 L42 56 L41 75 C40 80 35 79 34 74 L32 48 C32 40 34 34 40 30 L46 26 C43 24 40 21 40 16 C40 10 44 6 50 6 Z',
     detail:

@@ -105,7 +105,18 @@ export interface Hospital {
 
 export interface CaseImage {
   /** Procedural render key for the synthetic scintigram. */
-  pattern: 'skeleton' | 'brain' | 'thorax' | 'abdomen' | 'wholebody' | 'cardiac';
+  pattern:
+    | 'skeleton'
+    | 'brain'
+    | 'thorax'
+    | 'abdomen'
+    | 'wholebody'
+    | 'cardiac'
+    // Added with the second batch of cases: a renal study table, lungs (V/Q)
+    // and a thyroid/neck view need their own silhouette, not a reused abdomen.
+    | 'kidney'
+    | 'lungs'
+    | 'thyroid';
   /** Relative hot spots in normalised 0–1 viewport coordinates. */
   hotspots: { x: number; y: number; r: number; intensity: number; label?: string }[];
   /** Cooling areas (photopenic defects). */
@@ -126,6 +137,15 @@ export interface TeachingCase {
   difficulty: 'Basis' | 'Gevorderd' | 'Expert';
   images: CaseImage[];
   teachingPoints: string[];
+  /**
+   * The differential the reader should consider before the answer is revealed.
+   *
+   * Optional, because the first three cases predate it and were written as
+   * "describe what you see". A case with `options` turns the reveal into a
+   * decision: the reader commits before seeing the diagnosis, which is the
+   * difference between reading a case and learning from one.
+   */
+  differential?: { options: string[]; answer: number };
 }
 
 export interface QuizQuestion {

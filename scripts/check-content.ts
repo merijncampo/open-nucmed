@@ -154,6 +154,49 @@ for (const teachingCase of CASES) {
   if (!teachingCase.teachingPoints?.length)
     issues.push(`casus ${teachingCase.id}: geen leerpunten`);
   if (!teachingCase.modality) issues.push(`casus ${teachingCase.id}: geen modaliteit`);
+  if (!teachingCase.images?.length) issues.push(`casus ${teachingCase.id}: geen beeld`);
+  // Hotspots are normalised: a coordinate outside 0–1 renders outside the frame,
+  // and a radius above 0.5 swallows the whole silhouette.
+  for (const image of teachingCase.images ?? []) {
+    for (const spot of [...image.hotspots, ...(image.defects ?? [])]) {
+      if (spot.x < 0 || spot.x > 1 || spot.y < 0 || spot.y > 1) {
+        issues.push(`casus ${teachingCase.id}: hotspot buiten het beeld (${spot.x}, ${spot.y})`);
+      }
+    }
+    for (const spot of image.hotspots) {
+      if (!(spot.r > 0) || spot.r > 0.4)
+        issues.push(`casus ${teachingCase.id}: onwaarschijnlijke hotspot-straal ${spot.r}`);
+    }
+  }
+  if (teachingCase.differential) {
+    const { options, answer } = teachingCase.differential;
+    if (options.length < 3) issues.push(`casus ${teachingCase.id}: te weinig differentiaalopties`);
+    if (new Set(options).size !== options.length) {
+      issues.push(`casus ${teachingCase.id}: dubbele differentiaaloptie`);
+    }
+    if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+      issues.push(`casus ${teachingCase.id}: differentiaal-antwoord valt buiten de opties`);
+    }
+    // The correct option must be recognisable in the diagnosis the case reveals,
+    // or the reader is taught one thing and graded on another. Compared on any
+    // shared word of six letters or more, not on the first word: "Ossale
+    // metastasen van prostaatcarcinoom" and "Ossaal gemetastaseerd
+    // prostaatcarcinoom" are the same diagnosis in different words.
+    const words = (text: string) =>
+      text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .split(/[^a-z0-9]+/)
+        .filter((word) => word.length >= 6);
+    const diagnosisWords = new Set(words(teachingCase.diagnosis));
+    const chosen = options[answer] ?? '';
+    if (chosen && !words(chosen).some((word) => diagnosisWords.has(word))) {
+      issues.push(
+        `casus ${teachingCase.id}: differentiaal-antwoord past niet bij de diagnose "${teachingCase.diagnosis}"`
+      );
+    }
+  }
 }
 
 for (const academyModule of ACADEMY_MODULES) {

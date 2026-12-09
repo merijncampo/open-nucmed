@@ -93,6 +93,46 @@ describe('therapies', () => {
   });
 });
 
+describe('teaching cases', () => {
+  it('has a differential with a valid answer wherever one is given', () => {
+    const withDifferential = CASES.filter((c) => c.differential);
+    expect(withDifferential.length).toBeGreaterThanOrEqual(5);
+    for (const teachingCase of withDifferential) {
+      const { options, answer } = teachingCase.differential!;
+      expect(options.length, teachingCase.id).toBeGreaterThanOrEqual(3);
+      expect(new Set(options).size, teachingCase.id).toBe(options.length);
+      expect(Number.isInteger(answer), teachingCase.id).toBe(true);
+      expect(answer, teachingCase.id).toBeGreaterThanOrEqual(0);
+      expect(answer, teachingCase.id).toBeLessThan(options.length);
+    }
+  });
+
+  it('uses a distinct id and title per case, and a plausible patient', () => {
+    expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
+    expect(new Set(CASES.map((c) => c.title)).size).toBe(CASES.length);
+    for (const teachingCase of CASES) {
+      expect(teachingCase.patientAge, teachingCase.id).toBeGreaterThan(0);
+      expect(teachingCase.patientAge, teachingCase.id).toBeLessThan(110);
+      expect(teachingCase.indication.length, teachingCase.id).toBeGreaterThan(40);
+      expect(teachingCase.findings.length, teachingCase.id).toBeGreaterThan(80);
+      expect(teachingCase.impression.length, teachingCase.id).toBeGreaterThan(60);
+    }
+  });
+
+  it('keeps every hotspot inside the image, on a pattern the renderer knows', () => {
+    for (const teachingCase of CASES) {
+      for (const image of teachingCase.images) {
+        for (const spot of [...image.hotspots, ...(image.defects ?? [])]) {
+          expect(spot.x, teachingCase.id).toBeGreaterThanOrEqual(0);
+          expect(spot.x, teachingCase.id).toBeLessThanOrEqual(1);
+          expect(spot.y, teachingCase.id).toBeGreaterThanOrEqual(0);
+          expect(spot.y, teachingCase.id).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+});
+
 describe('academy', () => {
   it('has a quiz session that fits the pool', () => {
     expect(QUIZ_SESSION_LENGTH).toBeGreaterThanOrEqual(5);

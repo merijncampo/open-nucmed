@@ -12,6 +12,7 @@ import {
   ScanLine,
   Stethoscope,
   User,
+  XCircle,
 } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { EmptyState } from '../components/ui/Feedback';
@@ -101,6 +102,10 @@ export function CaseDetailPage() {
   const { id = '' } = useParams();
   const teachingCase = CASES.find((c) => c.id === id);
   const [revealed, setRevealed] = useState(false);
+  // The reader commits to a differential before the answer appears. Optional in
+  // the content (the first cases were written without one), so the card degrades
+  // to "describe what you see" when there is nothing to choose.
+  const [choice, setChoice] = useState<number | null>(null);
   const [saved, setSaved] = usePersistentState<string[]>(STORAGE_KEYS.cases, []);
   const index = CASES.findIndex((c) => c.id === id);
   const next = CASES[(index + 1) % CASES.length];
@@ -201,13 +206,51 @@ export function CaseDetailPage() {
             </div>
 
             <div className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-7">
+              {!revealed && teachingCase.differential && (
+                <fieldset>
+                  <legend className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
+                    Wat is uw differentiaaldiagnose?
+                  </legend>
+                  <div className="mt-3 space-y-2">
+                    {teachingCase.differential.options.map((option, index) => (
+                      <label
+                        key={option}
+                        className={cn(
+                          'flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm transition-colors',
+                          choice === index
+                            ? 'border-cobalt-400 bg-cobalt-50/60 text-ink-900'
+                            : 'border-ink-150 text-ink-700 hover:border-ink-300 hover:bg-global-wash/60'
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name={`differentiaal-${teachingCase.id}`}
+                          value={index}
+                          checked={choice === index}
+                          onChange={() => setChoice(index)}
+                          className="mt-0.5 h-4 w-4 accent-cobalt-600"
+                        />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
               <button
                 onClick={() => setRevealed(true)}
-                className="btn-primary w-full sm:w-auto"
+                className="btn-primary mt-5 w-full sm:w-auto"
                 aria-expanded={revealed}
+                disabled={!revealed && Boolean(teachingCase.differential) && choice === null}
               >
                 {revealed ? 'Bevindingen zichtbaar' : 'Onthul bevindingen en diagnose'}
               </button>
+
+              {!revealed && teachingCase.differential && choice === null && (
+                <p className="mt-2 text-2xs text-ink-400">
+                  Kies eerst een differentiaaldiagnose — dat maakt het onthullen zinvol.
+                </p>
+              )}
 
               {revealed ? (
                 <div className="mt-6 animate-fade-up space-y-5">
@@ -230,6 +273,20 @@ export function CaseDetailPage() {
                     <p className="mt-1.5 text-base font-medium text-jade-900">
                       {teachingCase.diagnosis}
                     </p>
+                    {teachingCase.differential && choice !== null && (
+                      <p className="mt-3 flex items-start gap-2 border-t border-jade-200 pt-3 text-xs leading-relaxed text-jade-900">
+                        {choice === teachingCase.differential.answer ? (
+                          <CheckCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <XCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          {choice === teachingCase.differential.answer
+                            ? 'Uw differentiaaldiagnose klopte.'
+                            : `U koos "${teachingCase.differential.options[choice]}". Het beste antwoord is "${teachingCase.differential.options[teachingCase.differential.answer]}".`}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
               ) : (

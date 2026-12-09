@@ -47,14 +47,14 @@
 | Procedures | 18 |
 | Therapies | 8 |
 | Radionuclides | 12 |
-| Teaching cases | 3 |
+| Teaching cases | 9 |
 | Quiz questions | 16 |
 | Academy modules | 6 |
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 12 |
-| Prerendered pages | 47 |
-| Sitemap URLs | 45 |
+| Prerendered pages | 53 |
+| Sitemap URLs | 51 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -104,7 +104,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 ### Academy
 | Module | Contents |
 | --- | --- |
-| **Case library** | Synthetic PET/CT and SPECT cases with hot-spot overlay, hidden findings, teaching points. |
+| **Case library** | Nine synthetic PET/CT, SPECT/CT and planar cases spanning oncology, renal, V/Q, thyroid, biliary and bone. Choose a differential before the diagnosis is revealed, then see the findings, the impression and the teaching points. Hot-spot overlay, no patient data. |
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
 | **Hotlab simulator** | Elute a 99Mo/99mTc generator, label a tracer and read rendement, radiochemische zuiverheid and the extra dose of free pertechnetate. The generator curve, the decay-corrected activity and the yield follow from the real half-lives; the assumptions are labelled as assumptions. |
 | **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
