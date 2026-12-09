@@ -14,11 +14,12 @@ import { join } from 'node:path';
 // The canonical origin is chosen once, in vite.config.ts (SITE_URL), and handed
 // to the post-build scripts through the environment. Falls back to the public
 // site so running this file on its own still produces a valid sitemap.
-const BASE = (
-  process.env.SITE_URL ??
-  process.env.VITE_SITE_URL ??
-  'https://open-nucmed.org'
-).replace(/\/+$/, '');
+// `||` on purpose: the Docker build passes SITE_URL="" by default, and an empty
+// string is not nullish — it would win over the fallback and empty every URL.
+const BASE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(
+  /\/+$/,
+  ''
+);
 
 const contentDate = () => {
   const epoch = process.env.SOURCE_DATE_EPOCH;

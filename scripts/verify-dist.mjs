@@ -17,11 +17,12 @@ const ROOT = 'dist/client';
 // The build's own origin, not a hard-coded one: a self-hosted copy built with
 // SITE_URL=https://hospital.example is correct with that origin, and this gate
 // must judge it against the origin it was actually built for.
-const SITE = (
-  process.env.SITE_URL ??
-  process.env.VITE_SITE_URL ??
-  'https://open-nucmed.org'
-).replace(/\/+$/, '');
+// `||` on purpose: the Docker build passes SITE_URL="" by default, and an empty
+// string is not nullish — it would win over the fallback and empty every URL.
+const SITE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(
+  /\/+$/,
+  ''
+);
 
 const files = [];
 const walk = (dir) => {

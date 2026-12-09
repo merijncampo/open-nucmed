@@ -15,7 +15,10 @@ import { resolveSiteUrl } from './src/lib/site-url';
  * Validation lives in src/lib/site-url.ts so the tests can exercise the same
  * rules the build enforces.
  */
-const siteUrl = resolveSiteUrl(process.env.SITE_URL ?? process.env.VITE_SITE_URL);
+// `||`, not `??`: the Dockerfile passes SITE_URL="" by default, and an empty
+// string is not nullish — it would otherwise win over the fallback and produce
+// an empty origin in every canonical URL.
+const siteUrl = resolveSiteUrl(process.env.SITE_URL || process.env.VITE_SITE_URL);
 
 // Expose the resolved value to the app and to the prerender/sitemap scripts.
 process.env.VITE_SITE_URL = siteUrl;

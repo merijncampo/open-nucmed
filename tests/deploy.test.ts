@@ -208,6 +208,17 @@ describe('self-hosted origin (SITE_URL)', () => {
     expect(isSelfHosted('https://nucleair.ziekenhuis.nl')).toBe(true);
   });
 
+  it('treats an empty SITE_URL as unset at every call site', () => {
+    // The Dockerfile passes SITE_URL="" by default. `??` would let that empty
+    // string win and empty out every canonical URL — this was a real CI failure,
+    // so the call sites use `||` and this test keeps them that way.
+    for (const file of ['vite.config.ts', 'scripts/gen-sitemap.mjs', 'scripts/verify-dist.mjs']) {
+      const source = readFileSync(file, 'utf8');
+      expect(source).toMatch(/process\.env\.SITE_URL \|\|/);
+      expect(source).not.toMatch(/process\.env\.SITE_URL \?\?/);
+    }
+  });
+
   it('has exactly one definition of the default origin', () => {
     // vite.config.ts, gen-sitemap and verify-dist must import the constant rather
     // than repeating the literal, or a self-hosted build passes a gate that
