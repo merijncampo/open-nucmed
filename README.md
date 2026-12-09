@@ -100,6 +100,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Radiation safety** | Explainer on ionising radiation plus an interactive dose-perspective chart and scenario-based household rules after diagnostics vs. therapy. |
 | **Locations** | Bespoke SVG map of the Netherlands (no map engine, no tiles) with 24 departments, filters by province and type. |
 | **Practical / FAQ** | Day-of logistics, 14 answered questions, print support. |
+| **Preparation** | Per-procedure checklist that survives a reload, plus a **timeline of the day**: pick your appointment time and see intake, injection, the wait, the scan and when you can expect to leave — with a clock time only where one is actually knowable. |
 
 ### Academy
 | Module | Contents |

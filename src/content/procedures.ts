@@ -500,8 +500,10 @@ export const PROCEDURES: Procedure[] = [
     tracer: '99mTc-sestamibi',
     radionuclide: 'Technetium-99m',
     activity: '700–900 MBq',
-    uptake: '10 en 120 min',
-    duration: '2 × 20 min',
+    // Dual-phase: image shortly after injection, then again after washout. The
+    // longest interval is what the patient waits, not a lunch break in between.
+    uptake: '10 tot 120 min',
+    duration: '20–40 min (twee opnamen)',
     dose: { mSv: 6.0 },
     purpose:
       'Een bijschildklieradenoom lokaliseren bij hyperparathyreoïdie, meestal vóór operatie.',

@@ -21,6 +21,8 @@ import { PROCEDURES } from '../content/procedures';
 import { usePersistentState } from '../lib/hooks';
 import { STORAGE_KEYS } from '../lib/progress';
 import { PALETTE } from '../lib/palette';
+import { formatRange } from '../lib/day-plan';
+import { buildTimeline, formatDurationRange, withClockTimes } from '../lib/timeline';
 import { pushNotice } from '../lib/notices';
 import { useSeo } from '../lib/seo';
 import { cn } from '../lib/utils';
@@ -91,7 +93,15 @@ export function PreparationPage() {
   });
 
   const procedure = PROCEDURES.find((p) => p.slug === slug)!;
+  const [arrival, setArrival] = useState('09:00');
   const checklist = useMemo(() => buildChecklist(slug), [slug]);
+  const timeline = useMemo(() => buildTimeline(procedure), [procedure]);
+  const timelineTotal = timeline?.total ?? { min: 0, max: 0 };
+  const schedule = useMemo(() => {
+    const [hour, minute] = arrival.split(':').map(Number);
+    if (!timeline || !Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+    return withClockTimes(timeline, { hour: hour ?? 0, minute: minute ?? 0 });
+  }, [timeline, arrival]);
   const done = checklist.filter((item) => checked[`${slug}:${item.id}`]).length;
   const pct = Math.round((done / checklist.length) * 100);
 
@@ -307,6 +317,92 @@ export function PreparationPage() {
                 </div>
               </div>
             </div>
+
+            {timeline && (
+              <section
+                aria-labelledby="tijdlijn"
+                className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2
+                      id="tijdlijn"
+                      className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink-950"
+                    >
+                      <Clock size={16} className="text-jade-600" aria-hidden="true" />
+                      Hoe uw dag verloopt
+                    </h2>
+                    <p className="mt-1 max-w-md text-xs leading-relaxed text-ink-500">
+                      Van aankomst tot naar huis: {formatRange(timeline.total)}. Het onderzoek zelf
+                      duurt {procedure.duration}; de rest is wachten en afronden.
+                    </p>
+                  </div>
+                  <div className="no-print">
+                    <label htmlFor="arrival" className="field-label">
+                      Afspraak om
+                    </label>
+                    <input
+                      id="arrival"
+                      type="time"
+                      value={arrival}
+                      onChange={(event) => setArrival(event.target.value)}
+                      className="field w-32"
+                    />
+                  </div>
+                </div>
+
+                <ol className="mt-5 space-y-0">
+                  {(schedule?.steps ?? []).map((step, index, all) => (
+                    <li key={step.id} className="flex gap-4">
+                      <div className="flex flex-col items-center">
+                        <span className="mt-1 grid h-2.5 w-2.5 place-items-center rounded-full bg-jade-500" />
+                        {index < all.length - 1 && (
+                          <span className="w-px flex-1 bg-ink-150" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className={cn('min-w-0 flex-1', index < all.length - 1 && 'pb-5')}>
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-mono text-xs tabular-nums text-ink-900">
+                            {step.from
+                              ? `${step.from}${step.to && step.to !== step.from ? `–${step.to}` : ''}`
+                              : `na ${formatDurationRange(step.start)}`}
+                          </span>
+                          <span className="text-sm font-medium text-ink-900">
+                            {step.estimated && (
+                              <span className="mr-1 text-ink-400" title="Ruwe schatting">
+                                ±
+                              </span>
+                            )}
+                            {step.label}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{step.note}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                {schedule && (
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-jade-50 px-4 py-3 text-xs leading-relaxed text-jade-900">
+                    <Clock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Verwacht naar huis:{' '}
+                      <strong className="font-semibold">
+                        {schedule.leave.from === schedule.leave.to
+                          ? schedule.leave.from
+                          : `${schedule.leave.from} tot ${schedule.leave.to}`}
+                      </strong>
+                      . Reken op {formatRange(timelineTotal)} in de afdeling.
+                    </span>
+                  </p>
+                )}
+
+                <p className="mt-4 border-t border-ink-100 pt-3 text-2xs leading-relaxed text-ink-500">
+                  Tijden zijn een indicatie op basis van het algemene protocol. Loopt het op uw
+                  afdeling anders, dan hoort u dat bij de intake — uw afspraakbrief gaat voor.
+                </p>
+              </section>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-ink-100 bg-white p-5">

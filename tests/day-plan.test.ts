@@ -15,7 +15,11 @@ describe('parseMinutes', () => {
     ['3–6 uur', { min: 180, max: 360 }],
     ['2,5 uur', { min: 150, max: 150 }],
     ['1,5–2 uur', { min: 90, max: 120 }],
-    ['10 en 120 min', { min: 10, max: 120 }],
+    ['10 tot 120 min', { min: 10, max: 120 }],
+    ['20–40 min (twee opnamen)', { min: 20, max: 40 }],
+    // A multiplication sign is not a range: "2 × 20 min" would read as 2 to 20.
+    // The content states the summed camera time instead.
+    ['2 × 20 min', { min: 2, max: 20 }],
     ['20-30 min', { min: 20, max: 30 }],
     // Two protocols in one cell: use the first, not the longest.
     ['20–30 min (Tc) / 4–24 uur (I)', { min: 20, max: 30 }],

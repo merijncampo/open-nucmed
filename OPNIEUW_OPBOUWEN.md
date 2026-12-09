@@ -188,10 +188,11 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **199 tests in 15 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **214 tests in 16 suites**, ~2 s, geen browser |
 | Feed | `tests/feed.test.ts` | Atom-feed gegenereerd uit de updates: geparsed op structuur, escapetekens, stabiele ids, nieuwste eerst |
 | Bronnen | `tests/sources.test.ts` | vier bronorganisaties met scope en publicatietype, alleen https, geen verzonnen jaartallen of documentnummers, disclaimer aanwezig op /over |
 | Casus | `scripts/check-content.ts` + `tests/content.test.ts` | 9 casussen: hotspot-coördinaten binnen het beeld, differentiaal met geldig antwoord dat bij de diagnose past, unieke id's |
+| Tijdlijn | `tests/timeline.test.ts` | per moment (intake, injectie, wachten, scan, vertrek) met een marge die zich opstapelt; alleen een kloktijd waar die vaststaat, nooit 25:10, geen tijdlijn voor therapie |
 | Dagindeling | `tests/day-plan.test.ts` | wachttijd + scanduur → één bereik per onderzoek, met de ruwe strings ernaast |
 | Voortgang | `tests/progress.test.ts` | localStorage lezen als invoer: kapotte of verouderde entries degraderen naar "geen voortgang" |
 | Quiz | `tests/quiz.test.ts` | deterministische selectie, antwoordpositie geschud, onderwerpbias van de pool begrensd |
