@@ -112,6 +112,14 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
 | **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 
+### Updates feed
+
+`/updates.xml` is generated at build time from the same list the page renders (Atom, newest
+first, stable entry ids, `<updated>` from the item date rather than the build clock). The
+feed lives in `public/` and `dist/client/`, is advertised in `<head>`, and nginx serves it as
+`application/atom+xml` with a one-hour cache. The `/updates` page links to it, so a reader
+who wants to know when a dose changes does not have to poll.
+
 ### Sources
 
 `/over#bronnen` names the organisations the clinical content rests on (ICRP for effective

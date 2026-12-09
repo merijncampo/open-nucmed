@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, PenLine } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, PenLine, Rss } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { EmptyState } from '../components/ui/Feedback';
 import { ButtonLink } from '../components/ui/Button';
@@ -36,6 +36,11 @@ export function UpdatesPage() {
           <>
             <span className="chip-jade">{UPDATES.length} updates</span>
             <span className="chip">met datum</span>
+            {/* A reader who wants to know when a dose changes should not have to
+                poll the page; the feed is generated from the same list. */}
+            <a href="/updates.xml" className="chip hover:border-ink-300 hover:text-ink-800">
+              <Rss size={11} /> volg via Atom
+            </a>
           </>
         }
       />

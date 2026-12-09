@@ -140,6 +140,12 @@ ${urls
 // Written twice: public/ is the tracked source of truth for the public site, and
 // dist/client is what the build actually serves. Without the second write the
 // image copy would still contain the URLs of the previous build.
+// Atom feed for /updates. Written next to the sitemap, in the same two places,
+// because a feed that only exists in public/ never reaches the deployed site.
+const { buildAtomFeed } = await import('../src/lib/feed.ts');
+const { UPDATES } = await import('../src/content/library.ts');
+const feed = buildAtomFeed(UPDATES, BASE);
+
 const robots = `User-agent: *
 Allow: /
 Disallow: /zoeken
@@ -152,8 +158,9 @@ for (const dir of ['public', 'dist/client']) {
   if (!existsSync(dir)) continue;
   writeFileSync(join(dir, 'sitemap.xml'), xml);
   writeFileSync(join(dir, 'robots.txt'), robots);
+  writeFileSync(join(dir, 'updates.xml'), feed);
   written.push(dir);
 }
 console.log(
-  `wrote sitemap.xml (${urls.length} urls) and robots.txt for: ${written.join(', ')} (${BASE})`
+  `wrote sitemap.xml (${urls.length} urls), robots.txt and updates.xml for: ${written.join(', ')} (${BASE})`
 );

@@ -188,7 +188,8 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **190 tests in 14 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **199 tests in 15 suites**, ~2 s, geen browser |
+| Feed | `tests/feed.test.ts` | Atom-feed gegenereerd uit de updates: geparsed op structuur, escapetekens, stabiele ids, nieuwste eerst |
 | Bronnen | `tests/sources.test.ts` | vier bronorganisaties met scope en publicatietype, alleen https, geen verzonnen jaartallen of documentnummers, disclaimer aanwezig op /over |
 | Casus | `scripts/check-content.ts` + `tests/content.test.ts` | 9 casussen: hotspot-coördinaten binnen het beeld, differentiaal met geldig antwoord dat bij de diagnose past, unieke id's |
 | Dagindeling | `tests/day-plan.test.ts` | wachttijd + scanduur → één bereik per onderzoek, met de ruwe strings ernaast |
