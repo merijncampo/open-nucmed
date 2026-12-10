@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Grid2x2, Grid3x3, Square } from 'lucide-react';
+import { Grid2x2, Grid3x3, Layers, Scan, Square } from 'lucide-react';
 import { CASES } from '../../content/academy';
 import { DEFAULT_WINDOW, windowLevel, type Window, type WindowMode } from '../../lib/viewport';
 import { cn } from '../../lib/utils';
@@ -45,18 +45,37 @@ function Viewport({
   index,
   window: viewportWindow,
   onChange,
+  fusion,
+  onFusion,
 }: {
   plate: (typeof PLATES)[number];
   index: number;
   window: Window;
   onChange: (next: Window) => void;
+  fusion: { fuse: boolean; alpha: number; mip: boolean };
+  onFusion: (next: { fuse: boolean; alpha: number; mip: boolean }) => void;
 }) {
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
   return (
     <figure className="overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-950">
       <div className="relative aspect-[4/5]">
-        <Scintigram image={plate.image} tracer={plate.tracer} label="" />
+        <Scintigram
+          image={plate.image}
+          tracer={plate.tracer}
+          label=""
+          fuse={fusion.fuse}
+          mip={fusion.mip}
+        />
+        {/* Fusion is not a display trick: the reader is deciding *where* the hot
+            spot is. The slider is what a PET/CT reader actually moves. */}
+        {fusion.fuse && (
+          <div
+            className="pointer-events-none absolute inset-0 bg-white"
+            style={{ opacity: Math.max(0, 0.45 - fusion.alpha * 0.45) }}
+            aria-hidden="true"
+          />
+        )}
         <ScanChrome label={plate.modality} meta={`VIEW ${index + 1}`} />
 
         {/* Window/level overlay: the numbers a reader actually looks at. */}
@@ -120,6 +139,52 @@ function Viewport({
               {preset.label}
             </button>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-2">
+          <button
+            type="button"
+            onClick={() => onFusion({ ...fusion, fuse: !fusion.fuse })}
+            aria-pressed={fusion.fuse}
+            className={cn(
+              'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
+              fusion.fuse
+                ? 'bg-jade-400 text-ink-950'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            )}
+          >
+            <Layers size={10} aria-hidden="true" /> CT-fusie
+          </button>
+          <button
+            type="button"
+            onClick={() => onFusion({ ...fusion, mip: !fusion.mip })}
+            aria-pressed={fusion.mip}
+            className={cn(
+              'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
+              fusion.mip
+                ? 'bg-jade-400 text-ink-950'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            )}
+          >
+            <Scan size={10} aria-hidden="true" /> MIP
+          </button>
+          {fusion.fuse && (
+            <label className="flex flex-1 items-center gap-2 font-mono text-3xs text-white/70">
+              <span className="shrink-0">CT</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(fusion.alpha * 100)}
+                onChange={(event) =>
+                  onFusion({ ...fusion, alpha: Number(event.target.value) / 100 })
+                }
+                className="w-full"
+                style={{ ['--fill' as string]: `${fusion.alpha * 100}%` }}
+                aria-label="Doorzichtigheid van het CT-beeld"
+              />
+              <span className="shrink-0">PET</span>
+            </label>
+          )}
         </div>
         <p className="text-3xs leading-relaxed text-white/55">{MODE_COPY[viewportWindow.mode]}</p>
         {viewportWindow.mode === 'linear' && (
@@ -189,7 +254,16 @@ export function ViewportGrid() {
     DEFAULT_WINDOW,
   ]);
 
+  const [fusions, setFusions] = useState([
+    { fuse: false, alpha: 0.5, mip: false },
+    { fuse: false, alpha: 0.5, mip: false },
+    { fuse: false, alpha: 0.5, mip: false },
+    { fuse: false, alpha: 0.5, mip: false },
+  ]);
+
   const plates = useMemo(() => PLATES.slice(0, layout), [layout]);
+  const setFusion = (index: number, next: { fuse: boolean; alpha: number; mip: boolean }) =>
+    setFusions((previous) => previous.map((fusion, i) => (i === index ? next : fusion)));
 
   const setWindow = (index: number, next: Window) =>
     setWindows((previous) => previous.map((window, i) => (i === index ? next : window)));
@@ -243,6 +317,8 @@ export function ViewportGrid() {
             index={index}
             window={windows[index]}
             onChange={(next) => setWindow(index, next)}
+            fusion={fusions[index]}
+            onFusion={(next) => setFusion(index, next)}
           />
         ))}
       </div>
@@ -250,7 +326,9 @@ export function ViewportGrid() {
       <p className="mt-4 text-xs leading-relaxed text-ink-400">
         De beelden zijn procedureel gegenereerd uit abstracte hotspot-coördinaten — er is nooit
         patiëntmateriaal gebruikt. Een echte viewer toont DICOM-pixels en een eigen venster per
-        serie; hier is het venster de les, niet het bestandsformaat.
+        serie; hier is het venster de les, niet het bestandsformaat. De CT onder de fusie is een
+        schematische onderlaag: genoeg om te leren waar een hotspot ligt, niet om weefsel op te
+        beoordelen.
       </p>
     </section>
   );

@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 360 passing in 26 suites" src="https://img.shields.io/badge/tests-360%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 384 passing in 28 suites" src="https://img.shields.io/badge/tests-384%20passing-1ba17c?style=flat-square">
   <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -58,8 +58,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 13 |
-| Prerendered pages | 99 |
-| Sitemap URLs | 96 |
+| Prerendered pages | 100 |
+| Sitemap URLs | 97 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -131,7 +131,8 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Case library** | Nine synthetic PET/CT, SPECT/CT and planar cases spanning oncology, renal, V/Q, thyroid, biliary and bone. Choose a differential before the diagnosis is revealed, then see the findings, the impression and the teaching points. Hot-spot overlay, no patient data. |
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
 | **Hotlab simulator** | Elute a 99Mo/99mTc generator, label a tracer and read rendement, radiochemische zuiverheid and the extra dose of free pertechnetate. The generator curve, the decay-corrected activity and the yield follow from the real half-lives; the assumptions are labelled as assumptions. |
-| **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
+| **Biodistribution in time** (`/biodistributie`) | Scroll from injection to 24 hours and the scan changes under you: five tracers (FDG, PSMA, DOTATOC, HDP, MAA), each organ with an onset, a fast and a slow clearance, and the nuclide's own decay on top. The image is built the way a camera builds one — a faint body floor, a blurred irregular silhouette per organ, and thousands of counts over it — and the skeleton has its own geometry (skull, ribs, spine, pelvis, femora) instead of an ellipse. The best-contrast time is not the protocol time: detectability is contrast × √counts, and the page shows why an FDG study is scanned at 60 minutes rather than at four hours. |
+| **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent), **PET/CT fusion** with an adjustable CT/PET balance, a **MIP strip**, and a live grey-level read-out — the same counts, a different window. The CT underlay is a schematic and the page says so. |
 | **Day plan** | Every procedure page answers "how long will I be there?": the published uptake and scan time combined into one range ("reken op 1,5 tot 2,5 uur"), with both raw values still visible. Parsed defensively, never guessed. |
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
 | **Daily question** (`/dagvraag`) | One question a day, the same for every visitor, so two colleagues can compare without spoiling it. The draw is a permutation indexed by the day number: every question appears before any repeats, and it flips at midnight UTC rather than per timezone. The share line is squares (`🟩🟥⬜`), never the answer text, and the streak lives in `localStorage` — no account, no server, nothing to leak. |
@@ -209,7 +210,7 @@ patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 | Routing | **React Router 7**, one shared route table | Routes drive the router, the prerenderer and the sitemap. |
 | Rendering | **SSG**: `vite build` + `react-dom/server` | Every route ships real HTML: per-page `<title>`, OG tags, `<h1>`, JSON-LD. |
 | Map | **Custom SVG + mercator projection** | ~9 kB of path data instead of a tile engine; fully keyboard accessible. |
-| Imagery | **Procedural SVG scintigram renderer** | No patient data, infinitely sharp, zero network requests. |
+| Imagery | **Procedural SVG renderers** (scintigram + biodistribution) | Count-based, not shape-based: a faint body floor, blurred organ silhouettes, and thousands of individual counts on top. No patient data, infinitely sharp, zero network requests. The counts are built client-side so a prerendered page stays at 10 kB gzip. |
 | Fonts | **Fontsource** (Inter, Instrument Serif, JetBrains Mono) | Self-hosted, subset, `font-display: swap`. |
 | Icons | **lucide-react** | Tree-shaken; only used icons are bundled. |
 

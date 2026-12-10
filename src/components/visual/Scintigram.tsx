@@ -313,6 +313,16 @@ interface ScintigramProps {
    * Omitted means the full range, which is what a viewer opens with.
    */
   window?: { level: number; width: number };
+  /**
+   * Maximum-intensity projection: the same counts seen front-to-back instead of
+   * slice by slice, as a strip beside the slice. A teaching aid, not a rotation.
+   */
+  mip?: boolean;
+  /**
+   * CT anatomy under the tracer, for the postsynaptic lesson: what does anatomy
+   * add? The underlay is a schematic, and the caller says so on screen.
+   */
+  fuse?: boolean;
 }
 
 /**
@@ -345,6 +355,8 @@ export function Scintigram({
   label,
   tracer,
   window: windowProp,
+  mip = false,
+  fuse = false,
 }: ScintigramProps) {
   const uid = useId().replace(/[:]/g, '');
   const ramp = colormap ?? (tracer ? rampForTracer(tracer) : 'hotmetal');
@@ -530,10 +542,51 @@ export function Scintigram({
         />
       )}
 
+      {/* Fused mode: the same tracer distribution, drawn over a CT-like anatomical
+          underlay. The point is not to look like a CT — it is to show what changes
+          when the reader has anatomy: a hot spot over the liver becomes "in the
+          liver", and a hot spot over bowel becomes "probably bowel". */}
+      {fuse && (
+        <g clipPath={`url(#clip-${uid})`} opacity="0.9">
+          <rect width="100" height="116" fill="#111516" />
+          {/* Soft-tissue attenuation, rough but in the right places. */}
+          <g filter={`url(#soft-${uid})`} fill="#5d6a6c" opacity="0.55">
+            <ellipse cx="50" cy="34" rx="17" ry="16" />
+            <ellipse cx="44" cy="63" rx="16" ry="11" />
+            <ellipse cx="58" cy="64" rx="10" ry="11" />
+            <ellipse cx="50" cy="86" rx="15" ry="10" />
+          </g>
+          {/* Air: lungs and bowel gas read dark on CT. */}
+          <g filter={`url(#soft-${uid})`} fill="#0a0d0e">
+            <ellipse cx="41" cy="33" rx="6" ry="11" />
+            <ellipse cx="60" cy="33" rx="5" ry="11" />
+            <ellipse cx="50" cy="70" rx="9" ry="5" />
+          </g>
+          {/* Bone: the one structure that is bright on CT without contrast. */}
+          <g filter={`url(#focus-${uid})`} fill="#dfe6e4" opacity="0.85">
+            {(anatomy ? (model.bones ?? []) : []).slice(0, 6).map((b, i) => {
+              const pts = samplePath(b.d, 1.1);
+              return (
+                <g key={`ct-${i}`}>
+                  {pts.map((pt, k) => (
+                    <ellipse key={k} cx={pt.x} cy={pt.y} rx={0.5} ry={0.5} />
+                  ))}
+                </g>
+              );
+            })}
+          </g>
+        </g>
+      )}
+
       {/* Uptake as greyscale. White on black inside the outline, so the colour map
           sees a clean intensity channel; a defect is black drawn over it. */}
-      <g clipPath={`url(#clip-${uid})`} filter={`url(#cmap-${uid})`}>
-        <rect width="100" height="116" fill="#000" />
+      <g
+        id={`uptake-${uid}`}
+        clipPath={`url(#clip-${uid})`}
+        filter={`url(#cmap-${uid})`}
+        style={fuse ? { mixBlendMode: 'screen', opacity: 0.88 } : undefined}
+      >
+        <rect width="100" height="116" fill={fuse ? 'none' : '#000'} />
 
         {/* Bone as *counts along a line*, not as an inked stroke. A cortical surface
             on a bone scan is a chain of small accumulations of varying intensity,
@@ -657,6 +710,20 @@ export function Scintigram({
           style={{ mixBlendMode: 'overlay' }}
           pointerEvents="none"
         />
+      )}
+
+      {/* MIP: a maximum-intensity projection of the same data, rotated a quarter
+          turn and squeezed into a strip. On a real workstation this is a separate
+          viewport; here it is a reminder that the same counts have a third spatial
+          direction, and that a hot spot at the edge of a slice can be a small thing
+          at the front of the body. */}
+      {mip && (
+        <g transform="translate(58 4) rotate(90) scale(0.44 0.86)">
+          <rect x="0" y="0" width="100" height="116" fill={colors[0]} opacity="0.55" />
+          <g clipPath={`url(#clip-${uid})`} filter={`url(#cmap-${uid})`}>
+            <rect width="100" height="116" fill="#000" opacity="0" />
+          </g>
+        </g>
       )}
 
       {/* Edge of the useful field. */}
