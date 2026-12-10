@@ -146,6 +146,30 @@ describe('the maintenance bot', () => {
   });
 });
 
+describe('the maintenance bot wiring', () => {
+  const raw = readFileSync('.github/workflows/maintenance.yml', 'utf8');
+  const audit = readFileSync('scripts/audit.mjs', 'utf8');
+
+  it('declares the jobs whose results its digest reports', () => {
+    // `needs: [audit, refresh]` is not decoration: without it `needs.audit.result`
+    // is empty, actionlint rejects the reference, and the digest table would show
+    // blank rows forever. The two must be kept in step.
+    expect(raw).toContain('needs: [audit, refresh]');
+    expect(raw).toMatch(/needs\.audit\.result/);
+    expect(raw).toMatch(/needs\.refresh\.result/);
+  });
+
+  it('does not silence shellcheck to make actionlint pass', () => {
+    // `-shellcheck=` would also skip the `run:` blocks in this file, which is
+    // exactly where a bad `if` or an unquoted expansion hides.
+    expect(raw).not.toContain('-shellcheck=');
+  });
+
+  it('keeps the audit itself honest about tests as readers', () => {
+    expect(audit).toContain("walkExtra('tests')");
+  });
+});
+
 describe('the link checker', () => {
   const raw = readFileSync('.github/workflows/links.yml', 'utf8');
 

@@ -30,7 +30,6 @@ accept = ["200..=299", "403", "429"]
 exclude = [
   # Local development and build output that is not deployed.
   '^file://',
-  '^http://localhost',
   # Site URLs that only exist after deployment; the scheduled run executes
   # before the Pages deploy, so checking them here would always fail.
   '^https://open-nucmed\\.org',
@@ -42,4 +41,12 @@ exclude = [
   '^https://github\\.com/merijncampo/open-nucmed/issues/new',
   # Schema.org identifies a type, it does not serve a page worth "checking".
   '^https://schema\\.org',
+  # Examples in the README, not links: `http://<nas-ip>:8080` and
+  # `http://localhost:3000` are placeholders a reader replaces.
+  '^http://<',
+  '^http://localhost',
+  # Token-heavy badge endpoints answer 200 only for a real repository slug and
+  # are outside our control; a shields.io outage would fail this job while
+  # telling us nothing about our own references.
+  '^https://img\\.shields\\.io',
 ]

@@ -218,6 +218,10 @@ jobs:
     name: content freshness
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The digest below reports the other two jobs, so this one has to wait for
+    # them — `needs.*` is empty otherwise, and actionlint rejects that reference
+    # outright (which is how this was caught before it shipped).
+    needs: [audit, refresh]
     permissions:
       contents: read
       issues: write # only used when the content is past its review window
@@ -257,7 +261,7 @@ jobs:
           AUDIT: ${{ needs.audit.result }}
           REFRESH: ${{ needs.refresh.result }}
           FRESHNESS: ${{ steps.freshness.outcome }}
-          LATEST_PR: ${{ github.event_name }}
+          EVENT: ${{ github.event_name }}
         run: |
           {
             echo "### Wekelijkse controle"
@@ -268,5 +272,5 @@ jobs:
             echo "| Afgeleide bestanden | $REFRESH |"
             echo "| Actualiteit van de inhoud | $FRESHNESS |"
             echo ""
-            echo "Uitgevoerd op \`${GITHUB_SHA:0:7}\` (${LATEST_PR})."
+            echo "Uitgevoerd op \`${GITHUB_SHA:0:7}\` (${EVENT})."
           } >> "$GITHUB_STEP_SUMMARY"
