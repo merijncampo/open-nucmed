@@ -571,6 +571,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://open-nucmed.org/biodistributie</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://open-nucmed.org/academie/quiz</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>yearly</changefreq>

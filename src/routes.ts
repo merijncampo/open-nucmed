@@ -341,6 +341,17 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'biodistributie',
+    load: () =>
+      import('./pages/BiodistributionPage').then((m) => ({ default: m.BiodistributionPage })),
+    head: {
+      title: 'Biodistributie in de tijd',
+      description:
+        'Scroll van injectie naar 24 uur en zie hoe vijf tracers zich verdelen, stapelen en uitscheiden — met de fysica van het verval en de valkuilen per orgaan.',
+    },
+    sitemap: true,
+  },
+  {
     path: 'academie/quiz',
     load: () => import('./pages/QuizPage').then((m) => ({ default: m.QuizPage })),
     head: {
@@ -378,7 +389,7 @@ export const ROUTES: RouteDef[] = [
 export const ALIASES: { path: string; to: RouteDef['path'] }[] = [
   { path: 'wat-is-ng', to: '' },
   { path: 'quiz', to: 'academie/quiz' },
-  { path: 'academie/anatomie', to: 'academie' },
+  { path: 'academie/anatomie', to: 'biodistributie' },
   { path: 'academie/dosimetrie', to: 'academie/isotopen' },
   { path: 'academie/pacs', to: 'academie/casussen' },
 ];

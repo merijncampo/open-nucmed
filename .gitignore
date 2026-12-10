@@ -37,8 +37,8 @@ coverage/
 # Lighthouse CI output
 .lighthouseci/
 
-# Development-only preview tools (resvg screenshot helper)
+# Development-only preview tools (resvg render helpers): they need @resvg/resvg-js,
+# which is deliberately not a dependency of the site.
 .shot.mjs
-
-# Development-only preview tools (resvg screenshot helper)
 .preview-render.mjs
+.preview-bio.mjs
