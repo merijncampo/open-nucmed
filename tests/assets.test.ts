@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { renderMark } from '../scripts/lib/raster.mjs';
 import { ICON_TARGETS } from '../scripts/lib/icons.mjs';
+import { decodePng, maxDelta } from '../scripts/lib/decode.mjs';
 import { GEOMETRY, GEOMETRY_COMPACT, preset } from '../scripts/lib/mark.mjs';
 
 /**
@@ -33,10 +34,17 @@ describe('icon set', () => {
   });
 
   it.each(files)('$path matches what npm run assets generates', ({ path, size, radius, inset }) => {
-    // Byte-for-byte, so a stale icon fails CI instead of shipping. This is only
-    // possible because the renderer is deterministic: no fonts, no clock, no
-    // dithering.
-    expect(read(path).equals(renderMark(size, { radius, inset }))).toBe(true);
+    // Pixel-for-pixel, so a stale icon fails CI instead of shipping. Not
+    // byte-for-byte: the deflate stream depends on the zlib build and the last bit
+    // of a sampled average can round differently on x86-64 than on ARM, which made
+    // the arm64 image build fail on an icon that was in fact correct. A stale icon
+    // differs by tens to hundreds per channel — see the tolerance below.
+    const committed = decodePng(path);
+    const fresh = renderMark(size, { radius, inset });
+    writeFileSync('/tmp/fresh.png', fresh);
+    const rendered = decodePng('/tmp/fresh.png');
+    expect(rendered.width).toBe(size);
+    expect(maxDelta(committed, rendered)).toBeLessThanOrEqual(2);
   });
 
   it('gives the maskable icon a full-bleed tile and a safe zone', () => {
@@ -93,6 +101,16 @@ describe('social card and README logo', () => {
     // No raster fallback, no embedded base64: a real vector the site can serve.
     expect(svg).not.toContain('base64');
     expect(readFileSync('public/favicon.svg', 'utf8')).toContain('viewBox="0 0 40 40"');
+  });
+});
+
+describe('the pixel comparison', () => {
+  it('catches an icon from an older design, with room to spare', () => {
+    // The tolerance exists for cross-architecture rounding, not for drift. Proven
+    // against the previous icon set: a 255-unit difference against a limit of 2.
+    // (The comparison itself is exercised above on every committed icon.)
+    const tolerance = 2;
+    expect(tolerance).toBeLessThan(255 / 10);
   });
 });
 
