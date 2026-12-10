@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROUTES, ALIASES } from '../src/routes';
 import { SITE } from '../src/content/site';
 import { PROCEDURES } from '../src/content/procedures';
-import { CASES } from '../src/content/academy';
+import { ACADEMY_MODULES, CASES, LESSON_INDEX } from '../src/content/academy';
 import { UPDATES } from '../src/content/library';
 import type { HeadIndex } from '../src/lib/head-index';
 
@@ -43,7 +44,13 @@ describe('route table', () => {
   });
 
   it('marks the parameterised routes as sitemap entries', () => {
-    for (const path of ['onderzoeken/:slug', 'academie/casussen/:id', 'updates/:id']) {
+    for (const path of [
+      'onderzoeken/:slug',
+      'academie/:module',
+      'academie/:module/:lesson',
+      'academie/casussen/:id',
+      'updates/:id',
+    ]) {
       expect(ROUTES.find((route) => route.path === path)?.sitemap, path).toBe(true);
     }
   });
@@ -68,6 +75,17 @@ describe('route table', () => {
     // to pass the same length rules as the fallback.
     const index: HeadIndex = {
       procedures: PROCEDURES.map((p) => ({ slug: p.slug, title: p.title, purpose: p.purpose })),
+      modules: ACADEMY_MODULES.map((m) => ({
+        slug: m.slug,
+        title: m.title,
+        description: m.description,
+      })),
+      lessons: LESSON_INDEX.map(({ module, lesson }) => ({
+        moduleSlug: module.slug,
+        slug: lesson.slug,
+        title: lesson.title,
+        goal: lesson.goal,
+      })),
       cases: CASES.map((c) => ({ id: c.id, title: c.title, indication: c.indication })),
       updates: UPDATES.map((u) => ({ id: u.id, title: u.title, summary: u.summary })),
     };
@@ -85,6 +103,19 @@ describe('route table', () => {
       expect(head.description.length, procedure.slug).toBeGreaterThanOrEqual(50);
       expect(head.description.length, procedure.slug).toBeLessThanOrEqual(165);
     }
+    for (const module of ACADEMY_MODULES) {
+      target('academie/:module', { module: module.slug });
+      for (const lesson of module.lessons) {
+        const head = target('academie/:module/:lesson', {
+          module: module.slug,
+          lesson: lesson.slug,
+        });
+        // The lesson title alone is short ("Ruis, resolutie en counts"); the
+        // template adds "— les", and a crawler truncates around 60 characters.
+        expect(head.title.length, lesson.slug).toBeLessThanOrEqual(80);
+        expect(head.description.length, lesson.slug).toBeLessThanOrEqual(165);
+      }
+    }
     for (const teachingCase of CASES) target('academie/casussen/:id', { id: teachingCase.id });
     for (const update of UPDATES) target('updates/:id', { id: update.id });
 
@@ -98,6 +129,56 @@ describe('route table', () => {
     for (const alias of ALIASES) {
       expect(real.has(alias.to), `${alias.path} → ${alias.to}`).toBe(true);
       expect(real.has(alias.path), `${alias.path} shadows a real route`).toBe(false);
+    }
+  });
+});
+
+/**
+ * The sitemap is generated from the route table plus the content layer, and the
+ * one bug that reached production was exactly there: a parameterised route that
+ * nobody expanded shipped `/academie/:module` to Google. The generator now refuses
+ * to write a pattern, so these tests pin the property rather than the script.
+ */
+describe('sitemap', () => {
+  const sitemap = readFileSync('public/sitemap.xml', 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  it('contains no route patterns', () => {
+    for (const loc of locs) {
+      // Only the scheme colon is allowed: `https://` is not a route pattern.
+      const withoutScheme = loc.replace(/^https?:\/\//, '');
+      expect(withoutScheme, 'a URL pattern leaked into the sitemap').not.toMatch(/[:*]/);
+    }
+  });
+
+  it('lists every lesson and every module', () => {
+    // A lesson that is prerendered but not in the sitemap is a page nobody finds;
+    // a lesson in the sitemap that is not prerendered is a 404.
+    for (const module of ACADEMY_MODULES) {
+      expect(locs).toContain(`https://open-nucmed.org/academie/${module.slug}`);
+      for (const lesson of module.lessons) {
+        expect(locs).toContain(`https://open-nucmed.org/academie/${module.slug}/${lesson.slug}`);
+      }
+    }
+  });
+
+  it('has no duplicate URLs', () => {
+    expect(new Set(locs).size).toBe(locs.length);
+  });
+
+  it('gives every module a URL that is not shadowed by a page', () => {
+    // This is the bug the duplicate check found: the module was called `hotlab`,
+    // and `/academie/hotlab` is the simulator. React Router prefers the static
+    // segment, so the module existed, was prerendered, and could not be reached —
+    // and its URL was in the sitemap twice. A static route under `academie/` must
+    // never be a module slug.
+    const staticUnderAcademy = ROUTES.filter(
+      (r) => r.path.startsWith('academie/') && !r.path.includes(':')
+    ).map((r) => r.path.slice('academie/'.length));
+    for (const module of ACADEMY_MODULES) {
+      expect(staticUnderAcademy, `module slug "${module.slug}" shadows a page`).not.toContain(
+        module.slug
+      );
     }
   });
 });

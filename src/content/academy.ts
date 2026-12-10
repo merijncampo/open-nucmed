@@ -1,67 +1,111 @@
-import type { AcademyModule, QuizQuestion, TeachingCase } from '../lib/types';
+import type { AcademyModule, Lesson, QuizQuestion, TeachingCase } from '../lib/types';
+import { LESSONS } from './lessons';
+
+/**
+ * The lesson bodies live in `lessons.ts` so this file stays readable, and the
+ * module list gets its counts from them: `lessons` used to be a number typed by
+ * hand next to prose that promised 52 of them, with nothing to check either. Now
+ * the number *is* the list, and a module without lessons fails the content gate.
+ */
 
 export const ACADEMY_MODULES: AcademyModule[] = [
   {
     id: 'mod-fysica',
     title: 'Stralingsfysica & dosimetrie',
+    slug: 'stralingsfysica',
     description:
       'Verval, activiteit, halveringstijd en effectieve dosis. Van de wet van Becquerel tot ALARA in de praktijk.',
     level: 'Basis',
-    minutes: 90,
-    lessons: 7,
+    minutes: LESSONS['mod-fysica'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-fysica'],
     tag: 'Fysica',
   },
   {
     id: 'mod-hotlab',
     title: 'Hotlab & radiochemie',
+    slug: 'radiochemie',
     description:
       'Generatorsystemen, labeling, kwaliteitscontrole en aseptisch werken in de radiopharmacy.',
     level: 'Gevorderd',
-    minutes: 75,
-    lessons: 6,
+    minutes: LESSONS['mod-hotlab'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-hotlab'],
     tag: 'Radiochemie',
   },
   {
     id: 'mod-interpretatie',
     title: 'Beeldinterpretatie PET/CT',
+    slug: 'interpretatie',
     description:
       'Systematisch lezen van PET/CT: SUV, artefacten, fysiologische opname en valkuilen.',
     level: 'Gevorderd',
-    minutes: 120,
-    lessons: 9,
+    minutes: LESSONS['mod-interpretatie'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-interpretatie'],
     tag: 'Radiologie',
   },
   {
     id: 'mod-veiligheid',
     title: 'Stralingsbescherming in de kliniek',
+    slug: 'veiligheid',
     description:
       'Afscherming, afstand, tijd. Praktijkregels voor verpleging, OK en oncologieverpleegkundigen.',
     level: 'Basis',
-    minutes: 60,
-    lessons: 5,
+    minutes: LESSONS['mod-veiligheid'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-veiligheid'],
     tag: 'Veiligheid',
   },
   {
     id: 'mod-theranostiek',
     title: 'Theranostiek',
+    slug: 'theranostiek',
     description:
       'Van diagnostische tracer naar therapeutisch radionuclide: PSMA, PRRT en dosimetrie.',
     level: 'Expert',
-    minutes: 105,
-    lessons: 8,
+    minutes: LESSONS['mod-theranostiek'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-theranostiek'],
     tag: 'Oncologie',
   },
   {
     id: 'mod-praktijk',
     title: 'Patiëntcommunicatie',
+    slug: 'patientcommunicatie',
     description:
       'Hoe leg je straling, voorbereiding en leefregels uit aan patiënten met beperkte gezondheidsvaardigheden.',
     level: 'Basis',
-    minutes: 45,
-    lessons: 4,
+    minutes: LESSONS['mod-praktijk'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-praktijk'],
     tag: 'Communicatie',
   },
 ];
+
+/**
+ * Flattened lesson index, for search, the sitemap and the "next lesson" link.
+ * Built once: the arrays are immutable content, not state.
+ */
+export interface LessonRef {
+  module: AcademyModule;
+  lesson: Lesson;
+  /** 1-based position within its module. */
+  number: number;
+}
+
+export const LESSON_INDEX: LessonRef[] = ACADEMY_MODULES.flatMap((module) =>
+  module.lessons.map((lesson, i) => ({ module, lesson, number: i + 1 }))
+);
+
+export const findLesson = (moduleSlug: string, lessonSlug: string): LessonRef | undefined =>
+  LESSON_INDEX.find((r) => r.module.slug === moduleSlug && r.lesson.slug === lessonSlug);
+
+export const moduleBySlug = (slug: string): AcademyModule | undefined =>
+  ACADEMY_MODULES.find((m) => m.slug === slug);
+
+/** The lessons before and after a given one, across module boundaries. */
+export const lessonNeighbours = (ref: LessonRef) => {
+  const i = LESSON_INDEX.indexOf(ref);
+  return {
+    previous: i > 0 ? LESSON_INDEX[i - 1] : undefined,
+    next: i < LESSON_INDEX.length - 1 ? LESSON_INDEX[i + 1] : undefined,
+  };
+};
 
 /** How many questions one quiz session draws from the pool. */
 export const QUIZ_SESSION_LENGTH = 8;

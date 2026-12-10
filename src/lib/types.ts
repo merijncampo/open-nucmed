@@ -121,6 +121,15 @@ export interface CaseImage {
   hotspots: { x: number; y: number; r: number; intensity: number; label?: string }[];
   /** Cooling areas (photopenic defects). */
   defects?: { x: number; y: number; r: number; label?: string }[];
+  /**
+   * Grey-window the reader starts at, as a pair of 0–1 fractions of the intensity
+   * range (window level = midpoint, window width = span). A bone scan wants a wide
+   * window; a PSMA scan is read with a narrow one so the marrow background drops
+   * out. Optional: without it the viewer opens at the full range.
+   */
+  window?: { level: number; width: number };
+  /** How many grey levels per histogram bar 1 is worth in the corner inset. */
+  histogram?: true;
 }
 
 export interface TeachingCase {
@@ -157,14 +166,35 @@ export interface QuizQuestion {
   topic: string;
 }
 
+export interface Lesson {
+  /** Stable within its module; the URL is `/academie/<module>/<slug>`. */
+  slug: string;
+  title: string;
+  /** What the reader can do after this lesson, in one sentence. */
+  goal: string;
+  /** Reading time for the text; the exercises add a little. */
+  minutes: number;
+  /** The teaching text: short paragraphs, Dutch, no jargon without a gloss. */
+  paragraphs: string[];
+  /** A box with the number or rule a reader should remember. */
+  keyPoint?: string;
+  /** Exercise with immediate feedback, checked against `explanation`. */
+  check?: { question: string; options: string[]; answer: number; explanation: string };
+  /** Glossary terms this lesson leans on. Rendered as links with their meaning. */
+  terms?: string[];
+}
+
 export interface AcademyModule {
   id: string;
+  /** URL segment under `/academie`: `/academie/<module-slug>/<lesson-slug>`. */
+  slug: string;
   title: string;
   description: string;
   level: 'Basis' | 'Gevorderd' | 'Expert';
   minutes: number;
-  lessons: number;
   tag: string;
+  /** The lessons of this module, in reading order. `minutes` above is their sum. */
+  lessons: Lesson[];
 }
 
 export interface UpdateItem {

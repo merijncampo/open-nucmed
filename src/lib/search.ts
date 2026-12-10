@@ -2,7 +2,7 @@ import { RADIONUCLIDES } from '../content/radionuclides';
 import { FAQS, HOSPITALS, UPDATES, VACANCIES } from '../content/library';
 import { PROCEDURES } from '../content/procedures';
 import { THERAPIES } from '../content/therapies';
-import { ACADEMY_MODULES, CASES, QUIZ_QUESTIONS } from '../content/academy';
+import { ACADEMY_MODULES, CASES, LESSON_INDEX, QUIZ_QUESTIONS } from '../content/academy';
 import { GLOSSARY } from '../content/library';
 import type { SearchEntry } from './types';
 
@@ -106,8 +106,22 @@ const SEARCH_INDEX: SearchEntry[] = [
     title: m.title,
     section: 'Academie',
     description: m.description,
-    href: `/academie#${m.id}`,
+    href: `/academie/${m.slug}`,
     keywords: [m.tag, m.level, m.description].join(' '),
+    kind: 'academie' as const,
+  })),
+  // Every lesson is its own result. Someone who searches "halveringstijd" wants
+  // the lesson, not the module that happens to mention it, and before this the
+  // academy had nothing to find at all.
+  ...LESSON_INDEX.map(({ module, lesson, number }) => ({
+    id: `les-${module.id}-${lesson.slug}`,
+    title: lesson.title,
+    section: `${module.title} · les ${number}`,
+    description: lesson.goal,
+    href: `/academie/${module.slug}/${lesson.slug}`,
+    keywords: [lesson.title, lesson.goal, module.title, module.tag, ...(lesson.terms ?? [])].join(
+      ' '
+    ),
     kind: 'academie' as const,
   })),
   ...CASES.map((c) => ({

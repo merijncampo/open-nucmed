@@ -4,6 +4,7 @@ import { THERAPIES } from '../src/content/therapies';
 import { RADIONUCLIDES } from '../src/content/radionuclides';
 import {
   ACADEMY_MODULES,
+  LESSON_INDEX,
   CASES,
   QUIZ_QUESTIONS,
   QUIZ_SESSION_LENGTH,
@@ -151,10 +152,69 @@ describe('academy', () => {
 
   it('describes modules with positive lessons and minutes', () => {
     for (const module of ACADEMY_MODULES) {
-      expect(module.lessons).toBeGreaterThan(0);
+      expect(module.lessons.length).toBeGreaterThan(0);
       expect(module.minutes).toBeGreaterThan(0);
       expect(module.description.length).toBeGreaterThan(40);
+      // The duration is the sum of its lessons, not a second hand-typed number
+      // that can drift away from the text it describes.
+      expect(module.minutes).toBe(module.lessons.reduce((n, l) => n + l.minutes, 0));
     }
+  });
+
+  it('gives every lesson a goal, a length and something to remember', () => {
+    // This is the gate that would have caught the state before: six modules with
+    // "52 lessen" in prose and not one lesson to read.
+    const urls = new Set<string>();
+    for (const { module, lesson, number } of LESSON_INDEX) {
+      expect(lesson.slug).toMatch(/^[a-z0-9-]+$/);
+      const url = `${module.slug}/${lesson.slug}`;
+      expect(urls.has(url), `duplicate lesson ${url}`).toBe(false);
+      urls.add(url);
+
+      expect(lesson.goal.length).toBeGreaterThan(40);
+      expect(lesson.minutes).toBeGreaterThanOrEqual(3);
+      expect(lesson.minutes).toBeLessThanOrEqual(20);
+      // Three paragraphs is the minimum for an argument: claim, context, caveat.
+      expect(lesson.paragraphs.length).toBeGreaterThanOrEqual(3);
+      for (const paragraph of lesson.paragraphs) {
+        expect(paragraph.length).toBeGreaterThan(120);
+        // No placeholder prose sneaking in.
+        expect(paragraph).not.toMatch(/lorem|TODO|FIXME/i);
+      }
+      expect(lesson.keyPoint || lesson.check).toBeTruthy();
+      expect(number).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps every exercise answerable and explained', () => {
+    const checks = LESSON_INDEX.filter((r) => r.lesson.check);
+    // At least two in five. Not every lesson suits a single multiple-choice
+    // question — some are reference material, and a forced question there would be
+    // filler — but an academy where the exercise is the exception is a textbook.
+    expect(checks.length).toBeGreaterThanOrEqual(LESSON_INDEX.length * 0.4);
+    for (const { lesson } of checks) {
+      const check = lesson.check!;
+      expect(check.question.trim().endsWith('?')).toBe(true);
+      expect(check.options.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(check.options).size).toBe(check.options.length);
+      expect(check.answer).toBeGreaterThanOrEqual(0);
+      expect(check.answer).toBeLessThan(check.options.length);
+      expect(check.explanation.length).toBeGreaterThan(60);
+    }
+  });
+
+  it('only glosses terms that exist, and every term is used somewhere', () => {
+    const used = new Set(LESSON_INDEX.flatMap((r) => r.lesson.terms ?? []));
+    for (const term of used) {
+      expect(
+        GLOSSARY.some((g) => g.term === term),
+        `"${term}" is referenced but not defined`
+      ).toBe(true);
+    }
+    // The other direction: a term nobody links to is dead weight in the glossary.
+    // Not every entry has to be used (there is a full list on /kennisbank), but
+    // the academy should not lean on a glossary that is mostly unused.
+    expect(used.size).toBeGreaterThanOrEqual(6);
   });
 
   it('keeps teaching cases synthetic and complete', () => {

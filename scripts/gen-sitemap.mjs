@@ -82,6 +82,8 @@ const priorities = {
   updates: 0.6,
   over: 0.5,
   'onderzoeken/:slug': 0.8,
+  'academie/:module': 0.7,
+  'academie/:module/:lesson': 0.7,
   'academie/casussen/:id': 0.5,
   'updates/:id': 0.5,
   contact: 0.4,
@@ -92,20 +94,33 @@ const priorities = {
 let procedures = [];
 let cases = [];
 let updates = [];
+let modules = [];
 
 const collect = async () => {
   ({ PROCEDURES: procedures } = await import('../src/content/procedures.ts'));
-  ({ CASES: cases } = await import('../src/content/academy.ts'));
+  ({ CASES: cases, ACADEMY_MODULES: modules } = await import('../src/content/academy.ts'));
   ({ UPDATES: updates } = await import('../src/content/library.ts'));
 };
 await collect();
 
+/**
+ * Every parameterised route has to be listed here.
+ *
+ * The previous version fell back to `[/${path}]`, which put the *pattern* in the
+ * sitemap: `/academie/:module`. Google got 54 URLs of which two were guaranteed
+ * 404s with a colon in the path. The fallback is gone; an unexpanded pattern is
+ * now a build error, which is the only way this cannot come back.
+ */
 const urlFor = (path) =>
   ({
     'onderzoeken/:slug': procedures.map((p) => `/onderzoeken/${p.slug}`),
+    'academie/:module': modules.map((m) => `/academie/${m.slug}`),
+    'academie/:module/:lesson': modules.flatMap((m) =>
+      m.lessons.map((l) => `/academie/${m.slug}/${l.slug}`)
+    ),
     'academie/casussen/:id': cases.map((c) => `/academie/casussen/${c.id}`),
     'updates/:id': updates.map((u) => `/updates/${u.id}`),
-  })[path] ?? [`/${path}`];
+  })[path] ?? (path.includes(':') ? [] : [`/${path}`]);
 
 const urls = routeBlocks
   .filter((route) => !route.excluded)
@@ -119,6 +134,18 @@ const urls = routeBlocks
           : 'yearly',
     }))
   );
+
+const unexpanded = routeBlocks.filter(
+  (route) => !route.excluded && route.path.includes(':') && !(urls.length && priorities[route.path])
+);
+const dangling = urls.filter((u) => u.path.includes(':'));
+if (dangling.length > 0 || unexpanded.length > 0) {
+  console.error(
+    'sitemap: een route met een parameter is niet uitgevouwen:',
+    [...unexpanded.map((r) => r.path), ...dangling.map((u) => u.path)].join(', ')
+  );
+  process.exit(1);
+}
 
 const lastmod = contentDate();
 
