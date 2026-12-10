@@ -54,11 +54,12 @@
 | Teaching cases | 9 |
 | Quiz questions | 16 |
 | Academy modules | 6 |
+| Academy lessons | 38 |
 | FAQ answers | 14 |
 | Departments on the map | 24 |
-| Glossary terms | 12 |
-| Prerendered pages | 55 |
-| Sitemap URLs | 52 |
+| Glossary terms | 13 |
+| Prerendered pages | 99 |
+| Sitemap URLs | 96 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so

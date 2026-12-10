@@ -1,5 +1,5 @@
 import type { AcademyModule, Lesson, QuizQuestion, TeachingCase } from '../lib/types';
-import { LESSONS } from './lessons';
+import { LESSONS } from './lessons.ts';
 
 /**
  * The lesson bodies live in `lessons.ts` so this file stays readable, and the

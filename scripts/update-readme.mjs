@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { PROCEDURES } from '../src/content/procedures.ts';
 import { THERAPIES } from '../src/content/therapies.ts';
 import { RADIONUCLIDES } from '../src/content/radionuclides.ts';
-import { CASES, QUIZ_QUESTIONS, ACADEMY_MODULES } from '../src/content/academy.ts';
+import { CASES, QUIZ_QUESTIONS, ACADEMY_MODULES, LESSON_INDEX } from '../src/content/academy.ts';
 import { FAQS, HOSPITALS, GLOSSARY } from '../src/content/library.ts';
 
 const START = '<!-- metrics:start -->';
@@ -37,6 +37,7 @@ const rows = [
   ['Teaching cases', CASES.length],
   ['Quiz questions', QUIZ_QUESTIONS.length],
   ['Academy modules', ACADEMY_MODULES.length],
+  ['Academy lessons', LESSON_INDEX.length],
   ['FAQ answers', FAQS.length],
   ['Departments on the map', HOSPITALS.length],
   ['Glossary terms', GLOSSARY.length],
