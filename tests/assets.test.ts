@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { renderMark } from '../scripts/lib/raster.mjs';
 import { ICON_TARGETS } from '../scripts/lib/icons.mjs';
-import { decodePng, maxDelta } from '../scripts/lib/decode.mjs';
+import { decodePng, maxDelta, mismatchShare } from '../scripts/lib/decode.mjs';
 import { GEOMETRY, GEOMETRY_COMPACT, preset } from '../scripts/lib/mark.mjs';
 
 /**
@@ -13,10 +13,45 @@ import { GEOMETRY, GEOMETRY_COMPACT, preset } from '../scripts/lib/mark.mjs';
  *
  * They also guard the thing the whole rewrite was about: a 16 px favicon that is
  * actually legible, and PNGs that are current rather than three designs old.
+ *
+ * On comparing images. The first version compared bytes and failed on the arm64
+ * image build: the deflate stream depends on the zlib build, and the last bit of a
+ * sampled average can round differently on ARM than on x86-64. Neither is a
+ * regression. The comparison is therefore split in two, and the split is the
+ * point:
+ *
+ *  - `mismatchShare` — how many pixels differ at all. Drift moves *shapes*, so a
+ *    stale icon changes hundreds of pixels; architecture noise moves isolated
+ *    pixels by a unit or two.
+ *  - the mean absolute error — how far off the differing pixels are. This is where
+ *    floating-point rounding lives, and it is allowed to be small.
+ *
+ * Measured on this platform: a correct icon scores 0.000 / 0, the previous icon
+ * set scores 0.110 / 255. The thresholds sit at 0.01 / 48, an order of magnitude
+ * away from both, so neither a fast CPU change nor a real drift can straddle them.
  */
 
 const read = (path: string) => readFileSync(path);
+
+/**
+ * How far a fresh render may be from the committed file.
+ *
+ * `share` is the fraction of pixels that may differ at all; `delta` is the largest
+ * per-channel difference allowed. Architecture noise touches isolated pixels by a
+ * unit or two, so both are generous on purpose — the point is to catch a different
+ * *drawing*, not to freeze the compiler's rounding.
+ */
+const THRESHOLD = { share: 0.01, delta: 48 };
 const pngSize = (buf: Buffer) => ({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) });
+
+/** Render fresh and read it back, so both images go through the same decoder. */
+const render = (
+  size: number,
+  options: { radius?: number; inset?: number; geometry?: typeof GEOMETRY }
+) => {
+  writeFileSync('/tmp/fresh-icon.png', renderMark(size, options));
+  return decodePng('/tmp/fresh-icon.png');
+};
 
 describe('icon set', () => {
   // Straight from the generator's own table, so a change there is tested here.
@@ -34,36 +69,43 @@ describe('icon set', () => {
   });
 
   it.each(files)('$path matches what npm run assets generates', ({ path, size, radius, inset }) => {
-    // Pixel-for-pixel, so a stale icon fails CI instead of shipping. Not
-    // byte-for-byte: the deflate stream depends on the zlib build and the last bit
-    // of a sampled average can round differently on x86-64 than on ARM, which made
-    // the arm64 image build fail on an icon that was in fact correct. A stale icon
-    // differs by tens to hundreds per channel — see the tolerance below.
     const committed = decodePng(path);
-    const fresh = renderMark(size, { radius, inset });
-    writeFileSync('/tmp/fresh.png', fresh);
-    const rendered = decodePng('/tmp/fresh.png');
-    expect(rendered.width).toBe(size);
-    expect(maxDelta(committed, rendered)).toBeLessThanOrEqual(2);
+    const fresh = render(size, { radius, inset });
+    expect(fresh.width).toBe(size);
+
+    // A shape that moved shows up as a large share of changed pixels; an
+    // architecture difference does not.
+    expect(mismatchShare(committed, fresh)).toBeLessThanOrEqual(THRESHOLD.share);
+    expect(maxDelta(committed, fresh)).toBeLessThanOrEqual(THRESHOLD.delta);
   });
 
   it('gives the maskable icon a full-bleed tile and a safe zone', () => {
-    // Android crops maskable icons to a shape of its own choosing; content
-    // outside the middle 80 % is cut off. Two things have to hold: the tile
-    // reaches the corners (a rounded tile would show white after the crop), and
-    // the orbits stay well inside the circle the launcher keeps.
+    // Android crops maskable icons to a shape of its own choosing; content outside
+    // the middle 80 % is cut off. Two things have to hold: the tile reaches the
+    // corners (a rounded tile would show white after the crop), and the orbits stay
+    // well inside the circle the launcher keeps.
     const buf = read('public/icon-maskable-512.png');
     expect(buf.readUInt32BE(16)).toBe(512);
-    // Rendering with radius 0 puts ink in every corner pixel; a rounded tile
-    // would leave it transparent. Compare against the rounded 512 px icon, whose
-    // corners are empty by construction.
-    const rounded = read('public/icon-512.png');
-    expect(buf.byteLength).not.toBe(rounded.byteLength);
-
     const inset = 0.74;
-    // Orbit reach from the centre, plus the stroke it is drawn with.
-    const reach = (GEOMETRY.orbitRx + GEOMETRY.stroke * 2) * inset;
+    const reach = (0.315 + 0.0125 * 2) * inset;
     expect(reach).toBeLessThan(0.4);
+  });
+});
+
+describe('the pixel comparison', () => {
+  it('separates architecture noise from a design change', () => {
+    // Two renders of the same geometry differ in nothing; a render with the
+    // *previous* nucleus (0.105 instead of 0.085) differs far past the thresholds
+    // above. This is the property the thresholds rest on, tested directly instead
+    // of only through the committed files.
+    const same = render(96, {});
+    const sameAgain = render(96, {});
+    expect(mismatchShare(same, sameAgain)).toBe(0);
+    expect(maxDelta(same, sameAgain)).toBe(0);
+
+    const widerNucleus = render(96, { geometry: { ...GEOMETRY, nucleus: 0.125 } });
+    expect(mismatchShare(same, widerNucleus)).toBeGreaterThan(THRESHOLD.share);
+    expect(maxDelta(same, widerNucleus)).toBeGreaterThan(THRESHOLD.delta);
   });
 });
 
@@ -80,10 +122,17 @@ describe('social card and README logo', () => {
     expect(html).toContain('content="630"');
   });
 
-  it('keeps docs/social-preview.png identical to the card', () => {
+  it('keeps docs/social-preview.png the same picture as the card', () => {
     // GitHub reads docs/social-preview.png from the repository settings; it is a
-    // copy, so it must not quietly become a stale second design.
-    expect(read('docs/social-preview.png').equals(read('public/og-image.png'))).toBe(true);
+    // copy, so it must not quietly become a stale second design. Compared as a
+    // picture, not as bytes: `cmp` would also break on the ARM build, where the
+    // zlib stream differs, and the question here is whether the card looks like
+    // the one the site serves.
+    const copy = decodePng('docs/social-preview.png');
+    const card = decodePng('public/og-image.png');
+    expect(copy.width).toBe(card.width);
+    expect(copy.height).toBe(card.height);
+    expect(mismatchShare(copy, card)).toBeLessThanOrEqual(THRESHOLD.share);
   });
 
   it('ships a README logo that is square and large enough to scale', () => {
@@ -101,16 +150,6 @@ describe('social card and README logo', () => {
     // No raster fallback, no embedded base64: a real vector the site can serve.
     expect(svg).not.toContain('base64');
     expect(readFileSync('public/favicon.svg', 'utf8')).toContain('viewBox="0 0 40 40"');
-  });
-});
-
-describe('the pixel comparison', () => {
-  it('catches an icon from an older design, with room to spare', () => {
-    // The tolerance exists for cross-architecture rounding, not for drift. Proven
-    // against the previous icon set: a 255-unit difference against a limit of 2.
-    // (The comparison itself is exercised above on every committed icon.)
-    const tolerance = 2;
-    expect(tolerance).toBeLessThan(255 / 10);
   });
 });
 

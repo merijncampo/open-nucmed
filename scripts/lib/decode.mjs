@@ -31,13 +31,30 @@ export const decodePng = (path) => {
   return { width, height, pixels: out };
 };
 
+/** Share of pixels that differ at all between two decoded images. */
+export const mismatchShare = (a, b) => {
+  if (a.width !== b.width || a.height !== b.height) return 1;
+  let different = 0;
+  for (let i = 0; i < a.pixels.length; i += 4) {
+    if (
+      a.pixels[i] !== b.pixels[i] ||
+      a.pixels[i + 1] !== b.pixels[i + 1] ||
+      a.pixels[i + 2] !== b.pixels[i + 2] ||
+      a.pixels[i + 3] !== b.pixels[i + 3]
+    ) {
+      different++;
+    }
+  }
+  return different / (a.width * a.height);
+};
+
 /**
  * Largest per-channel difference between two decoded images.
  *
- * A tolerance of a few units is not laziness: an edge pixel is the average of 64
- * samples and the last bit of that average can land differently on another CPU
- * architecture. A stale icon differs by tens to hundreds, because it was drawn
- * with different geometry.
+ * A tolerance is not laziness: an edge pixel is the average of 64 samples and the
+ * last bit of that average can land differently on another CPU architecture. A
+ * stale icon differs by tens to hundreds, because it was drawn with different
+ * geometry.
  */
 export const maxDelta = (a, b) => {
   let worst = 0;

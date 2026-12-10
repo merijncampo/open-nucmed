@@ -7,4 +7,5 @@ export interface DecodedImage {
 }
 
 export declare function decodePng(path: string): DecodedImage;
+export declare function mismatchShare(a: DecodedImage, b: DecodedImage): number;
 export declare function maxDelta(a: DecodedImage, b: DecodedImage): number;
