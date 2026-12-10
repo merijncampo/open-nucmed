@@ -109,11 +109,16 @@ jobs:
 
       - name: Wait for the health check
         run: |
-          for i in $(seq 1 30); do
+          # `i` is used in the message below, not as a counter value; spelling that
+          # out keeps shellcheck (SC2034) and anyone reading the log happy.
+          for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/ >/dev/null; then exit 0; fi
+            echo "waiting for nginx (attempt ${attempt}/30)"
             sleep 2
           done
-          echo "container did not answer within 60s"; docker logs open-nucmed; exit 1
+          echo "container did not answer within 60s"
+          docker logs open-nucmed
+          exit 1
 
       - name: Assert routing, headers and status codes
         shell: bash

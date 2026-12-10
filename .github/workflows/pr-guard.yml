@@ -29,6 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: github.event.pull_request.user.type != 'Bot'
+    # The dependency-review API reads the repository's dependency graph, which
+    # the default token can only do with `contents: read` *and* the graph enabled
+    # in Settings → Code security. Without the graph the action answers
+    # "Forbidden", which reads like a workflow bug (it was exactly that).
     permissions:
       contents: read
       pull-requests: write # post the summary comment

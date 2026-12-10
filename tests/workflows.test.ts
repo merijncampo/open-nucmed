@@ -249,3 +249,31 @@ describe('the pull-request guard', () => {
     expect(guard).not.toMatch(/git push|gh pr merge|--auto/);
   });
 });
+
+describe('the auditor wiring', () => {
+  it('points zizmor at its config file instead of letting it guess', () => {
+    // zizmor searches several directories for a config; if it silently finds
+    // none, the rule set changes without anyone noticing.
+    const raw = readFileSync('.github/workflows/zizmor.yml', 'utf8');
+    expect(raw).toContain('--config-file zizmor.yml');
+  });
+
+  it('publishes findings as annotations, not only as an exit code', () => {
+    // A red X that says "exit 1" costs more time than the check saves. All three
+    // auditors now emit `::error::` lines that land on the diff.
+    for (const file of [
+      '.github/workflows/zizmor.yml',
+      '.github/workflows/actionlint.yml',
+      '.github/workflows/links.yml',
+    ]) {
+      expect(readFileSync(file, 'utf8'), file).toContain('::error::');
+    }
+  });
+
+  it('gives shellcheck nothing to complain about in the wait loop', () => {
+    // SC2034 fired on `for i in ...` where `i` was only used in a message.
+    const docker = readFileSync('.github/workflows/docker.yml', 'utf8');
+    expect(docker).toContain('for attempt in');
+    expect(docker).toMatch(/\$\{attempt\}/);
+  });
+});

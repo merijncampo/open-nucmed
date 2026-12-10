@@ -38,6 +38,21 @@ jobs:
       # `--persona=pedantic` because these workflows are the trust boundary of a
       # project nobody should have to audit twice. No SARIF upload: it needs
       # `security-events: write`, and a read-only job is worth more here.
+      #
+      # `--config-file` is explicit: zizmor looks in several directories and a
+      # missing config silently changes which rules run, which is the worst
+      # possible failure mode for an auditor.
       - name: Audit workflows
-        # `.github` (not just `workflows`) so `dependabot.yml` is audited too.
-        run: zizmor --pedantic --format=plain .github
+        run: |
+          set -o pipefail
+          # `.github` (not just `workflows`) so `dependabot.yml` is audited too.
+          if zizmor --pedantic --format=plain --config-file zizmor.yml .github > /tmp/zizmor.txt 2>&1; then
+            cat /tmp/zizmor.txt
+            exit 0
+          fi
+          # Every finding as its own annotation, on the line it belongs to.
+          grep -E '^\S+\.ya?ml:[0-9]+:[0-9]+:' /tmp/zizmor.txt | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
+          cat /tmp/zizmor.txt
+          exit 1
