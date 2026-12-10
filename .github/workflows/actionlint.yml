@@ -1,0 +1,67 @@
+name: actionlint
+
+# Second pair of eyes on the workflows, complementary to zizmor.
+#
+#   zizmor    — security: template injection, credential persistence, known-bad
+#               triggers, unpinned refs (audits .github as a whole).
+#   actionlint — correctness: does this YAML mean what its author thought? It
+#               type-checks `${{ }}` expressions against the event context, so a
+#               typo like `github.event.pull_request.head.ref` on a `push` event
+#               is an error instead of a silently empty string. It also runs
+#               shellcheck over every `run:` block.
+#
+# No action wrapper: the release binary is a single static Go file, so there is
+# nothing to pin beyond the version itself. Downloading it with curl and checking
+# the checksum keeps a third-party action out of the trust boundary.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+  schedule:
+    # Weekly, because actionlint's rule set grows: a workflow that was clean in
+    # March can be flagged by the version released in June.
+    - cron: '11 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actionlint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Pinned by version and verified by checksum. Bump both together; the
+      # checksum is listed in the release notes for each tag.
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$url" -o /tmp/actionlint.tar.gz
+          echo "${ACTIONLINT_SHA256}  /tmp/actionlint.tar.gz" | sha256sum --check --strict
+          tar --extract --gzip --file /tmp/actionlint.tar.gz --directory /tmp actionlint
+          install -m 0755 /tmp/actionlint /usr/local/bin/actionlint
+          actionlint --version
+
+      # `-shellcheck=` is left at its default: shellcheck is preinstalled on the
+      # runner, and shell bugs in `run:` blocks are exactly what this is for.
+      - name: Lint workflows
+        run: actionlint -color

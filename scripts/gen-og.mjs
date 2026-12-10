@@ -9,6 +9,7 @@
 import { writeFileSync } from 'node:fs';
 import { encodePng } from './lib/png.mjs';
 import { drawText } from './lib/glyphs.mjs';
+import { inTile, shapes } from './lib/mark.mjs';
 
 const W = 1200;
 const H = 630;
@@ -116,67 +117,77 @@ drawText(px, W, H, 'open source · MIT', {
   alpha: 1,
 });
 
-// ---- atom mark, supersampled ----------------------------------------
-const S = 280;
-const SS = 3;
-const mark = Buffer.alloc(S * S * 4);
-const ring = (cx, cy, rx, ry, thick, deg) => {
-  const a = (deg * Math.PI) / 180;
-  const ca = Math.cos(a);
-  const sa = Math.sin(a);
-  return (x, y) => {
-    const dx = x - cx;
-    const dy = y - cy;
-    const u = dx * ca + dy * sa;
-    const v = -dx * sa + dy * ca;
-    return Math.abs(Math.hypot(u / rx, v / ry) - 1) < thick;
-  };
-};
-const shapes = {
-  ringA: ring(0.5, 0.5, 0.36, 0.14, 0.014, -32),
-  ringB: ring(0.5, 0.5, 0.36, 0.14, 0.014, 28),
-  nucleus: (x, y) => Math.hypot(x - 0.5, y - 0.5) <= 0.105,
-  core: (x, y) => Math.hypot(x - 0.5, y - 0.5) <= 0.04,
-  electron: (x, y) => Math.hypot(x - 0.8, y - 0.29) <= 0.06,
-};
-for (let y = 0; y < S; y++) {
-  for (let x = 0; x < S; x++) {
+// ---- atom mark, rendered with the shared shape definition -------------
+// The card used to carry its own copy of the orbits, drawn in flat jade: at this
+// scale it read as a lime tangle rather than the paper orbits the logo uses. It
+// now renders the same geometry as the icons (scripts/lib/mark.mjs) onto an ink
+// disc, so the social card and the favicon show the same object.
+const MARK = 232;
+const MARK_SCALE = 4;
+const TILE = [0x10, 0x1b, 0x1e];
+const big = MARK * MARK_SCALE;
+const markHi = Buffer.alloc(big * big * 4);
+const markShapes = shapes({ stroke: 0.0105 });
+for (let y = 0; y < big; y++) {
+  for (let x = 0; x < big; x++) {
+    const u = (x + 0.5) / big;
+    const v = (y + 0.5) / big;
+    const i = (y * big + x) * 4;
+    // A disc, not a rounded square: on a dark card a square tile reads as a
+    // sticker. Off the disc the mark is transparent, so the glow shows through.
+    if (!inTile(u, v, 0.5)) continue;
+    let [r, g, b, a] = [TILE[0], TILE[1], TILE[2], 1];
+    for (const shape of markShapes) {
+      if (!shape.test(u, v)) continue;
+      const sa = shape.alpha;
+      r = shape.color[0] * sa + r * (1 - sa);
+      g = shape.color[1] * sa + g * (1 - sa);
+      b = shape.color[2] * sa + b * (1 - sa);
+      a = sa + a * (1 - sa);
+    }
+    markHi[i] = Math.round(r);
+    markHi[i + 1] = Math.round(g);
+    markHi[i + 2] = Math.round(b);
+    markHi[i + 3] = Math.round(a * 255);
+  }
+}
+
+const mark = Buffer.alloc(MARK * MARK * 4);
+const area = MARK_SCALE * MARK_SCALE;
+for (let y = 0; y < MARK; y++) {
+  for (let x = 0; x < MARK; x++) {
     let r = 0;
     let g = 0;
     let b = 0;
     let a = 0;
-    for (let sy = 0; sy < SS; sy++) {
-      for (let sx = 0; sx < SS; sx++) {
-        const u = (x + (sx + 0.5) / SS) / S;
-        const v = (y + (sy + 0.5) / SS) / S;
-        let hit = null;
-        if (shapes.ringA(u, v) || shapes.ringB(u, v)) hit = [0x40, 0xbd, 0x94, 1];
-        if (shapes.nucleus(u, v)) hit = [0xfb, 0xfa, 0xf7, 1];
-        if (shapes.core(u, v)) hit = [0x10, 0x1b, 0x1e, 1];
-        if (shapes.electron(u, v)) hit = [0x40, 0xbd, 0x94, 1];
-        if (hit) {
-          r += hit[0];
-          g += hit[1];
-          b += hit[2];
-          a += hit[3];
-        }
+    for (let sy = 0; sy < MARK_SCALE; sy++) {
+      for (let sx = 0; sx < MARK_SCALE; sx++) {
+        const i = ((y * MARK_SCALE + sy) * big + (x * MARK_SCALE + sx)) * 4;
+        const alpha = markHi[i + 3] / 255;
+        r += markHi[i] * alpha;
+        g += markHi[i + 1] * alpha;
+        b += markHi[i + 2] * alpha;
+        a += alpha;
       }
     }
-    const i = (y * S + x) * 4;
+    const i = (y * MARK + x) * 4;
     if (a === 0) continue;
     mark[i] = Math.round(r / a);
     mark[i + 1] = Math.round(g / a);
     mark[i + 2] = Math.round(b / a);
-    mark[i + 3] = Math.round((a / (SS * SS)) * 255);
+    mark[i + 3] = Math.round((a / area) * 255);
   }
 }
 
-// Composite the mark at 892,120 with alpha blending.
-const offX = 890;
-const offY = 172;
-for (let y = 0; y < S; y++) {
-  for (let x = 0; x < S; x++) {
-    const i = (y * S + x) * 4;
+// Composite the mark in the top-right corner. It used to sit at 890,172 (300 px),
+// where the disc ran straight through the third headline line ("… uitgelegd.")
+// and the last letters disappeared behind it. Up and in, the corner is empty and
+// the glow behind it does its job.
+const offX = 1218 - MARK;
+const offY = 72;
+for (let y = 0; y < MARK; y++) {
+  for (let x = 0; x < MARK; x++) {
+    const i = (y * MARK + x) * 4;
     const alpha = mark[i + 3] / 255;
     if (alpha === 0) continue;
     blend(offX + x, offY + y, [mark[i], mark[i + 1], mark[i + 2]], alpha);

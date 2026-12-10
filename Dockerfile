@@ -46,13 +46,21 @@ COPY deploy ./deploy
 # ...and the files the tests assert on by reading them, because they are checked
 # rather than trusted: the repository's own metadata (issue forms, the
 # pull-request template, FUNDING.yml — tests/github.test.ts), the written
-# sponsoring agreement (tests/funding.test.ts) and .dockerignore itself
-# (tests/docker-context.test.ts). Leaving them out made the image build fail on a
+# sponsoring agreement (tests/funding.test.ts), the README the logo test reads
+# (tests/assets.test.ts) and .dockerignore itself (tests/docker-context.test.ts). Leaving them out made the image build fail on a
 # missing FILE, not on a broken test, which is the wrong reason.
 COPY .github ./.github
 COPY CITATION.cff ./
+COPY README.md ./
 COPY docs/sponsoring.md ./docs/sponsoring.md
 COPY .dockerignore ./
+# tests/workflows.test.ts asserts on *every* workflow — that each action is
+# pinned, that each file declares its own permissions — so the whole set is part
+# of the gate, not just the two it reads by name. tests/assets.test.ts reads the
+# README logo and the social preview, which is why those two are here as well.
+COPY .lychee.toml ./
+COPY .github/workflows ./.github/workflows
+COPY docs/logo.png docs/social-preview.png ./docs/
 
 # The same gate CI runs, one layer per check: a failure names the check in the
 # build output, and a rebuild only re-runs from the first layer that changed.

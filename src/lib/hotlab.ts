@@ -196,9 +196,6 @@ export function runLabelling(input: RunInput): RunResult {
   };
 }
 
-/** Dose that a badly labelled syringe adds, used for the "waarom dit telt" line. */
-export const freeDosePerMBq = FREE_PERTECHNETATE_DOSE;
-
 /** Share of the batch that one unit dose uses, clamped to 0–1. */
 const testedActivity = (dose: number, available: number) =>
   available > 0 ? Math.min(1, dose / available) : 0;

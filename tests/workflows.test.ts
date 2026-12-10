@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * Invariants for the automation itself.
+ *
+ * `zizmor` and `actionlint` in CI cover what a tool can see: injection sinks,
+ * unpinned refs, expression types. These tests cover the things a linter cannot
+ * know: that every workflow declares its own permissions instead of inheriting
+ * the repository default, that a job that writes to the repo can only do so
+ * because the workflow says why, and that the "bot" never gains the ability to
+ * change clinical content on its own.
+ */
+
+const workflows = readdirSync('.github/workflows')
+  .filter((file) => file.endsWith('.yml'))
+  .map((file) => ({ file, raw: readFileSync(join('.github/workflows', file), 'utf8') }));
+
+/** `owner/repo@ref` references, in `uses:` lines only. */
+const usages = (raw: string) =>
+  [...raw.matchAll(/^\s*-?\s*uses:\s*(\S+)$/gm)]
+    .map((m) => m[1])
+    .filter((ref) => !ref.startsWith('./') && !ref.startsWith('docker://'));
+
+describe('workflows', () => {
+  it('has at least the gates this project claims to run', () => {
+    const names = workflows.map((w) => w.file).sort();
+    // Named explicitly so deleting a gate fails here, not silently on GitHub.
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'actionlint.yml',
+        'build.yml',
+        'docker.yml',
+        'lighthouse.yml',
+        'links.yml',
+        'maintenance.yml',
+        'scorecard.yml',
+        'zizmor.yml',
+      ])
+    );
+  });
+
+  it('pins every action to a full commit SHA', () => {
+    // A tag is mutable: `@v7` can be repointed at any commit by whoever controls
+    // the action. A 40-character SHA cannot, which is what OpenSSF Scorecard
+    // scores on and what makes a compromised release harmless here.
+    for (const { file, raw } of workflows) {
+      for (const ref of usages(raw)) {
+        const [name, version] = ref.split('@');
+        expect(version, `${file}: ${name} is not pinned`).toMatch(/^[0-9a-f]{40}$/);
+        // The version comment is what makes the pin maintainable: without it a
+        // human cannot tell v7 from v6 when Dependabot opens a PR.
+        expect(raw, `${file}: ${name} has no version comment`).toMatch(
+          new RegExp(`uses:\\s*${name.replace(/[/.]/g, '\\$&')}@[0-9a-f]{40}\\s+#\\s*v`)
+        );
+      }
+    }
+  });
+
+  it('declares permissions explicitly, at workflow level', () => {
+    // The repository default can be read-write; a workflow that does not say so
+    // inherits it. Every file here starts from `contents: read` and widens only
+    // in the job that needs it.
+    for (const { file, raw } of workflows) {
+      expect(raw, file).toMatch(/^permissions:/m);
+      expect(raw, file).not.toMatch(/^permissions:\s*write-all/m);
+      if (/permissions:\s*\n\s+contents:\s*write/.test(raw)) {
+        // A workflow allowed to push must say which branch it may touch, and it
+        // must never be the default branch directly.
+        expect(raw, file).toContain('chore/');
+      }
+    }
+  });
+
+  it('turns off credential persistence everywhere it checks out', () => {
+    for (const { file, raw } of workflows) {
+      const checkouts = raw.match(/uses:\s*actions\/checkout@[0-9a-f]{40}/g) ?? [];
+      const guards = raw.match(/persist-credentials:\s*false/g) ?? [];
+      expect(guards.length, `${file}: ${checkouts.length} checkout(s)`).toBeGreaterThanOrEqual(
+        checkouts.length
+      );
+    }
+  });
+
+  it('gives every job a timeout', () => {
+    // A hung job holds a runner for six hours by default and, on a scheduled
+    // workflow, blocks the next week's run through the concurrency group.
+    for (const { file, raw } of workflows) {
+      // Only the `jobs:` block: the keys under `on:` (push, schedule, …) live at
+      // the same indentation and are not jobs.
+      // `search()` returns an offset, not a match object: reading `.index` off it
+      // silently yields `raw.slice(undefined)` and an empty block.
+      const jobsAt = raw.search(/^jobs:\s*$/m);
+      const jobsBlock = raw.slice(jobsAt === -1 ? raw.length : jobsAt);
+      const jobs = [...jobsBlock.matchAll(/^ {2}([a-z][\w-]*):\s*$/gm)].map((m) => m[1]);
+      const timeouts = [...jobsBlock.matchAll(/^\s+timeout-minutes:\s*\d+$/gm)].length;
+      expect(jobs.length, file).toBeGreaterThan(0);
+      expect(timeouts, `${file}: ${jobs.length} job(s)`).toBeGreaterThanOrEqual(jobs.length);
+    }
+  });
+
+  it('never interpolates event data directly into a shell command', () => {
+    // The classic Actions injection: `run: echo ${{ github.event.issue.title }}`.
+    // Values reach the shell through `env:` only, where they cannot be re-parsed.
+    for (const { file, raw } of workflows) {
+      const runs = [...raw.matchAll(/run:[^\n]*\n((?: {10,}[^\n]*\n)+)/g)].map((m) => m[1]);
+      for (const block of runs) {
+        expect(block, file).not.toMatch(/\$\{\{\s*github\.event\./);
+        expect(block, file).not.toMatch(/\$\{\{\s*inputs\./);
+      }
+    }
+  });
+});
+
+describe('the maintenance bot', () => {
+  const raw = readFileSync('.github/workflows/maintenance.yml', 'utf8');
+
+  it('reports content age instead of bumping the reviewed date', () => {
+    // The whole point: a bot may say "this is old", never "this is reviewed".
+    expect(raw).toContain('scripts/content-freshness.mjs');
+    expect(raw).not.toMatch(/sed.*CONTENT_REVIEWED/);
+    expect(raw).not.toMatch(/date \+%F/);
+  });
+
+  it('opens at most one review issue, and reopens a closed one', () => {
+    expect(raw).toContain('gh issue list');
+    expect(raw).toContain('gh issue reopen');
+    expect(raw).toContain('--search');
+  });
+
+  it('only widens permissions in the jobs that write', () => {
+    // Reading is the default; `issues: write` and `contents: write` appear in
+    // exactly the jobs that open issues or push the refresh branch.
+    // audit (CVE alarm), tools (stale pin), freshness (review reminder).
+    expect((raw.match(/issues:\s*write/g) ?? []).length).toBe(3);
+    expect((raw.match(/contents:\s*write/g) ?? []).length).toBe(1);
+    expect(raw).toMatch(/^permissions:\n {2}contents: read$/m);
+  });
+
+  it('regenerates the assets whose geometry is shared', () => {
+    // The icons and the README logo both come from scripts/lib/mark.mjs; if the
+    // refresh job regenerated one and not the other they would drift apart.
+    expect(raw).toContain('scripts/gen-icons.mjs');
+    expect(raw).toContain('npm run assets');
+  });
+});
+
+describe('the link checker', () => {
+  const raw = readFileSync('.github/workflows/links.yml', 'utf8');
+
+  it('excludes the site origin, which is not deployed yet when it runs', () => {
+    const config = readFileSync('.lychee.toml', 'utf8');
+    expect(config).toContain('open-nucmed');
+  });
+
+  it('warns on 403 and 429 instead of inventing a broken link', () => {
+    const config = readFileSync('.lychee.toml', 'utf8');
+    // Rate limits and bot walls are not rot; failing on them trains people to
+    // ignore the job.
+    expect(config).toMatch(/accept\s*=\s*\[[^\]]*403/);
+    expect(config).toMatch(/accept\s*=\s*\[[^\]]*429/);
+  });
+
+  it('builds before checking, because the links live in prerendered HTML', () => {
+    const build = raw.indexOf('npm run build');
+    const check = raw.indexOf('lychee-action');
+    expect(build).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(build);
+  });
+});
+
+describe('the audit script', () => {
+  const raw = readFileSync('scripts/audit.mjs', 'utf8');
+
+  it('counts tests as readers of an export', () => {
+    // Without this the report listed nine symbols as dead that the tests import
+    // directly. A report with false positives gets ignored, which is the same as
+    // having no report.
+    expect(raw).toContain("walkExtra('tests')");
+  });
+});

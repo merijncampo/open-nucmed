@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 251 passing in 21 suites" src="https://img.shields.io/badge/tests-251%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 301 passing in 24 suites" src="https://img.shields.io/badge/tests-301%20passing-1ba17c?style=flat-square">
   <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -167,7 +167,7 @@ Eleven checks run on **every push and pull request**, and the same eleven are li
 | `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
 | `npm run check:budget` | The first load — React, entry chunk, shared chunk, CSS — against the budgets in `scripts/check-budget.mjs` (120 kB total, 103,1 kB today). Catches a shell component importing the content layer. |
 | `npm run check:copy` | The text itself: no English decimal separator before a unit, no `undefined`/`NaN`, no double spaces, no space before punctuation. The gate that would have caught `6.3 %` in the isotope lab. |
-| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.165 passing checks, zero violations, no browser needed. |
+| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.343 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves — plus structured data: the breadcrumb the page shows **is** the trail the JSON-LD publishes, the FAQ page carries its questions, an update carries its article. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
@@ -177,10 +177,13 @@ Eleven checks run on **every push and pull request**, and the same eleven are li
 
 Plus `npm audit --omit=dev --audit-level=high` on every push, and weekly runs of Lighthouse CI
 against the prerendered build (accessibility ≥ 98, performance ≥ 92), a
-[zizmor](https://docs.zizmor.sh) audit of the workflows themselves, and OpenSSF Scorecard.
+[zizmor](https://docs.zizmor.sh) audit of the workflows themselves, an
+[actionlint](https://github.com/rhysd/actionlint) pass over their syntax and shell, a
+[lychee](https://lychee.cli.rs) check of every external link, and OpenSSF Scorecard.
 
 Every action in `.github/workflows/` is pinned to a commit hash, so a retagged or compromised
-action cannot change what runs on `main`.
+action cannot change what runs on `main`; `tests/workflows.test.ts` fails the build if one is
+not, or if a workflow stops declaring its own `permissions:`.
 
 Run the whole gate locally in one go:
 
@@ -249,11 +252,28 @@ npm run preview    # serve dist/client exactly like production
 Generated/maintained assets (all committed, re-runnable):
 
 ```bash
-node scripts/gen-icons.mjs      # PWA / apple-touch icons (dependency-free PNG encoder)
-node scripts/gen-og.mjs         # 1200×630 Open Graph card
+npm run assets                  # icons + README logo + OG card, from one geometry
 node scripts/gen-nl-geo.mjs     # Netherlands SVG outline from world-atlas
 npm run sitemap                 # sitemap.xml + robots.txt from the route table
 ```
+
+The logo has a single source of truth: `scripts/lib/mark.mjs`. It defines the mark in a 0–1 unit
+square (two orbit distance fields, a nucleus with an ink core, one electron on the +28° orbit) and
+`scripts/lib/raster.mjs` renders it at 4–12× and box-filters down, so every output pixel is an
+average of the samples behind it rather than a guess. The same numbers drive:
+
+| Output | Why it exists |
+| --- | --- |
+| `public/favicon.svg`, `public/logo.svg` | True vector, no raster fallback — the tab icon in every modern browser, and a file a designer can open |
+| `public/favicon-16/32/48.png` | Browsers that will not take an SVG favicon. 16 px uses a slightly larger, more opaque variant (`GEOMETRY_COMPACT`): at that size the canonical mark is mostly sub-pixel and averages into a grey blob |
+| `public/apple-touch-icon.png` | iOS home screen; square, because iOS rounds it itself |
+| `public/icon-192/512.png` | PWA manifest |
+| `public/icon-maskable-512.png` | Maskable: full-bleed tile, mark inside the 80 % safe zone, or Android's crop eats the orbits |
+| `docs/logo.png` | 512 px README logo; GitHub also uses it as the fallback social avatar |
+| `public/og-image.png` | 1200×630 social card, same mark on a disc |
+
+`tests/assets.test.ts` re-renders every icon and compares it byte for byte with the committed file,
+so a stale icon fails the build instead of shipping three designs at once.
 
 ---
 
@@ -320,7 +340,7 @@ Supporting files:
 - Decorative SVG marked `aria-hidden`; meaningful SVG labelled.
 - `prefers-reduced-motion` honoured globally.
 - Contrast targets verified for body text (4.5:1) and large text/UI (3:1).
-- **Audited, not asserted**: `npm run check:a11y` runs axe-core (WCAG 2.2 A/AA) over all 47
+- **Audited, not asserted**: `npm run check:a11y` runs axe-core (WCAG 2.2 A/AA) over all 55
   prerendered pages in jsdom — 1.165 checks pass, zero violations. It found six real defects on
   five pages (an empty `aria-label` on decorative SVGs, a `<dl>` in the wrong order, an unnamed
   progressbar, orphaned list items in a `radiogroup`, and an interactive map hidden behind
@@ -419,12 +439,22 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment
 | Workflow | When | What |
 | --- | --- | --- |
 | `build.yml` | push/PR to `main`, **plus weekly** | Full gate: build → verify → check:css → check:security → check:content → smoke → README metrics → `npm audit` |
-| `maintenance.yml` | Mondays 03:23 UTC, or on demand | `audit` job is the alarm bell for CVEs; `refresh` job regenerates every derived asset and opens **one** PR on `chore/refresh-derived-assets` if anything drifted |
+| `maintenance.yml` | Mondays 03:23 UTC, or on demand | `audit` is the alarm bell for CVEs; `refresh` regenerates every derived asset and opens **one** PR on `chore/refresh-derived-assets` if anything drifted; `tools` compares the pinned auditors with their latest release; `freshness` reports how old the clinical content is |
+| `actionlint.yml` | weekly + on workflow changes | Type-checks `${{ }}` expressions against the event context and runs shellcheck over every `run:` block — the correctness counterpart to zizmor |
+| `links.yml` | weekly + on reference changes | lychee over every external link in the built pages and the README. External links rot whether or not the code changes |
 | `scorecard.yml` | weekly + on branch-protection changes | OpenSSF supply-chain score, published to the Security tab |
-| Dependabot | npm weekly, Actions monthly | Grouped PRs (`vite`, `react`), auto-closed branches after merge |
+| `zizmor.yml` | weekly + on workflow changes | Security audit of the workflows: injection sinks, credential persistence, unpinned refs |
+| Dependabot | npm weekly, Actions monthly, Docker weekly | Grouped PRs (`vite`, `react`, `actions/*`), a 7-day cooldown on every ecosystem, documented majors on hold |
 
 Nothing in that list pushes to `main` directly: the refresh bot proposes a PR, a human merges.
 That keeps `main` green and reviewable while still removing the manual "rebuild the icons" chore.
+
+What the bot deliberately does **not** do is touch the content. `src/content/site.ts` carries
+`CONTENT_REVIEWED`, the date a person last read the doses, waiting times and safety rules against
+the sources. The `freshness` job measures that date — 180 days is "read it again", 365 is "the
+date on the site is now misleading" — and opens a single issue, reopening the previous one instead
+of filing a new reminder every week. It never moves the date itself: a review date that updates
+itself is not a review.
 
 ### Continuous integration
 

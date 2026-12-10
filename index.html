@@ -15,7 +15,9 @@
     <meta name="robots" content="index,follow" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link
@@ -35,9 +37,16 @@
       content="Van botscan tot 177Lu-PSMA: begrijp wat er gebeurt, hoe straling werkt en wat u zelf kunt voorbereiden."
     />
     <meta property="og:url" content="https://open-nucmed.org/" />
+    <!-- Relative here on purpose: scripts/prerender.tsx rewrites it to an
+         absolute URL using SITE_URL, so a self-hosted copy keeps its own origin. -->
     <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="OpenNucMed — nucleaire geneeskunde, helder uitgelegd. Het atoomlogo op een inktgroene achtergrond."
+    />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

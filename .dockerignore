@@ -31,8 +31,18 @@ docs/*
 .github/*
 
 # --- exceptions (must stay last) -------------------------------------------
+# tests/assets.test.ts reads README.md (it asserts the README still points at
+# docs/logo.png), so the builder stage needs it even though `*.md` excludes prose.
 !LICENSE
+!README.md
 !docs/sponsoring.md
+!/.lychee.toml
 !.github/FUNDING.yml
 !.github/ISSUE_TEMPLATE
 !.github/PULL_REQUEST_TEMPLATE.md
+# The bots' own configuration is part of the gate (tests/workflows.test.ts): every
+# workflow is checked for SHA pinning, permissions and timeouts.
+!.github/workflows
+# Docs images the asset test compares against the committed PNGs.
+!docs/logo.png
+!docs/social-preview.png
