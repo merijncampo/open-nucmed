@@ -216,6 +216,17 @@ patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 
 No analytics, no cookies, no accounts, no third-party runtime dependencies.
 
+### What this is not: a PACS, or a 3D anatomical atlas
+
+The viewport grid is a synthetic teaching viewer, not a DICOM workstation. It has a
+real window/level, PET/CT fusion and a MIP, but it reads procedurally generated
+counts — never a `.dcm` — and the CT under the fusion is a schematic, which the page
+says out loud. There is no upload, no Orthanc, no DICOMweb client, and no 40 MB
+anatomical meshes: all three would break the properties this project is built on
+(no backend, no external requests, no patient data, 105 kB first load).
+[docs/pacs-en-3d.md](docs/pacs-en-3d.md) records that decision, what was built
+instead, and what an honest route to a real PACS would look like.
+
 ---
 
 ## Quick start
