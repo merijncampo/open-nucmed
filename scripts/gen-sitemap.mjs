@@ -21,6 +21,15 @@ const BASE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_
   ''
 );
 
+// `public/` is the tracked copy of the sitemap, robots.txt and the feed. It is
+// only rewritten when SITE_URL is the default origin or absent: a build that
+// canonicalises to another host — `docker build --build-arg SITE_URL=...`, which
+// the container job runs on purpose — must still produce the right files in
+// dist/client, but it must not leave someone else's domain in the commit diff.
+// The symptom that found this: the tests read public/sitemap.xml, so they passed
+// locally and failed in CI depending on which build had run last.
+const writesSource = !BASE || BASE === DEFAULT_SITE_URL;
+
 const contentDate = () => {
   const epoch = process.env.SOURCE_DATE_EPOCH;
   if (epoch && /^\d+$/.test(epoch))
@@ -181,7 +190,7 @@ Disallow: /404
 Sitemap: ${BASE}/sitemap.xml
 `;
 const written = [];
-for (const dir of ['public', 'dist/client']) {
+for (const dir of writesSource ? ['public', 'dist/client'] : ['dist/client']) {
   if (!existsSync(dir)) continue;
   writeFileSync(join(dir, 'sitemap.xml'), xml);
   writeFileSync(join(dir, 'robots.txt'), robots);

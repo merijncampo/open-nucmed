@@ -162,6 +162,7 @@ gebeurd, in GitHub Actions op de commits van deze repo:
 | Container start en beantwoordt requests | ✅ job *run the image* |
 | Routing, statuscodes, headers, UID 101 | ✅ per assertie een annotation; nu allemaal groen |
 | `SITE_URL` bereikt canonical, `og:image`, sitemap en `robots.txt` | ✅ tweede build in dezelfde job, gecontroleerd met `grep` |
+| Een self-hosted build laat de repo ongemoeid | ✅ `public/sitemap.xml`, `robots.txt` en `updates.xml` worden alleen herschreven bij de publieke origin; een andere origin schrijft alleen `dist/client`. Anders zette de CI-testorigin een diff in een gecommit bestand |
 
 Wat dat **niet** dekt: UGOS Pro's eigen Project-UI, jouw netwerk, je reverse
 proxy en je certificaten. Die stappen hieronder zijn de documentatie van UGREEN
