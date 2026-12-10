@@ -66,7 +66,11 @@ COPY docs/logo.png docs/social-preview.png ./docs/
 # build output, and a rebuild only re-runs from the first layer that changed.
 RUN npm run typecheck
 RUN npm run build
-RUN npm test
+# `--reporter=verbose` on purpose: when this fails inside a cross-architecture
+# build, the only trace is the last lines of the build log. A bare `npm test`
+# hides *which* test failed, and the multi-arch build cannot be reproduced
+# locally without QEMU.
+RUN npm test -- --reporter=verbose
 RUN npm run verify
 RUN npm run check:a11y
 RUN npm run check:budget
