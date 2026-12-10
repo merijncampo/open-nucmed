@@ -63,5 +63,20 @@ jobs:
 
       # `-shellcheck=` is left at its default: shellcheck is preinstalled on the
       # runner, and shell bugs in `run:` blocks are exactly what this is for.
+      #
+      # Findings are echoed as `::error::` annotations, so each one lands on the
+      # line in the PR diff and in the checks API. A red X with no message —
+      # which is what a bare `actionlint` gives you — costs more time than the
+      # lint saves.
       - name: Lint workflows
-        run: actionlint -color
+        run: |
+          set -o pipefail
+          if actionlint -oneline > /tmp/actionlint.txt 2>&1; then
+            cat /tmp/actionlint.txt
+            exit 0
+          fi
+          while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done < /tmp/actionlint.txt
+          cat /tmp/actionlint.txt >> "$GITHUB_STEP_SUMMARY"
+          exit 1

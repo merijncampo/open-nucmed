@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Atom,
   BookOpenCheck,
+  CalendarDays,
   Check,
   Clock,
   FlaskConical,
@@ -53,6 +54,14 @@ const TOOLS = [
     title: 'Kennisquiz',
     description: 'Vragen met directe uitleg over fysica, interpretatie, veiligheid en therapie.',
     meta: `${QUIZ_SESSION_LENGTH} van ${QUIZ_QUESTIONS.length} vragen`,
+  },
+  {
+    to: '/dagvraag',
+    icon: CalendarDays,
+    title: 'Dagvraag',
+    description:
+      'Eén vraag per dag, dezelfde voor iedereen. Antwoorden, uitleg lezen en uw reeks bijhouden — zonder account.',
+    meta: 'elke dag nieuw',
   },
   {
     to: '/academie/hotlab',

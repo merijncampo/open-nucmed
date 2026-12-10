@@ -1,0 +1,69 @@
+name: pr-guard
+
+# Three cheap checks that need a pull request to exist, and that no push-triggered
+# gate can do:
+#
+#   dependency-review — what this PR *adds*, not what the lockfile happens to
+#                      contain. Dependabot can be told to ignore a package; this
+#                      is the gate that refuses to merge a known-vulnerable one.
+#   labeler           — files the PR by what it touches, so a review request goes
+#                      to the person who thinks about content, not dependencies.
+#   summary           — one table a human can read before merging.
+#
+# Deliberately no auto-merge, no auto-format commit and no bot that pushes to a
+# contributor's branch: those turn a review into a formality.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.user.type != 'Bot'
+    permissions:
+      contents: read
+      pull-requests: write # post the summary comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Fails on a new dependency with a known advisory, a licence the project
+      # cannot ship (the content is CC BY 4.0, the code MIT), or a package that
+      # was yanked. `fail-on-scopes: runtime` because a dev-only advisory that
+      # never reaches the built site is not a reason to block a documentation fix.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime
+          comment-summary-in-pr: on-failure
+          # An allow list rather than a deny list: `deny-licenses` is deprecated
+          # upstream (actions/dependency-review-action#938), and a new copyleft
+          # licence nobody thought of is exactly what a deny list misses. Every
+          # dependency here is MIT/ISC/BSD/Apache-2.0/CC0 today; this fails the PR
+          # that changes that, instead of the release that finds out.
+          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, CC0-1.0, 0BSD, Unlicense
+          warn-only: false
+
+  label:
+    name: label the change
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          # `sync-labels: true` also *removes* a label the diff no longer matches,
+          # so a re-scoped PR does not keep claiming it touches clinical content.
+          sync-labels: true

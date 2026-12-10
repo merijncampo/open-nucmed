@@ -35,6 +35,7 @@ describe('workflows', () => {
         'lighthouse.yml',
         'links.yml',
         'maintenance.yml',
+        'pr-guard.yml',
         'scorecard.yml',
         'zizmor.yml',
       ])
@@ -202,5 +203,49 @@ describe('the audit script', () => {
     // directly. A report with false positives gets ignored, which is the same as
     // having no report.
     expect(raw).toContain("walkExtra('tests')");
+  });
+});
+
+describe('the pull-request guard', () => {
+  const guard = readFileSync('.github/workflows/pr-guard.yml', 'utf8');
+  const labeler = readFileSync('.github/labeler.yml', 'utf8');
+
+  it('fails on a high advisory in a runtime dependency', () => {
+    expect(guard).toContain('fail-on-severity: high');
+    expect(guard).toContain('fail-on-scopes: runtime');
+    expect(guard).toContain('warn-only: false');
+  });
+
+  it('uses the allow-list the action still supports', () => {
+    // `deny-licenses` is deprecated upstream and would be removed in a major
+    // bump; an allow list also catches the copyleft licence nobody thought of.
+    expect(guard).toContain('allow-licenses:');
+    expect(guard).not.toMatch(/^\s+deny-licenses:/m);
+    expect(guard).toContain('MIT');
+  });
+
+  it('does not run the dependency comparison on a bot pull request', () => {
+    // Dependabot PRs are the one place the comparison is meaningless: the diff is
+    // the dependency. `npm audit` in the maintenance job covers them.
+    expect(guard).toContain("github.event.pull_request.user.type != 'Bot'");
+  });
+
+  it('labels by path, with the labels the repository actually has', () => {
+    // Quoted or bare top-level keys are both valid YAML; `accessibility:` has no
+    // quotes and `"content: klinisch":` does, because of the colon in the name.
+    // Quoted or bare top-level keys are both valid YAML, and Prettier rewrites
+    // `"x"` to `'x'`, so all three forms have to be recognised.
+    const labels = [...labeler.matchAll(/^("([^"]+)"|'([^']+)'|([\w-]+)):\s*$/gm)].map(
+      (m) => m[2] ?? m[3] ?? m[4]
+    );
+    expect(labels).toContain('content: klinisch');
+    expect(labels).toContain('accessibility');
+    expect(labels).toContain('ci');
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it('does not push to a contributor branch', () => {
+    // Auto-commits and auto-merges turn a review into a formality.
+    expect(guard).not.toMatch(/git push|gh pr merge|--auto/);
   });
 });

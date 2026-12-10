@@ -41,8 +41,10 @@ docs/*
 !.github/ISSUE_TEMPLATE
 !.github/PULL_REQUEST_TEMPLATE.md
 # The bots' own configuration is part of the gate (tests/workflows.test.ts): every
-# workflow is checked for SHA pinning, permissions and timeouts.
+# workflow is checked for SHA pinning, permissions and timeouts, and the label
+# paths are checked against the labels the repository actually has.
 !.github/workflows
+!.github/labeler.yml
 # Docs images the asset test compares against the committed PNGs.
 !docs/logo.png
 !docs/social-preview.png

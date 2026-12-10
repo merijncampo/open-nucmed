@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 301 passing in 24 suites" src="https://img.shields.io/badge/tests-301%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 329 passing in 25 suites" src="https://img.shields.io/badge/tests-329%20passing-1ba17c?style=flat-square">
   <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -57,7 +57,7 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 12 |
-| Prerendered pages | 54 |
+| Prerendered pages | 55 |
 | Sitemap URLs | 52 |
 <!-- metrics:end -->
 
@@ -88,6 +88,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
   <br><sub>Browse the live site: <a href="https://open-nucmed.org/onderzoeken">procedures</a> ·
   <a href="https://open-nucmed.org/academie/isotopen">isotope lab</a> ·
   <a href="https://open-nucmed.org/academie/quiz">quiz</a> ·
+  <a href="https://open-nucmed.org/dagvraag">dagvraag</a> ·
   <a href="https://open-nucmed.org/status">build status</a></sub>
 </p>
 
@@ -132,6 +133,7 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
 | **Day plan** | Every procedure page answers "how long will I be there?": the published uptake and scan time combined into one range ("reken op 1,5 tot 2,5 uur"), with both raw values still visible. Parsed defensively, never guessed. |
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
+| **Daily question** (`/dagvraag`) | One question a day, the same for every visitor, so two colleagues can compare without spoiling it. The draw is a permutation indexed by the day number: every question appears before any repeats, and it flips at midnight UTC rather than per timezone. The share line is squares (`🟩🟥⬜`), never the answer text, and the streak lives in `localStorage` — no account, no server, nothing to leak. |
 | **Curriculum** | Six module tracks with levels, duration and a per-module "done" state stored locally. |
 
 ### Updates feed
@@ -167,7 +169,7 @@ Eleven checks run on **every push and pull request**, and the same eleven are li
 | `npm test` | Unit tests over the pure logic (Vitest): Dutch number and duration formatting, decay maths against NUBASE half-lives, search ranking, content invariants (≥2 preparation items per procedure, no placeholder text) and the route table. |
 | `npm run check:budget` | The first load — React, entry chunk, shared chunk, CSS — against the budgets in `scripts/check-budget.mjs` (120 kB total, 103,1 kB today). Catches a shell component importing the content layer. |
 | `npm run check:copy` | The text itself: no English decimal separator before a unit, no `undefined`/`NaN`, no double spaces, no space before punctuation. The gate that would have caught `6.3 %` in the isotope lab. |
-| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.343 passing checks, zero violations, no browser needed. |
+| `npm run check:a11y` | axe-core on every prerendered page against the WCAG 2.2 A/AA rule sets — 1.364 passing checks, zero violations, no browser needed. |
 | `npm run build` | TypeScript strict, bundle, prerender of every route, sitemap. |
 | `npm run verify` | One `<h1>` per page, sane heading order, canonical/OG, no duplicate ids, every `aria-*` reference and every internal link **and anchor** resolves — plus structured data: the breadcrumb the page shows **is** the trail the JSON-LD publishes, the FAQ page carries its questions, an update carries its article. |
 | `npm run check:css` | Every Tailwind class used in `src/` exists in the compiled CSS — no silently dead styles. |
@@ -440,6 +442,7 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment
 | --- | --- | --- |
 | `build.yml` | push/PR to `main`, **plus weekly** | Full gate: build → verify → check:css → check:security → check:content → smoke → README metrics → `npm audit` |
 | `maintenance.yml` | Mondays 03:23 UTC, or on demand | `audit` is the alarm bell for CVEs; `refresh` regenerates every derived asset and opens **one** PR on `chore/refresh-derived-assets` if anything drifted; `tools` compares the pinned auditors with their latest release; `freshness` reports how old the clinical content is |
+| `pr-guard.yml` | on every pull request | Dependency review (a new runtime dependency with a high advisory, or a licence outside the allow list, fails the PR), path labels so a content change reaches a content reviewer, and no auto-merge or bot commits |
 | `actionlint.yml` | weekly + on workflow changes | Type-checks `${{ }}` expressions against the event context and runs shellcheck over every `run:` block — the correctness counterpart to zizmor |
 | `links.yml` | weekly + on reference changes | lychee over every external link in the built pages and the README. External links rot whether or not the code changes |
 | `scorecard.yml` | weekly + on branch-protection changes | OpenSSF supply-chain score, published to the Security tab |
