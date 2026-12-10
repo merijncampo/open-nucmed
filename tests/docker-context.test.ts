@@ -89,9 +89,23 @@ describe('docker build context', () => {
     expect(isIgnored('docs/sponsoring.md')).toBe(false);
     expect(isIgnored('.github/ISSUE_TEMPLATE/bug.yml')).toBe(false);
     expect(isIgnored('.github/FUNDING.yml')).toBe(false);
-    expect(isIgnored('docs/social-preview.png')).toBe(true);
+    // Only the two docs images a test compares are re-included; the rest of
+    // `docs/` (the tour recording, the screenshots) stays out of the image.
+    expect(isIgnored('docs/media/tour.webp')).toBe(true);
+    expect(isIgnored('docs/assets/home.png')).toBe(true);
     expect(isIgnored('node_modules/left-pad/index.js')).toBe(true);
     expect(isIgnored('.git/config')).toBe(true);
+  });
+
+  it('ships every workflow, not only the ones a test reads by name', () => {
+    // tests/workflows.test.ts reads *all* of them at module load: it asserts that
+    // every action is pinned and every file declares its permissions. Copying
+    // two files was enough for the tests that named paths, and left the rest of
+    // the directory outside the image — the same class of bug as before.
+    for (const file of readdirSync('.github/workflows')) {
+      expect(isIgnored(`.github/workflows/${file}`), file).toBe(false);
+    }
+    expect(dockerfile).toContain('COPY .github/workflows ./.github/workflows');
   });
 
   it('keeps the metadata the tests check, with an explicit un-ignore', () => {
@@ -99,6 +113,7 @@ describe('docker build context', () => {
     expect(dockerignore).toContain('!docs/sponsoring.md');
     expect(dockerignore).toContain('!.github/FUNDING.yml');
     expect(dockerignore).toContain('!.github/ISSUE_TEMPLATE');
+    expect(dockerignore).toContain('!.github/workflows');
     expect(dockerfile).toContain('COPY .github ./.github');
     expect(dockerfile).toContain('COPY docs/sponsoring.md ./docs/sponsoring.md');
   });

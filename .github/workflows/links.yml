@@ -1,0 +1,90 @@
+name: links
+
+# Rot: the references this site leans on (ANVS, EANM, ICRP, NVNG, NNDC) do not
+# break when our code changes, so no push-triggered gate would ever catch it.
+# The rot shows up months later, on a page a patient is reading. This checks
+# every external link in the built site and in the README, weekly and on demand.
+#
+# Only external links: internal ones are proven by `npm run verify`, which walks
+# every href in the prerendered output and fails on a 404 target.
+on:
+  schedule:
+    - cron: '37 4 * * 1' # Mondays, after the asset refresh window
+  workflow_dispatch:
+  # A change to the pages that carry references, so a new typo is caught in the
+  # PR that introduces it instead of a week later.
+  pull_request:
+    paths:
+      - 'src/content/sources.ts'
+      - 'src/content/library.ts'
+      - 'README.md'
+      - '.lychee.toml'
+      - '.github/workflows/links.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: external links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Audit mode: records which hosts the job talks to, so a compromised
+      # step is visible in the summary. It does not block outbound traffic here —
+      # this job legitimately talks to a dozen institutions — but the egress log
+      # makes an unexpected one obvious.
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      # The links live in the prerendered HTML, so the build has to run before
+      # they can be checked. `npm ci` (not install) so the build is the same one
+      # CI tested, and no lifecycle scripts run that could phone home.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build the site
+        run: npm run build
+
+      # `fail: false` on purpose: the report is published first, then the job
+      # fails on it. A bare failure leaves "exit code 2" in the annotations and the
+      # actual URLs in a log that needs a login to read.
+      - name: Check links
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config .lychee.toml './dist/client/**/*.html' './README.md'
+          fail: false
+          # The default token lets lychee ask GitHub's API politely instead of
+          # hitting the anonymous rate limit when the README links to issues.
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the failures
+        run: |
+          set -euo pipefail
+          report=lychee/out.md
+          if [ ! -f "$report" ]; then
+            echo "::error::lychee produced no report"
+            exit 1
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          # `[FAIL]` lines carry the URL and the status code.
+          if grep -q '\[FAIL\]' "$report"; then
+            grep '\[FAIL\]' "$report" | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            exit 1
+          fi

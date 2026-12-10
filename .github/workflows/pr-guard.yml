@@ -1,0 +1,112 @@
+name: pr-guard
+
+# Three cheap checks that need a pull request to exist, and that no push-triggered
+# gate can do:
+#
+#   dependency-review — what this PR *adds*, not what the lockfile happens to
+#                      contain. Dependabot can be told to ignore a package; this
+#                      is the gate that refuses to merge a known-vulnerable one.
+#   labeler           — files the PR by what it touches, so a review request goes
+#                      to the person who thinks about content, not dependencies.
+#   summary           — one table a human can read before merging.
+#
+# Deliberately no auto-merge, no auto-format commit and no bot that pushes to a
+# contributor's branch: those turn a review into a formality.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.user.type != 'Bot'
+    permissions:
+      contents: read
+      pull-requests: write # post the summary comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The action calls the repository's dependency-graph API, which answers
+      # `403 Forbidden` — not "no changes" — when the graph is not enabled. That
+      # distinction decides whether this is a red check or a missing setting, so it
+      # is tested instead of assumed. A fork pull request gets a read-only token
+      # with no graph access at all; there the comparison is skipped with a note.
+      - name: Is the dependency graph available?
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: |
+          # `IS_FORK` arrives through `env:` and is never interpolated into this
+          # script: a fork can point the head repository anywhere, and an
+          # expression inside `run:` is a shell-injection sink (zizmor: template
+          # injection), so it is only ever read as a value.
+          set -euo pipefail
+          if [ "$IS_FORK" = "true" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "reason=Deze pull request komt uit een fork; de vergelijking is overgeslagen." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          code=$(curl -s -o /tmp/graph.json -w '%{http_code}' \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/dependency-graph/compare/${BASE}...${HEAD}")
+          if [ "$code" = "200" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "reason=De dependency graph staat uit (API gaf ${code}). Zet hem aan in Settings -> Code security om deze controle te laten werken; npm audit dekt de rest." >> "$GITHUB_OUTPUT"
+            echo "::warning::Dependency review overgeslagen: de dependency graph is niet beschikbaar (HTTP ${code}). Zet Settings -> Code security -> Dependency graph aan."
+          fi
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: steps.graph.outputs.available == 'true'
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime
+          comment-summary-in-pr: on-failure
+          # An allow list rather than a deny list: `deny-licenses` is deprecated
+          # upstream (actions/dependency-review-action#938), and a new copyleft
+          # licence nobody thought of is exactly what a deny list misses. Every
+          # dependency here is MIT/ISC/BSD/Apache-2.0/CC0 today; this fails the PR
+          # that changes that, instead of the release that finds out.
+          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, CC0-1.0, 0BSD, Unlicense
+          warn-only: false
+
+      - name: Say why the comparison did not run
+        if: steps.graph.outputs.available != 'true'
+        env:
+          REASON: ${{ steps.graph.outputs.reason }}
+        run: |
+          {
+            echo "### Dependency review"
+            echo ""
+            echo "$REASON"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  label:
+    name: label the change
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write # apply and remove the path labels
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          # `sync-labels: true` also *removes* a label the diff no longer matches,
+          # so a re-scoped PR does not keep claiming it touches clinical content.
+          sync-labels: true

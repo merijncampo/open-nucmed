@@ -1,0 +1,52 @@
+# Link checking: the site's whole value is that its references are real.
+#
+# A dead link on a page that tells a patient when to stop breastfeeding is not a
+# cosmetic bug. This config is deliberately narrow: it checks the links we wrote
+# ourselves (source institutions, the repository, the feeds) and never follows the
+# administrative URLs whose rate limits make a scheduled run flaky.
+#
+# Run locally with:  lychee --config .lychee.toml './dist/client/**/*.html' README.md
+# Scheduled in CI by .github/workflows/links.yml.
+
+# Report what is checked, so a "0 failures" line means something.
+verbose = "info"
+no_progress = true
+
+# Retry before declaring a link dead: a 5xx during a deploy is not a broken link.
+max_retries = 2
+retry_wait_time = 3
+timeout = 20
+
+# Wikimedia, opencollective and github can rate-limit a burst from one runner.
+max_concurrency = 4
+
+# Every external link on the site is a reference to a standards body, a
+# regulator, a professional association or the repository itself. If one of them
+# is down for an hour, that is not our regression — but if it is gone, we need to
+# know. 403/429 are "you are a robot", not "the page is missing", so they warn
+# instead of failing the run.
+accept = ["200..=299", "403", "429"]
+
+exclude = [
+  # Local development and build output that is not deployed.
+  '^file://',
+  # Site URLs that only exist after deployment; the scheduled run executes
+  # before the Pages deploy, so checking them here would always fail.
+  '^https://open-nucmed\\.org',
+  # Intentional: the donate button stays off until there is a real Open
+  # Collective slug, so only bare opencollective.com is referenced.
+  '^https://opencollective\\.com/?$',
+  # GitHub's own endpoints that answer 404 to unauthenticated robots or that
+  # rate-limit: `issues/new?template=…` exists only inside the web app.
+  '^https://github\\.com/merijncampo/open-nucmed/issues/new',
+  # Schema.org identifies a type, it does not serve a page worth "checking".
+  '^https://schema\\.org',
+  # Examples in the README, not links: `http://<nas-ip>:8080` and
+  # `http://localhost:3000` are placeholders a reader replaces.
+  '^http://<',
+  '^http://localhost',
+  # Token-heavy badge endpoints answer 200 only for a real repository slug and
+  # are outside our control; a shields.io outage would fail this job while
+  # telling us nothing about our own references.
+  '^https://img\\.shields\\.io',
+]

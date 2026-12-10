@@ -323,6 +323,18 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    // Appended, never inserted: the router test asserts that adding a route does
+    // not shift the ones after it, and the quiz page sits before the catch-all.
+    path: 'dagvraag',
+    load: () => import('./pages/DailyPage').then((m) => ({ default: m.DailyPage })),
+    head: {
+      title: 'Dagvraag nucleaire geneeskunde',
+      description:
+        'Elke dag één vraag over nucleaire geneeskunde, dezelfde voor iedereen. Antwoord, lees de uitleg en deel uw score zonder het antwoord te verklappen.',
+    },
+    sitemap: true,
+  },
+  {
     path: '*',
     load: () => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
     head: {

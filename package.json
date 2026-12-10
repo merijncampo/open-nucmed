@@ -23,7 +23,7 @@
     "check:security": "node scripts/check-security.mjs",
     "readme": "node scripts/update-readme.mjs",
     "check:content": "vite-node scripts/check-content.ts",
-    "assets": "node scripts/gen-logo.mjs && cp public/og-image.png docs/social-preview.png",
+    "assets": "node scripts/gen-icons.mjs && node scripts/gen-logo.mjs && node scripts/gen-og.mjs && cp public/og-image.png docs/social-preview.png",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

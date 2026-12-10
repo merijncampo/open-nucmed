@@ -15,8 +15,21 @@
 ARG NODE_IMAGE=node:22-alpine
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
 
+# Whether this build runs the full gate (typecheck, tests, the eleven checks) or
+# only compiles. Cross-architecture builds run under QEMU, where the same work
+# takes roughly fifteen times as long: the arm64 job did not fail on a test, it
+# was cancelled at its timeout while still checking the compiler instead of the
+# image. The gate runs where the code runs natively; the arm64 build proves the
+# tree compiles and produces a complete image, and `run the image` proves that the
+# resulting nginx config, routes and headers are correct.
+ARG GATE=full
+
 FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
+
+# Re-declared inside the stage: an ARG before the first FROM is only visible to
+# FROM lines, not to RUN.
+ARG GATE=full
 
 # The canonical origin of this copy. Empty (the default) keeps the public site;
 # set it when the image is served from your own hostname, so canonical links,
@@ -46,27 +59,50 @@ COPY deploy ./deploy
 # ...and the files the tests assert on by reading them, because they are checked
 # rather than trusted: the repository's own metadata (issue forms, the
 # pull-request template, FUNDING.yml — tests/github.test.ts), the written
-# sponsoring agreement (tests/funding.test.ts) and .dockerignore itself
-# (tests/docker-context.test.ts). Leaving them out made the image build fail on a
+# sponsoring agreement (tests/funding.test.ts), the README the logo test reads
+# (tests/assets.test.ts) and .dockerignore itself (tests/docker-context.test.ts). Leaving them out made the image build fail on a
 # missing FILE, not on a broken test, which is the wrong reason.
 COPY .github ./.github
 COPY CITATION.cff ./
+COPY README.md ./
 COPY docs/sponsoring.md ./docs/sponsoring.md
 COPY .dockerignore ./
+# tests/workflows.test.ts asserts on *every* workflow — that each action is
+# pinned, that each file declares its own permissions — so the whole set is part
+# of the gate, not just the two it reads by name. tests/assets.test.ts reads the
+# README logo and the social preview, which is why those two are here as well.
+COPY .lychee.toml ./
+COPY .github/workflows ./.github/workflows
+COPY docs/logo.png docs/social-preview.png ./docs/
 
-# The same gate CI runs, one layer per check: a failure names the check in the
-# build output, and a rebuild only re-runs from the first layer that changed.
-RUN npm run typecheck
+# `build` includes the typecheck, so the compiler is checked before anything is
+# asserted. The build itself always runs: the runtime stage needs dist/client.
 RUN npm run build
-RUN npm test
-RUN npm run verify
-RUN npm run check:a11y
-RUN npm run check:budget
-RUN npm run check:copy
-RUN npm run check:security
-RUN npm run check:css
-RUN npm run check:content
-RUN npm run smoke
+
+# Then the rest of the gate, in the same order CI runs it, with a banner per check
+# so a failing step names itself in the build output.
+#
+# `--reporter=verbose` for the tests on purpose: when this fails inside a container
+# build, the only trace is the end of the log, and a bare `npm test` hides *which*
+# test failed.
+RUN if [ "$GATE" = "full" ]; then \
+      set -e; \
+      run() { echo "=== npm run $*"; npm run "$@"; }; \
+      run test -- --reporter=verbose; \
+      run verify; \
+      run check:a11y; \
+      run check:budget; \
+      run check:copy; \
+      run check:security; \
+      run check:css; \
+      run check:content; \
+      run smoke; \
+    else \
+      echo "GATE=$GATE: the gate is skipped on this platform."; \
+      echo "It runs natively in the amd64 build and in CI — same tree, same"; \
+      echo "lockfile, same assertions. This build proves the tree compiles for"; \
+      echo "this architecture and that the runtime stage is complete."; \
+    fi
 
 FROM ${NGINX_IMAGE} AS runtime
 

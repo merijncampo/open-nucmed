@@ -132,6 +132,16 @@ publiek; een login is niet nodig.
 > **Architectuur.** DXP-modellen zijn x86-64 (amd64), de DH4300 Plus is ARM64.
 > Het image is multi-arch, dus Docker kiest automatisch de juiste. Controleer bij
 > twijfel met `uname -m` op de NAS (`x86_64` of `aarch64`).
+>
+> **Waarom de tests niet op arm64 draaien.** Een arm64-build op een x86-runner
+> gaat via QEMU, en daar is alles ruwweg vijftien keer zo traag. De arm64-job
+> liep tegen zijn tijdslimiet aan terwijl hij nog de toolchain testte — hij had
+> geen enkele falende test gevonden. De poort is architectuur-onafhankelijk
+> (zelfde bron, zelfde lockfile, zelfde asserties), dus die draait één keer, native,
+> in de amd64-leg. De arm64-leg bewijst dat de bron voor ARM compileert en dat de
+> runtime-stage compleet is; `run the image` bewijst daarna de nginx-contracten
+> op een container die echt serveert. De controle blijft dus volledig, alleen niet
+> dubbel emulated.
 
 ---
 
@@ -142,8 +152,8 @@ gebeurd, in GitHub Actions op de commits van deze repo:
 
 | Gecontroleerd | Resultaat |
 | --- | --- |
-| Image bouwt voor `linux/amd64` (DXP) | ✅ de volledige poort (typecheck, 127 tests, build, a11y, budget, copy, security, css, content, smoke) draait ín de builder |
-| Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ idem, via QEMU |
+| Image bouwt voor `linux/amd64` (DXP) | ✅ de volledige poort (typecheck, 336 tests, build, a11y, budget, copy, security, css, content, smoke) draait ín de builder |
+| Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ compileert en levert een complete runtime-stage; de poort draait op amd64, niet emulated — zie hieronder |
 | Container start en beantwoordt requests | ✅ job *run the image* |
 | Routing, statuscodes, headers, UID 101 | ✅ per assertie een annotation; nu allemaal groen |
 | `SITE_URL` bereikt canonical, `og:image`, sitemap en `robots.txt` | ✅ tweede build in dezelfde job, gecontroleerd met `grep` |

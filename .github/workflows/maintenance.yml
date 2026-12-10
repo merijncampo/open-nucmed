@@ -1,12 +1,19 @@
 name: maintenance
 
-# The "bot": keeps dependencies and repository metadata current without a human
-# running npm locally. Two jobs:
-#   1. audit   — fails loudly on high/critical advisories so the Security tab shows it
-#               and Dependabot opens the update PRs.
-#   2. refresh — regenerates every derived asset from source (icons, OG card, NL map,
-#               sitemap, prerendered pages). If the output differs from what is
-#               committed, it opens or updates a single pull request.
+# The "bot": keeps dependencies, derived assets and repository metadata current
+# without a human running npm locally. Three jobs:
+#   1. audit     — fails loudly on high/critical advisories so the Security tab shows
+#                  it and Dependabot opens the update PRs.
+#   2. refresh   — regenerates every derived asset from source (icons, logo, OG card,
+#                  NL map, sitemap, prerendered pages) and the README metrics. If the
+#                  output differs from what is committed, it opens or updates one PR.
+#   3. freshness — the part a bot cannot regenerate: reports how old the clinical
+#                  content is. It never edits `CONTENT_REVIEWED`; that date is a
+#                  promise that a person re-read the doses and safety rules.
+#
+# What it deliberately does *not* do: merge its own pull requests, bump versions
+# without a lockfile diff, or touch clinical text. A bot that can silently change
+# medical content is a liability, not an automation.
 on:
   schedule:
     - cron: '23 3 * * 1' # Mondays, 03:23 UTC — before the working week
@@ -26,7 +33,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write # open a tracking issue when audit fails
+      issues: write # raise the alarm as an issue, not only a red run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -149,3 +156,121 @@ jobs:
               echo "open a PR from \`$BRANCH\` by hand. The regenerated files are on that branch."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  tools:
+    name: tool versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # one issue when a pinned auditor is out of date
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The auditors are pinned on purpose (a tool that moves under you is not an
+      # auditor), but a pin that nobody looks at becomes a blind spot: zizmor and
+      # actionlint each add rules in every release. This compares the pins in the
+      # workflows with the newest release and opens a single issue when one is
+      # behind. No automatic bump: a new rule can fail the build, and that is a
+      # change to review, not to merge.
+      - name: Compare pinned auditor versions with the latest release
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stale=0
+          check() {
+            local name="$1" file="$2" pattern="$3" repo="$4"
+            local pinned latest
+            pinned=$(grep -oE "$pattern" "$file" | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+            latest=$(gh api "repos/$repo/releases/latest" --jq .tag_name | sed 's/^v//')
+            if [ -z "$pinned" ]; then
+              echo "| $name | niet gevonden in $file | $latest |" >> "$GITHUB_STEP_SUMMARY"
+              return
+            fi
+            if [ "$pinned" != "$latest" ]; then
+              echo "| $name | $pinned | **$latest** |" >> "$GITHUB_STEP_SUMMARY"
+              stale=1
+            else
+              echo "| $name | $pinned | $latest |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          {
+            echo "### Gepinde auditors"
+            echo ""
+            echo "| Tool | Gepind | Nieuwste |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          check "zizmor" ".github/workflows/zizmor.yml" 'zizmor==[0-9.]+' 'zizmorcore/zizmor'
+          check "actionlint" ".github/workflows/actionlint.yml" 'ACTIONLINT_VERSION: [0-9.]+' 'rhysd/actionlint'
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Een nieuwe versie is geen automatische update: elke release kan regels toevoegen die de build laten falen." >> "$GITHUB_STEP_SUMMARY"
+          echo "stale=$stale" >> "$GITHUB_OUTPUT"
+
+      - name: Report a stale pin
+        if: steps.versions.outputs.stale == '1'
+        run: echo "::warning::Een gepinde auditor is ouder dan de nieuwste release. Zie de samenvatting van deze run."
+
+  freshness:
+    name: content freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The digest below reports the other two jobs, so this one has to wait for
+    # them — `needs.*` is empty otherwise, and actionlint rejects that reference
+    # outright (which is how this was caught before it shipped).
+    needs: [audit, refresh]
+    permissions:
+      contents: read
+      issues: write # only used when the content is past its review window
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # No npm install: this reads two source files and does date arithmetic, so
+      # the job that reports on staleness must not itself depend on a lockfile.
+      - name: Report how old the clinical content is
+        id: freshness
+        continue-on-error: true # the exit code is interpreted below, not by the runner
+        run: node scripts/content-freshness.mjs
+
+      - name: Open or refresh the review issue
+        if: steps.freshness.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TITLE="Inhoudelijk nazicht nodig"
+          BODY=$(node scripts/content-freshness.mjs --issue)
+          # One issue at a time: a weekly run must not pile up 52 copies of the same
+          # reminder. An issue closed after a review is reopened, not duplicated.
+          EXISTING=$(gh issue list --state all --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue reopen "$EXISTING" || true
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+      - name: Weekly digest
+        if: always()
+        env:
+          AUDIT: ${{ needs.audit.result }}
+          REFRESH: ${{ needs.refresh.result }}
+          FRESHNESS: ${{ steps.freshness.outcome }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          {
+            echo "### Wekelijkse controle"
+            echo ""
+            echo "| Taak | Uitkomst |"
+            echo "| --- | --- |"
+            echo "| Dependency-audit | $AUDIT |"
+            echo "| Afgeleide bestanden | $REFRESH |"
+            echo "| Actualiteit van de inhoud | $FRESHNESS |"
+            echo ""
+            echo "Uitgevoerd op \`${GITHUB_SHA:0:7}\` (${EVENT})."
+          } >> "$GITHUB_STEP_SUMMARY"

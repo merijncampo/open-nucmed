@@ -41,6 +41,8 @@ const MOBILE_GROUPS = [
       { to: '/academie/casussen', label: 'Casusbibliotheek' },
       { to: '/academie/isotopen', label: 'Isotopenlab' },
       { to: '/academie/quiz', label: 'Kennisquiz' },
+      // The daily question is the low-effort entry point: one question, no session.
+      { to: '/dagvraag', label: 'Dagvraag' },
     ],
   },
   {

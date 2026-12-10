@@ -188,11 +188,16 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **251 tests in 21 suites**, ~2 s, geen browser |
+| Unit tests | `npm test` | **336 tests in 25 suites**, ~3 s, geen browser |
 | Feed | `tests/feed.test.ts` | Atom-feed gegenereerd uit de updates: geparsed op structuur, escapetekens, stabiele ids, nieuwste eerst |
 | Bronnen | `tests/sources.test.ts` | vier bronorganisaties met scope en publicatietype, alleen https, geen verzonnen jaartallen of documentnummers, disclaimer aanwezig op /over |
 | Casus | `scripts/check-content.ts` + `tests/content.test.ts` | 9 casussen: hotspot-coördinaten binnen het beeld, differentiaal met geldig antwoord dat bij de diagnose past, unieke id's |
 | Dockercontext | `tests/docker-context.test.ts` | elk bestand dat een test leest moet in de builder-COPY én het buildcontext zitten — dit ving een image-build die op een ontbrekend bestand stukliep |
+| Beeldmerk | `tests/assets.test.ts` | elke icoon wordt opnieuw gerenderd en byte-voor-byte met het gecommitte bestand vergeleken; de vector `favicon.svg` moet dezelfde geometrie hebben als de generator, de maskable icoon een full-bleed tegel binnen de veilige zone |
+| Automatisering | `tests/workflows.test.ts` | elke action op een volledige SHA met versiecommentaar, `permissions:` per bestand, `persist-credentials: false`, een timeout per job, geen `${{ github.event.* }}` in een `run:`-blok, en de bot mag `CONTENT_REVIEWED` nooit zelf aanpassen |
+| Dagvraag | `tests/daily.test.ts` | dezelfde vraag voor iedereen op UTC-middag, elke vraag één keer per cyclus, opties in stabiele orde, deelregel met vakjes in plaats van antwoorden, reeks telt een dag niet dubbel en herstart na een gat, en de statische pagina schuift na hydratie door naar de echte datum |
+| Actualiteit | `tests/freshness.test.ts` | ISO-datums die niet bestaan worden geweigerd, dagen over een zomertijdgrens heen, drempels op de dag nauwkeurig, een toekomstdatum is een typefout en geen "vers" |
+| Links | `tests/workflows.test.ts` | de linkcontrole sluit de eigen origin uit (nog niet gedeployd), accepteert 403/429 als "geen robot" en bouwt vóór het controleren |
 | Router | `tests/router.test.ts` | routetabel afgeleid uit `ROUTES`; een nieuwe route kan de rest niet meer verschuiven |
 | GitHub | `tests/github.test.ts` | issue-formulieren: verplichte velden, unieke id's, elke vorm gerouteerd, sponsorbestand zonder dode kanalen |
 | Steunen | `tests/funding.test.ts` | geen doneerlink zonder echt grootboek, site en FUNDING.yml gelijk, inhoud nooit te koop |

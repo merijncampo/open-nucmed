@@ -18,9 +18,15 @@ const report = (title, rows) => {
 };
 
 // 1. Exported symbols nobody uses.
-//    "Dead" = the name appears nowhere else, in src/ or in the build scripts.
+//    "Dead" = the name appears nowhere outside its own module: not in src/, not in
+//    the build scripts, and not in the tests.
 //    "Internal-only" = it is used, but only inside its own module, so the
 //    `export` keyword is redundant (harmless, but it widens the module surface).
+//
+//    The tests count as readers. They did not, and the report listed nine
+//    "dead" exports that `tests/quiz.test.ts` and friends exercise directly —
+//    a report that cries wolf is worse than no report, because the tenth line
+//    that matters gets skimmed with the rest.
 const extra = [];
 const walkExtra = (d) => {
   for (const e of readdirSync(d)) {
@@ -30,6 +36,7 @@ const walkExtra = (d) => {
   }
 };
 walkExtra('scripts');
+walkExtra('tests');
 const all = [...src, ...extra];
 
 const exportRe = /export (?:const|function|class|interface|type|enum) (\w+)/g;

@@ -1,0 +1,65 @@
+# Labels by path. Kept in step with the review checklist in CONTRIBUTING.md:
+# clinical content is reviewed by a different person than a dependency bump.
+'content: klinisch':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/content/procedures.ts'
+          - 'src/content/therapies.ts'
+          - 'src/content/radionuclides.ts'
+          - 'src/content/academy.ts'
+          - 'src/content/library.ts'
+          - 'src/content/sources.ts'
+
+'content: voorlichting':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/pages/**'
+          - 'src/components/**'
+          - 'src/styles/**'
+
+accessibility:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/components/ui/**'
+          - 'src/components/layout/**'
+          - 'src/styles/global.css'
+          - 'scripts/check-a11y.mjs'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'scripts/verify-dist.mjs'
+          - 'scripts/audit.mjs'
+
+'assets: beeldmerk':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/lib/mark.mjs'
+          - 'scripts/lib/raster.mjs'
+          - 'scripts/lib/icons.mjs'
+          - 'scripts/gen-icons.mjs'
+          - 'scripts/gen-logo.mjs'
+          - 'scripts/gen-og.mjs'
+          - 'public/**'
+
+docker:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'Dockerfile'
+          - '.dockerignore'
+          - 'docker-compose.yml'
+          - 'deploy/**'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'docs/**'
+          - 'CITATION.cff'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'package.json'
+          - 'package-lock.json'

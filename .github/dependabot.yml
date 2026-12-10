@@ -51,4 +51,44 @@ updates:
     # Same reasoning, and it matters more here: an action runs with a token.
     cooldown:
       default-days: 7
+    # Pinned SHAs are only maintainable with an updater: Dependabot rewrites both
+    # the SHA and the `# vX` comment, which is exactly the part a human gets
+    # wrong. Bumped together, so a pin can never point at an older release than
+    # its comment claims.
     labels: [dependencies, ci]
+    groups:
+      # The five first-party actions ship together and share a release cadence.
+      github:
+        patterns: ['actions/*']
+      # Third-party pinning: one PR per vendor, so a compromised release cannot
+      # hide among four routine bumps.
+      security-tooling:
+        patterns:
+          - 'lycheeverse/*'
+          - 'step-security/*'
+
+  # The Docker base images (nginx-unprivileged, node) are part of the runtime a
+  # self-hoster inherits. Without this entry they only move when someone
+  # remembers, which is how an image ends up a year behind on its CVE fixes.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: [dependencies, docker]
+    commit-message:
+      prefix: chore
+    ignore:
+      # Node major bumps change the build toolchain (and the Dockerfile's
+      # `npm ci` behaviour); they get a deliberate migration, not a bot PR.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+
+  # zizmor (the workflow auditor in .github/workflows/zizmor.yml) is pinned in a
+  # `pip install zizmor==…` line. Dependabot only tracks pip when a requirements
+  # file exists, and adding one just to please the bot would install a Python
+  # environment for a tool the workflow installs itself. The pin is checked by
+  # hand; `.github/workflows/zizmor.yml` states the version in its summary so a
+  # stale pin is visible.
