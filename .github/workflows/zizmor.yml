@@ -39,14 +39,16 @@ jobs:
       # project nobody should have to audit twice. No SARIF upload: it needs
       # `security-events: write`, and a read-only job is worth more here.
       #
-      # `--config-file` is explicit: zizmor looks in several directories and a
-      # missing config silently changes which rules run, which is the worst
-      # possible failure mode for an auditor.
+      # `--config` is explicit: zizmor looks in several directories and a missing
+      # config silently changes which rules run, which is the worst possible
+      # failure mode for an auditor. The flag is `--config`, not `--config-file` —
+      # a wrong flag exits 1 before a single rule runs, which is how this spent
+      # two runs looking like a finding.
       - name: Audit workflows
         run: |
           set -o pipefail
           # `.github` (not just `workflows`) so `dependabot.yml` is audited too.
-          if zizmor --pedantic --format=plain --config-file zizmor.yml .github > /tmp/zizmor.txt 2>&1; then
+          if zizmor --pedantic --format=plain --config zizmor.yml .github > /tmp/zizmor.txt 2>&1; then
             cat /tmp/zizmor.txt
             exit 0
           fi

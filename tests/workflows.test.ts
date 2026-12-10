@@ -210,6 +210,22 @@ describe('the pull-request guard', () => {
   const guard = readFileSync('.github/workflows/pr-guard.yml', 'utf8');
   const labeler = readFileSync('.github/labeler.yml', 'utf8');
 
+  it('checks whether the dependency graph exists instead of assuming it', () => {
+    // A disabled graph answers 403, and the action reports that as "Forbidden" —
+    // indistinguishable from a workflow bug. The probe turns it into a warning and
+    // a note in the summary, so a missing repository setting never looks like a
+    // failing gate.
+    expect(guard).toContain('dependency-graph/compare');
+    expect(guard).toContain("if: steps.graph.outputs.available == 'true'");
+    expect(guard).toContain('::warning::');
+  });
+
+  it('skips the comparison on a fork pull request', () => {
+    // A fork's token cannot read the graph; failing there would block every
+    // outside contribution for a reason the contributor cannot fix.
+    expect(guard).toContain('pull_request.head.repo.fork');
+  });
+
   it('fails on a high advisory in a runtime dependency', () => {
     expect(guard).toContain('fail-on-severity: high');
     expect(guard).toContain('fail-on-scopes: runtime');
@@ -255,7 +271,7 @@ describe('the auditor wiring', () => {
     // zizmor searches several directories for a config; if it silently finds
     // none, the rule set changes without anyone noticing.
     const raw = readFileSync('.github/workflows/zizmor.yml', 'utf8');
-    expect(raw).toContain('--config-file zizmor.yml');
+    expect(raw).toContain('--config zizmor.yml');
   });
 
   it('publishes findings as annotations, not only as an exit code', () => {
