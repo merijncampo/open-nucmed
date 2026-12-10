@@ -145,16 +145,50 @@ describe('container runtime', () => {
   });
 
   it('runs the same gate inside the build', () => {
+    // The typecheck is part of `npm run build`; the rest goes through a `run`
+    // helper so one layer can name the check that failed. Asserting on the helper
+    // keeps this test about what runs, not about how it is spelled.
+    expect(dockerfile).toContain('npm run build');
     for (const check of [
-      'npm run typecheck',
-      'npm run build',
-      'npm test',
-      'npm run check:a11y',
-      'npm run check:security',
-      'npm run smoke',
+      'test -- --reporter=verbose',
+      'verify',
+      'check:a11y',
+      'check:budget',
+      'check:copy',
+      'check:security',
+      'check:css',
+      'check:content',
+      'smoke',
     ]) {
-      expect(dockerfile).toContain(check);
+      expect(dockerfile, check).toContain(`run ${check}`);
     }
+  });
+
+  it('skips the gate only where it cannot run in reasonable time, and says so', () => {
+    // The arm64 leg is emulated: it was cancelled at its timeout while testing
+    // the toolchain, having found no failing test. The gate is
+    // architecture-independent, so the native leg runs it in full and the
+    // emulated leg may only compile — but that exception must be an explicit,
+    // visible switch, never a quietly deleted check.
+    expect(dockerfile).toMatch(/^ARG GATE=full$/m);
+    // Declared again inside the stage: an ARG before the first FROM is invisible
+    // to RUN, and a guard that never sees its value would never skip anything.
+    const builder = dockerfile.slice(dockerfile.indexOf('AS builder'));
+    expect(builder).toMatch(/^ARG GATE=full$/m);
+    expect(builder).toMatch(/if \[ "\$GATE" = "full" \]/);
+    expect(builder).toMatch(/else[\s\S]{0,400}GATE=\$GATE: the gate is skipped/);
+
+    // The workflow drives that switch per platform, and the native leg is the one
+    // that runs everything.
+    const workflow = readFileSync('.github/workflows/docker.yml', 'utf8');
+    expect(workflow).toMatch(/platform: linux\/amd64\n\s+gate: full/);
+    expect(workflow).toMatch(/platform: linux\/arm64\n\s+gate: none/);
+    expect(workflow).toContain('GATE=${{ matrix.gate }}');
+
+    // Whatever the platform, the build itself always runs: without dist/client
+    // the runtime stage would be empty, and an empty image is worse than a
+    // skipped check.
+    expect(builder).toMatch(/^RUN npm run build$/m);
   });
 
   it('keeps the container read-only, capability-free and restartable', () => {
