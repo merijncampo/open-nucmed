@@ -36,3 +36,9 @@ coverage/
 
 # Lighthouse CI output
 .lighthouseci/
+
+# Development-only preview tools (resvg screenshot helper)
+.shot.mjs
+
+# Development-only preview tools (resvg screenshot helper)
+.preview-render.mjs

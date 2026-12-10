@@ -128,6 +128,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'wholebody',
+        window: { level: 0.5, width: 0.62 },
         hotspots: [
           { x: 0.5, y: 0.34, r: 0.055, intensity: 0.95, label: 'Speekselklier' },
           { x: 0.36, y: 0.44, r: 0.05, intensity: 0.8, label: 'Lever' },
@@ -162,6 +163,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.45, width: 0.75 },
         hotspots: [
           { x: 0.38, y: 0.46, r: 0.07, intensity: 0.95, label: 'Levermetastase' },
           { x: 0.55, y: 0.44, r: 0.055, intensity: 0.9, label: 'Levermetastase' },
@@ -193,6 +195,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.52, width: 0.55 },
         hotspots: [
           { x: 0.5, y: 0.5, r: 0.05, intensity: 0.95, label: 'Anastomose' },
           { x: 0.5, y: 0.42, r: 0.032, intensity: 0.6, label: 'Protheselijn' },
@@ -224,6 +227,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'kidney',
+        window: { level: 0.48, width: 0.7 },
         hotspots: [
           { x: 0.34, y: 0.47, r: 0.075, intensity: 0.85, label: 'Rechternier' },
           { x: 0.66, y: 0.5, r: 0.055, intensity: 0.4, label: 'Linkernier' },
@@ -267,6 +271,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'lungs',
+        window: { level: 0.5, width: 0.8 },
         hotspots: [
           { x: 0.38, y: 0.4, r: 0.06, intensity: 0.7, label: 'Perfusie rechts' },
           { x: 0.62, y: 0.42, r: 0.06, intensity: 0.7, label: 'Perfusie links' },
@@ -310,6 +315,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'thyroid',
+        window: { level: 0.44, width: 0.66 },
         hotspots: [
           { x: 0.4, y: 0.46, r: 0.075, intensity: 0.95, label: 'Rechterkwab' },
           { x: 0.6, y: 0.46, r: 0.075, intensity: 0.95, label: 'Linkerkwab' },
@@ -350,6 +356,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.46, width: 0.72 },
         hotspots: [
           { x: 0.38, y: 0.4, r: 0.09, intensity: 0.85, label: 'Lever' },
           { x: 0.52, y: 0.72, r: 0.05, intensity: 0.55, label: 'Darmactiviteit' },
@@ -390,6 +397,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'thorax',
+        window: { level: 0.5, width: 0.6 },
         hotspots: [
           { x: 0.62, y: 0.34, r: 0.075, intensity: 0.95, label: 'Tumor rechterbovenkwab' },
           { x: 0.56, y: 0.46, r: 0.035, intensity: 0.8, label: 'Hiluslymfeklier' },
@@ -430,6 +438,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'skeleton',
+        window: { level: 0.47, width: 0.78 },
         hotspots: [
           { x: 0.5, y: 0.44, r: 0.045, intensity: 0.9, label: 'Wervel L1' },
           { x: 0.5, y: 0.58, r: 0.04, intensity: 0.9, label: 'Wervel L4' },
