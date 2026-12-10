@@ -69,3 +69,25 @@ Een release is zichtbaar op de repo-pagina en telt als publieke activiteit:
 ```bash
 gh release create v2.0.0 --title "OpenNucMed 2.0.0" --notes-file docs/release-notes-2.0.0.md
 ```
+
+## Wat er bewust *niet* is aangezet
+
+Deze repo heeft één beheerder, kleine PR's en een publieke statische site. Dat
+maakt een aantal GitHub-functies die in 2025–2026 zijn uitgebracht technisch
+mogelijk maar hier niet de moeite waard. Ze staan hier zodat de afweging
+navolgbaar is en niet elk half jaar opnieuw wordt gemaakt.
+
+| Functie | Waarom niet | Wanneer wél |
+| --- | --- | --- |
+| **Merge queue** | De queue lost één probleem op: twee PR's die elk groen zijn en samen breken. Met één ontwikkelaar en PR's die op elkaar volgen is dat probleem er niet, en de queue voegt een wachttijd toe aan elke merge. | Zodra er twee of meer mensen parallel aan `main` werken. Aandachtspunt: de queue draait je workflows op een `gh-readonly-queue/…`-ref, dus `on: push: branches: [main]` dekt die run niet af. |
+| **Workflow-lockfiles** (`.github/workflows/actions.lock`, `gh actions-lock`) | Nog in preview. De 17 action-references staan al op een volledige commit-SHA met een versiecomment, wat hetzelfde risico afdekt: een verplaatste tag levert niets op. | Zodra het GA is. Het lost dan een ander probleem op dan pinnen: het controleert ook dat de *transitieve* acties van een action niet zijn veranderd. |
+| **Immutable releases** | Instelling, geen workflowregel — en er is nog geen release gepubliceerd. | Direct bij de eerste `gh release create`. Zet hem **vóór** de eerste release aan: een tag die later immutable wordt, is dat niet met terugwerkende kracht. |
+| **Rulesets voor tags** | Idem: instelling, en zonder releases is er nog niets te beschermen. | Samen met immutable releases: `v*` alleen aanmaakbaar door een beheerder, niet overschrijfbaar. |
+| **`pull_request_target`** | Verboden terrein. Sinds 8 december 2025 draait die trigger altijd in de context van de default branch, en `actions/checkout` (v7+) weigert een fork-merge. Elke PR die repo-rechten nodig heeft, is hier een lek. | Nooit. Een workflow die op een PR reageert, gebruikt `pull_request` met `permissions: contents: read`. |
+| **Cache schrijven vanuit een PR** | De TanStack-aanval: een fork-PR die de cache schrijft die de release daarna leest. `docker.yml` zet `cache-to` daarom leeg op een `pull_request`, en `actions/cache/save` draait alleen buiten PR's. | Nooit. Een PR mag lezen, niet schrijven. |
+
+Twee dingen die wél zijn aangezet en die je in de commit-geschiedenis terugvindt:
+**attestatie** van het gepubliceerde image (`gh attestation verify` laat een
+ziekenhuis controleren wie het bouwde) en **native ARM-runners** in plaats van
+QEMU-emulatie. Beide zijn geen sier: de eerste maakt "gebouwd in CI" controleerbaar,
+de tweede haalde een job uit zijn tijdslimiet zonder een check te schrappen.
