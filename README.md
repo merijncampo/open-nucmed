@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 356 passing in 25 suites" src="https://img.shields.io/badge/tests-356%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 357 passing in 26 suites" src="https://img.shields.io/badge/tests-357%20passing-1ba17c?style=flat-square">
   <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -402,6 +402,10 @@ assert the contract with `curl`: 200 for real routes, 404 (with headers) for a
 typo, `immutable` for hashed assets, `must-revalidate` for HTML, UID 101. A
 version tag additionally publishes a signed multi-arch image with SBOM and
 provenance to `ghcr.io/merijncampo/open-nucmed`.
+
+Each architecture is built on a runner of that architecture (`ubuntu-latest` and
+`ubuntu-24.04-arm`, free for public repositories), not emulated: the same tests
+and checks run on both, because the NAS this image targets is the ARM one.
 
 That workflow is not decoration — it caught a real bug: nginx answered
 `/academie/hotlab` with a 301 to the slash form where the static hosts answer

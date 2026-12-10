@@ -164,31 +164,48 @@ describe('container runtime', () => {
     }
   });
 
-  it('skips the gate only where it cannot run in reasonable time, and says so', () => {
-    // The arm64 leg is emulated: it was cancelled at its timeout while testing
-    // the toolchain, having found no failing test. The gate is
-    // architecture-independent, so the native leg runs it in full and the
-    // emulated leg may only compile — but that exception must be an explicit,
-    // visible switch, never a quietly deleted check.
-    expect(dockerfile).toMatch(/^ARG GATE=full$/m);
-    // Declared again inside the stage: an ARG before the first FROM is invisible
-    // to RUN, and a guard that never sees its value would never skip anything.
-    const builder = dockerfile.slice(dockerfile.indexOf('AS builder'));
-    expect(builder).toMatch(/^ARG GATE=full$/m);
-    expect(builder).toMatch(/if \[ "\$GATE" = "full" \]/);
-    expect(builder).toMatch(/else[\s\S]{0,400}GATE=\$GATE: the gate is skipped/);
-
-    // The workflow drives that switch per platform, and the native leg is the one
-    // that runs everything.
+  it('runs the whole gate in the image, with no switch that skips it', () => {
+    // The gate used to be conditional (GATE=full|none) so that the emulated arm64
+    // leg could skip it. With a native ARM runner that exception has no user, and
+    // an escape hatch with no user is the one that gets used by accident later: a
+    // `GATE=none` build looks like a green one in the log.
+    expect(dockerfile).not.toMatch(/ARG GATE/);
+    expect(dockerfile).not.toMatch(/GATE=\$GATE/);
     const workflow = readFileSync('.github/workflows/docker.yml', 'utf8');
-    expect(workflow).toMatch(/platform: linux\/amd64\n\s+gate: full/);
-    expect(workflow).toMatch(/platform: linux\/arm64\n\s+gate: none/);
-    expect(workflow).toContain('GATE=${{ matrix.gate }}');
+    expect(workflow).not.toContain('GATE');
 
-    // Whatever the platform, the build itself always runs: without dist/client
-    // the runtime stage would be empty, and an empty image is worse than a
-    // skipped check.
+    // Whatever runs the build, every check is still inside it.
+    for (const check of [
+      'test -- --reporter=verbose',
+      'verify',
+      'check:a11y',
+      'check:budget',
+      'check:copy',
+      'check:security',
+      'check:css',
+      'check:content',
+      'smoke',
+    ]) {
+      expect(dockerfile).toContain(`run ${check}`);
+    }
+
+    // Without dist/client the runtime stage would be empty, and an empty image is
+    // worse than an unbuilt one.
+    const builder = dockerfile.slice(dockerfile.indexOf('AS builder'));
     expect(builder).toMatch(/^RUN npm run build$/m);
+  });
+
+  it('never emulates one architecture on the other', () => {
+    // QEMU is what made the arm64 leg useless: ~15x slower, cancelled at its
+    // timeout before it tested anything, and then given a gate-skip to fit. A
+    // runner of the right architecture removes the reason for both. GitHub hosts
+    // ARM runners for public repositories at no cost, so this is free and it
+    // tests the platform the NAS actually runs.
+    const workflow = readFileSync('.github/workflows/docker.yml', 'utf8');
+    expect(workflow).not.toMatch(/setup-qemu/);
+    expect(workflow).toContain('runs-on: ${{ matrix.runner }}');
+    expect(workflow).toMatch(/platform: linux\/amd64\n\s+runner: ubuntu-latest/);
+    expect(workflow).toMatch(/platform: linux\/arm64\n\s+runner: ubuntu-24\.04-arm/);
   });
 
   it('keeps the container read-only, capability-free and restartable', () => {

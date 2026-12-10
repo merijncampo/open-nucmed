@@ -25,7 +25,13 @@ concurrency:
 jobs:
   build:
     name: build image (${{ matrix.platform }})
-    runs-on: ubuntu-latest
+    # Each leg runs on a runner of its own architecture. Building arm64 through
+    # QEMU on an x86 runner is the one thing that does not fit in this job: with a
+    # warm cache it took 5m36s, from a cold cache it was still compiling when the
+    # 25-minute timeout cancelled it. GitHub hosts ARM runners for public
+    # repositories at no cost, so the emulator is not a saving, it is a failure
+    # mode. See the matrix below.
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     permissions:
       contents: read
@@ -38,19 +44,16 @@ jobs:
       matrix:
         # DXP models are x86-64; the DH4300 Plus is ARM64. One image, both.
         #
-        # `gate` is `full` only where the tests run natively. Under QEMU every
-        # check is ~15x slower, and the arm64 job was cancelled at its timeout
-        # while testing the toolchain instead of the image: it had not found a
-        # single failing test. The gate is architecture-independent — it is the
-        # same tree, the same lockfile, the same assertions — so running it once
-        # natively is a complete check of the code. The arm64 leg proves the tree
-        # compiles for ARM and that the image is complete; `run the image` then
-        # proves the nginx contract against a container that actually serves.
+        # The runner matches the platform, so nothing is emulated and the full
+        # gate — tests, a11y, budget, content, smoke — runs on both architectures.
+        # That is not symmetry for its own sake: the NAS this image is built for
+        # is the ARM one, so the leg that used to only compile is the leg that
+        # matters most. A native ARM job costs the same as the x86 one.
         include:
           - platform: linux/amd64
-            gate: full
+            runner: ubuntu-latest
           - platform: linux/arm64
-            gate: none
+            runner: ubuntu-24.04-arm
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -72,9 +75,6 @@ jobs:
           key: buildx-${{ matrix.platform }}-${{ github.sha }}
           restore-keys: |
             buildx-${{ matrix.platform }}-
-
-      - name: Set up QEMU (cross-architecture build)
-        uses: docker/setup-qemu-action@49b3bc8e6bdd4a60e6116a5414239cba5943d3cf # v3.2.0
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -113,7 +113,6 @@ jobs:
           build-args: |
             GIT_SHA=${{ github.sha }}
             BUILD_DATE=${{ github.event.repository.updated_at }}
-            GATE=${{ matrix.gate }}
           cache-from: type=local,src=/tmp/.buildx-cache
           # Only the trusted context writes: a pull_request run must never leave a
           # cache entry behind that a release build can pick up.
