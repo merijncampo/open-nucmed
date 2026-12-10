@@ -51,8 +51,8 @@ interface Count {
  */
 function silhouette(organ: (typeof ORGANS)[number]): string {
   const points: string[] = [];
-  for (let i = 0; i < 64; i += 1) {
-    const angle = (i / 64) * Math.PI * 2;
+  for (let i = 0; i < 44; i += 1) {
+    const angle = (i / 44) * Math.PI * 2;
     const seed = organ.x + organ.y;
     const r =
       1 +
@@ -61,7 +61,7 @@ function silhouette(organ: (typeof ORGANS)[number]): string {
       Math.sin(angle * 8 + seed * 4.1) * 0.03;
     const x = organ.x + Math.cos(angle) * organ.rx * r;
     const y = organ.y + Math.sin(angle) * organ.ry * r;
-    points.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`);
+    points.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`);
   }
   return `${points.join(' ')} Z`;
 }
