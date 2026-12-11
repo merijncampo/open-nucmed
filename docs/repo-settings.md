@@ -43,7 +43,7 @@ site.
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Dependabot *grouped security updates* | Settings → Security → Dependabot | aan | bundelt securityfixes per ecosysteem in één PR |
-| Branch protection op `main` | Settings → Rules → Rulesets → **Protect main** → Edit | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden. De bestaande ruleset dekt nu alleen verwijderen en force-pushen |
+| Branch protection op `main` | Settings → Rules → Rulesets → **main: groen alleen** → Edit | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden. **Aangezet op 11 december**; de oudere ruleset `Protect main` dekt alleen verwijderen en force-pushen |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
 | Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
 
@@ -71,10 +71,21 @@ Alles met een padfilter, een `if:` of een schema hoort er niet bij.
 
 ### Waar het vinkje staat (rulesets)
 
-De repo heeft één ruleset, **`Protect main`**, met alleen `deletion` en
-`non_fast_forward`. Wie de statuschecks wil toevoegen, moet die ruleset openen:
+Er staan nu **twee** rulesets op `main`:
 
-`Settings → Rules → Rulesets → Protect main` → **Edit**
+| Ruleset | Regels | Bypass |
+| --- | --- | --- |
+| `Protect main` (sinds 19 nov) | `deletion`, `non_fast_forward` | rol *Repository admin*, always |
+| `main: groen alleen` (sinds 11 dec) | `deletion`, `non_fast_forward`, `pull_request` (0 approvals, stale reviews dismissen), `required_status_checks` (`strict`) | **geen** — geldt ook voor de beheerder |
+
+De tweede is degene die de checks afdwingt. `Protect main` is nu dubbel op
+`deletion` en `non_fast_forward`; laten staan kan geen kwaad (regels stapelen en de
+meest restrictieve wint), maar opruimen mag: `gh api -X DELETE
+repos/{owner}/{repo}/rulesets/27678075`.
+
+Wie de statuschecks wil wijzigen, opent de tweede:
+
+`Settings → Rules → Rulesets → main: groen alleen` → **Edit**
 
 In de editor is "Require status checks to pass" een **eigen regel in de lijst**, geen
 onderdeel van "Require a pull request before merging". Op een smal scherm staat hij
@@ -90,10 +101,13 @@ onder de vouw; de volgorde is: *Restrict deletions*, *Require linear history*,
   `build · a11y · budget · copy · verify · security · content · smoke` en
   `images match the content`.
 - *Require branches to be up to date before merging*: **aan**.
-- **Bypass list** (onderaan): de rol `Repository admin` staat er nu op met
-  *always*. Laat dat staan: zonder bypass kan een beheerder een vastgelopen PR niet
-  meer redden, en deze repo heeft één beheerder. Wie de regel echt wil afdwingen,
-  haalt de rij weg — dan geldt de ruleset ook voor jou.
+- **Bypass list** (onderaan): **leeg**. Dat is een bewuste keuze en hij is te
+  controleren: `current_user_can_bypass` staat op `never`, dus ook een beheerder
+  moet door de checks heen. De prijs: een vastgelopen check blokkeert iedereen.
+  Twee knoppen om dat te doorbreken, in deze volgorde:
+  1. **Re-run failed jobs** op de gefaalde run (meestal genoeg: een netwerkstoring).
+  2. De ruleset tijdelijk op *Disabled* zetten, mergen, en weer op *Active*.
+     Zet hem daarna terug — de instelling is de poort, niet een formaliteit.
 
 ## Workflows die na de eerste push verschijnen
 
