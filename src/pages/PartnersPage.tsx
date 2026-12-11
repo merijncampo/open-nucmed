@@ -43,14 +43,14 @@ export function PartnersPage() {
   useSeo({
     title: 'Samenwerken en steunen',
     description:
-      'Hoe u OpenNucMed steunt zonder de inhoud te beïnvloeden: reviewen, code bijdragen, hergebruiken of doneren. Wat u krijgt, wat u nooit krijgt, en waar het geld heen gaat.',
+      'Hoe u dit platform steunt zonder de inhoud te beïnvloeden: reviewen, code bijdragen, hergebruiken of doneren. Wat u krijgt, wat u nooit krijgt, en waar het geld heen gaat.',
     path: '/samenwerken',
   });
 
   const liveChannel = FUNDING_CHANNELS.find(
     (channel) => channel.id === 'open-collective' && channel.configured
   );
-  const mailto = `mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent('[OpenNucMed] Samenwerking')}`;
+  const mailto = `mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent(`[${SITE.name}] Samenwerking`)}`;
 
   return (
     <>
@@ -59,7 +59,7 @@ export function PartnersPage() {
         title="Steun die de inhoud"
         accent="niet verandert"
         breadcrumbs={[{ label: 'Samenwerken' }]}
-        description="OpenNucMed is gratis, open source en vendor-neutraal. Dat kan alleen als ziekenhuizen, opleidingen en ontwikkelaars tijd of geld bijdragen — met één harde regel: niemand koopt een dosis, een protocol of een casus."
+        description="Dit platform is gratis, open source en vendor-neutraal. Dat kan alleen als ziekenhuizen, opleidingen en ontwikkelaars tijd of geld bijdragen — met één harde regel: niemand koopt een dosis, een protocol of een casus."
         meta={
           <>
             <span className="chip-jade">

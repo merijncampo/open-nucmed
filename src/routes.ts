@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 // metadata is needed before the first paint — the titles are cheap, the bodies are
 // not. `import type` guarantees these never become runtime imports.
 import type { HeadIndex } from './lib/head-index';
+import { SITE } from './content/site';
 
 /**
  * Single route table shared by:
@@ -56,7 +57,7 @@ export const ROUTES: RouteDef[] = [
     path: '',
     load: () => import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
     head: {
-      title: 'Nucleaire geneeskunde, helder uitgelegd',
+      title: 'Helder uitgelegd',
       description:
         'Open-source kennisplatform over nucleaire geneeskunde: begrijpelijke patiëntinformatie, klinische naslag en interactieve oefenmodules.',
     },
@@ -86,7 +87,7 @@ export const ROUTES: RouteDef[] = [
     headFor: ({ slug }, index) => {
       const procedure = index.procedures?.find((p) => p.slug === slug);
       return procedure
-        ? { title: `${procedure.title} — wat u kunt verwachten`, description: procedure.purpose }
+        ? { title: `${procedure.title} — het onderzoek`, description: procedure.purpose }
         : null;
     },
     sitemap: true,
@@ -162,7 +163,7 @@ export const ROUTES: RouteDef[] = [
     load: () => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
     head: {
       title: 'Contact & feedback',
-      description: 'Meld een correctie of stel een vraag aan de OpenNucMed-redactie.',
+      description: 'Meld een correctie of stel een vraag aan de redactie.',
     },
     sitemap: true,
   },
@@ -204,7 +205,7 @@ export const ROUTES: RouteDef[] = [
     path: 'over',
     load: () => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
     head: {
-      title: 'Over OpenNucMed',
+      title: `Over ${SITE.name}`,
       description: 'Waarom dit platform bestaat, hoe de redactie werkt en welke principes gelden.',
     },
     sitemap: true,
@@ -215,7 +216,7 @@ export const ROUTES: RouteDef[] = [
     head: {
       title: 'Samenwerken en steunen',
       description:
-        'Steun OpenNucMed met tijd of geld zonder de inhoud te beïnvloeden: reviewen, bijdragen, hergebruiken of doneren via een publiek grootboek.',
+        'Steun dit platform met tijd of geld zonder de inhoud te beïnvloeden: reviewen, bijdragen, hergebruiken of doneren via een publiek grootboek.',
     },
     sitemap: true,
     schema: { kind: 'organization' },
@@ -226,7 +227,7 @@ export const ROUTES: RouteDef[] = [
     head: {
       title: 'Ontwikkelaars & projectstatus',
       description:
-        'Live kwaliteitscijfers van de OpenNucMed-build: voorgerenderde pagina’s, gewichten, securityheaders en de checks die elke commit doorstaat.',
+        'Live kwaliteitscijfers van deze build: voorgerenderde pagina’s, gewichten, securityheaders en de checks die elke commit doorstaat.',
     },
     noindex: true,
   },
@@ -297,7 +298,7 @@ export const ROUTES: RouteDef[] = [
     load: () => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })),
     head: {
       title: 'Les',
-      description: 'Een les uit de academie van OpenNucMed, met oefening en begrippen.',
+      description: 'Een les uit de academie, met oefening en begrippen.',
     },
     headFor: ({ module, lesson }, index) => {
       const found = index.lessons?.find((l) => l.moduleSlug === module && l.slug === lesson);
@@ -326,7 +327,7 @@ export const ROUTES: RouteDef[] = [
     headFor: ({ id }, index) => {
       const teachingCase = index.cases?.find((c) => c.id === id);
       return teachingCase
-        ? { title: `Casus: ${teachingCase.title}`, description: teachingCase.indication }
+        ? { title: `${teachingCase.title}`, description: teachingCase.indication }
         : null;
     },
     sitemap: true,
@@ -344,7 +345,7 @@ export const ROUTES: RouteDef[] = [
     path: 'academie/hotlab',
     load: () => import('./pages/HotlabPage').then((m) => ({ default: m.HotlabPage })),
     head: {
-      title: 'Hotlab-simulator: elutie, labeling en rendement',
+      title: 'Hotlab-simulator: elutie en labeling',
       description:
         'Doorloop een 99mTc-labeling: laat de generator uitgroeien, elueer, label en zie rendement, radiochemische zuiverheid en de extra dosis van vrij per technetaat.',
     },

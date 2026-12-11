@@ -16,6 +16,7 @@ import { Alert } from '../components/ui/Feedback';
 import { useSeo } from '../lib/seo';
 import { GITHUB_DECISIONS, GITHUB_YES, SETTINGS_DOC, type Decision } from '../content/github';
 import { cn } from '../lib/utils';
+import { SITE } from '../content/site';
 
 const REPO = 'https://github.com/merijncampo/open-nucmed';
 
@@ -92,7 +93,10 @@ export function GithubDecisionsPage() {
         eyebrow="Onder de motorkap"
         title="Wat we niet"
         accent="aanzetten"
-        breadcrumbs={[{ label: 'Over OpenNucMed', to: '/over' }, { label: 'GitHub-instellingen' }]}
+        breadcrumbs={[
+          { label: `Over ${SITE.name}`, to: '/over' },
+          { label: 'GitHub-instellingen' },
+        ]}
         description="Elke GitHub-functie is op zichzelf verdedigbaar. Deze repo heeft er elf bekeken en er vijf uitgelaten — niet omdat ze te veel werk zijn, maar omdat ze een probleem oplossen dat hier niet bestaat, of omdat ze stil kunnen falen. Bij elk staat het moment waarop het antwoord verandert."
         meta={
           <>

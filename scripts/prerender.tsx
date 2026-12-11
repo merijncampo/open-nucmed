@@ -24,6 +24,7 @@ import { CATEGORY_META, PROCEDURES } from '../src/content/procedures';
 import { ACADEMY_MODULES, CASES } from '../src/content/academy';
 import { FAQS, UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
+import { tabTitle } from '../src/lib/title';
 import type { HeadIndex } from '../src/lib/head-index';
 import { setStats, statsSnapshot } from '../src/lib/stats';
 import { buildSchema } from '../src/lib/schema';
@@ -234,8 +235,7 @@ const measureBuild = async () => {
   );
 };
 
-const fullTitle = (title: string) =>
-  title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
+const fullTitle = tabTitle;
 
 const contentReviewed = CONTENT_REVIEWED;
 
@@ -361,7 +361,11 @@ for (const target of targets) {
     // knows the origin (SITE_URL), so use it here instead of the route-relative
     // rewrite that the icons need.
 
+    // Two titles on purpose: the tab gets the short name (a tab truncates at
+    // about thirty characters and the build caps the element at 75), the share
+    // cards keep the full site name, which is what a reader recognises in a feed.
     const title = fullTitle(head.title);
+    const shareTitle = title.includes(SITE.name) ? title : `${head.title} · ${SITE.name}`;
     const description = head.description;
     // A 404 page has no canonical URL of its own; point it at the site root.
     const canonical =
@@ -369,10 +373,10 @@ for (const target of targets) {
 
     $('title').text(title);
     $('meta[name="description"]').attr('content', description);
-    $('meta[property="og:title"]').attr('content', title);
+    $('meta[property="og:title"]').attr('content', shareTitle);
     $('meta[property="og:description"]').attr('content', description);
     $('meta[property="og:url"]').attr('content', canonical);
-    $('meta[name="twitter:title"]').attr('content', title);
+    $('meta[name="twitter:title"]').attr('content', shareTitle);
     $('meta[name="twitter:description"]').attr('content', description);
     $('link[rel="canonical"]').attr('href', canonical);
     $('meta[name="robots"]').attr('content', def.noindex ? 'noindex,nofollow' : 'index,follow');

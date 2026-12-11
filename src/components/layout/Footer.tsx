@@ -21,9 +21,7 @@ export function Footer() {
       <div className="wrap py-16 sm:py-20">
         <div className="grid gap-14 lg:grid-cols-[1.05fr_2fr]">
           <div className="max-w-sm">
-            <div className="[&_a]:text-plate-text [&_span]:text-plate-text/60">
-              <Logo />
-            </div>
+            <Logo tone="plate" />
             <p className="mt-6 text-sm leading-relaxed text-plate-text/65">
               Een open, vendor-neutraal kennisplatform over nucleaire geneeskunde — voor patiënten,
               studenten en klinische professionals. Geen advertenties, geen trackers, geen
@@ -100,7 +98,9 @@ export function Footer() {
 
           <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-plate-text/60">
-              <span>© {year} OpenNucMed</span>
+              <span>
+                © {year} {SITE.name}
+              </span>
               <Link to="/privacy" className="transition-colors hover:text-plate-text">
                 Privacy
               </Link>
@@ -119,8 +119,8 @@ export function Footer() {
                 GitHub <ArrowUpRight size={11} aria-hidden="true" />
               </a>
             </div>
-            <p className="text-xs text-plate-text/35">
-              Open source · v{SITE.version} · Nederlandse en Europese bronnen
+            <p className="text-xs text-plate-text/40">
+              Onafhankelijk <span className="text-plate-text/60">medisch-educatief portaal</span>
             </p>
           </div>
         </div>

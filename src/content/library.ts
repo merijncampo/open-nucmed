@@ -96,7 +96,7 @@ export const FAQS: FAQItem[] = [
     id: 'faq-eigen-afdeling',
     question: 'Waarom wijkt de uitleg af van wat mijn ziekenhuis zegt?',
     answer:
-      'Protocollen verschillen per ziekenhuis en per leverancier van tracers. OpenNucMed legt de algemene principes uit. Volg altijd de brief van uw eigen afdeling; die is juridisch en klinisch leidend.',
+      'Protocollen verschillen per ziekenhuis en per leverancier van tracers. Dit platform legt de algemene principes uit. Volg altijd de brief van uw eigen afdeling; die is juridisch en klinisch leidend.',
     topic: 'algemeen',
   },
 ];
@@ -153,7 +153,7 @@ export const UPDATES: UpdateItem[] = [
   },
   {
     id: 'update-platform-2026',
-    title: 'OpenNucMed 2.0: nieuwe leeromgeving en casusbibliotheek',
+    title: 'Versie 2.0: nieuwe leeromgeving en casusbibliotheek',
     date: '2026-09-14',
     category: 'Platform',
     summary:

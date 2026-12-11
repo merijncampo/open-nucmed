@@ -55,9 +55,9 @@ const PRINCIPLES = [
 
 export function AboutPage() {
   useSeo({
-    title: 'Over OpenNucMed',
+    title: `Over ${SITE.name}`,
     description:
-      'Waarom OpenNucMed bestaat, hoe de medische redactie werkt en welke principes het platform volgt.',
+      'Waarom dit platform bestaat, hoe de medische redactie werkt en welke principes het volgt.',
     path: '/over',
   });
 
@@ -67,8 +67,8 @@ export function AboutPage() {
         eyebrow="Over het platform"
         title="Nucleaire geneeskunde"
         accent="voor iedereen"
-        breadcrumbs={[{ label: 'Over OpenNucMed' }]}
-        description="Patiënten krijgen vaak een statische PDF. Studenten oefenen in dure, gesloten systemen. OpenNucMed wil dat anders: open, helder en bruikbaar in elk ziekenhuis."
+        breadcrumbs={[{ label: `Over ${SITE.name}` }]}
+        description="Patiënten krijgen vaak een statische PDF. Studenten oefenen in dure, gesloten systemen. Dit platform wil dat anders: open, helder en bruikbaar in elk ziekenhuis."
         meta={
           <>
             <span className="chip-jade">MIT-licentie</span>
@@ -105,7 +105,7 @@ export function AboutPage() {
               met patiëntbeelden werken en hebben geen toegang tot dure, vendor-specifieke viewers.
             </p>
             <p>
-              OpenNucMed brengt beide samen: één open platform met heldere patiëntinformatie en
+              Dit platform brengt beide samen: één open omgeving met heldere patiëntinformatie en
               interactieve, volledig synthetische oefenomgevingen. Zonder accounts, zonder tracking,
               en met een licentie die hergebruik toestaat.
             </p>
@@ -332,7 +332,7 @@ export function PrivacyPage() {
   useSeo({
     title: 'Privacy & disclaimer',
     description:
-      'Hoe OpenNucMed met gegevens omgaat: geen accounts, geen tracking, lokale opslag in uw browser en een duidelijk medisch voorbehoud.',
+      'Hoe dit platform met gegevens omgaat: geen accounts, geen tracking, lokale opslag in uw browser en een duidelijk medisch voorbehoud.',
     path: '/privacy',
   });
 
@@ -354,8 +354,8 @@ export function PrivacyPage() {
             </h2>
             <div className="prose-clinical mt-3 space-y-3">
               <p>
-                OpenNucMed gebruikt geen analytics, advertentienetwerken of social plug-ins. Er is
-                geen login en er worden geen persoonsgegevens naar een server verstuurd.
+                Er is geen analytics, geen advertentienetwerk en geen social plug-in. Er is geen
+                login en er worden geen persoonsgegevens naar een server verstuurd.
               </p>
               <p>
                 Voortgang in de academie, checklist-status en opgeslagen casussen worden uitsluitend

@@ -1,11 +1,12 @@
 <p align="center">
-  <a href="https://open-nucmed.org"><img src="docs/logo.png" width="112" height="112" alt="OpenNucMed — atom mark on an ink tile"></a>
+  <a href="https://open-nucmed.org"><img src="docs/logo.png" width="112" height="112" alt="Nucleaire Geneeskunde Info — the drawn N with an azure plus"></a>
 </p>
 
 <h1 align="center">OpenNucMed</h1>
 
 <p align="center">
   <strong>Open-source, vendor-neutral patient information and training for nuclear medicine.</strong><br>
+  <em>On the site:</em> Nucleaire Geneeskunde Info · <em>repository:</em> OpenNucMed<br>
   35 procedures · 8 radionuclide therapies · 13 isotopes · synthetic PET/CT &amp; SPECT cases<br>
   Dutch-language, WCAG 2.2 AA (audited with axe on every page), self-hostable,
   <em>no backend, no cookies, no trackers</em>.
@@ -25,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/tour.gif" width="860" alt="Animated tour of OpenNucMed: home, the procedure catalogue filtered on two axes, a procedure page, the synthetic case library, the quiz, the isotope lab, the household-rule calendar and the build status page">
+  <img src="docs/media/tour.gif" width="860" alt="Animated tour of Nucleaire Geneeskunde Info: home, the procedure catalogue filtered on two axes, a procedure page, the synthetic case library, the quiz, the isotope lab, the household-rule calendar and the build status page">
 </p>
 
 <p align="center">

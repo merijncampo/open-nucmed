@@ -11,7 +11,7 @@ import { EmailDialog } from './EmailDialog';
 export function ContactCta({
   title = 'Klopt er iets niet, of mist u iets?',
   body = 'Inhoudelijke correcties worden beoordeeld door de medische redactie. Reageer met de pagina en, indien mogelijk, een bron.',
-  subject = 'Feedback op OpenNucMed',
+  subject = `Feedback op ${SITE.name}`,
   page,
   issuePath,
 }: {

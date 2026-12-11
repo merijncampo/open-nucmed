@@ -181,8 +181,20 @@ for (const file of files) {
   const base = route === '/' ? '' : route;
   const title = $('title').text().trim();
   if (title.length < 10 || title.length > 75) add(route, `title length ${title.length}`);
-  if (!title.includes('OpenNucMed') && route !== '/404')
-    warn.push(`${route}  title lacks brand: ${title}`);
+  // The brand is whichever name the title actually carries: the full name
+  // (`og:site_name`) or the short one a tab uses (`application-name`). The values
+  // come from the page, not from a literal in this file — one lived here, and after
+  // a rename it warned on all 129 pages at once.
+  const brand =
+    $('meta[property="og:site_name"]').attr('content')?.trim() ??
+    $('meta[name="application-name"]').attr('content')?.trim() ??
+    '';
+  const short = $('meta[name="application-name"]').attr('content')?.trim() ?? '';
+  const carried =
+    (brand && title.includes(brand)) || (short && title.includes(short)) || (!brand && !short);
+  if (!carried && route !== '/404') {
+    warn.push(`${route}  title lacks brand (${brand || short}): ${title}`);
+  }
 
   const description = $('meta[name="description"]').attr('content')?.trim() ?? '';
   if (description.length < 50 || description.length > 165)

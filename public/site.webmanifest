@@ -1,6 +1,6 @@
 {
-  "name": "OpenNucMed",
-  "short_name": "OpenNucMed",
+  "name": "Nucleaire Geneeskunde Info",
+  "short_name": "NG Info",
   "description": "Open-source kennisplatform over nucleaire geneeskunde.",
   "start_url": "/",
   "display": "standalone",

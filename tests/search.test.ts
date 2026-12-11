@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GLOSSARY } from '../src/content/library';
-import { searchAll } from '../src/lib/search';
+import { searchAll, SEARCH_SUGGESTIONS } from '../src/lib/search';
 
 /**
  * Search is the feature a reader uses when they already know the word they are
@@ -60,6 +60,16 @@ describe('search covers every content kind', () => {
     // A reviewer looking for "ICRP" is looking for the onderbouwing, not a FAQ.
     expect(first('ICRP')?.href).toBe('/over#bronnen');
     expect(first('bronnen')?.href).toBe('/over#bronnen');
+  });
+
+  it('turns every suggestion into results', () => {
+    // The palette's quick picks are a promise: pressing one has to land somewhere.
+    // A suggestion that returns nothing looks like the site is empty, not like the
+    // term is unusual — and the design's terms (PET-scan) are written differently
+    // from how a visitor types them (pet scan).
+    for (const term of SEARCH_SUGGESTIONS) {
+      expect(searchAll(term, 5).length, `geen resultaat voor "${term}"`).toBeGreaterThan(0);
+    }
   });
 
   it('indexes every glossary term', () => {

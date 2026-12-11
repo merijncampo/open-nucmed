@@ -4,6 +4,7 @@ import { PROCEDURES } from '../src/content/procedures';
 import { CASES, QUIZ_QUESTIONS } from '../src/content/academy';
 import { THERAPIES } from '../src/content/therapies';
 import { parseFont } from '../scripts/lib/truetype.mjs';
+import { SITE } from '../src/content/site';
 
 /**
  * The README shows pictures of this site. They used to drift — the text said 18
@@ -38,6 +39,16 @@ describe('README images', () => {
     expect(readme).toContain(`| Procedures | ${PROCEDURES.length} |`);
     expect(readme).toContain(`| Therapies | ${THERAPIES.length} |`);
     expect(readme).toContain(`| Quiz questions | ${QUIZ_QUESTIONS.length} |`);
+  });
+
+  it('draws the same name the site shows', async () => {
+    // The renderer is plain `.mjs` and cannot import the `.ts` content module, so
+    // the name is written twice. This is the check that keeps the two equal: a
+    // rename that updates `SITE.name` and not the screenshots (or the reverse)
+    // would otherwise ship pictures with a different name than the header.
+    const { SITE_NAME } = await import('../scripts/lib/site-render.mjs');
+    expect(SITE_NAME).toBe(SITE.name);
+    expect(SITE.name).toBe('Nucleaire Geneeskunde Info');
   });
 
   it('ships the font subset the renderer needs, with every glyph the copy uses', () => {

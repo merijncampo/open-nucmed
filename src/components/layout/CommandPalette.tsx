@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CornerDownLeft, Search } from 'lucide-react';
+import { SITE } from '../../content/site';
 import { SEARCH_SUGGESTIONS } from '../../lib/search-suggestions';
 import type { SearchFn, SearchResult } from '../../lib/search';
 import { useDebounced, useDialogFocus, useEscape, useScrollLock } from '../../lib/hooks';
@@ -73,6 +74,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   );
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      // With results, Enter opens the active one; with none, it submits to the
+      // search page — the form's own onSubmit does the same, so both paths agree.
+      // This is handled first: before, an empty result list returned early and
+      // Enter did nothing at all.
+      e.preventDefault();
+      if (results.length) go(results[active].href);
+      else go(`/zoeken?q=${encodeURIComponent(query.trim())}`);
+      return;
+    }
     if (!results.length) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -80,9 +91,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((i) => (i - 1 + results.length) % results.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      go(results[active].href);
     }
   };
 
@@ -94,52 +102,64 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         type="button"
         aria-label="Zoeken sluiten"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-scrim/40 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-scrim/45 backdrop-blur-[6px] animate-fade-in"
         tabIndex={-1}
       />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Zoeken in OpenNucMed"
-        className="relative z-10 w-full max-w-xl animate-scale-in overflow-hidden rounded-2xl border border-ink-100 bg-global-paper shadow-lift"
+        aria-label={`Zoeken in ${SITE.name}`}
+        className="relative z-10 w-full max-w-[43rem] animate-scale-in overflow-hidden rounded-[2rem] border border-ink-100 bg-global-paper p-5 shadow-lift sm:p-7"
       >
-        <div className="flex items-center gap-3 border-b border-ink-100 bg-global-paper px-4 py-3.5">
-          <Search size={18} className="shrink-0 text-ink-400" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            role="combobox"
-            aria-expanded={results.length > 0}
-            aria-controls="cmd-results"
-            aria-autocomplete="list"
-            aria-activedescendant={results.length ? `cmd-item-${active}` : undefined}
-            placeholder="Zoek een onderzoek, therapie of vraag…"
-            className="w-full bg-transparent text-base text-ink-900 placeholder:text-ink-350 focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            className="hidden shrink-0 rounded-md border border-ink-150 px-1.5 py-0.5 font-mono text-2xs uppercase tracking-wider text-ink-400 sm:block"
-          >
-            esc
-          </button>
-        </div>
+        {/* The design's search: one large rounded field, the input inside it, and
+            the submit as a solid azure disc on the right. The form is the field —
+            Enter submits, which is what the arrow promises. */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (results.length) go(results[active].href);
+            else go(`/zoeken?q=${encodeURIComponent(query.trim())}`);
+          }}
+          role="search"
+        >
+          <div className="flex items-center gap-3 rounded-[1.35rem] border border-ink-150 bg-global-wash/70 py-2 pl-4 pr-2 transition-colors focus-within:border-jade-300 focus-within:bg-global-paper">
+            <Search size={20} className="shrink-0 text-ink-400" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onKeyDown}
+              role="combobox"
+              aria-expanded={results.length > 0}
+              aria-controls="cmd-results"
+              aria-autocomplete="list"
+              aria-activedescendant={results.length ? `cmd-item-${active}` : undefined}
+              placeholder="Waar bent u naar op zoek?"
+              className="w-full min-w-0 bg-transparent py-2 text-lg font-semibold text-ink-900 placeholder:font-medium placeholder:text-ink-350 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Start zoekopdracht"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] bg-jade-600 text-white shadow-plate transition-colors duration-200 hover:bg-jade-700"
+            >
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
 
         <div className="max-h-[52vh] overflow-y-auto p-2">
           {debounced.length < 2 && (
-            <div className="px-2 py-3">
-              <p className="mb-2 px-1 font-mono text-2xs uppercase tracking-[0.16em] text-ink-350">
+            <div className="px-2 py-4">
+              <p className="mb-3 text-center font-display text-2xs font-extrabold uppercase tracking-[0.16em] text-ink-350">
                 Veelgezocht
               </p>
-              <div className="flex flex-wrap gap-1.5 px-1">
-                {SEARCH_SUGGESTIONS.map((s) => (
+              <div className="flex flex-wrap justify-center gap-2 px-1">
+                {SEARCH_SUGGESTIONS.slice(0, 5).map((s) => (
                   <button
                     key={s}
                     onClick={() => setQuery(s)}
-                    className="rounded-full border border-ink-150 bg-white px-3 py-1 text-xs text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900"
+                    className="rounded-full border border-ink-150 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-600 shadow-plate transition-colors hover:border-jade-300 hover:text-jade-700"
                   >
                     {s}
                   </button>

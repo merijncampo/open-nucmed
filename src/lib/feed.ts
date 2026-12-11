@@ -14,6 +14,7 @@
  *  - **`<updated>` is the item date**, not the build date: a feed that claims
  *    everything changed today is a feed nobody trusts.
  */
+import { SITE } from '../content/site';
 import type { UpdateItem } from './types';
 
 export interface FeedEntry {
@@ -73,13 +74,13 @@ export function buildAtomFeed(updates: readonly UpdateItem[], origin: string): s
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="nl">',
-    '  <title>OpenNucMed · redactionele updates</title>',
+    `  <title>${SITE.name} · redactionele updates</title>`,
     `  <subtitle>Wijzigingen in richtlijnen, veiligheidsadviezen en het platform.</subtitle>`,
     `  <id>${root}/updates</id>`,
     `  <link rel="alternate" type="text/html" href="${root}/updates"/>`,
     `  <link rel="self" type="application/atom+xml" href="${root}/updates.xml"/>`,
     `  <updated>${feedUpdated}</updated>`,
-    '  <author><name>OpenNucMed-redactie</name></author>',
+    `  <author><name>${SITE.name}-redactie</name></author>`,
     '  <rights>MIT</rights>',
     items,
     '</feed>',

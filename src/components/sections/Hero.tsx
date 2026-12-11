@@ -23,11 +23,18 @@ import { Scintigram } from '../visual/Scintigram';
  * also used for. Here the lede is ink-600 (7.87:1). Same look, measured contrast.
  */
 
+/**
+ * The four actions, in the design's own order and asymmetry: wide, narrow / narrow,
+ * wide. Every pill is the same object — white, a hairline border, 800 weight —
+ * because in the design the hierarchy is carried by *width*, not by fill. The
+ * azure is reserved for the dot in the headline and the search arrow, so a filled
+ * button here would be a second accent and flatten both.
+ */
 const ACTIONS = [
-  { to: '/onderzoeken', label: 'Bekijk onderzoeken', span: 'flex-[1.6]', tone: 'primary' as const },
-  { to: '/locaties', label: 'Zoek locatie', span: 'flex-[1]', tone: 'ghost' as const },
-  { to: '/therapie', label: 'Theranostics', span: 'flex-[1]', tone: 'ghost' as const },
-  { to: '/academie', label: 'Voor studenten', span: 'flex-[1.6]', tone: 'primary' as const },
+  { to: '/onderzoeken', label: 'Bekijk onderzoeken', span: 'flex-[1.6]' },
+  { to: '/locaties', label: 'Zoek locatie', span: 'flex-[1]' },
+  { to: '/therapie', label: 'Theranostics', span: 'flex-[1]' },
+  { to: '/academie', label: 'Voor studenten', span: 'flex-[1.6]' },
 ];
 
 export function Hero() {
@@ -90,13 +97,13 @@ export function Hero() {
           account.
         </p>
 
-        <div className="mt-10 flex w-full max-w-[40rem] flex-col gap-3 sm:mt-12 sm:gap-4">
-          <div className="flex gap-3 sm:gap-4">
+        <div className="mt-10 flex w-full max-w-[40rem] flex-col gap-4 sm:mt-14 sm:gap-5">
+          <div className="flex gap-4 sm:gap-5">
             {ACTIONS.slice(0, 2).map((action) => (
               <HeroButton key={action.to} {...action} />
             ))}
           </div>
-          <div className="flex gap-3 sm:gap-4">
+          <div className="flex gap-4 sm:gap-5">
             {ACTIONS.slice(2).map((action) => (
               <HeroButton key={action.to} {...action} />
             ))}
@@ -114,8 +121,8 @@ export function Hero() {
           <label htmlFor="hero-search" className="sr-only">
             Zoek een onderzoek, therapie of vraag
           </label>
-          <div className="group relative flex items-center gap-2 rounded-2xl border border-ink-150 bg-white p-1.5 shadow-plate transition-shadow focus-within:shadow-plate-hover">
-            <Search size={18} className="ml-2.5 shrink-0 text-ink-300" aria-hidden="true" />
+          <div className="group relative flex items-center gap-2 rounded-full border border-ink-150 bg-white py-2 pl-5 pr-2 shadow-plate transition-shadow focus-within:shadow-plate-hover">
+            <Search size={19} className="shrink-0 text-ink-400" aria-hidden="true" />
             <input
               id="hero-search"
               value={query}
@@ -125,9 +132,10 @@ export function Hero() {
             />
             <button
               type="submit"
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink-950 px-4 font-display text-xs font-extrabold text-global-paper transition-colors hover:bg-ink-800"
+              aria-label="Zoek"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-jade-600 text-white shadow-plate transition-colors duration-200 hover:bg-jade-700"
             >
-              Zoek <ArrowRight size={14} aria-hidden="true" />
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         </form>
@@ -198,28 +206,20 @@ export function Hero() {
   );
 }
 
-function HeroButton({
-  to,
-  label,
-  span,
-  tone,
-}: {
-  to: string;
-  label: string;
-  span: string;
-  tone: 'primary' | 'ghost';
-}) {
+function HeroButton({ to, label, span }: { to: string; label: string; span: string }) {
   return (
     <Link
       to={to}
       className={[
-        'group flex h-14 items-center justify-center rounded-full px-5 text-center font-display text-sm font-extrabold',
+        // 58 px on a phone, 72 px from `sm` — the design's own `hero-button`
+        // heights, with its 800 weight and its full-round radius.
+        'group flex h-[3.625rem] items-center justify-center rounded-full px-[1.125rem] text-center',
+        'font-display text-sm font-extrabold tracking-tight sm:h-[4.5rem] sm:px-10 sm:text-[1.0625rem]',
+        'border border-ink-150 bg-white text-ink-900 shadow-plate',
         'transition-[transform,background-color,box-shadow,color,border-color] duration-300 ease-swift',
-        'hover:-translate-y-0.5 active:scale-[0.98] sm:h-[4.25rem] sm:px-8 sm:text-base',
+        'hover:-translate-y-[3px] hover:border-jade-200 hover:bg-global-paper hover:text-jade-700 hover:shadow-plate-hover',
+        'active:translate-y-0 active:scale-[0.98]',
         span,
-        tone === 'primary'
-          ? 'bg-ink-950 text-global-paper shadow-[0_12px_28px_-16px_rgba(17,24,39,0.8)] hover:bg-ink-800'
-          : 'border-2 border-ink-150 bg-white text-ink-900 shadow-plate hover:border-ink-250 hover:text-jade-700 hover:shadow-plate-hover',
       ].join(' ')}
     >
       {label}

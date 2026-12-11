@@ -45,7 +45,7 @@ export function ContactPage() {
   useSeo({
     title: 'Contact & feedback',
     description:
-      'Neem contact op met de OpenNucMed-redactie: correcties op medische inhoud, suggesties, vertalingen en technische vragen.',
+      'Neem contact op met de redactie: correcties op medische inhoud, suggesties, vertalingen en technische vragen.',
     path: '/contact',
   });
 
@@ -67,7 +67,7 @@ export function ContactPage() {
     window.setTimeout(() => {
       setStatus('sent');
       const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
-      const subject = encodeURIComponent(`[OpenNucMed] ${form.subject}`);
+      const subject = encodeURIComponent(`[${SITE.name}] ${form.subject}`);
       window.location.href = `mailto:${SITE.contact.email}?subject=${subject}&body=${body}`;
     }, 900);
   };

@@ -12,7 +12,7 @@ import { useCopy } from '../../lib/hooks';
 export function EmailDialog({
   open,
   onClose,
-  subject = 'Vraag via OpenNucMed',
+  subject = `Vraag via ${SITE.name}`,
   intro,
 }: {
   open: boolean;

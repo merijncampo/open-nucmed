@@ -251,7 +251,7 @@ function ProcedureDetail() {
                 <h3 className="mt-6 text-base font-bold">Na het onderzoek</h3>
                 <StepList steps={procedure.after} />
                 <p className="mt-4 text-xs">
-                  Bron: OpenNucMed · educatief.{' '}
+                  Bron: dit platform · educatief.{' '}
                   <Link to="/over#bronnen" className="underline">
                     Waar de getallen vandaan komen
                   </Link>

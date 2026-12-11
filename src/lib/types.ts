@@ -1,5 +1,5 @@
 /**
- * Shared domain types for OpenNucMed.
+ * Shared domain types for this site.
  * Content lives in `src/content/*` and is fully typed so clinical editors can
  * extend the platform without touching UI code.
  */
