@@ -43,9 +43,31 @@ site.
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Dependabot *grouped security updates* | Settings → Security → Dependabot | aan | bundelt securityfixes per ecosysteem in één PR |
-| Branch protection op `main` | Settings → Branches | vereis de checks `build · a11y · …`, `images match the content`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden |
+| Branch protection op `main` | Settings → Rules → New ruleset (of Branches) | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven voor de rest | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
 | Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
+
+## Branch protection: welke checks je aanvinkt
+
+De lijst met checknamen is niet cosmetisch: een **verplichte check die op een PR nooit
+verschijnt**, houdt die PR tegen met "Expected — waiting for status to be reported".
+Daarom staat hierbij hoe vaak de check draait.
+
+| Checknaam (zoals in de PR te zien) | Draait op | Verplicht? |
+| --- | --- | --- |
+| `build · a11y · budget · copy · verify · security · content · smoke` | elke PR | **ja** — dit is de kwaliteitspoort |
+| `images match the content` | elke PR (bewust zonder padfilter) | **ja** — anders landt een verouderd beeld |
+| `lint workflows` | elke PR die `.github/**` raakt | nee — zou elke andere PR blokkeren |
+| `audit workflows` (zizmor) | elke PR die `.github/**` raakt | nee, om dezelfde reden |
+| `dependency review` | elke PR, behalve van een bot | nee — de job wordt overgeslagen als de dependency graph uit staat; een verplichte check die "skipped" is, blokkeert |
+| `external links` | alleen PR's die `README.md`, `sources.ts`, `library.ts` of `.lychee.toml` raken | nee |
+| `lighthouse · accessibility · budgets` | wekelijks + handmatig, **niet** op PR's | nee — een verplichte check die niet op PR's draait bestaat niet op een PR |
+| `say which image is stale` | PR's uit deze repo, als de beelden verouderd zijn | nee — dat is een comment, geen poort |
+| `refresh branch` | alleen op `main` / handmatig | nee |
+| `OpenSSF Scorecard` | wekelijks / op push naar `main` | nee |
+
+Vuistregel: **verplicht alleen wat op élke PR verschijnt en altijd een conclusie geeft.**
+Alles met een padfilter, een `if:` of een schema hoort er niet bij.
 
 ## Workflows die na de eerste push verschijnen
 
@@ -59,11 +81,13 @@ check met een vaste naam; die namen gebruik je bij *Require status checks to pas
 ```text
 build · a11y · budget · copy · verify · security · content · smoke
 images match the content
-lighthouse · accessibility · budgets
-audit workflows
 ```
 
-`scorecard` schrijft alleen naar de Security-tab en hoeft niet verplicht te zijn.
+Die twee zijn de enige die op elke PR verschijnen. `lighthouse` draait wekelijks en
+niet op PR's — hem als verplichte check opnemen betekent dat geen enkele PR ooit
+groen wordt. `audit workflows` en `lint workflows` draaien alleen als een PR
+`.github/**` raakt; verplicht maken blokkeert elke andere PR. `scorecard` schrijft
+alleen naar de Security-tab.
 
 ## Release
 
