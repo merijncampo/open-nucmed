@@ -294,8 +294,7 @@ export function AboutPage() {
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">
-                Bouw mee aan{' '}
-                <span className="italic text-jade-300">open nucleaire geneeskunde.</span>
+                Bouw mee aan <span className="text-jade-300">open nucleaire geneeskunde.</span>
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
                 We zoeken technologen, artsen, fysici, vertalers en developers. Of u nu een protocol

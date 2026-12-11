@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="OpenNucMed">
-  <!-- Canonical mark: see scripts/lib/mark.mjs. Every other icon is generated from
-       the same numbers, so this file and the PNGs cannot drift apart. -->
+  <!-- Canonical mark: the drawn N + azure plus from scripts/lib/wordmark.mjs.
+       Every other icon (PNG set, README logo, social card) is generated from the
+       same geometry, so this file and the bitmaps cannot drift apart.
+       Generated-looking numbers, by hand: 8/6.40, 4.80 wide stems, 27.20 tall. -->
   <title>OpenNucMed</title>
-  <rect width="40" height="40" rx="9" fill="#101b1e"/>
-  <g fill="none" stroke="#fbfaf7" stroke-opacity="0.5" stroke-width="1">
-    <ellipse cx="20" cy="20" rx="12.6" ry="5.4" transform="rotate(-32 20 20)"/>
-    <ellipse cx="20" cy="20" rx="12.6" ry="5.4" transform="rotate(28 20 20)"/>
-  </g>
-  <circle cx="26.85" cy="18.06" r="2.1" fill="#40bd94"/>
-  <circle cx="20" cy="20" r="3.4" fill="#fbfaf7"/>
-  <circle cx="20" cy="20" r="1.32" fill="#101b1e"/>
+  <rect width="40" height="40" rx="9" fill="#111827"/>
+  <path fill="#ffffff" d="M8 6.4h4.8v27.2H8zM27.2 6.4h4.8v27.2h-4.8zM12.8 6.4h4.8l9.6 27.2h-4.8z"/>
+  <path fill="#6faef7" d="M30.2 7.56h8v2.08h-8zM33.16 4.6h2.08v8h-2.08z"/>
 </svg>

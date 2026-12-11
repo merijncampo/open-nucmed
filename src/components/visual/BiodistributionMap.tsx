@@ -347,7 +347,7 @@ export interface BiodistributionMapProps {
 // The ramp has to climb fast enough that a 40% organ is clearly brighter than the
 // body floor, or the floor swallows the physiology. Real PET scales do the same: the
 // bottom fifth of the range is where everything looks like background.
-const RAMP = ['#040807', '#0a3a30', '#187a5f', '#2fbf94', '#8fe8c8', '#f2fff9'] as const;
+const RAMP = ['#04080f', '#0a1b33', '#123a6b', '#2f6fc4', '#8db6f5', '#eaf3ff'] as const;
 
 function rampAt(t: number): string {
   const x = Math.min(0.9999, Math.max(0, t)) * (RAMP.length - 1);

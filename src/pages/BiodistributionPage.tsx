@@ -225,7 +225,7 @@ function TimeStage() {
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(60% 50% at 30% 40%, rgba(27,161,124,0.16), transparent 70%), radial-gradient(50% 40% at 75% 20%, rgba(27,161,124,0.08), transparent 70%)',
+              'radial-gradient(60% 50% at 30% 40%, rgba(111,174,247,0.16), transparent 70%), radial-gradient(50% 40% at 75% 20%, rgba(111,174,247,0.08), transparent 70%)',
           }}
         />
 

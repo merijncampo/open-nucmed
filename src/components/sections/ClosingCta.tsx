@@ -20,7 +20,7 @@ export function ClosingCta() {
             <MapPin size={11} /> {COUNTS.hospitals} afdelingen in Nederland
           </span>
           <h2 className="display mt-5 text-[2.25rem] text-white sm:text-5xl">
-            Vind uw afdeling en <span className="italic text-jade-300">bereid u voor.</span>
+            Vind uw afdeling en <span className="text-jade-300">bereid u voor.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-white/70">
             Bekijk welke ziekenhuizen nucleaire diagnostiek en therapie aanbieden, en wat u per

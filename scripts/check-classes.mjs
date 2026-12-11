@@ -10,6 +10,19 @@ const css = readFileSync(cssFile, 'utf8');
 // All selector text with CSS escapes removed, so `.hover\:bg-x` becomes `.hover:bg-x`.
 const flat = css.split('\\').join('');
 
+/**
+ * Blank out comments, keeping the string length and the quotes intact.
+ *
+ * A comment inside a `className={...}` expression parses as a valid string
+ * literal, so a sentence like "the design's entrance" uses an apostrophe that ends
+ * the literal, and the words around it get checked as class names. That produced
+ * two phantom failures ("entrance:", ":") from a comment that was correct Dutch.
+ * Comments carry no classes, so they are removed before parsing.
+ */
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1 ');
+}
+
 /** A token "exists" if a rule selects it, possibly with a pseudo-class after it. */
 function exists(token) {
   let from = 0;
@@ -71,7 +84,7 @@ function extractClassExpressions(src) {
 
 const used = new Map(); // token -> Set(file)
 for (const file of files) {
-  const src = readFileSync(file, 'utf8');
+  const src = stripComments(readFileSync(file, 'utf8'));
   for (const expr of extractClassExpressions(src)) {
     // Collect string literals (single, double, template).
     for (const lit of expr.matchAll(

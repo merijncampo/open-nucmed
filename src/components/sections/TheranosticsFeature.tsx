@@ -25,7 +25,7 @@ export function TheranosticsFeature() {
             </span>
           </div>
           <h2 className="display text-[2.25rem] text-white sm:text-5xl">
-            Dezelfde target, <span className="italic text-jade-300">een andere lading.</span>
+            Dezelfde target, <span className="text-jade-300">een andere lading.</span>
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">
             Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor
