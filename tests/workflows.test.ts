@@ -292,4 +292,31 @@ describe('the auditor wiring', () => {
     expect(docker).toContain('for attempt in');
     expect(docker).toMatch(/\$\{attempt\}/);
   });
+
+  it('attests the image it publishes, and only then', () => {
+    // Provenance tells you *which workflow* built an image; an attestation lets a
+    // hospital prove it with `gh attestation verify` before running the container.
+    // The step must be gated on a published image, because attesting something
+    // that was never pushed signs nothing.
+    const docker = readFileSync('.github/workflows/docker.yml', 'utf8');
+    const step = docker.slice(docker.indexOf('Attest the published image'));
+    expect(step).toMatch(
+      /if: github\.event_name != 'pull_request' && startsWith\(github\.ref, 'refs\/tags\/v'\)/
+    );
+    expect(step).toMatch(/uses: actions\/attest-build-provenance@[0-9a-f]{40} # v[\d.]+/);
+    expect(step).toContain('subject-digest: ${{ steps.build.outputs.digest }}');
+    expect(step).toContain('push-to-registry: true');
+    // The permissions it needs, and nothing more.
+    expect(docker).toContain('attestations: write');
+  });
+
+  it('never lets a pull request write the build cache', () => {
+    // Cache poisoning: a fork PR that can write the cache a release build reads is
+    // a supply-chain hole (the TanStack incident). Read-only token on a PR, and
+    // `cache-to` empty there.
+    const docker = readFileSync('.github/workflows/docker.yml', 'utf8');
+    expect(docker).toMatch(/cache-to: \$\{\{ github\.event_name != 'pull_request' &&/);
+    const save = docker.slice(docker.indexOf('Save build cache'));
+    expect(save).toMatch(/if: github\.event_name != 'pull_request'/);
+  });
 });

@@ -20,7 +20,7 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 336 passing in 25 suites" src="https://img.shields.io/badge/tests-336%20passing-1ba17c?style=flat-square">
+  <img alt="Tests: 384 passing in 28 suites" src="https://img.shields.io/badge/tests-384%20passing-1ba17c?style=flat-square">
   <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
@@ -54,11 +54,12 @@
 | Teaching cases | 9 |
 | Quiz questions | 16 |
 | Academy modules | 6 |
+| Academy lessons | 38 |
 | FAQ answers | 14 |
 | Departments on the map | 24 |
-| Glossary terms | 12 |
-| Prerendered pages | 55 |
-| Sitemap URLs | 52 |
+| Glossary terms | 13 |
+| Prerendered pages | 100 |
+| Sitemap URLs | 97 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -130,7 +131,8 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
 | **Case library** | Nine synthetic PET/CT, SPECT/CT and planar cases spanning oncology, renal, V/Q, thyroid, biliary and bone. Choose a differential before the diagnosis is revealed, then see the findings, the impression and the teaching points. Hot-spot overlay, no patient data. |
 | **Isotope lab** | Interactive decay calculator with live curve, half-life markers and per-nuclide context. |
 | **Hotlab simulator** | Elute a 99Mo/99mTc generator, label a tracer and read rendement, radiochemische zuiverheid and the extra dose of free pertechnetate. The generator curve, the decay-corrected activity and the yield follow from the real half-lives; the assumptions are labelled as assumptions. |
-| **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent) and a live grey-level read-out — the same counts, a different window. |
+| **Biodistribution in time** (`/biodistributie`) | Scroll from injection to 24 hours and the scan changes under you: five tracers (FDG, PSMA, DOTATOC, HDP, MAA), each organ with an onset, a fast and a slow clearance, and the nuclide's own decay on top. The image is built the way a camera builds one — a faint body floor, a blurred irregular silhouette per organ, and thousands of counts over it — and the skeleton has its own geometry (skull, ribs, spine, pelvis, femora) instead of an ellipse. The best-contrast time is not the protocol time: detectability is contrast × √counts, and the page shows why an FDG study is scanned at 60 minutes rather than at four hours. |
+| **Viewport grid** | One to four synthetic plates with a real window/level control (auto, linear, percent), **PET/CT fusion** with an adjustable CT/PET balance, a **MIP strip**, and a live grey-level read-out — the same counts, a different window. The CT underlay is a schematic and the page says so. |
 | **Day plan** | Every procedure page answers "how long will I be there?": the published uptake and scan time combined into one range ("reken op 1,5 tot 2,5 uur"), with both raw values still visible. Parsed defensively, never guessed. |
 | **Knowledge quiz** | 8-question session drawn from 16 questions, options shuffled per session so the answer is never always "B", instant explanations, a per-topic breakdown and a "reread this" list at the end. Progress survives a reload, in this browser only. |
 | **Daily question** (`/dagvraag`) | One question a day, the same for every visitor, so two colleagues can compare without spoiling it. The draw is a permutation indexed by the day number: every question appears before any repeats, and it flips at midnight UTC rather than per timezone. The share line is squares (`🟩🟥⬜`), never the answer text, and the streak lives in `localStorage` — no account, no server, nothing to leak. |
@@ -208,11 +210,22 @@ patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 | Routing | **React Router 7**, one shared route table | Routes drive the router, the prerenderer and the sitemap. |
 | Rendering | **SSG**: `vite build` + `react-dom/server` | Every route ships real HTML: per-page `<title>`, OG tags, `<h1>`, JSON-LD. |
 | Map | **Custom SVG + mercator projection** | ~9 kB of path data instead of a tile engine; fully keyboard accessible. |
-| Imagery | **Procedural SVG scintigram renderer** | No patient data, infinitely sharp, zero network requests. |
+| Imagery | **Procedural SVG renderers** (scintigram + biodistribution) | Count-based, not shape-based: a faint body floor, blurred organ silhouettes, and thousands of individual counts on top. No patient data, infinitely sharp, zero network requests. The counts are built client-side so a prerendered page stays at 10 kB gzip. |
 | Fonts | **Fontsource** (Inter, Instrument Serif, JetBrains Mono) | Self-hosted, subset, `font-display: swap`. |
 | Icons | **lucide-react** | Tree-shaken; only used icons are bundled. |
 
 No analytics, no cookies, no accounts, no third-party runtime dependencies.
+
+### What this is not: a PACS, or a 3D anatomical atlas
+
+The viewport grid is a synthetic teaching viewer, not a DICOM workstation. It has a
+real window/level, PET/CT fusion and a MIP, but it reads procedurally generated
+counts — never a `.dcm` — and the CT under the fusion is a schematic, which the page
+says out loud. There is no upload, no Orthanc, no DICOMweb client, and no 40 MB
+anatomical meshes: all three would break the properties this project is built on
+(no backend, no external requests, no patient data, 105 kB first load).
+[docs/pacs-en-3d.md](docs/pacs-en-3d.md) records that decision, what was built
+instead, and what an honest route to a real PACS would look like.
 
 ---
 
@@ -401,6 +414,10 @@ assert the contract with `curl`: 200 for real routes, 404 (with headers) for a
 typo, `immutable` for hashed assets, `must-revalidate` for HTML, UID 101. A
 version tag additionally publishes a signed multi-arch image with SBOM and
 provenance to `ghcr.io/merijncampo/open-nucmed`.
+
+Each architecture is built on a runner of that architecture (`ubuntu-latest` and
+`ubuntu-24.04-arm`, free for public repositories), not emulated: the same tests
+and checks run on both, because the NAS this image targets is the ARM one.
 
 That workflow is not decoration — it caught a real bug: nginx answered
 `/academie/hotlab` with a 301 to the slash form where the static hosts answer

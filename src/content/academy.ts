@@ -1,67 +1,111 @@
-import type { AcademyModule, QuizQuestion, TeachingCase } from '../lib/types';
+import type { AcademyModule, Lesson, QuizQuestion, TeachingCase } from '../lib/types';
+import { LESSONS } from './lessons.ts';
+
+/**
+ * The lesson bodies live in `lessons.ts` so this file stays readable, and the
+ * module list gets its counts from them: `lessons` used to be a number typed by
+ * hand next to prose that promised 52 of them, with nothing to check either. Now
+ * the number *is* the list, and a module without lessons fails the content gate.
+ */
 
 export const ACADEMY_MODULES: AcademyModule[] = [
   {
     id: 'mod-fysica',
     title: 'Stralingsfysica & dosimetrie',
+    slug: 'stralingsfysica',
     description:
       'Verval, activiteit, halveringstijd en effectieve dosis. Van de wet van Becquerel tot ALARA in de praktijk.',
     level: 'Basis',
-    minutes: 90,
-    lessons: 7,
+    minutes: LESSONS['mod-fysica'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-fysica'],
     tag: 'Fysica',
   },
   {
     id: 'mod-hotlab',
     title: 'Hotlab & radiochemie',
+    slug: 'radiochemie',
     description:
       'Generatorsystemen, labeling, kwaliteitscontrole en aseptisch werken in de radiopharmacy.',
     level: 'Gevorderd',
-    minutes: 75,
-    lessons: 6,
+    minutes: LESSONS['mod-hotlab'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-hotlab'],
     tag: 'Radiochemie',
   },
   {
     id: 'mod-interpretatie',
     title: 'Beeldinterpretatie PET/CT',
+    slug: 'interpretatie',
     description:
       'Systematisch lezen van PET/CT: SUV, artefacten, fysiologische opname en valkuilen.',
     level: 'Gevorderd',
-    minutes: 120,
-    lessons: 9,
+    minutes: LESSONS['mod-interpretatie'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-interpretatie'],
     tag: 'Radiologie',
   },
   {
     id: 'mod-veiligheid',
     title: 'Stralingsbescherming in de kliniek',
+    slug: 'veiligheid',
     description:
       'Afscherming, afstand, tijd. Praktijkregels voor verpleging, OK en oncologieverpleegkundigen.',
     level: 'Basis',
-    minutes: 60,
-    lessons: 5,
+    minutes: LESSONS['mod-veiligheid'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-veiligheid'],
     tag: 'Veiligheid',
   },
   {
     id: 'mod-theranostiek',
     title: 'Theranostiek',
+    slug: 'theranostiek',
     description:
       'Van diagnostische tracer naar therapeutisch radionuclide: PSMA, PRRT en dosimetrie.',
     level: 'Expert',
-    minutes: 105,
-    lessons: 8,
+    minutes: LESSONS['mod-theranostiek'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-theranostiek'],
     tag: 'Oncologie',
   },
   {
     id: 'mod-praktijk',
     title: 'Patiëntcommunicatie',
+    slug: 'patientcommunicatie',
     description:
       'Hoe leg je straling, voorbereiding en leefregels uit aan patiënten met beperkte gezondheidsvaardigheden.',
     level: 'Basis',
-    minutes: 45,
-    lessons: 4,
+    minutes: LESSONS['mod-praktijk'].reduce((n, l) => n + l.minutes, 0),
+    lessons: LESSONS['mod-praktijk'],
     tag: 'Communicatie',
   },
 ];
+
+/**
+ * Flattened lesson index, for search, the sitemap and the "next lesson" link.
+ * Built once: the arrays are immutable content, not state.
+ */
+export interface LessonRef {
+  module: AcademyModule;
+  lesson: Lesson;
+  /** 1-based position within its module. */
+  number: number;
+}
+
+export const LESSON_INDEX: LessonRef[] = ACADEMY_MODULES.flatMap((module) =>
+  module.lessons.map((lesson, i) => ({ module, lesson, number: i + 1 }))
+);
+
+export const findLesson = (moduleSlug: string, lessonSlug: string): LessonRef | undefined =>
+  LESSON_INDEX.find((r) => r.module.slug === moduleSlug && r.lesson.slug === lessonSlug);
+
+export const moduleBySlug = (slug: string): AcademyModule | undefined =>
+  ACADEMY_MODULES.find((m) => m.slug === slug);
+
+/** The lessons before and after a given one, across module boundaries. */
+export const lessonNeighbours = (ref: LessonRef) => {
+  const i = LESSON_INDEX.indexOf(ref);
+  return {
+    previous: i > 0 ? LESSON_INDEX[i - 1] : undefined,
+    next: i < LESSON_INDEX.length - 1 ? LESSON_INDEX[i + 1] : undefined,
+  };
+};
 
 /** How many questions one quiz session draws from the pool. */
 export const QUIZ_SESSION_LENGTH = 8;
@@ -84,6 +128,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'wholebody',
+        window: { level: 0.5, width: 0.62 },
         hotspots: [
           { x: 0.5, y: 0.34, r: 0.055, intensity: 0.95, label: 'Speekselklier' },
           { x: 0.36, y: 0.44, r: 0.05, intensity: 0.8, label: 'Lever' },
@@ -118,6 +163,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.45, width: 0.75 },
         hotspots: [
           { x: 0.38, y: 0.46, r: 0.07, intensity: 0.95, label: 'Levermetastase' },
           { x: 0.55, y: 0.44, r: 0.055, intensity: 0.9, label: 'Levermetastase' },
@@ -149,6 +195,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.52, width: 0.55 },
         hotspots: [
           { x: 0.5, y: 0.5, r: 0.05, intensity: 0.95, label: 'Anastomose' },
           { x: 0.5, y: 0.42, r: 0.032, intensity: 0.6, label: 'Protheselijn' },
@@ -180,6 +227,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'kidney',
+        window: { level: 0.48, width: 0.7 },
         hotspots: [
           { x: 0.34, y: 0.47, r: 0.075, intensity: 0.85, label: 'Rechternier' },
           { x: 0.66, y: 0.5, r: 0.055, intensity: 0.4, label: 'Linkernier' },
@@ -223,6 +271,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'lungs',
+        window: { level: 0.5, width: 0.8 },
         hotspots: [
           { x: 0.38, y: 0.4, r: 0.06, intensity: 0.7, label: 'Perfusie rechts' },
           { x: 0.62, y: 0.42, r: 0.06, intensity: 0.7, label: 'Perfusie links' },
@@ -266,6 +315,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'thyroid',
+        window: { level: 0.44, width: 0.66 },
         hotspots: [
           { x: 0.4, y: 0.46, r: 0.075, intensity: 0.95, label: 'Rechterkwab' },
           { x: 0.6, y: 0.46, r: 0.075, intensity: 0.95, label: 'Linkerkwab' },
@@ -306,6 +356,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'abdomen',
+        window: { level: 0.46, width: 0.72 },
         hotspots: [
           { x: 0.38, y: 0.4, r: 0.09, intensity: 0.85, label: 'Lever' },
           { x: 0.52, y: 0.72, r: 0.05, intensity: 0.55, label: 'Darmactiviteit' },
@@ -346,6 +397,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'thorax',
+        window: { level: 0.5, width: 0.6 },
         hotspots: [
           { x: 0.62, y: 0.34, r: 0.075, intensity: 0.95, label: 'Tumor rechterbovenkwab' },
           { x: 0.56, y: 0.46, r: 0.035, intensity: 0.8, label: 'Hiluslymfeklier' },
@@ -386,6 +438,7 @@ export const CASES: TeachingCase[] = [
     images: [
       {
         pattern: 'skeleton',
+        window: { level: 0.47, width: 0.78 },
         hotspots: [
           { x: 0.5, y: 0.44, r: 0.045, intensity: 0.9, label: 'Wervel L1' },
           { x: 0.5, y: 0.58, r: 0.04, intensity: 0.9, label: 'Wervel L4' },

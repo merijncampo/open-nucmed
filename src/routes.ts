@@ -268,6 +268,34 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'academie/:module',
+    load: () => import('./pages/AcademyModulePage').then((m) => ({ default: m.AcademyModulePage })),
+    head: {
+      title: 'Academiemodule',
+      // Fallback only; `headFor` supplies the title and goal of the real module.
+      description:
+        'Een module uit de academie: lessen met één ding om te onthouden en een oefening per les.',
+    },
+    headFor: ({ module }, index) => {
+      const found = index.modules?.find((m) => m.slug === module);
+      return found ? { title: `${found.title} — module`, description: found.description } : null;
+    },
+    sitemap: true,
+  },
+  {
+    path: 'academie/:module/:lesson',
+    load: () => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })),
+    head: {
+      title: 'Les',
+      description: 'Een les uit de academie van OpenNucMed, met oefening en begrippen.',
+    },
+    headFor: ({ module, lesson }, index) => {
+      const found = index.lessons?.find((l) => l.moduleSlug === module && l.slug === lesson);
+      return found ? { title: `${found.title} — les`, description: found.goal } : null;
+    },
+    sitemap: true,
+  },
+  {
     path: 'academie/casussen',
     load: () => import('./pages/CasesPage').then((m) => ({ default: m.CasesPage })),
     head: {
@@ -313,6 +341,17 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'biodistributie',
+    load: () =>
+      import('./pages/BiodistributionPage').then((m) => ({ default: m.BiodistributionPage })),
+    head: {
+      title: 'Biodistributie in de tijd',
+      description:
+        'Scroll van injectie naar 24 uur en zie hoe vijf tracers zich verdelen, stapelen en uitscheiden — met de fysica van het verval en de valkuilen per orgaan.',
+    },
+    sitemap: true,
+  },
+  {
     path: 'academie/quiz',
     load: () => import('./pages/QuizPage').then((m) => ({ default: m.QuizPage })),
     head: {
@@ -350,7 +389,7 @@ export const ROUTES: RouteDef[] = [
 export const ALIASES: { path: string; to: RouteDef['path'] }[] = [
   { path: 'wat-is-ng', to: '' },
   { path: 'quiz', to: 'academie/quiz' },
-  { path: 'academie/anatomie', to: 'academie' },
+  { path: 'academie/anatomie', to: 'biodistributie' },
   { path: 'academie/dosimetrie', to: 'academie/isotopen' },
   { path: 'academie/pacs', to: 'academie/casussen' },
 ];

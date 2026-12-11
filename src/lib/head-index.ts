@@ -22,6 +22,10 @@ export interface HeadIndexItem {
 
 export interface HeadIndex {
   procedures?: ReadonlyArray<HeadIndexItem>;
+  /** Academy modules, so `/academie/<module>` gets a real title. */
+  modules?: ReadonlyArray<{ slug: string; title: string; description: string }>;
+  /** Every lesson, so `/academie/<module>/<lesson>` gets a real title and goal. */
+  lessons?: ReadonlyArray<{ moduleSlug: string; slug: string; title: string; goal: string }>;
   cases?: ReadonlyArray<{ id: string; title: string; indication: string }>;
   updates?: ReadonlyArray<{ id: string; title: string; summary: string }>;
 }
