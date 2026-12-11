@@ -63,6 +63,11 @@ COPY .dockerignore ./
 # README logo and the social preview, which is why those two are here as well.
 COPY .lychee.toml ./
 COPY .github/workflows ./.github/workflows
+# tests/assets.test.ts decodes docs/logo.png and compares docs/social-preview.png
+# with the card the app renders. Both are re-included in .dockerignore, but a
+# re-included path still has to be copied — dropping this line is what turned the
+# image build red after the screenshots moved into docs/assets.
+COPY docs/logo.png docs/social-preview.png ./docs/
 # tests/readme-images.test.ts checks that every image the README references exists
 # and is not a placeholder. Without the images in the context that test fails on a
 # missing file, which looks like a broken README and is really a missing COPY.
