@@ -356,6 +356,8 @@ Supporting files:
 | [`CITATION.cff`](CITATION.cff) | How to cite the platform in teaching material or a paper. |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE) | Bug report + a dedicated medical-content-error form. |
 | [`docs/repo-settings.md`](docs/repo-settings.md) | The GitHub settings a human has to click (description, topics, social preview, branch protection). |
+| [`docs/readme-beelden.md`](docs/readme-beelden.md) | How the images on this page are drawn from the content, and why a stale screenshot fails the build. |
+| [`docs/github-bots.md`](docs/github-bots.md) | The automation that exists, the bots that were considered and rejected, and the manual settings that beat a bot here. |
 | [`docs/claude-for-open-source.md`](docs/claude-for-open-source.md) | The project's ecosystem-impact case, with the numbers. |
 | [`OPNIEUW_OPBOUWEN.md`](OPNIEUW_OPBOUWEN.md) | Dutch delivery notes: choices, measurements, deferred upgrades. |
 

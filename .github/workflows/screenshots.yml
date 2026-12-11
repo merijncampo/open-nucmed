@@ -64,17 +64,29 @@ jobs:
       # number on screen cannot land silently.
       - name: Compare committed images with a fresh render
         id: render
-        run: node scripts/render-readme.mjs --check
+        # `--report` writes the list of stale files; the job below turns that into a
+        # comment, because a PNG diff is binary and a reviewer cannot see *which*
+        # page moved from the diff alone.
+        run: node scripts/render-readme.mjs --check --report "$RUNNER_TEMP/images.json"
 
       - name: Compare the committed tour with a fresh build
         run: node scripts/render-tour.mjs --check
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: readme-images-report
+          path: ${{ runner.temp }}/images.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Summary
         if: always()
         env:
           OUTCOME: ${{ steps.render.outcome }}
         run: |
           {
-            echo "### README-schermafbeeldingen"
+            echo "### README-beelden"
             echo ""
             echo "| | |"
             echo "| --- | --- |"
@@ -82,9 +94,71 @@ jobs:
             echo "| Commit | \`${GITHUB_SHA:0:7}\` |"
             echo ""
             echo "De beelden worden getekend uit de content (\`scripts/render-readme.mjs\`),"
-            echo "niet met een browser. Verouderd? Draai \`node scripts/render-readme.mjs\`"
+            echo "niet met een browser. Verouderd? Draai \`npm run screenshots:render\`"
             echo "en commit het resultaat, of start de refresh-job van deze workflow."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  comment:
+    name: say which image is stale
+    # Only on a pull request from this repository: a fork's token is read-only, and a
+    # comment job that fails on every outside contribution is worse than no comment.
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write # the comment
+      actions: read # download the artifact from the check job
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        # If the check job never got as far as writing the report, the download step
+        # fails by design; the comment step below then has nothing to say, which is
+        # correct — the red check is the message.
+        continue-on-error: true
+        with:
+          name: readme-images-report
+          path: ${{ runner.temp }}/report
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ runner.temp }}/report/images.json
+        run: |
+          if [ ! -f "$REPORT" ]; then
+            echo "Geen rapport; de render stap is niet zo ver gekomen."
+            exit 0
+          fi
+          # `jq -r` on the report, never on event data: the file is ours.
+          count=$(jq '.stale | length' "$REPORT")
+          if [ "$count" = "0" ]; then
+            echo "Alle beelden zijn actueel; geen comment nodig."
+            exit 0
+          fi
+          body=$(jq -r '
+            "### Verouderde README-beelden\n\n" +
+            (.stale | map("- `docs/assets/" + . + "`") | join("\n")) +
+            "\n\nDeze PR verandert de content of de renderer, maar niet de plaatjes. " +
+            "Draai `npm run screenshots:render` en commit het resultaat, of start " +
+            "*Actions → screenshots → Run workflow* voor een refresh-PR.\n\n" +
+            "<sub>De beelden worden uit de content getekend; een verouderd beeld " +
+            "betekent niet automatisch een fout, maar wel een README die iets anders " +
+            "belooft dan de site doet.</sub>"
+          ' "$REPORT")
+          # One comment that gets updated, not one per run: a PR with five pushes
+          # should not have five identical comments.
+          existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+            --jq '.[] | select(.body | startswith("### Verouderde README-beelden")) | .id' | head -1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing}" \
+              -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+              -f body="$body" > /dev/null
+          fi
 
   refresh:
     name: refresh branch
