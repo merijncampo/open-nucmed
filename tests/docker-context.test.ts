@@ -75,6 +75,13 @@ describe('docker build context', () => {
     expect(missing, `not COPYed in the Dockerfile: ${missing.join(', ')}`).toEqual([]);
   });
 
+  it('ships the README screenshots, which a test reads from a generated path', () => {
+    // The collection above only sees string literals, and the image test builds its
+    // paths from the README; this is the file the build got wrong once already.
+    expect(covers('docs/assets')).toBe(true);
+    expect(isIgnored('docs/assets/home.png')).toBe(false);
+  });
+
   it('does not exclude those files from the build context', () => {
     const excluded = [...readPaths].filter((path) => isIgnored(path));
     expect(excluded, `.dockerignore keeps them out of the image: ${excluded.join(', ')}`).toEqual(
@@ -89,10 +96,11 @@ describe('docker build context', () => {
     expect(isIgnored('docs/sponsoring.md')).toBe(false);
     expect(isIgnored('.github/ISSUE_TEMPLATE/bug.yml')).toBe(false);
     expect(isIgnored('.github/FUNDING.yml')).toBe(false);
-    // Only the two docs images a test compares are re-included; the rest of
-    // `docs/` (the tour recording, the screenshots) stays out of the image.
+    // The docs images a test reads are re-included (the logo, the social preview
+    // and the README screenshots); the rest of `docs/`, like the tour recording,
+    // stays out of the image.
     expect(isIgnored('docs/media/tour.webp')).toBe(true);
-    expect(isIgnored('docs/assets/home.png')).toBe(true);
+    expect(isIgnored('docs/assets/home.png')).toBe(false);
     expect(isIgnored('node_modules/left-pad/index.js')).toBe(true);
     expect(isIgnored('.git/config')).toBe(true);
   });
