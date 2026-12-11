@@ -72,6 +72,11 @@ gh release create v2.0.0 --title "OpenNucMed 2.0.0" --notes-file docs/release-no
 
 ## Wat er bewust *niet* is aangezet
 
+De leesbare versie van deze tabel staat op **`/over/github`** (bron:
+`src/content/github.ts`). Wijzig een afweging daar, niet hier — of in beide, maar
+dan in dezelfde PR: de pagina is wat een bezoeker leest, dit bestand is wat je naast
+het instellingenscherm legt.
+
 Deze repo heeft één beheerder, kleine PR's en een publieke statische site. Dat
 maakt een aantal GitHub-functies die in 2025–2026 zijn uitgebracht technisch
 mogelijk maar hier niet de moeite waard. Ze staan hier zodat de afweging

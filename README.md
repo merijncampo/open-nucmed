@@ -58,8 +58,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 13 |
-| Prerendered pages | 100 |
-| Sitemap URLs | 97 |
+| Prerendered pages | 101 |
+| Sitemap URLs | 98 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -215,6 +215,16 @@ patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 | Icons | **lucide-react** | Tree-shaken; only used icons are bundled. |
 
 No analytics, no cookies, no accounts, no third-party runtime dependencies.
+
+### The repository has a visible *no* column
+
+[`/over/github`](https://open-nucmed.org/over/github) lists the eleven GitHub features this repo
+considered and rejected — merge queue, wiki, `pull_request_target`, writing to the Actions cache
+from a pull request, immutable releases — each with the reason and the concrete condition under
+which the answer changes. A feature page that only shows what is switched on is marketing; the
+rejected half is where a reader can disagree with us.
+[`docs/repo-settings.md`](docs/repo-settings.md) stays the version you keep next to the settings
+screen.
 
 ### What this is not: a PACS, or a 3D anatomical atlas
 
