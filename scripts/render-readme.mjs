@@ -225,6 +225,11 @@ export function renderAll({ write = true } = {}) {
   mkdirSync(join(root, 'docs/assets'), { recursive: true });
   const stale = [];
   const rendered = [];
+  // With `--report path.json` the run also writes what changed and why a picture
+  // cannot be judged from a diff — the visual-regression job reads that file to
+  // post a comment on the PR. The PNG diff is binary, so a reviewer needs the list.
+  const reportFlag = process.argv.indexOf('--report');
+  const reportPath = reportFlag === -1 ? null : process.argv[reportFlag + 1];
   for (const page of PAGES) {
     const { width, height, pixels } = renderPage(page, data);
     const file = page === 'procedures' ? 'catalogue.png' : `${page}.png`;
@@ -243,6 +248,22 @@ export function renderAll({ write = true } = {}) {
     }
     writeFileSync(path, png);
     console.log(`docs/assets/${file}  ←  ${page}`);
+  }
+  if (reportPath) {
+    writeFileSync(
+      reportPath,
+      `${JSON.stringify(
+        {
+          stale,
+          pages: rendered.map(({ page, file }) => ({ page, file })),
+          note:
+            'De beelden worden uit de content getekend. Een verouderd beeld betekent ' +
+            'dat de content of de renderer is gewijzigd; bekijk de afbeelding, niet de diff.',
+        },
+        null,
+        2
+      )}\n`
+    );
   }
   return { stale, rendered };
 }

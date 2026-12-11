@@ -165,14 +165,18 @@ bepalen of er een tijdlijn is: zonder één aankomstmoment geen klok.
 ## 7. Controleren
 
 ```bash
-node scripts/contrast.mjs      # kleurcontrast per token
-npm run check:a11y             # 119 pagina's, 3027 checks
-npm run check:css              # elk klasse-token bestaat in de build
-npm run check:budget           # eerste lading onder 120 kB gzip
-npm run assets                 # favicon, PWA-iconen, README-logo, social card
+node scripts/contrast.mjs       # kleurcontrast per token
+npm run check:a11y              # 128 pagina's, 3297 checks
+npm run check:css               # elk klasse-token bestaat in de build
+npm run check:budget            # eerste lading onder 120 kB gzip
+npm run assets                  # favicon, PWA-iconen, README-logo, social card
+npm run screenshots:check       # README-beelden en de tour tegen de content
 ```
 
 Er is in deze omgeving **geen browser**: Playwright kan zijn Chromium niet
 downloaden. Visuele controle gebeurt via `resvg` op de losse SVG's (logo, iconen,
-kaart), niet op hele pagina's. Wie een schermafbeelding wil, moet dat lokaal doen —
-`npm run dev` en dan kijken. Beweer hier geen visuele controle die niet is gedaan.
+kaart), en sinds de README-renderer ook op hele pagina's: `scripts/lib/site-render.mjs`
+tekent dezelfde lay-out uit dezelfde tokens (zie `docs/readme-beelden.md`). Dat is
+geen browser — het is een tekening die je met het ontwerp kunt vergelijken, en het
+is de enige reden dat de beelden in de README niet meer verouderen. Beweer hier geen
+visuele controle die niet is gedaan.

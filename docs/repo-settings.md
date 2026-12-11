@@ -43,7 +43,7 @@ site.
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Dependabot *grouped security updates* | Settings → Security → Dependabot | aan | bundelt securityfixes per ecosysteem in één PR |
-| Branch protection op `main` | Settings → Branches | vereis de checks `build · verify · …`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen |
+| Branch protection op `main` | Settings → Branches | vereis de checks `build · a11y · …`, `images match the content`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
 | Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
 
@@ -52,7 +52,8 @@ site.
 Zes workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
 performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks),
 `maintenance` (dependency-audit + het verversen van afgeleide bestanden) en `screenshots` (de
-README-beelden tegen de content aanhouden, en op `main` een refresh-PR openen). De eerste drie hebben een
+README-beelden en de tour tegen de content aanhouden, op een PR melden welk beeld verouderd is,
+en op `main` een refresh-PR openen). De eerste drie hebben een
 check met een vaste naam; die namen gebruik je bij *Require status checks to pass*:
 
 ```text
