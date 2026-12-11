@@ -16,7 +16,7 @@ export const NAV_PRIMARY = [
 
 /** Counts the shell (header, footer, home) shows without loading the content. */
 export const HEADLINE_COUNTS = {
-  procedures: 18,
+  procedures: 35,
   therapies: 8,
   hospitals: 24,
 } as const;
