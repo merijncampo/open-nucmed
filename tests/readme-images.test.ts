@@ -84,4 +84,56 @@ describe('README images', () => {
     }
     expect(inked / (image.width * image.height)).toBeGreaterThan(0.05);
   });
+
+  /**
+   * The dark capture is what `docs/ontwerp.md` shows for the theme. It is generated
+   * by the same renderer, so the risk is not "the CSS is wrong" but "the picture
+   * claims a dark page while drawing the light one": a ground that stayed white, or
+   * a heading that stayed dark. Both are measured here.
+   */
+  it('draws the dark theme on a dark ground with light type', async () => {
+    const { renderPage } = await import('../scripts/lib/site-render.mjs');
+    const data = {
+      counts: { procedures: PROCEDURES.length, therapies: 8, hospitals: 24, pages: 129 },
+      heroLink: 'test',
+      trust: [],
+    };
+    const light = renderPage('home', data);
+    const dark = renderPage('home', data, { theme: 'dark' });
+    const at = (image: { width: number; pixels: Uint8Array }, x: number, y: number) => {
+      const i = (y * image.width + x) * 4;
+      return [image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]];
+    };
+    const luminance = (rgb: number[]) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+
+    // The plate above the header (y < 68 device px), then the hero ground far
+    // below the headline: the two surfaces a theme has to get right.
+    const lightGround = at(light, 2400, 1500);
+    const darkGround = at(dark, 2400, 1500);
+    expect(luminance(lightGround)).toBeGreaterThan(200);
+    expect(luminance(darkGround)).toBeLessThan(60);
+
+    // The ink of the headline: "Nucleaire" starts at the 56 CSS px margin and is
+    // 84 px tall on a 250 px baseline, so a point at (70, 240) CSS is inside the N.
+    const lightInk = at(light, 140, 480);
+    const darkInk = at(dark, 140, 480);
+    expect(luminance(lightInk)).toBeLessThan(120);
+    expect(luminance(darkInk)).toBeGreaterThan(150);
+  });
+
+  it('keeps the plate dark in the dark capture', async () => {
+    const { renderPage } = await import('../scripts/lib/site-render.mjs');
+    const dark = renderPage(
+      'home',
+      { counts: { procedures: 1 }, heroLink: 't', trust: [] },
+      {
+        theme: 'dark',
+      }
+    );
+    // The announcement bar is the top 34 CSS px; at 2× that is y < 68.
+    const i = (20 * dark.width + 400) * 4;
+    expect(dark.pixels[i]).toBeLessThan(40);
+    expect(dark.pixels[i + 1]).toBeLessThan(40);
+    expect(dark.pixels[i + 2]).toBeLessThan(50);
+  });
 });

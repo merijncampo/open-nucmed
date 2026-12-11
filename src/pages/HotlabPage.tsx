@@ -253,7 +253,7 @@ export function HotlabPage() {
               <ol className="mt-3 space-y-3">
                 {STEPS.map((step) => (
                   <li key={step.id} className="flex gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-900 font-mono text-2xs text-white">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-950 font-mono text-2xs text-white">
                       {step.id}
                     </span>
                     <span>

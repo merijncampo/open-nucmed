@@ -58,7 +58,7 @@ function Viewport({
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
   return (
-    <figure className="overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-950">
+    <figure className="overflow-hidden rounded-2xl border border-ink-900/10 bg-plate">
       <div className="relative aspect-[4/5]">
         <Scintigram
           image={plate.image}
@@ -80,10 +80,10 @@ function Viewport({
 
         {/* Window/level overlay: the numbers a reader actually looks at. */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-white/85">
+          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/85">
             W {Math.round(viewportWindow.upper * 100)} / L {Math.round(viewportWindow.lower * 100)}
           </span>
-          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-white/85">
+          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/85">
             {Math.round(viewportWindow.percent)}%
           </span>
         </div>
@@ -102,7 +102,7 @@ function Viewport({
           aria-hidden="true"
         />
         {hover && (
-          <span className="pointer-events-none absolute left-3 top-9 rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs text-white/85">
+          <span className="pointer-events-none absolute left-3 top-9 rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs text-plate-text/85">
             x {hover.x.toFixed(2)} · y {hover.y.toFixed(2)} · waarde{' '}
             {windowLevel(
               // A deterministic stand-in for the pixel under the cursor; the label
@@ -115,10 +115,10 @@ function Viewport({
         )}
       </div>
 
-      <figcaption className="space-y-2 border-t border-white/10 bg-ink-950 px-3 py-2.5">
+      <figcaption className="space-y-2 border-t border-white/10 bg-plate px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-2xs font-medium text-white/85">{plate.title}</span>
-          <span className="shrink-0 font-mono text-3xs uppercase tracking-[0.12em] text-white/50">
+          <span className="truncate text-2xs font-medium text-plate-text/85">{plate.title}</span>
+          <span className="shrink-0 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
             {plate.tracer}
           </span>
         </div>
@@ -133,7 +133,7 @@ function Viewport({
                 'rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
                 viewportWindow.mode === preset.id
                   ? 'bg-white text-ink-950'
-                  : 'bg-white/10 text-white/70 hover:bg-white/20'
+                  : 'bg-white/10 text-plate-text/70 hover:bg-white/20'
               )}
             >
               {preset.label}
@@ -149,7 +149,7 @@ function Viewport({
               'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
               fusion.fuse
                 ? 'bg-jade-400 text-ink-950'
-                : 'bg-white/10 text-white/70 hover:bg-white/20'
+                : 'bg-white/10 text-plate-text/70 hover:bg-white/20'
             )}
           >
             <Layers size={10} aria-hidden="true" /> CT-fusie
@@ -162,13 +162,13 @@ function Viewport({
               'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
               fusion.mip
                 ? 'bg-jade-400 text-ink-950'
-                : 'bg-white/10 text-white/70 hover:bg-white/20'
+                : 'bg-white/10 text-plate-text/70 hover:bg-white/20'
             )}
           >
             <Scan size={10} aria-hidden="true" /> MIP
           </button>
           {fusion.fuse && (
-            <label className="flex flex-1 items-center gap-2 font-mono text-3xs text-white/70">
+            <label className="flex flex-1 items-center gap-2 font-mono text-3xs text-plate-text/70">
               <span className="shrink-0">CT</span>
               <input
                 type="range"
@@ -186,10 +186,12 @@ function Viewport({
             </label>
           )}
         </div>
-        <p className="text-3xs leading-relaxed text-white/55">{MODE_COPY[viewportWindow.mode]}</p>
+        <p className="text-3xs leading-relaxed text-plate-text/60">
+          {MODE_COPY[viewportWindow.mode]}
+        </p>
         {viewportWindow.mode === 'linear' && (
           <div className="space-y-1.5">
-            <label className="flex items-center gap-2 font-mono text-3xs text-white/70">
+            <label className="flex items-center gap-2 font-mono text-3xs text-plate-text/70">
               <span className="w-10 shrink-0">onder</span>
               <input
                 type="range"
@@ -204,7 +206,7 @@ function Viewport({
                 aria-label="Ondergrens van het venster"
               />
             </label>
-            <label className="flex items-center gap-2 font-mono text-3xs text-white/70">
+            <label className="flex items-center gap-2 font-mono text-3xs text-plate-text/70">
               <span className="w-10 shrink-0">boven</span>
               <input
                 type="range"
@@ -222,7 +224,7 @@ function Viewport({
           </div>
         )}
         {viewportWindow.mode === 'percent' && (
-          <label className="flex items-center gap-2 font-mono text-3xs text-white/70">
+          <label className="flex items-center gap-2 font-mono text-3xs text-plate-text/70">
             <span className="w-10 shrink-0">max</span>
             <input
               type="range"
@@ -291,7 +293,7 @@ export function ViewportGrid() {
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-lg border transition-colors',
                 layout === option.id
-                  ? 'border-ink-900 bg-ink-900 text-white'
+                  ? 'border-ink-900 bg-ink-950 text-global-paper'
                   : 'border-ink-150 bg-white text-ink-500 hover:border-ink-300'
               )}
             >

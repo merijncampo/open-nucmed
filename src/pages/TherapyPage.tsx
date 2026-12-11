@@ -262,7 +262,7 @@ export function TherapyPage() {
           />
         </div>
 
-        <div className="mt-8 rounded-3xl border border-ink-100 bg-ink-950 p-7 text-white sm:p-10">
+        <div className="mt-8 rounded-3xl border border-ink-100 bg-plate p-7 text-white sm:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">

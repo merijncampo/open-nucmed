@@ -164,7 +164,7 @@ export function PreparationPage() {
                     className={cn(
                       'flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors',
                       p.slug === slug
-                        ? 'bg-ink-900 font-semibold text-white'
+                        ? 'bg-ink-950 font-semibold text-global-paper'
                         : 'text-ink-600 hover:bg-global-wash'
                     )}
                   >

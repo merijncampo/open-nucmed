@@ -68,7 +68,7 @@ export function CasesPage() {
                   className="opacity-85 transition-transform duration-700 group-hover:scale-105"
                 />
                 <ScanChrome label={c.modality} meta={c.tracer.split(' ')[0]} />
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-950 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-plate to-transparent" />
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export function CaseDetailPage() {
       <div className="wrap py-10 sm:py-14">
         <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
           <div>
-            <div className="overflow-hidden rounded-3xl border border-ink-900/10 bg-ink-950 p-3">
+            <div className="overflow-hidden rounded-3xl border border-ink-900/10 bg-plate p-3">
               <div className="relative overflow-hidden rounded-2xl bg-black">
                 <div className="aspect-[4/5] sm:aspect-square">
                   <Scintigram
@@ -201,7 +201,7 @@ export function CaseDetailPage() {
                           className="absolute -translate-x-1/2 -translate-y-full animate-fade-in"
                           style={{ left: `${h.x * 100}%`, top: `${h.y * 100}%` }}
                         >
-                          <span className="whitespace-nowrap rounded border border-white/20 bg-black/70 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-white/90 backdrop-blur-sm">
+                          <span className="whitespace-nowrap rounded border border-white/20 bg-black/70 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/90 backdrop-blur-sm">
                             {h.label}
                           </span>
                         </div>
@@ -209,7 +209,7 @@ export function CaseDetailPage() {
                 </div>
               </div>
               <div className="mt-2 grid gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 sm:grid-cols-2">
-                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
                   <span className="w-14 shrink-0">level</span>
                   <input
                     type="range"
@@ -225,11 +225,11 @@ export function CaseDetailPage() {
                     className="h-1 w-full accent-jade-400"
                     aria-label="Window level: het midden van het grijswaardenbereik"
                   />
-                  <span className="w-8 shrink-0 text-right tabular-nums text-white/80">
+                  <span className="w-8 shrink-0 text-right tabular-nums text-plate-text/80">
                     {Math.round((window?.level ?? 0.42) * 100)}
                   </span>
                 </label>
-                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
                   <span className="w-14 shrink-0">width</span>
                   <input
                     type="range"
@@ -245,12 +245,12 @@ export function CaseDetailPage() {
                     className="h-1 w-full accent-jade-400"
                     aria-label="Window width: hoe breed het getoonde bereik is"
                   />
-                  <span className="w-8 shrink-0 text-right tabular-nums text-white/80">
+                  <span className="w-8 shrink-0 text-right tabular-nums text-plate-text/80">
                     {Math.round((window?.width ?? 1) * 100)}
                   </span>
                 </label>
                 <div className="flex items-center gap-1.5 sm:col-span-2">
-                  <span className="w-14 shrink-0 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                  <span className="w-14 shrink-0 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
                     kleur
                   </span>
                   {(['hotmetal', 'bone', 'inverse', 'grey'] as const).map((option) => (
@@ -262,8 +262,8 @@ export function CaseDetailPage() {
                       className={[
                         'rounded-full border px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.08em] transition-colors',
                         (ramp ?? 'hotmetal') === option
-                          ? 'border-white/60 bg-white/15 text-white'
-                          : 'border-white/15 text-white/55 hover:border-white/35 hover:text-white/80',
+                          ? 'border-white/60 bg-white/15 text-plate-text'
+                          : 'border-white/15 text-plate-text/60 hover:border-white/35 hover:text-plate-text/80',
                       ].join(' ')}
                     >
                       {option === 'hotmetal'
@@ -281,19 +281,19 @@ export function CaseDetailPage() {
                       setWindow(teachingCase.images[0].window);
                       setRamp(null);
                     }}
-                    className="ml-auto font-mono text-3xs uppercase tracking-[0.08em] text-white/45 underline decoration-white/20 underline-offset-2 hover:text-white/80"
+                    className="ml-auto font-mono text-3xs uppercase tracking-[0.08em] text-plate-text/60 underline decoration-white/20 underline-offset-2 hover:text-plate-text/80"
                   >
                     reset
                   </button>
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5">
-                <span className="font-mono text-3xs uppercase tracking-[0.12em] text-white/70">
+                <span className="font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/70">
                   synthetisch · model
                 </span>
                 <button
                   onClick={() => setRevealed((v) => !v)}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-2xs text-white/70 transition-colors hover:border-white/40 hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-2xs text-plate-text/70 transition-colors hover:border-white/40 hover:text-plate-text"
                 >
                   {revealed ? <EyeOff size={11} /> : <Eye size={11} />}
                   {revealed ? 'Labels verbergen' : 'Toon hot spots'}

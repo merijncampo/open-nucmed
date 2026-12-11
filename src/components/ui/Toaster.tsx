@@ -21,13 +21,15 @@ export function Toaster() {
           key={notice.id}
           className={cn(
             'pointer-events-auto flex max-w-full animate-fade-up items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium shadow-lift',
-            notice.tone === 'success' ? 'bg-ink-900 text-white' : 'bg-cobalt-700 text-white'
+            notice.tone === 'success'
+              ? 'bg-ink-950 text-global-paper'
+              : 'bg-cobalt-700 text-plate-text'
           )}
         >
           {notice.tone === 'success' ? (
             <CheckCircle2 size={15} className="shrink-0 text-jade-300" aria-hidden="true" />
           ) : (
-            <Info size={15} className="shrink-0 text-white" aria-hidden="true" />
+            <Info size={15} className="shrink-0 text-plate-text" aria-hidden="true" />
           )}
           <span className="min-w-0">{notice.message}</span>
         </div>

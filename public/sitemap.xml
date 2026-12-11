@@ -313,6 +313,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://open-nucmed.org/beveiliging</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://open-nucmed.org/privacy</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>

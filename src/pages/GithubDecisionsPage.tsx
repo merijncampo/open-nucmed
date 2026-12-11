@@ -157,7 +157,7 @@ export function GithubDecisionsPage() {
                 key={item.feature}
                 className="flex gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
               >
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-jade-600 text-white">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-jade-600 text-plate-text">
                   <Check size={13} aria-hidden="true" />
                 </span>
                 <div>
@@ -222,7 +222,7 @@ export function GithubDecisionsPage() {
           </p>
         </Alert>
 
-        <section className="rounded-3xl border border-ink-900/10 bg-ink-950 p-7 text-white sm:p-9">
+        <section className="rounded-3xl border border-ink-900/10 bg-plate p-7 text-plate-text sm:p-9">
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <div className="flex items-center gap-2 text-jade-300">
@@ -232,7 +232,7 @@ export function GithubDecisionsPage() {
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Je hoeft dit niet te geloven
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-plate-text/70">
                 Elke claim op deze pagina is na te gaan in de repo zelf: de workflows, de pinningen,
                 de branch protection en de runs. Wie een fout vindt, kan een issue openen — dat is
                 hetzelfde formulier als voor een medische correctie.
@@ -242,7 +242,7 @@ export function GithubDecisionsPage() {
                   href={`${REPO}/actions`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-jade-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:bg-jade-700"
                 >
                   <GitBranch size={15} aria-hidden="true" /> De runs
                   <ArrowUpRight size={13} aria-hidden="true" />
@@ -251,7 +251,7 @@ export function GithubDecisionsPage() {
                   href={`${REPO}/settings/security_analysis`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:border-white/40 hover:bg-white/10"
                 >
                   <Lock size={14} aria-hidden="true" /> Security
                   <ArrowUpRight size={13} aria-hidden="true" />
@@ -269,8 +269,8 @@ export function GithubDecisionsPage() {
                   key={term}
                   className="flex justify-between gap-3 border-b border-white/10 pb-2.5 last:border-0 last:pb-0"
                 >
-                  <dt className="text-white/70">{term}</dt>
-                  <dd className="text-right font-medium text-white">{value}</dd>
+                  <dt className="text-plate-text/70">{term}</dt>
+                  <dd className="text-right font-medium text-plate-text">{value}</dd>
                 </div>
               ))}
             </dl>

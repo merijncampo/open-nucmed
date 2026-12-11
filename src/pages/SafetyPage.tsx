@@ -193,7 +193,7 @@ export function SafetyPage() {
                 className={cn(
                   'rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200',
                   scenario === s.id
-                    ? 'border-ink-900 bg-ink-900 text-white'
+                    ? 'border-ink-900 bg-ink-950 text-global-paper'
                     : 'border-ink-150 bg-white text-ink-600 hover:border-ink-300'
                 )}
               >

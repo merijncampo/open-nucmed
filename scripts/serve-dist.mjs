@@ -42,10 +42,18 @@ const COMPRESSIBLE = new Set([
   '.webmanifest',
 ]);
 
-/** Locked-down baseline. No inline scripts or styles are used by the build. */
+/**
+ * Locked-down baseline.
+ *
+ * The one inline script in the document is the theme bootstrap in `index.html`;
+ * it is allowed by its SHA-256 hash, not by opening `script-src` up to
+ * `'unsafe-inline'`. `scripts/check-security.mjs` recomputes the hash from the
+ * file, so editing that script without updating the three headers fails the gate
+ * instead of silently breaking dark mode in production.
+ */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'sha256-Hf+2JSrw6v9q3YDv9QFDrgd78fbvze3kpFzxnS/pQJw='",
   // `style-src-attr` stays permissive because React sets element styles inline
   // (progress bars, scan overlays). There are no inline <style> blocks or
   // <script> blocks beyond the JSON-LD data island, so those stay locked down.

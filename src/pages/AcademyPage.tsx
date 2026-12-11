@@ -354,7 +354,7 @@ export function AcademyPage() {
                               className={cn(
                                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors',
                                 isDone
-                                  ? 'border-jade-500 bg-jade-500 text-white'
+                                  ? 'border-jade-500 bg-jade-500 text-ink-950'
                                   : 'border-ink-200 bg-white text-transparent hover:border-jade-300 hover:text-jade-200'
                               )}
                             >

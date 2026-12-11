@@ -290,13 +290,13 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section className="mt-16 rounded-3xl border border-ink-900/10 bg-ink-950 p-7 text-white sm:p-10">
+        <section className="mt-16 rounded-3xl border border-ink-900/10 bg-plate p-7 text-plate-text sm:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
-              <h2 className="display text-3xl text-white sm:text-4xl">
+              <h2 className="display text-3xl text-plate-text sm:text-4xl">
                 Bouw mee aan <span className="text-jade-300">open nucleaire geneeskunde.</span>
               </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-plate-text/70">
                 We zoeken technologen, artsen, fysici, vertalers en developers. Of u nu een protocol
                 wilt reviewen of een module wilt bouwen: bijdragen is welkom.
               </p>
@@ -314,7 +314,7 @@ export function AboutPage() {
               <ButtonLink
                 to="/contact"
                 variant="outline"
-                className="border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/10"
+                className="border-white/20 bg-white/5 text-plate-text hover:border-white/40 hover:bg-white/10"
                 iconLeft={<Users size={15} />}
                 fullWidth
               >

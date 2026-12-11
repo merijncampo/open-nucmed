@@ -9,7 +9,7 @@ export function Card({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement> & { as?: React.ElementType; hover?: boolean }) {
   return (
-    <Tag className={cn('card', hover && 'card-hover', className)} {...rest}>
+    <Tag className={cn('card bg-white', hover && 'card-hover', className)} {...rest}>
       {children}
     </Tag>
   );

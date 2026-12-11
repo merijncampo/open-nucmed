@@ -222,7 +222,7 @@ export function QuizPage() {
                             ? 'bg-jade-500'
                             : 'bg-ember-400'
                           : i === step
-                            ? 'bg-ink-800'
+                            ? 'bg-ink-950'
                             : 'bg-ink-100'
                       )}
                     />
@@ -268,9 +268,9 @@ export function QuizPage() {
                             className={cn(
                               'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-2xs',
                               showState && isCorrect
-                                ? 'border-jade-400 bg-jade-500 text-white'
+                                ? 'border-jade-400 bg-jade-500 text-plate-text'
                                 : showState && isChosen
-                                  ? 'border-ember-400 bg-ember-500 text-white'
+                                  ? 'border-ember-400 bg-ember-500 text-plate-text'
                                   : 'border-ink-200 text-ink-500'
                             )}
                             aria-hidden="true"
