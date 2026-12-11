@@ -51,7 +51,7 @@ pagina's hieronder gebruiken wél een browser:
 ```bash
 npm run build && npm run preview          # http://localhost:4173
 node scripts/screenshots.mjs              # de browser-only beelden
-node scripts/capture-tour.mjs             # een opname van echte interacties
+node scripts/capture-tour.mjs             # een opname van echte interacties → tour-demo/
 ```
 
 Beide scripts hebben Playwright nodig (`npm i --no-save playwright`). Op een machine zonder

@@ -9,8 +9,8 @@ als eerste ziet.
 **Description** (plakken in *Settings → General → Description*):
 
 ```text
-Open-source, vendor-neutral knowledge platform for nuclear medicine: 18 procedure explainers,
-8 radionuclide therapies, 12 isotopes, synthetic PET/CT cases. Static React + Vite, WCAG 2.2 AA,
+Open-source, vendor-neutral knowledge platform for nuclear medicine: 35 procedure explainers,
+8 radionuclide therapies, 13 isotopes, 18 synthetic PET/CT cases. Static React + Vite, WCAG 2.2 AA,
 no cookies, no trackers, no backend.
 ```
 
@@ -49,13 +49,15 @@ site.
 
 ## Workflows die na de eerste push verschijnen
 
-Vijf workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
-performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks) en
-`maintenance` (dependency-audit + het verversen van afgeleide bestanden). De eerste drie hebben een
+Zes workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
+performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks),
+`maintenance` (dependency-audit + het verversen van afgeleide bestanden) en `screenshots` (de
+README-beelden tegen de content aanhouden, en op `main` een refresh-PR openen). De eerste drie hebben een
 check met een vaste naam; die namen gebruik je bij *Require status checks to pass*:
 
 ```text
 build · a11y · budget · copy · verify · security · content · smoke
+images match the content
 lighthouse · accessibility · budgets
 audit workflows
 ```

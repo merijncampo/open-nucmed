@@ -33,7 +33,7 @@ is het eerste wat een reviewer ziet. De volledige lijst staat in
 
 ```bash
 gh repo edit merijncampo/open-nucmed \
-  --description "Open-source patient education and training platform for nuclear medicine: 18 procedures, 8 radionuclide therapies, 12 isotopes, synthetic PET/SPECT cases. Static React + Vite, WCAG 2.2 AA, no trackers, no cookies, no backend." \
+  --description "Open-source patient education and training platform for nuclear medicine: 35 procedures, 8 radionuclide therapies, 13 isotopes, synthetic PET/SPECT cases. Static React + Vite, WCAG 2.2 AA, no trackers, no cookies, no backend." \
   --homepage "https://open-nucmed.org" \
   --add-topic nuclear-medicine,nuclear-medicine-education,patient-information,patient-education,medical-education,radiology,pet-ct,spect-ct,radionuclide-therapy,theranostics,medical-physics,healthcare,static-site,react,typescript,vite,tailwindcss,accessibility,wcag,dutch
 ```
@@ -47,7 +47,7 @@ voorwaarde is ("publieke OSS-activiteit in de 90 dagen vóór de aanvraag").
 > OpenNucMed (<https://github.com/merijncampo/open-nucmed>) is an open-source, Dutch-language
 > patient-education and training platform for nuclear medicine. It covers 18 diagnostic
 > procedures (bone scan, PSMA PET/CT, FDG PET/CT, V/Q, DAT scan, thyroid uptake…), 8
-> radionuclide therapies (131I, 177Lu-PSMA, PRRT, 223Ra, SIRT…), 12 isotopes with half-lives
+> radionuclide therapies (131I, 177Lu-PSMA, PRRT, 223Ra, SIRT…), 13 isotopes with half-lives
 > and emissions, 24 hospital departments on a map, 14 FAQ answers, a 12-term glossary and a
 > synthetic teaching-case library with a knowledge quiz.
 >
