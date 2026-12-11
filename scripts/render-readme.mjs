@@ -15,7 +15,7 @@
 // BROWSER_ONLY and are left untouched here.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodePng } from './lib/png.mjs';
 import { renderPage } from './lib/site-render.mjs';
 import { PROCEDURES, CATEGORY_META, SYSTEM_META } from '../src/content/procedures.ts';
@@ -27,7 +27,6 @@ import { HEADLINE_COUNTS } from '../src/content/nav.ts';
 import { dayPlan, formatRange } from '../src/lib/day-plan.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const check = process.argv.includes('--check');
 
 /**
  * Pages this renderer deliberately does not draw. Their layout is a component
@@ -42,11 +41,38 @@ export const BROWSER_ONLY = [
   'partners-funding.png',
 ];
 
+/**
+ * The four numbers on the status strip.
+ *
+ * Deliberately only numbers that exist in a file this repository already keeps
+ * honest: the page count comes from the generated README metrics block, the URL
+ * count from the committed sitemap, and the last two are properties the gates
+ * enforce (WCAG 2.2 AA, zero external requests) rather than measurements. The test
+ * count is *not* here: it changes with every test, and a screenshot that claims
+ * "396 tests" is the kind of number that goes stale between two releases.
+ */
+function buildGates() {
+  const read = (path) => {
+    try {
+      return readFileSync(join(root, path), 'utf8');
+    } catch {
+      return null;
+    }
+  };
+  const metrics = read('README.md');
+  const pages = metrics ? /\| Prerendered pages \| (\d+) \|/.exec(metrics) : null;
+  const sitemap = read('public/sitemap.xml');
+  return {
+    pages: pages ? Number(pages[1]) : null,
+    routes: sitemap ? (sitemap.match(/<url>/g) ?? []).length : null,
+  };
+}
+
 const slug = (name) => PROCEDURES.find((procedure) => procedure.slug === name);
 const decimal = (value) => String(value).replace('.', ',');
 
 /** One page of facts, all of it read from content — nothing typed in twice. */
-function buildData() {
+export function buildData() {
   const categoryCounts = {};
   for (const procedure of PROCEDURES) {
     categoryCounts[procedure.category] = (categoryCounts[procedure.category] ?? 0) + 1;
@@ -96,6 +122,17 @@ function buildData() {
     },
     announcement: `Open source · ${PROCEDURES.length} onderzoeken · ${THERAPIES.length} therapieën · geen trackers`,
     heroLink: 'Biodistributie in de tijd: scroll van injectie naar 24 uur',
+    // The trust bar under the hero. `src/content/counts.ts` cannot be imported here
+    // (it pulls the content layer in through extensionless specifiers, which Node's
+    // own TypeScript loader does not resolve), so the three labels live here — and
+    // `tests/readme-images.test.ts` asserts each of them still appears verbatim in
+    // that module. Move a label there and the test tells you to move it here.
+    trust: [
+      [String(PROCEDURES.length), 'onderzoeken uitgelegd', 'van botscan tot PSMA PET/CT'],
+      [String(THERAPIES.length), 'therapieën', 'incl. 177Lu-PSMA en PRRT'],
+      [String(HOSPITALS.length), 'afdelingen op de kaart', 'academisch en perifeer'],
+      ['100%', 'open source', 'MIT-licentie, self-hostbaar'],
+    ],
     systems: Object.keys(systemCounts).length,
     facets: {
       categories: [
@@ -136,8 +173,13 @@ function buildData() {
       sex: studyCase.sex,
       modality: studyCase.modality,
       tracer: studyCase.tracer,
+      indication: studyCase.indication,
       difficulty: studyCase.difficulty,
     })),
+    caseFacets: [...new Set(CASES.map((studyCase) => studyCase.modality))].map((modality) => [
+      modality,
+      CASES.filter((studyCase) => studyCase.modality === modality).length,
+    ]),
     quizCount: QUIZ_QUESTIONS.length,
     question,
     isotope: {
@@ -146,6 +188,7 @@ function buildData() {
       halfLifeHours,
       halfLifeLabel: tc.halfLifeLabel,
       emission: tc.emission,
+      energy: tc.energy,
       hours: 24,
       after24: `${decimal((Math.pow(0.5, 24 / halfLifeHours) * 100).toFixed(3))}%`,
     },
@@ -157,17 +200,14 @@ function buildData() {
       note: 'De leefregels van uw eigen afdeling gaan altijd voor.',
       days,
     },
-    gates: {
-      tests: 396,
-      suites: 28,
-      pages: HEADLINE_COUNTS.pages ?? 128,
-      a11yChecks: 3297,
-      budget: '106,0',
-    },
+    // The four numbers on the status strip. Read from the build output when there
+    // is one (`npm run build` before `screenshots:render`), so the picture cannot
+    // claim "127 pages, 3297 checks" after either has moved.
+    gates: buildGates(),
   };
 }
 
-const PAGES = [
+export const PAGES = [
   'home',
   'procedures',
   'procedure',
@@ -179,36 +219,48 @@ const PAGES = [
   'mobile-home',
 ];
 
-const data = buildData();
-mkdirSync(join(root, 'docs/assets'), { recursive: true });
-
-const stale = [];
-for (const page of PAGES) {
-  const { width, height, pixels } = renderPage(page, data);
-  const file = page === 'procedures' ? 'catalogue.png' : `${page}.png`;
-  const path = join(root, 'docs/assets', file);
-  const png = encodePng(width, height, pixels);
-  if (check) {
-    let existing = null;
-    try {
-      existing = readFileSync(path);
-    } catch {
-      existing = null;
+/** Writes (or checks) every page. Exported so the test can render without writing. */
+export function renderAll({ write = true } = {}) {
+  const data = buildData();
+  mkdirSync(join(root, 'docs/assets'), { recursive: true });
+  const stale = [];
+  const rendered = [];
+  for (const page of PAGES) {
+    const { width, height, pixels } = renderPage(page, data);
+    const file = page === 'procedures' ? 'catalogue.png' : `${page}.png`;
+    const path = join(root, 'docs/assets', file);
+    const png = encodePng(width, height, pixels);
+    rendered.push({ page, file, width, height });
+    if (!write) {
+      let existing = null;
+      try {
+        existing = readFileSync(path);
+      } catch {
+        existing = null;
+      }
+      if (!existing || !existing.equals(png)) stale.push(file);
+      continue;
     }
-    if (!existing || !existing.equals(png)) stale.push(file);
-    continue;
+    writeFileSync(path, png);
+    console.log(`docs/assets/${file}  ←  ${page}`);
   }
-  writeFileSync(path, png);
-  console.log(`docs/assets/${file}  ←  ${page}`);
+  return { stale, rendered };
 }
 
-if (check) {
-  if (stale.length) {
-    console.error(
-      `Verouderde schermafbeeldingen: ${stale.join(', ')}\n` +
-        'Draai `node scripts/render-readme.mjs` en commit het resultaat.'
-    );
-    process.exit(1);
+/** Only run when invoked directly, so the test can import it without writing. */
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (invokedDirectly) {
+  const check = process.argv.includes('--check');
+  const { stale } = renderAll({ write: !check });
+  if (check) {
+    if (stale.length) {
+      console.error(
+        `Verouderde schermafbeeldingen: ${stale.join(', ')}\n` +
+          'Draai `node scripts/render-readme.mjs` en commit het resultaat.'
+      );
+      process.exit(1);
+    }
+    console.log(`alle ${PAGES.length} schermafbeeldingen zijn actueel`);
   }
-  console.log(`alle ${PAGES.length} schermafbeeldingen zijn actueel`);
 }

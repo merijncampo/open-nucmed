@@ -7,10 +7,10 @@ import { parseFont } from '../scripts/lib/truetype.mjs';
 
 /**
  * The README shows pictures of this site. They used to drift — the text said 18
- * procedures while the catalogue had 35 — because they were captured by hand. A
- * test cannot prove a picture is beautiful, but it can prove the pipeline works,
- * the font subset still has every glyph the copy needs, and the claims next to the
- * images match the content.
+ * procedures while the catalogue had 35, and "nine cases" when there were eighteen
+ * — because they were captured by hand. A test cannot prove a picture is beautiful,
+ * but it can prove the pipeline works, the font subset still has every glyph the
+ * copy needs, and the numbers on the images agree with the content.
  */
 describe('README images', () => {
   const readme = readFileSync('README.md', 'utf8');
@@ -26,16 +26,12 @@ describe('README images', () => {
     }
   });
 
-  it('does not repeat a hard-coded count that the content already knows', () => {
+  it('does not repeat a count that the content already knows', () => {
     // "18 procedures" and "nine cases" are the two that went stale.
     expect(readme).not.toMatch(/\b18 procedures\b/);
     expect(readme).not.toMatch(/nine synthetic teaching cases/i);
-    if (PROCEDURES.length !== 18) {
-      expect(readme).toContain(`${PROCEDURES.length} procedures`);
-    }
-    if (CASES.length !== 9) {
-      expect(readme).toContain(`${CASES.length} synthetic teaching cases`);
-    }
+    expect(readme).toContain(`${PROCEDURES.length} studies`);
+    expect(readme).toContain(`${CASES.length} synthetic teaching cases`);
   });
 
   it('states the numbers the content layer actually has', () => {
@@ -55,15 +51,33 @@ describe('README images', () => {
     }
   });
 
-  it('renders a page without a browser and returns a full frame', async () => {
+  it('renders a page from content, at device scale, without a browser', async () => {
+    // The whole set takes ~10 s, which is a CI job (`screenshots.yml --check`), not
+    // a unit test. Here: one page, rendered the same way, to prove the two layers
+    // (content → layout → PNG) still fit together.
+    const { renderPage } = await import('../scripts/lib/site-render.mjs');
+    const image = renderPage('procedures', {
+      counts: { procedures: PROCEDURES.length, therapies: 8, hospitals: 24, pages: 128 },
+      systems: 9,
+      announcement: 'test',
+      facets: {
+        categories: [{ id: 'alle', label: `Alle ${PROCEDURES.length}` }],
+        systems: [{ id: 'alle', label: `Alle stelsels ${PROCEDURES.length}` }],
+      },
+      featured: [],
+    });
+    // 2× the 1280 CSS box, so the README's downscale starts from sharp edges.
+    expect(image.width).toBe(2560);
+    expect(image.height).toBe(1600);
+  });
+
+  it('fills the frame instead of returning a blank canvas', async () => {
     const { renderPage } = await import('../scripts/lib/site-render.mjs');
     const image = renderPage('home', {
       counts: { procedures: PROCEDURES.length, therapies: 8, hospitals: 24, pages: 128 },
       heroLink: 'test',
+      trust: [],
     });
-    expect(image.width).toBe(1280);
-    expect(image.pixels.length).toBe(1280 * image.height * 4);
-    // Not a blank canvas: at least a fifth of the frame differs from white.
     let inked = 0;
     for (let i = 0; i < image.pixels.length; i += 4) {
       if (image.pixels[i] < 250 || image.pixels[i + 1] < 250 || image.pixels[i + 2] < 250) inked++;

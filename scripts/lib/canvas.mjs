@@ -9,7 +9,7 @@
  *
  * Anti-aliasing is 4×4 supersampled coverage per pixel, computed with a scanline
  * fill inside each pixel's box. It is not fast; it is deterministic, and it is
- * fast enough for eight 1280×800 images.
+ * fast enough for nine images at 2560×1600 (about a second each).
  */
 import { ringToPolygon } from './truetype.mjs';
 
@@ -65,7 +65,7 @@ export function createCanvas(width, height, background = '#ffffff') {
   };
 
   /**
-   * Fill a closed polygon with the even-odd rule and 4×4 supersampling.
+   * Fill a closed polygon with the non-zero rule and 4×4 supersampling.
    *
    * Edges are scanned with horizontal sample rays, which keeps the code short at
    * the cost of speed; the shapes are small relative to the frame.
@@ -73,11 +73,14 @@ export function createCanvas(width, height, background = '#ffffff') {
   const fillPolygon = (points, color) => fillRings([points], color);
 
   /**
-   * Fill several closed rings as one shape, even-odd.
+   * Fill several closed rings as one shape with the non-zero winding rule.
    *
    * Glyphs are made of an outer ring and inner rings that are *holes* ('o', 'e',
-   * 'R'). Filling each ring on its own paints the holes solid; pairing the
-   * scanline crossings across all rings is what makes the counters appear.
+   * 'R'), and the holes are wound the other way round. Non-zero is what TrueType
+   * expects: even-odd would also punch a hole wherever a contour merely *touches*
+   * itself — which is exactly what happens in heavy weights, where the stem of an
+   * 'N' or the bowl of a 'u' joins the next stroke with a zero-width seam. That
+   * showed up as a thin white sliver in the first renders.
    */
   const fillRings = (rings, color) => {
     if (rings.every((ring) => ring.length < 3)) return;
@@ -101,13 +104,15 @@ export function createCanvas(width, height, background = '#ffffff') {
     if (x1 < x0 || y1 < y0) return;
     const SAMPLES = 4;
     const coverage = new Float32Array(x1 - x0 + 1);
+    const spans = [];
     for (let py = y0; py <= y1; py++) {
       coverage.fill(0);
       let touched = false;
       for (let sy = 0; sy < SAMPLES; sy++) {
         const scanY = py + (sy + 0.5) / SAMPLES;
-        // Intersections of this ray with every edge.
-        const xs = [];
+        // Intersections of this ray with every edge, with the direction of the
+        // edge (downhill = +1, uphill = -1) so the winding can be accumulated.
+        spans.length = 0;
         for (const ring of rings) {
           for (let i = 0; i < ring.length; i++) {
             const p = ring[i];
@@ -116,25 +121,35 @@ export function createCanvas(width, height, background = '#ffffff') {
             const lower = Math.min(p.y, q.y);
             const upper = Math.max(p.y, q.y);
             if (scanY < lower || scanY >= upper) continue;
-            xs.push(p.x + ((scanY - p.y) / (q.y - p.y)) * (q.x - p.x));
+            spans.push({
+              x: p.x + ((scanY - p.y) / (q.y - p.y)) * (q.x - p.x),
+              dir: q.y > p.y ? 1 : -1,
+            });
           }
         }
-        if (xs.length < 2) continue;
-        xs.sort((a, b) => a - b);
-        for (let k = 0; k + 1 < xs.length; k += 2) {
-          const from = Math.max(x0, xs[k]);
-          const to = Math.min(x1, xs[k + 1]);
-          if (to <= from) continue;
-          // Vertical coverage for this ray, horizontal coverage per pixel.
-          for (let px = Math.floor(from); px <= Math.ceil(to); px++) {
-            if (px < x0 || px > x1) continue;
-            const left = Math.max(from, px);
-            const right = Math.min(to, px + 1);
-            if (right <= left) continue;
-            // One sample row of full horizontal coverage adds 1/SAMPLES: the
-            // vertical fraction this ray represents.
-            coverage[px - x0] += (right - left) / SAMPLES;
-            touched = true;
+        if (spans.length < 2) continue;
+        spans.sort((a, b) => a.x - b.x);
+        // Walk left to right and fill while the winding number is non-zero.
+        let winding = 0;
+        let from = null;
+        for (const span of spans) {
+          const wasInside = winding !== 0;
+          winding += span.dir;
+          const isInside = winding !== 0;
+          if (!wasInside && isInside) from = span.x;
+          if (wasInside && !isInside && from !== null) {
+            const to = span.x;
+            for (let px = Math.floor(from); px <= Math.ceil(to); px++) {
+              if (px < x0 || px > x1 || to <= from) continue;
+              const left = Math.max(from, px);
+              const right = Math.min(to, px + 1);
+              if (right <= left) continue;
+              // One sample row of full horizontal coverage adds 1/SAMPLES: the
+              // vertical fraction this ray represents.
+              coverage[px - x0] += (right - left) / SAMPLES;
+              touched = true;
+            }
+            from = null;
           }
         }
       }

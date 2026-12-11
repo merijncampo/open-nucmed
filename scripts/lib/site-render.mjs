@@ -69,8 +69,52 @@ function fonts() {
 
 const PAD = 56; // 1280-wide frame with the site's 64 px wrap, minus a hair
 
+/**
+ * Greek letters spelled out.
+ *
+ * The bundled Inter/Jakarta subsets are Latin-only, so `γ`, `β⁺` and `α` render as
+ * nothing — a live page falls back to a system font, a canvas does not. Spelling
+ * the emission out is also clearer for the reader the isotope lab is written for.
+ */
+const EMISSION = {
+  γ: 'gammastraling',
+  'β⁻': 'bètastraling',
+  'β⁺': 'positronemissie',
+  'γ/β⁻': 'gamma en bètastraling',
+  α: 'alfastraling',
+};
+const emitLabel = (emission) => EMISSION[emission] ?? emission;
+
+/**
+ * Guard against the Latin-subset trap: a missing glyph draws nothing at all, so a
+ * typo or a stray arrow in the copy would silently vanish from the picture instead
+ * of failing. Everything drawn is checked; an unsupported character throws with the
+ * character and its code point, which `tests/readme-images.test.ts` turns into a
+ * build failure.
+ */
+const SUPPORTED = new WeakMap();
+function assertGlyphs(font, value) {
+  let set = SUPPORTED.get(font);
+  if (!set) {
+    set = new Set();
+    SUPPORTED.set(font, set);
+  }
+  for (const char of value) {
+    if (char === ' ' || char === '\n' || char === '\t') continue;
+    if (set.has(char)) continue;
+    if (font.has(char)) {
+      set.add(char);
+      continue;
+    }
+    throw new Error(
+      `font mist teken ${JSON.stringify(char)} (U+${char.codePointAt(0).toString(16).toUpperCase()}) in ${JSON.stringify(value)}`
+    );
+  }
+}
+
 const text = (canvas, value, x, y, options) => {
   const font = options.font ?? fonts().body;
+  assertGlyphs(font, value);
   return canvas.fillText(value, x, y, { ...options, font });
 };
 
@@ -103,6 +147,49 @@ const paragraph = (canvas, value, x, y, options) => {
   lines.forEach((line, index) => text(canvas, line, x, y + index * step, options));
   return y + lines.length * step;
 };
+
+/** Like `paragraph`, but gives up after `maxLines` with an ellipsis. */
+const wrapped = (canvas, value, x, y, options) => {
+  const lines = wrap(canvas, value, options.maxWidth, options);
+  const limit = options.maxLines ?? lines.length;
+  const shown = lines.slice(0, limit);
+  if (lines.length > limit) shown[limit - 1] = `${shown[limit - 1].replace(/[,;:]$/, '')}…`;
+  const step = options.lineHeight ?? options.size * 1.6;
+  shown.forEach((line, index) => text(canvas, line, x, y + index * step, options));
+  return y + shown.length * step;
+};
+
+/**
+ * A synthetic scintigram wash: the dark acquisition plate with a hot spot, as the
+ * cards on the site show. Deliberately abstract — it suggests an acquisition without
+ * pretending to be one, and every case image on the site is generated the same way.
+ */
+function scanPlate(canvas, x, y, w, h, { seed = 0, radius = 26 } = {}) {
+  const P = PALETTE;
+  canvas.fillRoundRect(x, y, w, h, 20, P.ink950);
+  canvas.fillRect(x, y + h - 20, w, 20, P.ink950);
+  const cx = x + w * (0.42 + 0.1 * Math.sin(seed * 1.7));
+  const cy = y + h * (0.5 + 0.12 * Math.cos(seed * 2.3));
+  canvas.fillCircle(cx, cy, radius, 'rgba(111,174,247,0.18)');
+  canvas.fillCircle(cx + radius * 0.35, cy + radius * 0.5, radius * 0.55, 'rgba(111,174,247,0.26)');
+  canvas.fillCircle(cx - radius * 0.8, cy - radius * 0.4, radius * 0.35, 'rgba(111,174,247,0.14)');
+}
+
+/**
+ * The little "open" arrow at the bottom of a card. Geometry, not a glyph: the Latin
+ * subset has no `→`, and a missing glyph draws nothing at all.
+ */
+function arrow(canvas, x, y, color) {
+  canvas.fillRect(x, y, 12, 1.6, color);
+  canvas.fillPolygon(
+    [
+      { x: x + 8, y: y - 3.5 },
+      { x: x + 12, y: y + 0.8 },
+      { x: x + 8, y: y + 5 },
+    ],
+    color
+  );
+}
 
 /** Filled star-free "N+": the mark from scripts/lib/mark.mjs, as two rectangles. */
 function drawMark(canvas, x, y, size) {
@@ -279,11 +366,67 @@ function footer(canvas, top) {
  * @param page  the page key from `screenshots.mjs`
  * @param data  content slices the caller already imported (see scripts/render-readme.mjs)
  */
+/**
+ * Every capture is drawn at 2 device pixels per CSS pixel.
+ *
+ * The README shows these at roughly 880 px wide, so a 1280 px file is downscaled
+ * anyway; drawing at 2560 means the downscale starts from sharp edges instead of
+ * from already-blurred ones. This is the same reason the old Playwright script
+ * used `deviceScaleFactor: 2`.
+ */
+const SCALE = 2;
+
+/** Wraps a canvas so the layout can keep talking in CSS pixels. */
+function scaled(canvas) {
+  const s = SCALE;
+  return {
+    width: canvas.width / s,
+    height: canvas.height / s,
+    pixels: canvas.pixels,
+    fillRect: (x, y, w, h, color) => canvas.fillRect(x * s, y * s, w * s, h * s, color),
+    fillRoundRect: (x, y, w, h, r, color) =>
+      canvas.fillRoundRect(x * s, y * s, w * s, h * s, r * s, color),
+    strokeRoundRect: (x, y, w, h, r, color, lineWidth) =>
+      canvas.strokeRoundRect(x * s, y * s, w * s, h * s, r * s, color, (lineWidth ?? 1) * s),
+    fillCircle: (cx, cy, r, color) => canvas.fillCircle(cx * s, cy * s, r * s, color),
+    fillPolygon: (points, color) =>
+      canvas.fillPolygon(
+        points.map((point) => ({ x: point.x * s, y: point.y * s })),
+        color
+      ),
+    fillRings: (rings, color) =>
+      canvas.fillRings(
+        rings.map((ring) => ring.map((point) => ({ x: point.x * s, y: point.y * s }))),
+        color
+      ),
+    // The return value is the cursor, in device pixels — CSS pixels to the caller,
+    // or the next element is placed twice as far along as it should be.
+    fillText: (text, x, y, options) =>
+      canvas.fillText(text, x * s, y * s, {
+        ...options,
+        size: options.size * s,
+        letterSpacing: (options.letterSpacing ?? 0) * s,
+      }) / s,
+    // The font size has to be scaled here too: measuring at 10 CSS px on a 2×
+    // canvas returns half the width the text will actually occupy, which is how
+    // the facet pills came out narrower than their labels.
+    measureText: (text, options) =>
+      canvas.measureText(text, {
+        ...options,
+        size: options.size * s,
+        letterSpacing: (options.letterSpacing ?? 0) * s,
+      }) / s,
+  };
+}
+
 export function renderPage(page, data) {
   const f = fonts();
   const W = 1280;
-  const H = page === 'mobile-home' ? 900 : 800;
-  const canvas = createCanvas(W, H, PALETTE.paper);
+  // The home page keeps its hero plus the trust bar below it, so its frame is a
+  // little taller than the inner pages' 800 px.
+  const H = page === 'mobile-home' ? 900 : page === 'home' ? 860 : 800;
+  const bitmap = createCanvas(W * SCALE, H * SCALE, PALETTE.paper);
+  const canvas = scaled(bitmap);
   const draw = PAGES[page];
   if (!draw) throw new Error(`geen renderer voor ${page}`);
   // Page ground first (a wash, a phone frame), then the chrome on top of it:
@@ -294,7 +437,7 @@ export function renderPage(page, data) {
     announcement: data.announcement,
   });
   draw.render(canvas, data, f);
-  return { width: W, height: H, pixels: canvas.pixels };
+  return { width: bitmap.width, height: bitmap.height, pixels: bitmap.pixels };
 }
 
 const PAGES = {
@@ -305,53 +448,96 @@ const PAGES = {
     },
     render(canvas, data, f) {
       const P = PALETTE;
-      text(canvas, 'NIEUW', PAD, 168, {
+      text(canvas, 'NIEUW', PAD, 164, {
         font: f.displayBold,
         size: 10,
         color: P.jade700,
         letterSpacing: 1.6,
       });
-      text(canvas, data.heroLink, PAD + 66, 168, {
+      text(canvas, data.heroLink, PAD + 66, 164, {
         font: f.bodySemi,
         size: 12,
         color: P.ink600,
       });
 
-      text(canvas, 'Nucleaire', PAD, 268, {
+      text(canvas, 'Nucleaire', PAD, 250, {
         font: f.display,
-        size: 92,
+        size: 84,
         color: P.ink900,
-        letterSpacing: -4,
+        letterSpacing: -3.6,
       });
-      text(canvas, 'Geneeskunde', PAD, 356, {
+      text(canvas, 'Geneeskunde', PAD, 326, {
         font: f.display,
-        size: 92,
+        size: 84,
         color: P.ink900,
-        letterSpacing: -4,
+        letterSpacing: -3.6,
       });
-      const lastW = text(canvas, 'Informatie', PAD, 444, {
+      const lastW = text(canvas, 'Informatie', PAD, 402, {
         font: f.display,
-        size: 92,
+        size: 84,
         color: P.ink900,
-        letterSpacing: -4,
+        letterSpacing: -3.6,
       });
-      canvas.fillCircle(lastW + 22, 424, 9, P.jade500);
+      canvas.fillCircle(lastW + 20, 382, 8, P.jade500);
 
-      paragraph(
+      const ledeEnd = paragraph(
         canvas,
         'Het platform voor nucleaire diagnostiek en theranostics. Heldere voorlichting voor patiënten, verdiepende educatie voor studenten en professionals — open source, zonder account.',
         PAD,
-        500,
+        452,
         { font: f.body, size: 19, color: P.ink600, maxWidth: 760, lineHeight: 27 }
       );
 
       let x = PAD;
-      const rowY = 590;
+      const rowY = ledeEnd + 18;
       x +=
         pill(canvas, 'Bekijk onderzoeken', x, rowY, { tone: 'primary', height: 44, padding: 24 }) +
         12;
       x += pill(canvas, 'Zoek locatie', x, rowY, { tone: 'ghost', height: 44, padding: 24 }) + 12;
       pill(canvas, 'Theranostics', x, rowY, { tone: 'ghost', height: 44, padding: 24 });
+
+      // The search field the real hero has under the buttons ("Waar zoekt u naar?").
+      // Leaving it out made the fold look emptier than the page is.
+      const searchY = rowY + 62;
+      canvas.fillRoundRect(PAD, searchY, 480, 48, 16, P.paper);
+      strokeRing(canvas, PAD, searchY, 480, 48, 16, P.ink200, 1.5);
+      // Magnifier: two rings and a diagonal handle, at the size the icon has on the
+      // page. (An empty ring read as a missing glyph.)
+      strokeRing(canvas, PAD + 18, searchY + 16, 14, 14, 7, P.ink400, 1.6, P.paper);
+      canvas.fillPolygon(
+        [
+          { x: PAD + 30, y: searchY + 27 },
+          { x: PAD + 37, y: searchY + 23 },
+          { x: PAD + 39, y: searchY + 26 },
+          { x: PAD + 32, y: searchY + 30 },
+        ],
+        P.ink400
+      );
+      text(canvas, 'Waar zoekt u naar? Bijv. botscan of nuchter', PAD + 46, searchY + 29, {
+        font: f.body,
+        size: 12.5,
+        color: P.ink400,
+      });
+      canvas.fillRoundRect(PAD + 480 - 76, searchY + 8, 64, 32, 12, P.ink900);
+      text(canvas, 'Zoek', PAD + 480 - 58, searchY + 28, {
+        font: f.displayBold,
+        size: 10,
+        color: P.paper,
+      });
+
+      // Trust line: the three claims the hero makes under the search box, all of
+      // them checkable in this repository.
+      const trustY = searchY + 78;
+      let tx = PAD;
+      for (const claim of ['Medisch gecontroleerd', 'Geen patiëntgegevens', 'MIT-licentie']) {
+        canvas.fillCircle(tx + 3, trustY - 4, 3, P.jade600);
+        tx = text(canvas, claim, tx + 12, trustY, {
+          font: f.body,
+          size: 10.5,
+          color: P.ink500,
+        });
+        tx += 22;
+      }
 
       // Right-hand plate: the brand promise, with the live counts.
       const bx = 860;
@@ -393,18 +579,21 @@ const PAGES = {
         text(canvas, label, sx, 504, { font: f.body, size: 10, color: P.ink500 });
       });
 
-      // Trust strip
-      canvas.fillRect(PAD, 664, canvas.width - PAD * 2, 1, P.ink100);
-      const badges = [
-        `${data.counts.procedures} onderzoeken`,
-        `${data.counts.therapies} therapieën`,
-        'WCAG 2.2 AA',
-        'geen trackers',
-      ];
-      let bx2 = PAD;
-      for (const [index, badge] of badges.entries()) {
-        bx2 += chip(canvas, badge, bx2, 690, { tone: index === 0 ? 'jade' : 'plain' }) + 8;
-      }
+      // The trust bar that sits directly under the hero on the real page: a hairline
+      // and four figures. The claim chips that used to be here repeated the counts
+      // in the right-hand plate and the claims under the search box.
+      canvas.fillRect(0, 766, canvas.width, 1, P.ink100);
+      (data.trust ?? []).forEach(([value, label, detail], index) => {
+        const sx = PAD + index * 308;
+        text(canvas, value, sx, 806, {
+          font: f.display,
+          size: 24,
+          color: P.ink950,
+          letterSpacing: -0.9,
+        });
+        text(canvas, label, sx, 826, { font: f.bodySemi, size: 10.5, color: P.ink700 });
+        text(canvas, detail, sx, 842, { font: f.body, size: 9.5, color: P.ink400 });
+      });
     },
   },
 
@@ -529,7 +718,8 @@ const PAGES = {
         letterSpacing: 1.4,
       });
 
-      // Three cards from the real catalogue, with the real system label.
+      // Three cards from the real catalogue, with the real system label. Each card
+      // is a plate plus a body; the plate is the acquisition, the body is the copy.
       const cards = data.featured;
       const cardW = (canvas.width - PAD * 2 - 32) / 3;
       cards.forEach((procedure, index) => {
@@ -539,9 +729,7 @@ const PAGES = {
         strokeRing(canvas, x, y, cardW, 214, 20, P.ink100, 1.5);
         canvas.fillRoundRect(x, y, cardW, 78, 20, P.ink950);
         canvas.fillRect(x, y + 58, cardW, 20, P.ink950);
-        // A faint synthetic scintigram wash
-        canvas.fillCircle(x + cardW * 0.5, y + 44, 26, 'rgba(111,174,247,0.20)');
-        canvas.fillCircle(x + cardW * 0.44, y + 58, 12, 'rgba(111,174,247,0.28)');
+        scanPlate(canvas, x, y, cardW, 78, { seed: index, radius: 24 });
         text(canvas, procedure.modality.toUpperCase(), x + 16, y + 66, {
           font: f.displayBold,
           size: 9,
@@ -585,17 +773,7 @@ const PAGES = {
           size: 10.5,
           color: P.ink500,
         });
-        // The arrow is geometry, not a glyph: the Latin subset has no arrow, and a
-        // missing glyph would silently render as nothing.
-        canvas.fillRect(x + cardW - 30, y + 182, 12, 1.6, P.ink300);
-        canvas.fillPolygon(
-          [
-            { x: x + cardW - 22, y: y + 178.5 },
-            { x: x + cardW - 18, y: y + 182.8 },
-            { x: x + cardW - 22, y: y + 187 },
-          ],
-          P.ink300
-        );
+        arrow(canvas, x + cardW - 30, y + 182, P.ink300);
       });
     },
   },
@@ -626,7 +804,11 @@ const PAGES = {
       });
       let mx = PAD;
       mx += chip(canvas, procedure.modality, mx, 306, { tone: 'jade' }) + 8;
-      mx += chip(canvas, procedure.tracer, mx, 306) + 8;
+      // Module short name only: the full tracer line ("18F-PSMA-1007 / 68Ga-PSMA-11")
+      // is 47 characters and ran under the next chip. The fact strip below states
+      // the tracer in full, which is where a reader looks for it anyway.
+      const tracerChip = procedure.tracer.split(' / ')[0];
+      mx += chip(canvas, tracerChip, mx, 306) + 8;
       chip(canvas, procedure.duration, mx, 306);
 
       // Fact strip: four cells, one number each.
@@ -648,7 +830,16 @@ const PAGES = {
           color: P.ink400,
           letterSpacing: 1.2,
         });
-        text(canvas, value, x, 424, { font: f.bodySemi, size: 14, color: P.ink900 });
+        // Activity ("150–300 MBq (18F) / 100–200 MBq (68Ga)") does not fit one
+        // 190 px cell. Wrap instead of overlapping the next cell.
+        wrapped(canvas, value, x, 424, {
+          font: f.bodySemi,
+          size: 13,
+          color: P.ink900,
+          maxWidth: cellW - 26,
+          lineHeight: 17,
+          maxLines: 2,
+        });
       });
 
       text(canvas, 'Wanneer wordt dit onderzoek gedaan?', PAD, 512, {
@@ -697,29 +888,10 @@ const PAGES = {
         }
       );
 
-      // Right rail: the visit, in the site's own words.
+      // Right rail: the visit, in the site's own words. Laid out top-down from the
+      // measured height of the note, so the card grows with its content instead of
+      // reserving a fixed box and leaving a hole in the middle of it.
       const rx = 880;
-      canvas.fillRoundRect(rx, 366, 344, 250, 22, P.paper);
-      strokeRing(canvas, rx, 366, 344, 250, 22, P.ink100, 1.5);
-      text(canvas, 'HOE UW DAG VERLOOPT', rx + 24, 400, {
-        font: f.displayBold,
-        size: 9,
-        color: P.ink400,
-        letterSpacing: 1.4,
-      });
-      text(canvas, data.visitLabel, rx + 24, 434, {
-        font: f.display,
-        size: 26,
-        color: P.ink950,
-        letterSpacing: -0.8,
-      });
-      paragraph(canvas, data.visitNote, rx + 24, 458, {
-        font: f.body,
-        size: 11,
-        color: P.ink500,
-        maxWidth: 292,
-        lineHeight: 17,
-      });
       const steps = [
         'Aankomst en intake',
         'Toediening van de tracer',
@@ -727,10 +899,44 @@ const PAGES = {
         'Het onderzoek zelf',
         'Afronden en naar huis',
       ];
+      const label = 400;
+      const title = 434;
+      const noteY = 458;
+      const noteEnd = paragraph(canvas, data.visitNote, rx + 24, noteY, {
+        font: f.body,
+        size: 11,
+        color: P.ink500,
+        maxWidth: 292,
+        lineHeight: 17,
+      });
+      const stepsTop = Math.max(noteEnd + 28, 512);
+      const cardH = stepsTop - 366 + steps.length * 26 + 18;
+      // Painted after measuring (the rail sits on paper, so this is a clean fill).
+      canvas.fillRoundRect(rx, 366, 344, cardH, 22, P.paper);
+      strokeRing(canvas, rx, 366, 344, cardH, 22, P.ink100, 1.5);
+      text(canvas, 'HOE UW DAG VERLOOPT', rx + 24, label, {
+        font: f.displayBold,
+        size: 9,
+        color: P.ink400,
+        letterSpacing: 1.4,
+      });
+      text(canvas, data.visitLabel, rx + 24, title, {
+        font: f.display,
+        size: 26,
+        color: P.ink950,
+        letterSpacing: -0.8,
+      });
+      paragraph(canvas, data.visitNote, rx + 24, noteY, {
+        font: f.body,
+        size: 11,
+        color: P.ink500,
+        maxWidth: 292,
+        lineHeight: 17,
+      });
       steps.forEach((step, index) => {
-        const y = 522 + index * 22;
+        const y = stepsTop + index * 26;
         canvas.fillCircle(rx + 28, y - 4, 3, P.jade500);
-        if (index < steps.length - 1) canvas.fillRect(rx + 27.5, y, 1, 22, P.ink200);
+        if (index < steps.length - 1) canvas.fillRect(rx + 27.5, y, 1, 26, P.ink200);
         text(canvas, step, rx + 42, y, { font: f.body, size: 10.5, color: P.ink600 });
       });
     },
@@ -760,65 +966,82 @@ const PAGES = {
         { font: f.body, size: 14, color: P.ink600, maxWidth: 720, lineHeight: 22 }
       );
       let mx = PAD;
+      // Counts per modality, computed from the cases themselves — a static
+      // "PET/CT · SPECT/CT · Planair" strip says nothing a reader can use.
       mx += chip(canvas, `${data.cases.length} casussen`, mx, 312, { tone: 'jade' }) + 8;
-      mx += chip(canvas, 'PET/CT', mx, 312) + 8;
-      mx += chip(canvas, 'SPECT/CT', mx, 312) + 8;
-      chip(canvas, 'Planair', mx, 312);
+      for (const [modality, count] of data.caseFacets) {
+        mx += chip(canvas, `${modality} ${count}`, mx, 312) + 8;
+      }
 
+      // The card is what the case library actually shows: a synthetic acquisition on
+      // top, then the reader's commitment (difficulty), the question and the tracer.
+      // Without the plate these were nine lines of text in a box.
       const cardW = (canvas.width - PAD * 2 - 32) / 3;
+      const cardH = 206;
       data.cases.slice(0, 6).forEach((studyCase, index) => {
         const x = PAD + (index % 3) * (cardW + 16);
-        const y = 360 + Math.floor(index / 3) * 200;
-        canvas.fillRoundRect(x, y, cardW, 184, 20, P.paper);
-        strokeRing(canvas, x, y, cardW, 184, 20, P.ink100, 1.5);
-        text(canvas, `${studyCase.age} jaar · ${studyCase.sex}`, x + 16, y + 28, {
-          font: f.body,
-          size: 10.5,
-          color: P.ink400,
+        const y = 360 + Math.floor(index / 3) * (cardH + 10);
+        canvas.fillRoundRect(x, y, cardW, cardH, 20, P.paper);
+        strokeRing(canvas, x, y, cardW, cardH, 20, P.ink100, 1.5);
+
+        // Plate: the synthetic acquisition, with the modality and tracer as chrome.
+        canvas.fillRoundRect(x, y, cardW, 62, 20, P.ink950);
+        canvas.fillRect(x, y + 44, cardW, 18, P.ink950);
+        scanPlate(canvas, x, y, cardW, 62, { seed: index + 3, radius: 20 });
+        text(canvas, studyCase.modality.toUpperCase(), x + 16, y + 26, {
+          font: f.displayBold,
+          size: 8.5,
+          color: 'rgba(255,255,255,0.85)',
+          letterSpacing: 1.2,
         });
+        const tracerShort = studyCase.tracer.split(' ')[0];
         text(
           canvas,
-          studyCase.modality,
-          x + cardW - 16 - width(canvas, studyCase.modality, { font: f.displayBold, size: 9 }),
-          y + 28,
-          {
-            font: f.displayBold,
-            size: 9,
-            color: P.jade700,
-            letterSpacing: 1,
-          }
+          tracerShort,
+          x + cardW - 16 - width(canvas, tracerShort, { font: f.body, size: 9 }),
+          y + 26,
+          { font: f.body, size: 9, color: 'rgba(255,255,255,0.7)' }
         );
-        const lines = wrap(canvas, studyCase.title, cardW - 32, { font: f.display, size: 15 });
-        lines.slice(0, 2).forEach((line, lineIndex) => {
-          text(canvas, line, x + 16, y + 56 + lineIndex * 20, {
+
+        // Body, laid out from what it measured: a two-line title must not push the
+        // indication into the footer.
+        const titleLines = wrap(canvas, studyCase.title, cardW - 32, {
+          font: f.display,
+          size: 15,
+        }).slice(0, 2);
+        titleLines.forEach((line, lineIndex) => {
+          text(canvas, line, x + 16, y + 92 + lineIndex * 20, {
             font: f.display,
             size: 15,
             color: P.ink950,
             letterSpacing: -0.3,
           });
         });
-        paragraph(canvas, studyCase.tracer, x + 16, y + 108, {
+        // 22 px under the last title baseline: the descenders of a two-line title
+        // and the meta line were touching at 10.
+        let bodyY = y + 92 + (titleLines.length - 1) * 20 + 22;
+        text(canvas, `${studyCase.age} jaar · ${studyCase.sex}`, x + 16, bodyY, {
+          font: f.body,
+          size: 10,
+          color: P.ink400,
+        });
+        bodyY += 18;
+        const indicationEnd = wrapped(canvas, studyCase.indication, x + 16, bodyY, {
           font: f.body,
           size: 10.5,
           color: P.ink500,
           maxWidth: cardW - 32,
-          lineHeight: 16,
+          lineHeight: 15,
+          maxLines: 2,
         });
-        canvas.fillRect(x + 16, y + 140, cardW - 32, 1, P.ink100);
-        text(canvas, studyCase.difficulty, x + 16, y + 162, {
+        const dividerY = Math.max(indicationEnd + 4, y + cardH - 48);
+        canvas.fillRect(x + 16, dividerY, cardW - 32, 1, P.ink100);
+        text(canvas, studyCase.difficulty, x + 16, dividerY + 20, {
           font: f.body,
           size: 10.5,
           color: P.ink500,
         });
-        canvas.fillRect(x + cardW - 30, y + 158, 12, 1.6, P.ink300);
-        canvas.fillPolygon(
-          [
-            { x: x + cardW - 22, y: y + 154.5 },
-            { x: x + cardW - 18, y: y + 158.8 },
-            { x: x + cardW - 22, y: y + 163 },
-          ],
-          P.ink300
-        );
+        arrow(canvas, x + cardW - 30, dividerY + 16, P.ink300);
       });
     },
   },
@@ -852,7 +1075,7 @@ const PAGES = {
       strokeRing(canvas, PAD, 330, 760, 400, 24, P.ink100, 1.5);
       text(
         canvas,
-        `VRAAG ${question.number} VAN ${data.quizCount} · ${question.topic.toUpperCase()}`,
+        `VRAAG ${question.number ?? 1} VAN ${data.quizCount} · ${question.topic.toUpperCase()}`,
         PAD + 32,
         372,
         {
@@ -980,8 +1203,10 @@ const PAGES = {
         color: P.ink400,
       });
 
-      // Result panel
-      canvas.fillRoundRect(880, 350, 344, 300, 22, P.ink950);
+      // Result panel, sized from its own rows: the last row is drawn at 570 and
+      // its value at 590, so the card ends at 614 with the same 24 px padding it
+      // starts with. (The old fixed 300 px left a fifth of it empty.)
+      canvas.fillRoundRect(880, 350, 344, 266, 22, P.ink950);
       text(canvas, isotope.name.toUpperCase(), 908, 388, {
         font: f.displayBold,
         size: 10,
@@ -997,7 +1222,7 @@ const PAGES = {
       const rows = [
         ['Halfwaardetijd', isotope.halfLifeLabel],
         ['Restactiviteit na 24 uur', isotope.after24],
-        ['Stralingssoort', isotope.emission],
+        ['Stralingssoort', `${emitLabel(isotope.emission)}, ${isotope.energy}`],
       ];
       rows.forEach(([label, value], index) => {
         const y = 486 + index * 42;
@@ -1071,19 +1296,33 @@ const PAGES = {
           color: active ? P.paper : P.ink500,
         });
       });
-      canvas.fillRoundRect(PAD + 28, 626, 344, 76, 14, P.jade50);
-      text(canvas, data.safety.summary, PAD + 44, 654, {
+      // The advice box is as tall as its own text. The summary fits one line at
+      // 12 px, but "Tot 20 december: extra afstand tot kinderen en zwangeren."
+      // measured wider than the 344 px box and ran out over the card edge — wrapping
+      // it is what a card that grows with its content looks like.
+      const boxX = PAD + 28;
+      const boxW = 344;
+      const summaryLines = wrap(canvas, data.safety.summary, boxW - 32, {
         font: f.bodySemi,
         size: 12,
-        color: P.jade900,
       });
-      paragraph(canvas, data.safety.note, PAD + 44, 676, {
-        font: f.body,
-        size: 10.5,
-        color: P.jade900,
-        maxWidth: 312,
-        lineHeight: 15,
-      });
+      const noteLines = wrap(canvas, data.safety.note, boxW - 32, { font: f.body, size: 10.5 });
+      const boxH = 28 + summaryLines.length * 17 + 6 + noteLines.length * 15;
+      canvas.fillRoundRect(boxX, 626, boxW, boxH, 14, P.jade50);
+      summaryLines.forEach((line, index) =>
+        text(canvas, line, boxX + 16, 654 + index * 17, {
+          font: f.bodySemi,
+          size: 12,
+          color: P.jade900,
+        })
+      );
+      noteLines.forEach((line, index) =>
+        text(canvas, line, boxX + 16, 654 + summaryLines.length * 17 + 6 + index * 15, {
+          font: f.body,
+          size: 10.5,
+          color: P.jade900,
+        })
+      );
 
       // Calendar
       canvas.fillRoundRect(500, 330, 724, 400, 24, P.paper);
@@ -1163,11 +1402,14 @@ const PAGES = {
         text(canvas, label, x + 20, 412, { font: f.body, size: 11, color: P.ink500 });
       });
 
+      // The gates a reader can verify from the repository itself. Deliberately not
+      // "396 tests": a screenshot that quotes a test count is wrong within a week,
+      // and this file exists because that kept happening.
       const gates = [
-        ['Tests', `${data.gates.tests} in ${data.gates.suites} suites`],
-        ['Toegankelijkheid', `${data.gates.pages} pagina’s, ${data.gates.a11yChecks} checks`],
-        ['Eerste lading', `${data.gates.budget} kB gzip`],
-        ['Externe requests', '0'],
+        ['Voorgerenderd', `${data.gates.pages} pagina’s, ${data.gates.routes} sitemap-URL’s`],
+        ['Toegankelijkheid', 'WCAG 2.2 AA, gecontroleerd per pagina'],
+        ['Externe requests', '0 — geen CDN, analytics of cookies'],
+        ['Licentie', 'MIT (code), CC BY 4.0 (inhoud)'],
       ];
       gates.forEach(([label, value], index) => {
         const y = 480 + index * 62;

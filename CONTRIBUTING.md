@@ -31,12 +31,27 @@ Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
 
 ## Screenshots en de demo-opname
 
-De beelden in de README worden niet met de hand gemaakt:
+De README-beelden worden getekend uit de content, niet geschoten met een browser:
+
+```bash
+node scripts/render-readme.mjs            # docs/assets/*.png
+node scripts/render-readme.mjs --check    # exit 1 als een beeld verouderd is
+node scripts/render-tour.mjs              # docs/media/tour.webp + .gif (ImageMagick)
+```
+
+Dat werkt zonder Playwright en zonder `npm run build`, want het script leest dezelfde
+contentmodules als de pagina's (`src/content/*`) en dezelfde maten als het designsysteem.
+Verandert er een getal op de site, dan verandert de foto mee — en `screenshots.yml` in CI
+houdt dat in de gaten. Zie [`docs/readme-beelden.md`](docs/readme-beelden.md) voor de
+opzet en voor de vijf beelden die bewust een browser nodig hebben.
+
+De tour is een reeks crops van diezelfde beelden, dus hij verandert mee. De vijf
+pagina's hieronder gebruiken wél een browser:
 
 ```bash
 npm run build && npm run preview          # http://localhost:4173
-node scripts/screenshots.mjs              # docs/assets/*.png
-node scripts/capture-tour.mjs             # docs/media/tour.webp (+ .gif)
+node scripts/screenshots.mjs              # de browser-only beelden
+node scripts/capture-tour.mjs             # een opname van echte interacties
 ```
 
 Beide scripts hebben Playwright nodig (`npm i --no-save playwright`). Op een machine zonder
