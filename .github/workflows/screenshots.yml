@@ -18,10 +18,11 @@ name: screenshots
 # window/level grid) are listed in BROWSER_ONLY and are not rendered here; those
 # still need a browser capture, and the README lists them as such.
 #
-# The animated tour (`docs/media/tour.*`) is rebuilt in the refresh job only. It is
-# assembled with ImageMagick (preinstalled on the runner), and its byte output is not
-# stable across ImageMagick releases — checking it would fail on a version bump
-# rather than on a real change, so it is regenerated and reviewed in the diff.
+# The animated tour (`docs/media/tour.gif`) is built from those same renders by
+# `scripts/render-tour.mjs`, in plain JavaScript (own GIF encoder in
+# `scripts/lib/gif.mjs`). No ImageMagick: the first version of that script shelled
+# out to `convert`, worked locally and failed the refresh job on `main`. Because the
+# encoder is deterministic, the tour gets a byte-for-byte `--check` like the images.
 on:
   pull_request:
     paths:
@@ -64,6 +65,9 @@ jobs:
       - name: Compare committed images with a fresh render
         id: render
         run: node scripts/render-readme.mjs --check
+
+      - name: Compare the committed tour with a fresh build
+        run: node scripts/render-tour.mjs --check
       - name: Summary
         if: always()
         env:

@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/tour.webp" width="860" alt="Animated tour of OpenNucMed: home, the procedure catalogue filtered on two axes, a procedure page, the synthetic case library, the quiz, the isotope lab, the household-rule calendar and the build status page">
+  <img src="docs/media/tour.gif" width="860" alt="Animated tour of OpenNucMed: home, the procedure catalogue filtered on two axes, a procedure page, the synthetic case library, the quiz, the isotope lab, the household-rule calendar and the build status page">
 </p>
 
 <p align="center">
