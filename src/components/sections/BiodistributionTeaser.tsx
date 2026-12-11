@@ -30,7 +30,7 @@ export function BiodistributionTeaser() {
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(55% 45% at 20% 30%, rgba(27,161,124,0.2), transparent 70%), radial-gradient(45% 40% at 85% 70%, rgba(27,161,124,0.1), transparent 70%)',
+            'radial-gradient(55% 45% at 20% 30%, rgba(111,174,247,0.2), transparent 70%), radial-gradient(45% 40% at 85% 70%, rgba(111,174,247,0.1), transparent 70%)',
         }}
       />
 

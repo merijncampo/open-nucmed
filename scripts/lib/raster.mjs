@@ -11,7 +11,7 @@
  * corners drag dark fringes into the rounded edges.
  */
 import { encodePng } from './png.mjs';
-import { INK, inTile, preset, shapes } from './mark.mjs';
+import { INK, PAPER, inTile, preset, shapes } from './mark.mjs';
 
 /**
  * RGBA buffer for one tile, as a PNG.
@@ -21,14 +21,20 @@ import { INK, inTile, preset, shapes } from './mark.mjs';
  * its content must fit in the middle 80 %; drawing the mark at full bleed meant
  * the orbits were clipped on Android.
  */
+/** Sample density: 8× for small icons, 4× above 96 px is plenty for a flat mark. */
+const SCALE = (size) => (size <= 96 ? 8 : 4);
+
 export function renderMark(size, options = {}) {
   const base = preset(size);
-  const scale = options.scale ?? base.scale;
+  const scale = options.scale ?? SCALE(size);
   const radius = options.radius ?? 0.225;
   const inset = options.inset ?? 1;
+  // Paper letter on an ink tile. (Drawing the letter in ink on an ink ground is
+  // exactly the bug this line exists to prevent — it rendered a blank square.)
   const mark = shapes({
-    geometry: options.geometry ?? base.geometry,
-    orbitAlpha: options.orbitAlpha ?? base.orbitAlpha,
+    compact: base.compact,
+    ink: options.ink ?? PAPER,
+    accent: options.accent,
   });
 
   const big = size * scale;
@@ -41,6 +47,9 @@ export function renderMark(size, options = {}) {
       if (!inTile(u, v, radius)) continue;
       const mu = 0.5 + (u - 0.5) / inset;
       const mv = 0.5 + (v - 0.5) / inset;
+      // The tile ground is ink, and the letter is drawn in paper on top of it: a
+      // dark tile with a light letter reads at 16 px where a light tile with a
+      // dark letter turns into a smudge.
       let [r, g, b, a] = [INK[0], INK[1], INK[2], 1];
       for (const shape of mark) {
         if (!shape.test(mu, mv)) continue;

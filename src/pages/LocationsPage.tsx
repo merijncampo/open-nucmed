@@ -93,7 +93,7 @@ export function LocationsPage() {
               </div>
             </div>
 
-            <div className="relative bg-[radial-gradient(circle_at_50%_30%,rgba(27,161,124,0.06),transparent_60%)] p-3">
+            <div className="relative bg-[radial-gradient(circle_at_50%_30%,rgba(111,174,247,0.06),transparent_60%)] p-3">
               <svg
                 viewBox={`0 0 ${NL_GEO.width} ${NL_GEO.height}`}
                 className="mx-auto h-auto max-h-[34rem] w-full"

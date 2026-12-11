@@ -216,6 +216,18 @@ patient — a wrong dose in `src/content/procedures.ts` cannot merge.
 
 No analytics, no cookies, no accounts, no third-party runtime dependencies.
 
+### Design
+
+Colour, type, shape and motion follow the design in the Google Drive folder
+(`nucleaire-geneeskunde-info-centrum-5.3`): the azure `#6FAEF7` accent, Plus Jakarta
+Sans at 800 weight, white hairline plates and 200 ms hovers. That design is not
+copied in — its structure, its neumorphic shadows and its Google Fonts dependency
+were not — but its tokens and the components that carry them are. The mark is a
+drawn `N` with an azure `+`, defined once in `scripts/lib/wordmark.mjs` and used by
+the header, the favicon, the PWA icons, the README logo and the social card.
+[docs/ontwerp.md](docs/ontwerp.md) is the agreement: what came over, what did not,
+and why.
+
 ### The repository has a visible *no* column
 
 [`/over/github`](https://open-nucmed.org/over/github) lists the eleven GitHub features this repo

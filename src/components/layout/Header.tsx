@@ -108,8 +108,8 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         className={cn(
           'no-print sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300',
           scrolled
-            ? 'border-ink-100 bg-global-paper/85 shadow-[0_1px_20px_-12px_rgba(16,27,30,0.35)] backdrop-blur-xl'
-            : 'border-transparent bg-global-paper/60 backdrop-blur-md'
+            ? 'border-ink-100 bg-white/90 shadow-[0_1px_20px_-14px_rgba(17,24,39,0.35)] backdrop-blur-xl'
+            : 'border-transparent bg-white/70 backdrop-blur-md'
         )}
       >
         <div className="wrap flex h-[var(--nav-h)] items-center justify-between gap-4">
@@ -122,8 +122,8 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'relative rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-200',
-                    isActive ? 'text-ink-950' : 'text-ink-500 hover:text-ink-900'
+                    'relative rounded-full px-3.5 py-2 font-display text-xs font-bold transition-colors duration-200',
+                    isActive ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900'
                   )
                 }
               >
@@ -145,7 +145,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={onOpenSearch}
-              className="group flex h-9 items-center gap-2 rounded-full border border-ink-150 bg-white/70 pl-3 pr-2 text-xs text-ink-400 transition-all duration-200 hover:border-ink-250 hover:text-ink-700 sm:pr-2.5"
+              className="group flex h-9 items-center gap-2 rounded-full border border-ink-150 bg-white pl-3 pr-2 text-xs font-medium text-ink-400 shadow-plate transition-all duration-200 hover:-translate-y-px hover:border-ink-250 hover:text-ink-700 sm:pr-2.5"
               aria-label="Zoeken (Command of Control + K)"
             >
               <Search size={15} aria-hidden="true" />
@@ -159,10 +159,10 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
               to="/academie"
               className={({ isActive }) =>
                 cn(
-                  'hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors md:flex',
+                  'hidden h-9 items-center gap-1.5 rounded-full px-3.5 font-display text-xs font-bold transition-colors md:flex',
                   isActive
                     ? 'bg-ink-900 text-white'
-                    : 'text-ink-600 hover:bg-ink-50 hover:text-ink-950'
+                    : 'text-ink-600 hover:bg-global-wash hover:text-ink-900'
                 )
               }
             >
@@ -171,14 +171,14 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
 
             <NavLink
               to="/voorbereiding"
-              className="hidden h-9 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-xs font-semibold text-white shadow-[0_8px_20px_-10px_rgba(16,27,30,0.8)] transition-all duration-200 hover:bg-ink-800 hover:shadow-[0_12px_24px_-10px_rgba(16,27,30,0.7)] sm:flex"
+              className="hidden h-9 items-center gap-1.5 rounded-full bg-ink-900 px-4 font-display text-xs font-extrabold text-white shadow-[0_10px_24px_-14px_rgba(17,24,39,0.8)] transition-all duration-300 ease-swift hover:-translate-y-0.5 hover:bg-ink-800 hover:shadow-[0_14px_28px_-14px_rgba(17,24,39,0.75)] sm:flex"
             >
               Mijn afspraak <ArrowRight size={14} aria-hidden="true" />
             </NavLink>
 
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-150 bg-white/70 text-ink-700 lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-150 bg-white text-ink-800 shadow-plate lg:hidden"
               aria-label="Menu openen"
               aria-expanded={mobileOpen}
             >

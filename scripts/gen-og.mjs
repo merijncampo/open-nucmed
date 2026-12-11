@@ -124,10 +124,10 @@ drawText(px, W, H, 'open source · MIT', {
 // disc, so the social card and the favicon show the same object.
 const MARK = 232;
 const MARK_SCALE = 4;
-const TILE = [0x10, 0x1b, 0x1e];
+const TILE = [0x11, 0x18, 0x27];
 const big = MARK * MARK_SCALE;
 const markHi = Buffer.alloc(big * big * 4);
-const markShapes = shapes({ stroke: 0.0105 });
+const markShapes = shapes({ compact: false, ink: [255, 255, 255] });
 for (let y = 0; y < big; y++) {
   for (let x = 0; x < big; x++) {
     const u = (x + 0.5) / big;

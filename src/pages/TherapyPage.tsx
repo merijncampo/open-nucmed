@@ -266,8 +266,7 @@ export function TherapyPage() {
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">
-                Theranostiek:{' '}
-                <span className="italic text-jade-300">eerst kijken, dan behandelen.</span>
+                Theranostiek: <span className="text-jade-300">eerst kijken, dan behandelen.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
                 Bij theranostiek bepaalt een diagnostische scan met hetzelfde molecuul of een
