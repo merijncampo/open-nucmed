@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 
-type Variant = 'primary' | 'jade' | 'outline' | 'hero' | 'heroPlate' | 'ghost' | 'quiet';
+type Variant =
+  'primary' | 'jade' | 'outline' | 'hero' | 'heroOnPlate' | 'heroGhostOnPlate' | 'ghost' | 'quiet';
 type Size = 'sm' | 'md' | 'lg';
 
 interface BaseProps {
@@ -22,7 +23,8 @@ const variantClass: Record<Variant, string> = {
   // The design's 72/58 px action pill. It carries its own size, so `size` is
   // deliberately ignored for this variant (see `classes`).
   hero: 'btn-hero',
-  heroPlate: 'btn-hero btn-hero-plate',
+  heroOnPlate: 'btn-hero btn-hero-on-plate',
+  heroGhostOnPlate: 'btn-hero btn-hero-ghost-on-plate',
   ghost: 'btn-ghost',
   quiet: 'btn-quiet',
 };
@@ -36,7 +38,7 @@ const sizeClass: Record<Size, string> = {
 function classes({ variant = 'primary', size = 'md', className, fullWidth }: BaseProps) {
   // `btn-hero` already encodes its own height, padding and type size, and mixing
   // it with `btn-sm` would silently shrink the design's 72 px pill back to 30.
-  const hero = variant === 'hero' || variant === 'heroPlate';
+  const hero = variant.startsWith('hero');
   return cn(variantClass[variant], !hero && sizeClass[size], fullWidth && 'w-full', className);
 }
 

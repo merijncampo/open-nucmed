@@ -27,10 +27,10 @@ export function ClosingCta() {
             onderzoek nodig heeft.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink to="/locaties" variant="hero" iconRight={<ArrowRight size={16} />}>
+            <ButtonLink to="/locaties" variant="heroOnPlate" iconRight={<ArrowRight size={16} />}>
               Afdelingen bekijken
             </ButtonLink>
-            <ButtonLink to="/faq" variant="heroPlate">
+            <ButtonLink to="/faq" variant="heroGhostOnPlate">
               Veelgestelde vragen
             </ButtonLink>
           </div>
