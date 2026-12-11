@@ -97,12 +97,17 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh] sm:pt-[16vh]">
+    // The panel is centred on the viewport, not hung from the top edge. The
+    // design's search sits in the optical middle of the screen — that is what
+    // makes it feel like a command surface rather than a dropdown — and at
+    // `justify-center` it can never ride up under the sticky header. On a phone
+    // it keeps a 1 rem gutter, so a 390 px screen still shows the whole border.
+    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-6 sm:px-6">
       <button
         type="button"
         aria-label="Zoeken sluiten"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-scrim/45 backdrop-blur-[6px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-scrim/50 backdrop-blur-[10px] animate-fade-in"
         tabIndex={-1}
       />
       <div
@@ -110,7 +115,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         role="dialog"
         aria-modal="true"
         aria-label={`Zoeken in ${SITE.name}`}
-        className="relative z-10 w-full max-w-[43rem] animate-scale-in overflow-hidden rounded-[2rem] border border-ink-100 bg-global-paper p-5 shadow-lift sm:p-7"
+        className="relative z-10 flex max-h-[calc(100dvh-3rem)] w-full max-w-[46rem] animate-scale-in flex-col overflow-hidden rounded-[1.75rem] border border-ink-100 bg-global-paper p-4 shadow-lift sm:rounded-[2rem] sm:p-6"
       >
         {/* The design's search: one large rounded field, the input inside it, and
             the submit as a solid azure disc on the right. The form is the field —
@@ -123,7 +128,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           }}
           role="search"
         >
-          <div className="flex items-center gap-3 rounded-[1.35rem] border border-ink-150 bg-global-wash/70 py-2 pl-4 pr-2 transition-colors focus-within:border-jade-300 focus-within:bg-global-paper">
+          {/* The field. Two rules from the design: the input owns the full width
+              between the glyph and the submit disc, so the placeholder is never
+              clipped by the button; and the submit is a disc, not a rounded
+              square, because it is the only filled accent in the panel.
+
+              The old field put a 44 px button inside a 22 px padding box on a
+              narrow panel — at 390 px the placeholder ended underneath it. The
+              input now has `flex-1` with `min-w-0`, the disc is fixed, and the
+              type steps down below `sm` instead of overflowing. */}
+          <div className="flex items-center gap-2.5 rounded-[1.25rem] border border-ink-150 bg-global-wash/70 py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-jade-300 focus-within:bg-global-paper sm:gap-3">
             <Search size={20} className="shrink-0 text-ink-400" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -136,19 +150,19 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-autocomplete="list"
               aria-activedescendant={results.length ? `cmd-item-${active}` : undefined}
               placeholder="Waar bent u naar op zoek?"
-              className="w-full min-w-0 bg-transparent py-2 text-lg font-semibold text-ink-900 placeholder:font-medium placeholder:text-ink-350 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2.5 text-base font-semibold text-ink-900 placeholder:font-medium placeholder:text-ink-350 focus:outline-none sm:text-lg"
             />
             <button
               type="submit"
               aria-label="Start zoekopdracht"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[1rem] bg-jade-600 text-white shadow-plate transition-colors duration-200 hover:bg-jade-700"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-jade-600 text-white shadow-plate transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-jade-700 active:translate-y-0 active:scale-95"
             >
-              <ArrowRight size={20} aria-hidden="true" />
+              <ArrowRight size={19} aria-hidden="true" />
             </button>
           </div>
         </form>
 
-        <div className="max-h-[52vh] overflow-y-auto p-2">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto p-2">
           {debounced.length < 2 && (
             <div className="px-2 py-4">
               <p className="mb-3 text-center font-display text-2xs font-extrabold uppercase tracking-[0.16em] text-ink-350">
@@ -222,7 +236,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           </ul>
         </div>
 
-        <div className="flex items-center justify-between border-t border-ink-100 bg-global-paper px-4 py-2.5 text-xs text-ink-400">
+        <div className="mt-2 flex items-center justify-between border-t border-ink-100 bg-global-paper px-3 pt-3 text-xs text-ink-400 sm:px-4">
           <span className="flex items-center gap-1.5">
             <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↑</kbd>
             <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↓</kbd>

@@ -449,8 +449,55 @@
     @apply btn bg-jade-600 text-white shadow-[0_12px_28px_-16px_rgba(59,130,246,0.8)] hover:-translate-y-0.5 hover:bg-jade-700;
   }
 
+  /* The design's own action pill — `hero-button` in the AI Studio stylesheet —
+     reproduced to the number, because it is the one control a visitor touches
+     before anything else:
+
+       · 72 px tall from `sm`, 58 px on a phone (the design's breakpoint at 640);
+       · 17 px / 14 px, Plus Jakarta Sans at 800, 40 px / 18 px side padding;
+       · a white plate, a 1 px #e2e8f0 hairline and a 1 px shadow — it sits *on*
+         the page instead of floating above it;
+       · hover lifts it 3 px and turns the label the design's #2563eb, which is
+         this system's `--accent-700`, so the dark theme gets its AA variant
+         automatically; press collapses it to 98 % with no shadow.
+
+     The old `btn-outline` was a 2 px border with a soft shadow and no lift, and
+     every page-level action inherited that difference. This is the class those
+     actions now use. `btn-outline` stays for the small secondary buttons inside
+     cards and dialogs, where 72 px would be a billboard. */
+  .btn-hero {
+    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full
+           border border-ink-150 bg-white font-display font-extrabold tracking-tight text-ink-900
+           transition-[transform,background-color,box-shadow,color,border-color]
+           hover:-translate-y-[3px] hover:bg-global-wash hover:text-jade-700 hover:shadow-plate-hover
+           active:translate-y-0 active:scale-[0.98] active:border-transparent active:bg-ink-100 active:shadow-none
+           disabled:pointer-events-none disabled:opacity-45;
+    height: 3.625rem;
+    padding: 0 1.125rem;
+    font-size: calc(0.875rem * var(--type-scale, 1));
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (min-width: 640px) {
+    .btn-hero {
+      height: 4.5rem;
+      padding: 0 2.5rem;
+      font-size: calc(1.0625rem * var(--type-scale, 1));
+    }
+  }
+
+  /* The same pill on the dark plate (the closing section, the footer's action).
+     It keeps the design's hairline-but-white border, because on #0b1220 an
+     #e2e8f0 hairline would draw a bright box around a dark button. */
+  .btn-hero-plate {
+    @apply border-white/25 bg-white/5 text-plate-text hover:border-white/45 hover:bg-white/10 hover:text-plate-text;
+    box-shadow: none;
+  }
+
   .btn-outline {
-    @apply btn border-2 border-ink-150 bg-white text-ink-800 shadow-plate hover:-translate-y-0.5 hover:border-ink-250 hover:text-ink-900 hover:shadow-plate-hover;
+    @apply btn border border-ink-150 bg-white text-ink-800 shadow-plate hover:-translate-y-0.5 hover:border-ink-250 hover:text-ink-900 hover:shadow-plate-hover;
   }
 
   .btn-ghost {
@@ -459,6 +506,21 @@
 
   .btn-quiet {
     @apply btn border border-transparent bg-global-mist/70 text-ink-700 hover:bg-global-mist;
+  }
+
+  /* The header's icon circles. The design keeps them flat and text-sized (40 px
+     hit area, 20 px glyph) and makes the *current* one darker rather than
+     coloured, which is why the active state is a wash plus a near-black glyph
+     and not a jade tint. `aria-current="page"` is the machine-readable half; the
+     class is the visible half, and they are set from the same comparison. */
+  .circle-btn {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-500
+           transition-[transform,background-color,color] duration-300 ease-swift
+           hover:-translate-y-px hover:bg-global-wash hover:text-ink-900;
+  }
+
+  .circle-btn-active {
+    @apply bg-global-wash text-ink-950;
   }
 
   /* Tailwind 3.4 refuses to `@apply` the `group` marker into a component class,

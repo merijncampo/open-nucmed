@@ -131,10 +131,10 @@ export function PracticalPage() {
         </Alert>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/voorbereiding" className="btn-primary">
+          <Link to="/voorbereiding" className="btn-primary btn-lg">
             Naar de voorbereidingschecklist <ArrowRight size={14} />
           </Link>
-          <Link to="/onderzoeken" className="btn-outline">
+          <Link to="/onderzoeken" className="btn-hero">
             Onderzoeken van A–Z
           </Link>
           <Link to="/faq" className="btn-ghost">

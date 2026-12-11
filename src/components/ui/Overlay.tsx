@@ -93,13 +93,20 @@ export function Sheet({
   title,
   children,
   side = 'right',
+  tone = 'paper',
+  header,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   side?: 'right' | 'bottom';
+  /** `plate` is the design's dark menu: the footer's surface, with its own ink. */
+  tone?: 'paper' | 'plate';
+  /** Replaces the small title bar — the menu leads with the wordmark instead. */
+  header?: React.ReactNode;
 }) {
+  const onPlate = tone === 'plate';
   const ref = useRef<HTMLDivElement>(null);
   useScrollLock(open);
   useEscape(open, onClose);
@@ -123,18 +130,38 @@ export function Sheet({
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          'absolute flex flex-col bg-global-paper shadow-lift',
+          'absolute flex flex-col shadow-lift',
+          onPlate ? 'bg-plate text-plate-text' : 'bg-global-paper',
           side === 'right'
             ? 'inset-y-0 right-0 w-full max-w-md animate-[sheet-in-right_0.4s_cubic-bezier(0.32,0.72,0,1)]'
             : 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-[2rem] animate-[sheet-in-up_0.4s_cubic-bezier(0.32,0.72,0,1)]'
         )}
       >
-        <div className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
-          <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">{title}</h2>
+        <div
+          className={cn(
+            'flex items-center justify-between gap-3 border-b px-6 py-4',
+            onPlate ? 'border-white/10' : 'border-ink-100'
+          )}
+        >
+          {header ?? (
+            <h2
+              className={cn(
+                'font-mono text-2xs uppercase tracking-[0.16em]',
+                onPlate ? 'text-plate-text/60' : 'text-ink-500'
+              )}
+            >
+              {title}
+            </h2>
+          )}
           <button
             onClick={onClose}
             aria-label="Sluiten"
-            className="rounded-full p-2 text-ink-400 hover:bg-ink-50 hover:text-ink-900"
+            className={cn(
+              'ml-auto rounded-full p-2 transition-colors',
+              onPlate
+                ? 'text-plate-text/60 hover:bg-white/10 hover:text-plate-text'
+                : 'text-ink-400 hover:bg-ink-50 hover:text-ink-900'
+            )}
           >
             <X size={18} />
           </button>

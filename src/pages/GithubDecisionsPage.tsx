@@ -15,10 +15,11 @@ import { PageHeader } from '../components/shared/PageHeader';
 import { Alert } from '../components/ui/Feedback';
 import { useSeo } from '../lib/seo';
 import { GITHUB_DECISIONS, GITHUB_YES, SETTINGS_DOC, type Decision } from '../content/github';
+import { REPO_FACTS } from '../content/repo';
 import { cn } from '../lib/utils';
 import { SITE } from '../content/site';
 
-const REPO = 'https://github.com/merijncampo/open-nucmed';
+const REPO = `https://github.com/${REPO_FACTS.slug}`;
 
 /**
  * The repository's *no* column, on the site rather than in a file nobody opens.
@@ -97,7 +98,7 @@ export function GithubDecisionsPage() {
           { label: `Over ${SITE.name}`, to: '/over' },
           { label: 'GitHub-instellingen' },
         ]}
-        description="Elke GitHub-functie is op zichzelf verdedigbaar. Deze repo heeft er elf bekeken en er vijf uitgelaten — niet omdat ze te veel werk zijn, maar omdat ze een probleem oplossen dat hier niet bestaat, of omdat ze stil kunnen falen. Bij elk staat het moment waarop het antwoord verandert."
+        description={`Elke GitHub-functie is op zichzelf verdedigbaar. Deze repo heeft er ${total} bekeken en er ${GITHUB_YES.length} aangezet — de rest is uitgelaten, niet omdat ze te veel werk zijn, maar omdat ze een probleem oplossen dat hier niet bestaat, of omdat ze stil kunnen falen. Bij elk staat het moment waarop het antwoord verandert.`}
         meta={
           <>
             <span className="chip-jade">
@@ -139,14 +140,12 @@ export function GithubDecisionsPage() {
         <section aria-labelledby="aan">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">
-                Wel aangezet
-              </p>
+              <p className="kicker text-jade-700">Wel aangezet</p>
               <h2
                 id="aan"
-                className="mt-1 text-2xl font-semibold tracking-tight text-ink-950 sm:text-3xl"
+                className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
               >
-                Vier schakelaars die iets opleveren
+                {GITHUB_YES.length} schakelaars die iets opleveren
               </h2>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-ink-500">
@@ -161,7 +160,7 @@ export function GithubDecisionsPage() {
                 key={item.feature}
                 className="flex gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
               >
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-jade-600 text-plate-text">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-jade-600 text-white">
                   <Check size={13} aria-hidden="true" />
                 </span>
                 <div>
@@ -177,15 +176,13 @@ export function GithubDecisionsPage() {
         <section aria-labelledby="uit" className="scroll-mt-28">
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-ember-500/60" />
-            <span className="font-mono text-2xs uppercase tracking-[0.16em] text-ember-700">
-              Bewust uit
-            </span>
+            <span className="kicker text-ember-700">Bewust uit</span>
           </div>
           <h2
             id="uit"
-            className="mt-2 text-2xl font-semibold tracking-tight text-ink-950 sm:text-3xl"
+            className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
           >
-            Elf afwegingen, in drie groepen
+            {total} afwegingen, in {GITHUB_DECISIONS.length} groepen
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
             De volgorde is die van het risico: samenwerken (laag), veiligheid (hoog, en daar
@@ -246,28 +243,34 @@ export function GithubDecisionsPage() {
                   href={`${REPO}/actions`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:bg-jade-700"
+                  className="btn-hero btn-hero-plate px-6"
                 >
-                  <GitBranch size={15} aria-hidden="true" /> De runs
+                  <GitBranch size={16} aria-hidden="true" /> De runs
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
                 <a
                   href={`${REPO}/settings/security_analysis`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:border-white/40 hover:bg-white/10"
+                  className="btn-hero btn-hero-plate px-6"
                 >
-                  <Lock size={14} aria-hidden="true" /> Security
+                  <Lock size={15} aria-hidden="true" /> Security
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
               </div>
             </div>
             <dl className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-xs">
               {[
-                ['Acties op een commit-SHA', '33 van 33'],
-                ['pull_request_target', '0 workflows'],
-                ['Cache schrijven in een PR', 'uit'],
-                ['Release gepubliceerd', 'nog niet'],
+                // Derived in `src/content/repo.ts` and re-derived from the workflow
+                // files by `tests/github.test.ts`: this pair used to be typed by
+                // hand, and it was ten references out of date.
+                ['Acties op een commit-SHA', `${REPO_FACTS.pinned} van ${REPO_FACTS.actionRefs}`],
+                ['Workflows', String(REPO_FACTS.workflows)],
+                ['pull_request_target', `${REPO_FACTS.inboundTriggers} workflows`],
+                [
+                  'Release gepubliceerd',
+                  REPO_FACTS.releases === 0 ? 'nog niet' : String(REPO_FACTS.releases),
+                ],
               ].map(([term, value]) => (
                 <div
                   key={term}

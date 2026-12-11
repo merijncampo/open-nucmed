@@ -432,7 +432,7 @@ export function PreparationPage() {
             </Alert>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/veiligheid" className="btn-outline">
+              <Link to="/veiligheid" className="btn-hero">
                 Stralingsveiligheid thuis
               </Link>
               <Link to="/praktisch" className="btn-ghost">

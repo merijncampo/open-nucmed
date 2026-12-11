@@ -195,7 +195,7 @@ export function ProceduresPage() {
             title="Geen onderzoeken gevonden"
             description={`Niets gevonden voor “${query.query}”. Probeer een bredere zoekterm of bekijk alle onderzoeken.`}
             action={
-              <button onClick={reset} className="btn-outline">
+              <button onClick={reset} className="btn-hero">
                 Filters wissen
               </button>
             }

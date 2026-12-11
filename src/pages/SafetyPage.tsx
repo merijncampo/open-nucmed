@@ -458,7 +458,7 @@ export function SafetyPage() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Link to="/faq" className="btn-outline">
+              <Link to="/faq" className="btn-hero">
                 Lees de FAQ
               </Link>
               <Link to="/contact" className="btn-primary">

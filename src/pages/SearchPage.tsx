@@ -127,7 +127,7 @@ export function SearchPage() {
                 title="Geen resultaten"
                 description={`We konden niets vinden voor “${debounced}”. Probeer een kortere term of blader door de onderzoeken.`}
                 action={
-                  <Link to="/onderzoeken" className="btn-outline">
+                  <Link to="/onderzoeken" className="btn-hero">
                     Alle onderzoeken bekijken
                   </Link>
                 }

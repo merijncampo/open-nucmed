@@ -18,6 +18,7 @@ import { Alert } from '../components/ui/Feedback';
 import { TRUST_STATS } from '../content/counts';
 import { SITE } from '../content/site';
 import { SOURCES, SOURCE_DISCLAIMER } from '../content/sources';
+import { REPO_FACTS } from '../content/repo';
 import { useSeo } from '../lib/seo';
 
 const PRINCIPLES = [
@@ -274,8 +275,9 @@ export function AboutPage() {
             </div>
             <dl className="grid grid-cols-2 gap-3 text-xs">
               {[
-                ['Acties op een SHA', '33 van 33'],
-                ['pull_request_target', '0'],
+                // Same derived facts as `/over/github`; see `src/content/repo.ts`.
+                ['Acties op een SHA', `${REPO_FACTS.pinned} van ${REPO_FACTS.actionRefs}`],
+                ['pull_request_target', String(REPO_FACTS.inboundTriggers)],
                 ['Cache schrijven in een PR', 'uit'],
                 ['Immutable releases', 'vóór de eerste release'],
               ].map(([term, value]) => (

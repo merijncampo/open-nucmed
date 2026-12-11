@@ -472,7 +472,7 @@ export function StatusPage() {
                   href={REPO}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:bg-jade-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-jade-700"
                 >
                   <GitBranch size={15} aria-hidden="true" /> Naar de repository
                   <ExternalLink size={13} aria-hidden="true" />

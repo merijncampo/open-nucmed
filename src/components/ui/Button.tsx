@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 
-type Variant = 'primary' | 'jade' | 'outline' | 'ghost' | 'quiet';
+type Variant = 'primary' | 'jade' | 'outline' | 'hero' | 'heroPlate' | 'ghost' | 'quiet';
 type Size = 'sm' | 'md' | 'lg';
 
 interface BaseProps {
@@ -19,6 +19,10 @@ const variantClass: Record<Variant, string> = {
   primary: 'btn-primary',
   jade: 'btn-jade',
   outline: 'btn-outline',
+  // The design's 72/58 px action pill. It carries its own size, so `size` is
+  // deliberately ignored for this variant (see `classes`).
+  hero: 'btn-hero',
+  heroPlate: 'btn-hero btn-hero-plate',
   ghost: 'btn-ghost',
   quiet: 'btn-quiet',
 };
@@ -30,7 +34,10 @@ const sizeClass: Record<Size, string> = {
 };
 
 function classes({ variant = 'primary', size = 'md', className, fullWidth }: BaseProps) {
-  return cn(variantClass[variant], sizeClass[size], fullWidth && 'w-full', className);
+  // `btn-hero` already encodes its own height, padding and type size, and mixing
+  // it with `btn-sm` would silently shrink the design's 72 px pill back to 30.
+  const hero = variant === 'hero' || variant === 'heroPlate';
+  return cn(variantClass[variant], !hero && sizeClass[size], fullWidth && 'w-full', className);
 }
 
 const Inner = ({

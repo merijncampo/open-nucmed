@@ -153,7 +153,7 @@ export function UpdateDetailPage() {
             <Link to="/updates" className="btn-ghost -ml-3">
               <ArrowLeft size={14} /> Alle updates
             </Link>
-            <Link to="/contact" className="btn-outline">
+            <Link to="/contact" className="btn-hero">
               Correctie melden <ExternalLink size={13} />
             </Link>
           </div>

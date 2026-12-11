@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  BookOpen,
   CalendarClock,
   ChevronRight,
   Command,
@@ -20,6 +19,18 @@ import { FEATURED_PROCEDURES } from '../../content/featured';
 import { useHotkey, usePersistentState } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 import { Sheet } from '../ui/Overlay';
+
+/** The design's eight quick links, in its order. Two columns of four. */
+const DIRECT_LINKS = [
+  { to: '/', label: 'Home' },
+  { to: '/onderzoeken', label: 'Onderzoeken' },
+  { to: '/therapie', label: 'Therapie' },
+  { to: '/academie', label: 'Academie' },
+  { to: '/kennisbank/isotopen', label: 'Fysica' },
+  { to: '/locaties', label: 'Locaties' },
+  { to: '/faq', label: 'FAQ' },
+  { to: '/contact', label: 'Contact' },
+] as const;
 
 const MOBILE_GROUPS = [
   {
@@ -166,67 +177,128 @@ export function Header({
             ))}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          {/* The design's icon row: four circles on one baseline, 40 px, a 20 px
+              glyph and no box around the inactive ones. The states are the part
+              that matters: the design brightens the *ink* of the icon that owns
+              the current screen. It does not repaint it green and it does not
+              scale it — that was our own addition, and it read as a second brand
+              colour in a header that has exactly one accent. So "active" is now a
+              filled wash behind a near-black glyph, with `aria-current` to say so
+              out loud. */}
+          <div className="flex items-center gap-0.5 sm:gap-1">
             <Link
               to="/beveiliging"
               aria-label="Beveiligingscentrum"
               title="Beveiligingscentrum"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-global-wash hover:text-jade-700"
+              aria-current={location.pathname === '/beveiliging' ? 'page' : undefined}
+              className={cn(
+                'circle-btn',
+                location.pathname === '/beveiliging' && 'circle-btn-active'
+              )}
             >
-              <ShieldCheck size={19} aria-hidden="true" />
+              <ShieldCheck size={20} aria-hidden="true" />
             </Link>
 
             <button
               onClick={onOpenSettings}
               aria-label="Instellingen"
               title="Instellingen (thema, tekstgrootte, PrivacyShield)"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-global-wash hover:text-jade-700"
+              className="circle-btn"
             >
-              <SlidersHorizontal size={19} aria-hidden="true" />
+              <SlidersHorizontal size={20} aria-hidden="true" />
             </button>
 
             <button
               onClick={onOpenSearch}
-              className="group flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-ink-150 bg-white text-xs font-medium text-ink-400 shadow-plate transition-all duration-200 hover:-translate-y-px hover:border-ink-250 hover:text-ink-700 sm:w-auto sm:justify-start sm:pl-3 sm:pr-2.5"
+              className="group flex h-10 items-center justify-center gap-2 rounded-full px-2.5 text-ink-600 transition-[transform,background-color,color] duration-300 ease-swift hover:-translate-y-px hover:bg-global-wash hover:text-ink-900 md:w-auto md:justify-start md:pl-3 md:pr-2.5"
               aria-label="Zoeken (Command of Control + K)"
             >
-              <Search size={15} aria-hidden="true" />
-              <span className="hidden sm:inline">Zoeken</span>
-              <kbd className="hidden items-center gap-0.5 rounded border border-ink-150 bg-global-wash px-1.5 py-0.5 font-mono text-2xs text-ink-400 sm:flex">
+              <Search size={20} aria-hidden="true" />
+              {/* Named from `md` up, not from `sm`: at 640 px the four icon
+                  buttons plus a labelled search field plus a "Zoeken" label
+                  overflowed the bar. Below `md` the magnifier and the ⌘K key are
+                  the whole button, which is exactly the design's phone header. */}
+              <span className="hidden text-xs font-semibold md:inline">Zoeken</span>
+              <kbd className="hidden items-center gap-0.5 rounded-md border border-ink-150 bg-white px-1.5 py-0.5 font-mono text-2xs text-ink-400 md:flex">
                 <Command size={9} /> K
               </kbd>
             </button>
 
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-150 bg-white text-ink-800 shadow-plate lg:hidden"
+              className="circle-btn lg:hidden"
               aria-label="Menu openen"
               aria-expanded={mobileOpen}
             >
-              <Menu size={17} />
+              <Menu size={21} />
             </button>
           </div>
         </div>
       </header>
 
-      <Sheet open={mobileOpen} onClose={closeSheet} title="Menu" side="right">
-        <nav aria-label="Mobiele navigatie" className="space-y-7">
+      {/* The design's phone menu is a dark plate, not a white drawer: the mark and
+          the name at the top, "Direct naar" in two columns with the chevrons on
+          one line, and the source row (NVNG / EANM / privacy) at the bottom. It
+          is the same surface as the footer, so the two ends of every page rhyme.
+
+          The groups below "Direct naar" are the part the design did not draw and
+          this site needs: 38 lessons and 35 procedures do not fit in eight links,
+          so each audience keeps its own list — flat, one line each, no nested
+          accordions to tab through. */}
+      <Sheet
+        open={mobileOpen}
+        onClose={closeSheet}
+        title="Menu"
+        side="right"
+        tone="plate"
+        header={
+          <span className="flex items-center gap-3">
+            <Logo tone="plate" />
+          </span>
+        }
+      >
+        <nav aria-label="Mobiele navigatie" className="space-y-8">
           <Link
             to="/voorbereiding"
-            className="group flex items-center justify-between rounded-2xl border border-jade-200 bg-jade-50 px-4 py-3.5"
+            className="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5 transition-colors hover:border-white/25 hover:bg-white/10"
           >
             <span>
-              <span className="block text-sm font-semibold text-jade-900">Ik heb een afspraak</span>
-              <span className="block text-xs text-jade-700/80">Bereid uw onderzoek voor</span>
+              <span className="block text-sm font-semibold text-plate-text">
+                Ik heb een afspraak
+              </span>
+              <span className="block text-xs text-plate-text/60">Bereid uw onderzoek voor</span>
             </span>
-            <CalendarClock size={20} className="text-jade-700" />
+            <CalendarClock size={20} className="text-jade-300" aria-hidden="true" />
           </Link>
+
+          <div>
+            <h2 className="mb-3 font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-plate-text/50">
+              Direct naar
+            </h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+              {DIRECT_LINKS.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-plate-text/70 transition-colors hover:text-plate-text"
+                  >
+                    <ChevronRight
+                      size={13}
+                      className="shrink-0 text-plate-text/25 transition-colors group-hover:text-jade-300"
+                      aria-hidden="true"
+                    />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {MOBILE_GROUPS.map((group) => (
             <div key={group.title}>
-              <p className="mb-2 px-1 font-mono text-2xs uppercase tracking-[0.16em] text-ink-350">
+              <h2 className="mb-2 font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-plate-text/50">
                 {group.title}
-              </p>
+              </h2>
               <ul className="space-y-0.5">
                 {group.links.map((link) => (
                   <li key={link.to}>
@@ -236,13 +308,13 @@ export function Header({
                         cn(
                           'flex items-center justify-between rounded-xl px-3 py-2.5 text-base transition-colors',
                           isActive
-                            ? 'bg-white font-semibold text-ink-950 shadow-soft'
-                            : 'text-ink-600 hover:bg-white/60'
+                            ? 'bg-white/10 font-semibold text-plate-text'
+                            : 'text-plate-text/65 hover:bg-white/[0.06] hover:text-plate-text'
                         )
                       }
                     >
                       {link.label}
-                      <ChevronRight size={15} className="text-ink-300" />
+                      <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
                     </NavLink>
                   </li>
                 ))}
@@ -250,59 +322,81 @@ export function Header({
             </div>
           ))}
 
-          <div className="rounded-2xl border border-ink-100 bg-white/70 p-4">
-            <p className="mb-2 flex items-center gap-1.5 font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-              <Stethoscope size={12} /> Populaire onderzoeken
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-plate-text/50">
+              <Stethoscope size={12} aria-hidden="true" /> Populaire onderzoeken
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {FEATURED_PROCEDURES.map((p) => (
+              {FEATURED_PROCEDURES.map((procedure) => (
                 <Link
-                  key={p.slug}
-                  to={`/onderzoeken/${p.slug}`}
-                  className="rounded-full border border-ink-150 bg-white px-2.5 py-1 text-xs text-ink-600"
+                  key={procedure.slug}
+                  to={`/onderzoeken/${procedure.slug}`}
+                  className="rounded-full border border-white/15 px-2.5 py-1 text-xs text-plate-text/70 transition-colors hover:border-white/30 hover:text-plate-text"
                 >
-                  {p.title}
+                  {procedure.title}
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="space-y-1.5 border-t border-ink-100 pt-4">
+          <div className="space-y-1 border-t border-white/10 pt-4">
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenSettings();
               }}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-ink-700 transition-colors hover:bg-global-wash"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-plate-text/75 transition-colors hover:bg-white/[0.06] hover:text-plate-text"
             >
               <span className="flex items-center gap-2">
-                <SlidersHorizontal size={16} className="text-jade-700" aria-hidden="true" />
+                <SlidersHorizontal size={16} className="text-plate-text/45" aria-hidden="true" />
                 Instellingen
               </span>
-              <ChevronRight size={15} className="text-ink-300" />
+              <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
             </button>
             <Link
               to="/beveiliging"
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-ink-700 transition-colors hover:bg-global-wash"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-plate-text/75 transition-colors hover:bg-white/[0.06] hover:text-plate-text"
             >
               <span className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-jade-700" aria-hidden="true" />
+                <ShieldCheck size={16} className="text-plate-text/45" aria-hidden="true" />
                 Beveiligingscentrum
               </span>
-              <ChevronRight size={15} className="text-ink-300" />
+              <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="flex items-center gap-4 border-t border-ink-100 pt-5 text-xs text-ink-400">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck size={13} /> Medisch gecontroleerd
-            </span>
-            <span className="flex items-center gap-1.5">
-              <BookOpen size={13} /> MIT-licentie
-            </span>
-            <span className="flex items-center gap-1.5">
-              <MapPin size={13} /> {HEADLINE_COUNTS.hospitals} afdelingen
+          {/* The design's meta row: the two professional associations and the
+              privacy page, in one line of small type. It is the only place the
+              site names an external body, and it names only the two whose
+              standards the content follows. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-2xs">
+            <a
+              href="https://www.nvng.nl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+            >
+              NVNG
+              <span className="sr-only"> (opent in een nieuw venster)</span>
+            </a>
+            <a
+              href="https://www.eanm.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+            >
+              EANM
+              <span className="sr-only"> (opent in een nieuw venster)</span>
+            </a>
+            <Link
+              to="/privacy"
+              className="font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+            >
+              Privacy
+            </Link>
+            <span className="ml-auto inline-flex items-center gap-1.5 text-plate-text/40">
+              <MapPin size={11} aria-hidden="true" /> {HEADLINE_COUNTS.hospitals} afdelingen
             </span>
           </div>
         </nav>

@@ -124,7 +124,7 @@ export function PartnersPage() {
             <a href={mailto} className="btn-primary">
               <Mail size={14} /> Stel een samenwerking voor
             </a>
-            <ButtonLink to="/contact" variant="outline" iconRight={<ArrowRight size={14} />}>
+            <ButtonLink to="/contact" variant="hero" iconRight={<ArrowRight size={14} />}>
               Eerst een vraag stellen
             </ButtonLink>
           </div>

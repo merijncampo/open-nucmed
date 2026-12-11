@@ -115,6 +115,24 @@ function runChecks(): Check[] {
   return checks;
 }
 
+/**
+ * The design's app tile: a filled azure rounded square with the shield in it,
+ * sitting on the title's first line. It is drawn here rather than in `PageHeader`
+ * because it belongs to *this* page — a tile on all 129 headers would be wallpaper.
+ *
+ * Sizes are the design's: 48 px square, 12 px radius, the shield at 24.
+ */
+function SecurityTile() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-jade-700 text-white shadow-[0_10px_24px_-12px_rgba(37,99,235,0.9)] sm:mt-2 sm:h-14 sm:w-14 sm:rounded-[1.1rem]"
+    >
+      <ShieldCheck size={24} />
+    </span>
+  );
+}
+
 const COLUMNS = [
   {
     icon: Lock,
@@ -181,9 +199,12 @@ export function SecurityPage() {
         accent="centrum"
         breadcrumbs={[{ label: 'Beveiliging' }]}
         description="Uw medische privacy is de hoogste prioriteit. Hier staat wat deze site technisch doet, wat u zelf kunt instellen, en hoe u het controleert."
+        icon={<SecurityTile />}
         meta={
           <>
-            <span className="chip-jade">TLS + HSTS</span>
+            <span className="chip-jade">
+              <CheckCircle2 size={11} aria-hidden="true" /> TLS + HSTS
+            </span>
             <span className="chip">CSP zonder unsafe-inline</span>
             <span className="chip">geen trackers</span>
           </>
@@ -191,55 +212,68 @@ export function SecurityPage() {
       />
 
       <div className="wrap py-12 sm:py-16">
+        {/* The design's three plates, to their own proportions: a 40 px radius, a
+            32 px inner margin, the icon at 30 with 24 below it, the title at 20 and
+            the status line pinned to the bottom with a hairline above it.
+
+            The foot used to be `justify-between`-ed to the card's bottom with no
+            rule, so on the tallest card it floated in a field of white and on the
+            dark card it read as content that had been cut off. A hairline plus
+            `mt-auto` gives it an edge to sit against, and the dark plate gets the
+            extra 8 px of bottom padding the design gives it. */}
         <div className="grid gap-4 lg:grid-cols-3">
-          {COLUMNS.map(({ icon: Icon, title, body, foot, tone }) => (
-            <section
-              key={title}
-              className={cn(
-                'flex flex-col justify-between gap-5 rounded-hero border p-6 sm:p-7',
-                tone === 'plate'
-                  ? 'border-plate/10 bg-ink-950 text-global-paper'
-                  : 'border-ink-100 bg-white'
-              )}
-            >
-              <div>
-                <Icon
-                  size={26}
-                  className={cn(tone === 'plate' ? 'text-jade-300' : 'text-jade-700')}
-                  aria-hidden="true"
-                />
-                <h2
-                  className={cn(
-                    'mt-4 font-display text-lg font-extrabold tracking-tight',
-                    tone === 'plate' ? 'text-global-paper' : 'text-ink-950'
-                  )}
-                >
-                  {title}
-                </h2>
-                <p
-                  className={cn(
-                    'mt-2 text-sm leading-relaxed',
-                    tone === 'plate' ? 'text-global-paper/60' : 'text-ink-600'
-                  )}
-                >
-                  {body}
-                </p>
-              </div>
-              <p
+          {COLUMNS.map(({ icon: Icon, title, body, foot, tone }) => {
+            const onPlate = tone === 'plate';
+            return (
+              <section
+                key={title}
                 className={cn(
-                  'flex items-center gap-1.5 font-display text-3xs font-extrabold uppercase tracking-[0.16em]',
-                  tone === 'plate' ? 'text-jade-300' : 'text-jade-700'
+                  'flex flex-col rounded-[2.5rem] border p-8',
+                  onPlate
+                    ? 'border-white/10 bg-plate text-plate-text shadow-[0_24px_48px_-32px_rgba(11,18,32,0.9)]'
+                    : 'border-ink-100 bg-white shadow-plate'
                 )}
               >
-                <CheckCircle2 size={13} aria-hidden="true" /> {foot}
-              </p>
-            </section>
-          ))}
+                <div className="mb-8">
+                  <Icon
+                    size={30}
+                    strokeWidth={1.9}
+                    className={cn('mb-6', onPlate ? 'text-jade-300' : 'text-jade-700')}
+                    aria-hidden="true"
+                  />
+                  <h2
+                    className={cn(
+                      'font-display text-xl font-extrabold tracking-tight',
+                      onPlate ? 'text-plate-text' : 'text-ink-950'
+                    )}
+                  >
+                    {title}
+                  </h2>
+                  <p
+                    className={cn(
+                      'mt-2 text-sm leading-relaxed',
+                      onPlate ? 'text-plate-text/65' : 'text-ink-600'
+                    )}
+                  >
+                    {body}
+                  </p>
+                </div>
+                <p
+                  className={cn(
+                    'mt-auto flex items-center gap-1.5 border-t pt-5 font-display text-3xs font-extrabold uppercase tracking-[0.16em]',
+                    onPlate ? 'border-white/10 text-jade-300' : 'border-ink-100 text-jade-700'
+                  )}
+                >
+                  <CheckCircle2 size={13} aria-hidden="true" /> {foot}
+                </p>
+              </section>
+            );
+          })}
         </div>
 
         {/* ---------------------------------------------------- live check */}
         <section className="mt-14 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]" aria-labelledby="check">
-          <div className="rounded-hero border border-ink-100 bg-white p-6 sm:p-8">
+          <div className="rounded-[2.5rem] border border-ink-100 bg-white p-6 sm:p-8">
             <p className="kicker text-jade-700">Deze sessie</p>
             <h2
               id="check"
@@ -292,7 +326,7 @@ export function SecurityPage() {
 
           {/* --------------------------------------------------- controls */}
           <div className="space-y-4">
-            <section className="rounded-hero border border-ink-100 bg-white p-6">
+            <section className="rounded-[2.5rem] border border-ink-100 bg-white p-6">
               <h2 className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink-950">
                 <Eye size={16} className="text-jade-700" aria-hidden="true" /> PrivacyShield
               </h2>
@@ -327,7 +361,7 @@ export function SecurityPage() {
               </div>
             </section>
 
-            <section className="rounded-hero border border-ink-100 bg-white p-6">
+            <section className="rounded-[2.5rem] border border-ink-100 bg-white p-6">
               <h2 className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink-950">
                 <HardDrive size={16} className="text-jade-700" aria-hidden="true" /> Wat er op dit
                 apparaat staat
