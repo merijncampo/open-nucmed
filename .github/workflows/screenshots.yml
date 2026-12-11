@@ -24,17 +24,15 @@ name: screenshots
 # out to `convert`, worked locally and failed the refresh job on `main`. Because the
 # encoder is deterministic, the tour gets a byte-for-byte `--check` like the images.
 on:
+  # Every pull request, deliberately without a path filter.
+  #
+  # This job's check name ("images match the content") is a required status check on
+  # `main`. A required check that a path filter can skip never reports, so the pull
+  # request sits on "Expected — waiting for status to be reported" and cannot be
+  # merged, for a change that could not possibly have touched a screenshot. The run
+  # costs about forty seconds; a pull request that can never be merged costs a
+  # contributor.
   pull_request:
-    paths:
-      - 'src/content/**'
-      - 'src/pages/**'
-      - 'src/components/sections/**'
-      - 'scripts/lib/site-render.mjs'
-      - 'scripts/lib/canvas.mjs'
-      - 'scripts/lib/truetype.mjs'
-      - 'scripts/render-readme.mjs'
-      - 'docs/assets/**'
-      - 'README.md'
   push:
     branches: [main]
   workflow_dispatch:
