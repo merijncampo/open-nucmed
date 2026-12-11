@@ -83,7 +83,7 @@ export function NotFoundPage() {
               <Link
                 key={p.slug}
                 to={`/onderzoeken/${p.slug}`}
-                className="rounded-full bg-global-wash px-3 py-1.5 text-2xs text-ink-600 transition-colors hover:bg-ink-900 hover:text-white"
+                className="rounded-full bg-global-wash px-3 py-1.5 text-2xs text-ink-600 transition-colors hover:bg-global-mist hover:text-white"
               >
                 {p.title}
               </Link>

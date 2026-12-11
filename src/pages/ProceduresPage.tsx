@@ -223,7 +223,7 @@ export function ProceduresPage() {
                         label=""
                         className="opacity-75 transition-transform duration-700 ease-swift group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/30 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-plate via-ink-950/30 to-transparent" />
                       <div className="absolute inset-x-4 bottom-2.5 flex items-center justify-between">
                         <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
                           {proc.modality}

@@ -1,111 +1,118 @@
-// WCAG 2.1 contrast audit for the design tokens actually used as text colours.
-const hex = (h) =>
-  h
-    .replace('#', '')
-    .match(/../g)
-    .map((x) => parseInt(x, 16) / 255);
+// WCAG 2.1 contrast audit for the design tokens, in both themes.
+//
+// The tokens are not literals any more: `src/styles/global.css` defines the ink
+// axis and the surfaces as custom properties, and the dark theme redefines them.
+// So this script reads that file instead of a copy — a palette change is measured
+// the moment it is written, and the numbers in `docs/ontwerp.md` cannot drift from
+// the CSS the way a hand-maintained table does.
+//
+//   node scripts/contrast.mjs              # both themes, pass/fail
+//   node scripts/contrast.mjs --report     # same table, never fails
+//
+// What is measured: every token that is used as *text*, against every surface it
+// is used on. Body copy and small labels need 4.5:1; the accent dot and the
+// hairline rules are decorative and are listed separately at 3:1 (UI components).
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync('src/styles/global.css', 'utf8');
+
+/** The custom properties of one `:root { … }` block, as `[r, g, b]` triples. */
+function variables(selector) {
+  const start = css.indexOf(selector);
+  if (start === -1) throw new Error(`geen ${selector}-blok in global.css`);
+  const open = css.indexOf('{', start);
+  const close = css.indexOf('\n  }', open);
+  const body = css.slice(open, close);
+  const out = {};
+  for (const match of body.matchAll(/--([\w-]+):\s*([\d]+)\s+([\d]+)\s+([\d]+);/g)) {
+    out[match[1]] = [Number(match[2]), Number(match[3]), Number(match[4])];
+  }
+  return out;
+}
+
+const LIGHT = variables(':root {');
+const DARK = { ...LIGHT, ...variables(":root[data-theme='dark'] {") };
+
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const lum = (h) => {
-  const [r, g, b] = hex(h).map(lin);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
+const lum = ([r, g, b]) => 0.2126 * lin(r / 255) + 0.7152 * lin(g / 255) + 0.0722 * lin(b / 255);
 const ratio = (a, b) => {
   const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
+/** White at an opacity, composited over a surface — what the eye actually sees. */
+const blend = (fg, bg, alpha) => fg.map((c, i) => Math.round(alpha * c + (1 - alpha) * bg[i]));
 
-const BG = {
-  paper: '#fbfaf7',
-  white: '#ffffff',
-  wash: '#f3f1ea',
-  ink950: '#0b1220',
-  ink900: '#111827',
-};
+const WHITE = [255, 255, 255];
 
-// Text colours used on the dark sections. Low-opacity white is blended over the
-// surface first, because that is what the eye (and WCAG) actually measures.
-const blend = (fg, bg, alpha) => {
-  const [f, b] = [fg.replace('#', ''), bg.replace('#', '')].map((h) =>
-    h.match(/../g).map((x) => parseInt(x, 16))
-  );
-  return (
-    '#' +
-    f
-      .map((c, i) =>
-        Math.round(alpha * c + (1 - alpha) * b[i])
-          .toString(16)
-          .padStart(2, '0')
-      )
-      .join('')
-  );
-};
-const FG = {
-  'ink-300': '#63777a',
-  'ink-350': '#5c7679',
-  'ink-400': '#516a6c',
-  'ink-500': '#4f6a6d',
-  'ink-600': '#3b5356',
-  'ink-700': '#2b3f42',
-  'ink-800': '#1d2c2f',
-  'ink-900': '#101b1e',
-  'jade-600': '#3b82f6',
-  'jade-700': '#2563eb',
-  'jade-800': '#1d4ed8',
-  'cobalt-600': '#2149eb',
-  'cobalt-700': '#1a37d8',
-  'ember-600': '#e9420a',
-  'ember-700': '#c12f0b',
-  'sand-700': '#8c6e4b',
-};
+/** Text tokens. `4.5` is AA for body copy; nothing here is allowed below it. */
+const TEXT = [
+  'ink-300',
+  'ink-350',
+  'ink-400',
+  'ink-500',
+  'ink-600',
+  'ink-700',
+  'ink-800',
+  'ink-900',
+  'ink-950',
+  'accent-600',
+  'accent-700',
+  'accent-800',
+];
 
-const ON_DARK = {
-  'jade-300': '#8db6f5',
-  'jade-200': '#c9dcff',
-  'white/70': blend('#ffffff', BG.ink950, 0.7),
-  'white/90': blend('#ffffff', BG.ink950, 0.9),
-};
+/** Surfaces each theme paints text on. */
+const SURFACES = ['paper', 'surface', 'wash', 'mist'];
 
-const DARK_ONLY = new Set(['jade-200', 'jade-300']);
+const fmt = (n) => n.toFixed(2);
+const reportOnly = process.argv.includes('--report');
+const failures = [];
 
-const rows = [];
-for (const [name, color] of Object.entries(FG)) {
-  for (const bgName of ['paper', 'white', 'wash']) {
-    rows.push({ name, bg: bgName, r: ratio(color, BG[bgName]) });
+function audit(theme, vars) {
+  console.log(`\n${theme === 'light' ? 'Licht' : 'Donker'} — tekst op ${SURFACES.join(', ')}`);
+  console.log('teken'.padEnd(12) + SURFACES.map((s) => s.padEnd(9)).join('') + 'verdict');
+  for (const token of TEXT) {
+    const value = vars[token];
+    if (!value) continue;
+    const ratios = SURFACES.map((surface) => ratio(value, vars[surface]));
+    const worst = Math.min(...ratios);
+    const verdict = worst >= 4.5 ? 'AA' : worst >= 3 ? 'alleen groot/UI' : 'TE LAAG';
+    if (worst < 4.5) failures.push(`${theme}: ${token} haalt ${fmt(worst)}:1`);
+    console.log(token.padEnd(12) + ratios.map((r) => fmt(r).padEnd(9)).join('') + verdict);
+  }
+
+  // On the dark plate. The plate does not invert with the theme, so it is
+  // measured once, in light mode, against its own text colour.
+  if (theme === 'light') {
+    console.log('\nOp de donkere plaat (plate ' + '#0b1220' + ')');
+    console.log('teken'.padEnd(16) + 'op plate   verdict');
+    const plate = vars.plate;
+    const onPlate = {
+      'plate-text': vars['plate-ink'],
+      'white/70': blend(WHITE, plate, 0.7),
+      'white/60': blend(WHITE, plate, 0.6),
+      'white/55': blend(WHITE, plate, 0.55),
+      'white/50': blend(WHITE, plate, 0.5),
+      'jade-300': vars['accent-300'],
+    };
+    for (const [name, value] of Object.entries(onPlate)) {
+      const r = ratio(value, plate);
+      // 12 px labels need 4.5; `white/50` is only used for illustration labels.
+      const verdict = r >= 4.5 ? 'AA' : r >= 3 ? 'alleen groot/UI' : 'TE LAAG';
+      if (r < 3) failures.push(`plaat: ${name} haalt ${fmt(r)}:1`);
+      console.log(name.padEnd(16) + fmt(r).padEnd(11) + verdict);
+    }
   }
 }
-const fmt = (n) => n.toFixed(2);
 
-console.log('FG'.padEnd(12) + 'on paper  on white  on wash   verdict');
-for (const name of Object.keys(FG)) {
-  const onPaper = rows.find((r) => r.name === name && r.bg === 'paper').r;
-  const onWhite = rows.find((r) => r.name === name && r.bg === 'white').r;
-  const onWash = rows.find((r) => r.name === name && r.bg === 'wash').r;
-  // Report against the paper background, the worst case used for body copy.
-  let verdict = 'AA tekst';
-  if (onPaper < 4.5) verdict = onPaper >= 3 ? 'alleen groot/UI' : 'ONVOLDOENDE';
-  // A few steps exist *only* for dark sections (the accent text on ink-950).
-  // Listing them here would suggest they are body colours on white, which they
-  // are not; the dark block below measures them where they are used.
-  if (DARK_ONLY.has(name)) verdict = 'alleen op donker';
-  console.log(
-    name.padEnd(12) +
-      fmt(onPaper).padEnd(10) +
-      fmt(onWhite).padEnd(10) +
-      fmt(onWash).padEnd(10) +
-      verdict
-  );
-}
+console.log('Kleurcontrast uit src/styles/global.css');
+audit('light', LIGHT);
+audit('dark', DARK);
 
-console.log('\nDark surfaces (target ≥ 4.5:1)');
-console.log('FG'.padEnd(12) + 'on ink-950  on ink-900  verdict');
-for (const [name, color] of Object.entries(ON_DARK)) {
-  const a = ratio(color, BG.ink950);
-  const b = ratio(color, BG.ink900);
-  console.log(
-    name.padEnd(12) +
-      fmt(a).padEnd(12) +
-      fmt(b).padEnd(12) +
-      (Math.min(a, b) >= 4.5 ? 'AA tekst' : 'TE LAAG')
-  );
-}
 console.log('');
+if (failures.length) {
+  console.log(`✗ ${failures.length} tekort(en):`);
+  failures.forEach((f) => console.log('   ' + f));
+  if (!reportOnly) process.exitCode = 1;
+} else {
+  console.log('✓ elk teksttoken haalt AA in beide thema’s');
+}

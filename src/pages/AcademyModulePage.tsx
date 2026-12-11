@@ -113,7 +113,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
                         className={cn(
                           'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-2xs',
                           isRead
-                            ? 'border-jade-500 bg-jade-500 text-white'
+                            ? 'border-jade-500 bg-jade-500 text-ink-950'
                             : 'border-ink-200 text-ink-400'
                         )}
                         aria-hidden="true"

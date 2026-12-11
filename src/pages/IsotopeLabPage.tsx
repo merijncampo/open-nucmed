@@ -158,7 +158,7 @@ export function IsotopeLabPage() {
                       className={cn(
                         'rounded-full border px-2.5 py-1 text-xs transition-colors',
                         elapsed === preset.seconds
-                          ? 'border-ink-900 bg-ink-900 text-white'
+                          ? 'border-ink-900 bg-ink-950 text-global-paper'
                           : 'border-ink-150 bg-white text-ink-600 hover:border-ink-300'
                       )}
                     >

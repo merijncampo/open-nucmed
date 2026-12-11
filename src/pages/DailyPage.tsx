@@ -142,9 +142,9 @@ export function DailyPage() {
                       className={cn(
                         'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-3xs font-semibold',
                         answered && isCorrect
-                          ? 'border-jade-500 bg-jade-500 text-white'
+                          ? 'border-jade-500 bg-jade-500 text-ink-950'
                           : answered && isPicked
-                            ? 'border-ember-500 bg-ember-500 text-white'
+                            ? 'border-ember-500 bg-ember-500 text-ink-950'
                             : 'border-ink-200 text-ink-500'
                       )}
                       aria-hidden="true"

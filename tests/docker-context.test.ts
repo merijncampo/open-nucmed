@@ -75,6 +75,16 @@ describe('docker build context', () => {
     expect(missing, `not COPYed in the Dockerfile: ${missing.join(', ')}`).toEqual([]);
   });
 
+  it('copies the two docs images the asset test decodes', () => {
+    // A re-ignored path is not a copied path: `!docs/logo.png` puts the file in the
+    // build context, and only a COPY puts it in the image. This pair was copied,
+    // then lost when the screenshots moved to docs/assets, and the image build
+    // failed on a missing PNG.
+    for (const file of ['docs/logo.png', 'docs/social-preview.png']) {
+      expect(covers(file), file).toBe(true);
+    }
+  });
+
   it('ships the README screenshots, which a test reads from a generated path', () => {
     // The collection above only sees string literals, and the image test builds its
     // paths from the README; this is the file the build got wrong once already.
@@ -114,6 +124,15 @@ describe('docker build context', () => {
       expect(isIgnored(`.github/workflows/${file}`), file).toBe(false);
     }
     expect(dockerfile).toContain('COPY .github/workflows ./.github/workflows');
+  });
+
+  it('ships the deployment headers the security gate reads', () => {
+    // scripts/check-security.mjs compares every host's CSP against the theme
+    // bootstrap's hash and tests/preferences.test.ts does the same; vercel.json is
+    // one of those hosts. It was in neither the COPY list nor the un-ignore list,
+    // so the image built against a checkout that did not have it.
+    expect(dockerfile).toContain('COPY vercel.json ./');
+    expect(isIgnored('vercel.json')).toBe(false);
   });
 
   it('keeps the metadata the tests check, with an explicit un-ignore', () => {

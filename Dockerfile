@@ -38,9 +38,12 @@ COPY public ./public
 COPY tests ./tests
 
 # The gate reads the deployment config (check:security and tests/deploy.test.ts),
-# so the builder gets the files that describe the container. None of this is
-# copied into the runtime stage — see the runtime COPY below.
+# so the builder gets the files that describe the container — including
+# vercel.json, which carries the same CSP as public/_headers and the nginx
+# snippet, and whose hash the security gate and tests/preferences.test.ts check.
+# None of this is copied into the runtime stage — see the runtime COPY below.
 COPY Dockerfile docker-compose.yml ./
+COPY vercel.json ./
 COPY deploy ./deploy
 
 # ...and the files the tests assert on by reading them, because they are checked
@@ -60,6 +63,10 @@ COPY .dockerignore ./
 # README logo and the social preview, which is why those two are here as well.
 COPY .lychee.toml ./
 COPY .github/workflows ./.github/workflows
+# tests/assets.test.ts decodes docs/logo.png and compares docs/social-preview.png
+# with the card the app renders. Both are re-included in .dockerignore, but a
+# re-included path still has to be copied — dropping this line is what turned the
+# image build red after the screenshots moved into docs/assets.
 COPY docs/logo.png docs/social-preview.png ./docs/
 # tests/readme-images.test.ts checks that every image the README references exists
 # and is not a placeholder. Without the images in the context that test fails on a

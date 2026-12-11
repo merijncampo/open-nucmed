@@ -14,6 +14,7 @@
 // (the biodistribution scroll stage, the viewport grid); those images are listed in
 // BROWSER_ONLY and are left untouched here.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { encodePng } from './lib/png.mjs';
@@ -207,6 +208,9 @@ export function buildData() {
   };
 }
 
+/** Suffix for the dark-theme capture of each page. */
+export const DARK_SUFFIX = 'dark';
+
 export const PAGES = [
   'home',
   'procedures',
@@ -230,24 +234,39 @@ export function renderAll({ write = true } = {}) {
   // post a comment on the PR. The PNG diff is binary, so a reviewer needs the list.
   const reportFlag = process.argv.indexOf('--report');
   const reportPath = reportFlag === -1 ? null : process.argv[reportFlag + 1];
+  /**
+   * Every page is drawn twice: once as the design ships it, and once in the dark
+   * theme. The dark files are what `docs/ontwerp.md` shows for the theme section;
+   * they are generated from the same renderer, so a theme that only exists in the
+   * CSS cannot appear in a picture.
+   */
   for (const page of PAGES) {
     const { width, height, pixels } = renderPage(page, data);
+    const dark = renderPage(page, data, { theme: 'dark' });
     const file = page === 'procedures' ? 'catalogue.png' : `${page}.png`;
     const path = join(root, 'docs/assets', file);
+    const darkPath = join(root, 'docs/assets', file.replace(/\.png$/, `-${DARK_SUFFIX}.png`));
     const png = encodePng(width, height, pixels);
+    const darkPng = encodePng(dark.width, dark.height, dark.pixels);
     rendered.push({ page, file, width, height });
     if (!write) {
-      let existing = null;
-      try {
-        existing = readFileSync(path);
-      } catch {
-        existing = null;
+      for (const [target, bytes] of [
+        [path, png],
+        [darkPath, darkPng],
+      ]) {
+        let existing = null;
+        try {
+          existing = readFileSync(target);
+        } catch {
+          existing = null;
+        }
+        if (!existing || !existing.equals(bytes)) stale.push(basename(target));
       }
-      if (!existing || !existing.equals(png)) stale.push(file);
       continue;
     }
     writeFileSync(path, png);
-    console.log(`docs/assets/${file}  ←  ${page}`);
+    writeFileSync(darkPath, darkPng);
+    console.log(`docs/assets/${basename(path)} + ${basename(darkPath)}  ←  ${page}`);
   }
   if (reportPath) {
     writeFileSync(

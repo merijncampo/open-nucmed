@@ -82,7 +82,7 @@ export function LocationsPage() {
               </div>
               <div className="flex items-center gap-3 text-2xs text-ink-400">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-ink-800" /> academisch
+                  <span className="h-2 w-2 rounded-full bg-ink-950" /> academisch
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-jade-600" /> perifeer
@@ -326,7 +326,7 @@ export function LocationsPage() {
                   onMouseLeave={() => setHover(null)}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
-                    active === h.id ? 'bg-ink-900 text-white' : 'hover:bg-global-wash'
+                    active === h.id ? 'bg-ink-950 text-global-paper' : 'hover:bg-global-wash'
                   )}
                 >
                   <Building2
@@ -338,7 +338,7 @@ export function LocationsPage() {
                     <span
                       className={cn(
                         'block truncate text-xs',
-                        active === h.id ? 'text-white/70' : 'text-ink-400'
+                        active === h.id ? 'text-global-paper/70' : 'text-ink-400'
                       )}
                     >
                       {h.city}

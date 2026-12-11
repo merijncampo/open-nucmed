@@ -237,7 +237,7 @@ function TimeStage() {
               </span>
               Live model
             </span>
-            <span className="font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-white/50">
+            <span className="font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
               synthetisch · geen patiëntbeeld
             </span>
             <div className="ml-auto flex items-center gap-1">
@@ -251,7 +251,7 @@ function TimeStage() {
                     'rounded-full px-2.5 py-1 font-mono text-3xs uppercase tracking-[0.12em] transition-colors duration-200',
                     option.id === tracerId
                       ? 'bg-jade-400 text-ink-950'
-                      : 'text-white/55 hover:bg-white/10 hover:text-white/90'
+                      : 'text-plate-text/60 hover:bg-white/10 hover:text-plate-text/90'
                   )}
                 >
                   {option.short}
@@ -321,22 +321,22 @@ function TimeStage() {
 
             <div className="flex min-h-0 flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/55">
+                <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/60">
                   Opname per orgaan · 24 uur
                 </h2>
-                <span className="font-mono text-3xs text-white/45">% van max</span>
+                <span className="font-mono text-3xs text-plate-text/60">% van max</span>
               </div>
               <Sparkline
                 series={series}
                 cursor={minute}
-                className="mt-2 w-full flex-1 text-white/40"
+                className="mt-2 w-full flex-1 text-plate-text/60"
                 ariaLabel={`Verloop van de opname per orgaan over 24 uur, met de cursor op ${formatMinutes(minute)}.`}
               />
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
                 {series.slice(0, 5).map((s) => (
                   <span
                     key={s.id}
-                    className="flex items-center gap-1.5 font-mono text-3xs text-white/55"
+                    className="flex items-center gap-1.5 font-mono text-3xs text-plate-text/60"
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full"
@@ -346,14 +346,14 @@ function TimeStage() {
                   </span>
                 ))}
               </div>
-              <p className="mt-3 border-t border-white/10 pt-2 text-2xs leading-relaxed text-white/45">
+              <p className="mt-3 border-t border-white/10 pt-2 text-2xs leading-relaxed text-plate-text/60">
                 {tracer.mechanism}
               </p>
             </div>
           </div>
 
           {/* ── The hint that this is scrollable ─────────────────────────── */}
-          <div className="flex items-center justify-center gap-2 pt-1 text-white/45">
+          <div className="flex items-center justify-center gap-2 pt-1 text-plate-text/60">
             <MoveVertical size={12} aria-hidden="true" />
             <span className="font-display text-3xs font-extrabold uppercase tracking-[0.2em]">
               {minute < 1439 ? 'scroll om de tijd te laten lopen' : 'einde van het venster'}
@@ -380,19 +380,19 @@ function Readout({
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/45">
+      <p className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/60">
         {label}
       </p>
       <p
         className={cn(
           'font-mono tabular-nums tracking-tight',
-          big ? 'text-2xl text-white sm:text-3xl' : 'text-lg text-white/90',
+          big ? 'text-2xl text-plate-text sm:text-3xl' : 'text-lg text-plate-text/90',
           tone === 'good' && 'text-jade-300'
         )}
       >
         {value}
       </p>
-      {hint && <p className="truncate font-mono text-3xs text-white/45">{hint}</p>}
+      {hint && <p className="truncate font-mono text-3xs text-plate-text/60">{hint}</p>}
     </div>
   );
 }
@@ -409,13 +409,13 @@ function ScanOverlay({
 }) {
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between font-mono text-3xs uppercase tracking-[0.12em] text-white/50">
+      <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
         <span>{tracer}</span>
         <span>{modality}</span>
       </div>
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between font-mono text-3xs uppercase tracking-[0.12em] text-white/50">
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
         <span className="tabular-nums">T+{minute < 1 ? '0' : Math.round(minute)} min</span>
-        <span className="text-white/45">MIP · window auto</span>
+        <span className="text-plate-text/60">MIP · window auto</span>
       </div>
     </>
   );
@@ -451,15 +451,15 @@ function OrganPanel({
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="kicker-on-dark">{organ.region}</p>
-              <h2 className="mt-0.5 text-lg font-semibold leading-tight tracking-tight text-white">
+              <h2 className="mt-0.5 text-lg font-semibold leading-tight tracking-tight text-plate-text">
                 {organ.label}
               </h2>
             </div>
             <div className="text-right">
-              <p className="font-mono text-xl tabular-nums text-white">
+              <p className="font-mono text-xl tabular-nums text-plate-text">
                 {Math.round(value * 100)}%
               </p>
-              <p className="font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-white/45">
+              <p className="font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-plate-text/60">
                 van maximum
               </p>
             </div>
@@ -473,7 +473,7 @@ function OrganPanel({
             />
           </div>
 
-          <p className="mt-2.5 text-xs leading-relaxed text-white/65">{organ.note}</p>
+          <p className="mt-2.5 text-xs leading-relaxed text-plate-text/65">{organ.note}</p>
 
           <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-white/10 pt-2">
             <Kine
@@ -491,20 +491,20 @@ function OrganPanel({
           </div>
 
           <div className="mt-2.5 border-t border-white/10 pt-2">
-            <p className="text-2xs leading-relaxed text-white/55">
-              <span className="font-semibold text-white/80">Valkuil. </span>
+            <p className="text-2xs leading-relaxed text-plate-text/60">
+              <span className="font-semibold text-plate-text/80">Valkuil. </span>
               {tracer.pitfalls.find((p) => p.toLowerCase().includes(organ.label.toLowerCase())) ??
                 tracer.physiologic}
             </p>
           </div>
 
-          <p className="mt-auto pt-2 font-mono text-3xs uppercase tracking-[0.12em] text-white/25">
+          <p className="mt-auto pt-2 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/25">
             klik een orgaan om te wisselen
           </p>
         </>
       ) : (
         <>
-          <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/55">
+          <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/60">
             Nu het heetst
           </h2>
           <ul className="mt-2 space-y-1.5">
@@ -513,7 +513,7 @@ function OrganPanel({
                 <button
                   type="button"
                   onClick={() => onSelect(id as OrganId)}
-                  className="flex w-full items-center gap-2 text-left text-xs text-white/70 transition-colors hover:text-white"
+                  className="flex w-full items-center gap-2 text-left text-xs text-plate-text/70 transition-colors hover:text-plate-text"
                 >
                   <span className="w-24 shrink-0 truncate">{ORGAN_BY_ID[id as OrganId].label}</span>
                   <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -522,14 +522,14 @@ function OrganPanel({
                       style={{ width: `${v * 100}%` }}
                     />
                   </span>
-                  <span className="w-8 shrink-0 text-right font-mono tabular-nums text-white/50">
+                  <span className="w-8 shrink-0 text-right font-mono tabular-nums text-plate-text/60">
                     {Math.round(v * 100)}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-auto pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-white/25">
+          <p className="mt-auto pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/25">
             klik een orgaan in het beeld
           </p>
         </>
@@ -542,8 +542,10 @@ function OrganPanel({
 function Kine({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="font-mono text-[0.6rem] uppercase tracking-[0.1em] text-white/30">{label}</p>
-      <p className="font-mono text-3xs tabular-nums text-white/70">{value}</p>
+      <p className="font-mono text-[0.6rem] uppercase tracking-[0.1em] text-plate-text/30">
+        {label}
+      </p>
+      <p className="font-mono text-3xs tabular-nums text-plate-text/70">{value}</p>
     </div>
   );
 }

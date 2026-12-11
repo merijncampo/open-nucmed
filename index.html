@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#fbfaf7" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
 
     <title>OpenNucMed · Nucleaire geneeskunde, helder uitgelegd</title>
     <meta
@@ -13,6 +13,38 @@
     />
     <link rel="canonical" href="https://open-nucmed.org/" />
     <meta name="robots" content="index,follow" />
+
+    <!--
+      Theme bootstrap. Runs before the first paint so a reader who chose dark never
+      sees a white flash; `src/lib/preferences.ts` takes over once React mounts.
+      It is the only inline script on the site, and the CSP allows it by hash
+      (`sha256-…` in public/_headers, vercel.json and the nginx snippet), not by
+      opening script-src to 'unsafe-inline' — see `scripts/check-security.mjs`.
+    -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('onm-preferences');
+          var prefs = raw ? JSON.parse(raw) : {};
+          var dark =
+            prefs.theme === 'dark' ||
+            ((prefs.theme === 'auto' || !prefs.theme) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.dataset.themeChoice = prefs.theme || 'auto';
+          if (prefs.textSize) root.dataset.textSize = prefs.textSize;
+          if (prefs.relaxedSpacing) root.dataset.spacing = 'relaxed';
+          if (prefs.reduceMotion) root.dataset.motion = 'reduced';
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', dark ? '#0b1220' : '#ffffff');
+        } catch (e) {
+          /* storage blocked: the design's light default is correct */
+        }
+      })();
+    </script>
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />

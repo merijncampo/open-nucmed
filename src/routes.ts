@@ -231,6 +231,16 @@ export const ROUTES: RouteDef[] = [
     noindex: true,
   },
   {
+    path: 'beveiliging',
+    load: () => import('./pages/SecurityPage').then((m) => ({ default: m.SecurityPage })),
+    head: {
+      title: 'Beveiligingscentrum en privacy',
+      description:
+        'Wat deze site technisch doet met uw verbinding, uw gegevens en uw instellingen — en hoe u dat zelf controleert.',
+    },
+    sitemap: true,
+  },
+  {
     path: 'privacy',
     load: () => import('./pages/AboutPage').then((m) => ({ default: m.PrivacyPage })),
     head: {

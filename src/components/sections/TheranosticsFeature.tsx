@@ -7,7 +7,7 @@ export function TheranosticsFeature() {
   const therapy = THERAPIES[1]; // 177Lu-PSMA
 
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-20 text-white sm:py-24">
+    <section className="relative overflow-hidden bg-plate py-20 text-plate-text sm:py-24">
       <div
         className="pointer-events-none absolute inset-0 bg-dots opacity-[0.15]"
         aria-hidden="true"
@@ -22,10 +22,10 @@ export function TheranosticsFeature() {
             <span className="h-px w-8 bg-jade-400" aria-hidden="true" />
             <span className="kicker-on-dark">Theranostiek</span>
           </div>
-          <h2 className="display text-[2.25rem] text-white sm:text-5xl">
+          <h2 className="display text-[2.25rem] text-plate-text sm:text-5xl">
             Dezelfde target, <span className="text-jade-300">een andere lading.</span>
           </h2>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-plate-text/70">
             Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor
             de receptor draagt; daarna kan een radionuclide met bètastraling precies dát weefsel
             behandelen.
@@ -56,8 +56,8 @@ export function TheranosticsFeature() {
                     {item.title}
                   </span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-white">{item.value}</p>
-                <p className="mt-0.5 text-xs text-white/70">{item.detail}</p>
+                <p className="mt-2 text-sm font-semibold text-plate-text">{item.value}</p>
+                <p className="mt-0.5 text-xs text-plate-text/70">{item.detail}</p>
               </div>
             ))}
           </div>
@@ -73,7 +73,7 @@ export function TheranosticsFeature() {
             <ButtonLink
               to="/therapie"
               variant="outline"
-              className="border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/10"
+              className="border-white/20 bg-white/5 text-plate-text hover:border-white/40 hover:bg-white/10"
             >
               Alle behandelingen
             </ButtonLink>
@@ -98,7 +98,7 @@ export function TheranosticsFeature() {
                     label="Synthetische PSMA PET-opname"
                   />
                 </div>
-                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
+                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
                   diagnostisch · 68Ga
                 </div>
               </div>
@@ -117,14 +117,14 @@ export function TheranosticsFeature() {
                     label="Synthetische therapeutische dosisverdeling"
                   />
                 </div>
-                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
+                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
                   therapeutisch · 177Lu
                 </div>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2.5">
-              <span className="font-mono text-3xs uppercase tracking-[0.12em] text-white/70">
+              <span className="font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/70">
                 zelfde molecuul · andere straling
               </span>
               <Atom size={14} className="text-jade-300" />

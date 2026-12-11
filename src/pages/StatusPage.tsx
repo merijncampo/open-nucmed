@@ -323,7 +323,7 @@ export function StatusPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm font-semibold text-ink-950">{check.name}</p>
-                <code className="mt-1 block truncate rounded bg-ink-950 px-2 py-1 font-mono text-2xs text-white/80">
+                <code className="mt-1 block truncate rounded bg-ink-950 px-2 py-1 font-mono text-2xs text-plate-text/80">
                   {check.command}
                 </code>
                 <p className="mt-2 text-xs leading-relaxed text-ink-600">{check.detail}</p>
@@ -405,7 +405,7 @@ export function StatusPage() {
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-2xs font-semibold uppercase tracking-[0.1em] transition-colors',
                     filter === option
-                      ? 'border-ink-900 bg-ink-900 text-white'
+                      ? 'border-ink-900 bg-ink-950 text-global-paper'
                       : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900'
                   )}
                 >
@@ -430,7 +430,7 @@ export function StatusPage() {
 
         {/* Run it ----------------------------------------------------- */}
         <section
-          className="overflow-hidden rounded-3xl bg-ink-950 p-6 text-white sm:p-9"
+          className="overflow-hidden rounded-3xl bg-ink-950 p-6 text-global-paper sm:p-9"
           aria-labelledby="draaien"
         >
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
@@ -442,7 +442,7 @@ export function StatusPage() {
               <h2 id="draaien" className="mt-2 text-2xl font-semibold tracking-tight">
                 Twee commando’s, geen configuratie
               </h2>
-              <p className="mt-3 max-w-prose text-sm leading-relaxed text-white/70">
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-plate-text/70">
                 Geen env-variabelen, geen database, geen API-sleutels. Node 22 of nieuwer en je hebt
                 de hele site lokaal — inclusief de 45 voorgerenderde pagina’s.
               </p>
@@ -471,7 +471,7 @@ export function StatusPage() {
                   href={REPO}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-jade-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-jade-600 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:bg-jade-700"
                 >
                   <GitBranch size={15} aria-hidden="true" /> Naar de repository
                   <ExternalLink size={13} aria-hidden="true" />
@@ -480,7 +480,7 @@ export function StatusPage() {
                   href={`${REPO}/blob/main/CONTRIBUTING.md`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-semibold text-plate-text transition-colors hover:border-white/40 hover:bg-white/10"
                 >
                   Bijdragen
                 </a>
@@ -488,7 +488,7 @@ export function StatusPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-              <div className="flex items-center gap-2 text-white/70">
+              <div className="flex items-center gap-2 text-plate-text/70">
                 <Fingerprint size={15} aria-hidden="true" />
                 <p className="font-mono text-2xs uppercase tracking-[0.14em]">Herkomst</p>
               </div>
@@ -504,8 +504,8 @@ export function StatusPage() {
                     key={term}
                     className="flex justify-between gap-3 border-b border-white/10 pb-2.5 last:border-0"
                   >
-                    <dt className="text-white/70">{term}</dt>
-                    <dd className="text-right font-medium text-white">{value}</dd>
+                    <dt className="text-plate-text/70">{term}</dt>
+                    <dd className="text-right font-medium text-plate-text">{value}</dd>
                   </div>
                 ))}
               </dl>

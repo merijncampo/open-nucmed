@@ -4,39 +4,66 @@ export default {
   theme: {
     extend: {
       colors: {
+        scrim: 'rgb(var(--scrim) / <alpha-value>)',
         ink: {
-          // Blue-grey, the design's slate axis. The extra 150/250/350/360 steps are
-          // kept because components and the contrast script reference them; they now
-          // sit on the same axis as the rest of the scale.
-          50: '#f7f9fb',
-          100: '#eef2f6',
-          150: '#e2e8f0',
-          200: '#d5dee8',
-          250: '#c2cedb',
-          300: '#64748b', // 4.76:1 on white — kept as the muted step the audit expects
-          350: '#5b6b80',
-          360: '#5b6b80',
-          400: '#4f5f73',
-          500: '#475569',
-          600: '#3b4a5c',
-          700: '#2c3a4b',
-          800: '#1e293b',
-          900: '#111827', // the design's heading colour
-          950: '#0b1220',
+          // Blue-grey, the design's slate axis, and the *only* colour that changes
+          // between themes: every step is a CSS custom property, so `bg-white`
+          // could stay white while `bg-ink-950` became the page in dark mode.
+          // The extra 150/250/350/360 steps are kept because components and the
+          // contrast script reference them; they sit on the same axis.
+          //
+          // Light values are the design's; dark values are in `global.css` under
+          // `:root[data-theme='dark']`. `<alpha-value>` keeps `/60` opacity working.
+          50: 'rgb(var(--ink-50) / <alpha-value>)',
+          100: 'rgb(var(--ink-100) / <alpha-value>)',
+          150: 'rgb(var(--ink-150) / <alpha-value>)',
+          200: 'rgb(var(--ink-200) / <alpha-value>)',
+          250: 'rgb(var(--ink-250) / <alpha-value>)',
+          300: 'rgb(var(--ink-300) / <alpha-value>)', // 4.76:1 on white — the muted step the audit expects
+          350: 'rgb(var(--ink-350) / <alpha-value>)',
+          360: 'rgb(var(--ink-350) / <alpha-value>)',
+          400: 'rgb(var(--ink-400) / <alpha-value>)',
+          500: 'rgb(var(--ink-500) / <alpha-value>)',
+          600: 'rgb(var(--ink-600) / <alpha-value>)',
+          700: 'rgb(var(--ink-700) / <alpha-value>)',
+          800: 'rgb(var(--ink-800) / <alpha-value>)',
+          900: 'rgb(var(--ink-900) / <alpha-value>)', // the design's heading colour
+          950: 'rgb(var(--ink-950) / <alpha-value>)',
         },
+        // `bg-white` is the *card* surface, not the colour white. It therefore
+        // follows the theme: white in light mode, elevated slate in dark mode.
+        // The two places that genuinely mean paper-white (text on the dark plate,
+        // the announcement bar) use `bg-paper` / `text-paper`.
+        white: 'rgb(var(--surface) / <alpha-value>)',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
+        // Text, hairline and the raised surface *on* that plate. The plate does
+        // not invert, so `text-white` (which is the card colour) cannot be used
+        // for its type: that class would turn slate-grey in dark mode.
+        'plate-text': 'rgb(var(--plate-ink) / <alpha-value>)',
+        'plate-line': 'rgb(var(--plate-line) / <alpha-value>)',
+        'plate-muted': 'rgb(148 163 184 / <alpha-value>)',
+        'plate-raised': 'rgb(var(--plate-raised) / <alpha-value>)',
+        // The dark plate (announcement bar, footer, hero scan, the dark sections).
+        // It is *not* the inverse of `ink-950`: in dark mode `ink-950` is near-white
+        // text, so anything that paints a dark surface points here instead.
+        plate: 'rgb(var(--plate) / <alpha-value>)',
         jade: {
           // The azure from the design (was the house green). The token is called
           // `jade` because 50 files use it and a rename buys nothing but risk;
           // what matters is that there is exactly one accent, and this is it.
-          50: '#f2f7ff',
-          100: '#e3edff',
-          200: '#c9dcff',
-          300: '#8db6f5',
+          //
+          // 300/600/700/800 are vars: the 600 and 700 are action colours, and on a
+          // dark ground the design's #3b82f6 only reaches 3.7:1. The dark theme
+          // swaps in lighter steps (see `global.css`) so a link stays AA.
+          50: 'rgb(var(--accent-50) / <alpha-value>)',
+          100: 'rgb(var(--accent-100) / <alpha-value>)',
+          200: 'rgb(var(--accent-200) / <alpha-value>)',
+          300: 'rgb(var(--accent-300) / <alpha-value>)',
           400: '#84b2fb',
           500: '#6faef7', // the design's #6FAEF7
-          600: '#3b82f6',
-          700: '#2563eb',
-          800: '#1d4ed8',
+          600: 'rgb(var(--accent-600) / <alpha-value>)',
+          700: 'rgb(var(--accent-700) / <alpha-value>)',
+          800: 'rgb(var(--accent-800) / <alpha-value>)',
           900: '#1e40af',
         },
         cobalt: {
@@ -78,9 +105,10 @@ export default {
         global: {
           // The design's ground: white, with a faint blue-grey wash for sections.
           // (Was a warm paper tone; the cool axis is what makes the azure sing.)
-          paper: '#ffffff',
-          wash: '#f7f9fc',
-          mist: '#eef2f7',
+          // Vars rather than literals: this pair is what a dark theme repaints.
+          paper: 'rgb(var(--paper) / <alpha-value>)',
+          wash: 'rgb(var(--wash) / <alpha-value>)',
+          mist: 'rgb(var(--mist) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -92,15 +120,26 @@ export default {
       // (Sub-10px numerals in the scintigram SVG — axis ticks, scale bars — are
       // illustrative graphics rather than body copy and stay as arbitrary values.)
       fontSize: {
-        '3xs': ['0.6875rem', { lineHeight: '1rem' }],
-        '2xs': ['0.75rem', { lineHeight: '1.05rem' }],
-        xs: ['0.8125rem', { lineHeight: '1.2rem' }],
-        sm: ['0.875rem', { lineHeight: '1.4rem' }],
-        base: ['0.9375rem', { lineHeight: '1.6rem' }],
-        // Display steps for the hero. The design goes to 8rem; the largest step here
-        // is 7rem and only used at >=1280px, where it still fits the 82rem wrap.
-        '7xl': ['5.5rem', { lineHeight: '0.92', letterSpacing: '-0.045em' }],
-        '8xl': ['7rem', { lineHeight: '0.9', letterSpacing: '-0.05em' }],
+        // Every step is multiplied by `--type-scale`, which the reader sets in
+        // Instellingen (100 / 108 / 116 %). Scaling the type instead of the root
+        // font size keeps the layout grid and the spacing on the design's values,
+        // and means the hero cannot overflow a 320 px screen because someone asked
+        // for larger text.
+        '3xs': ['calc(0.6875rem * var(--type-scale, 1))', { lineHeight: '1rem' }],
+        '2xs': ['calc(0.75rem * var(--type-scale, 1))', { lineHeight: '1.05rem' }],
+        xs: ['calc(0.8125rem * var(--type-scale, 1))', { lineHeight: '1.2rem' }],
+        sm: ['calc(0.875rem * var(--type-scale, 1))', { lineHeight: '1.4rem' }],
+        base: ['calc(0.9375rem * var(--type-scale, 1))', { lineHeight: '1.6rem' }],
+        // Display steps for the hero. The design goes to 8rem; the largest step
+        // here is 7rem and only used at >=1280px, where it still fits the 82rem wrap.
+        '7xl': [
+          'calc(5.5rem * var(--type-scale, 1))',
+          { lineHeight: '0.92', letterSpacing: '-0.045em' },
+        ],
+        '8xl': [
+          'calc(7rem * var(--type-scale, 1))',
+          { lineHeight: '0.9', letterSpacing: '-0.05em' },
+        ],
       },
       letterSpacing: {
         tightest: '-0.045em',

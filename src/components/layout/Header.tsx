@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  ArrowRight,
   BookOpen,
   CalendarClock,
   ChevronRight,
   Command,
-  GraduationCap,
   MapPin,
   Menu,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Stethoscope,
   X,
@@ -58,7 +57,26 @@ const MOBILE_GROUPS = [
   },
 ];
 
-export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
+/**
+ * The header, on the design's terms.
+ *
+ * The design's phone header is a wordmark on the left and a row of icon buttons on
+ * the right — shield, contrast, search, menu — with the nav hidden. That row is
+ * what makes the design feel like a product rather than a blog, so it is here:
+ * shield (beveiliging), sliders (instellingen), search, menu. The contrast icon is
+ * now the settings panel, because the contrast toggle it pointed at was the one
+ * thing the design did not actually implement.
+ *
+ * Desktop keeps the text nav but gains the two icon buttons, so every page has the
+ * same shield the screenshots show.
+ */
+export function Header({
+  onOpenSearch,
+  onOpenSettings,
+}: {
+  onOpenSearch: () => void;
+  onOpenSettings: () => void;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [announcement, setAnnouncement] = usePersistentState('onm-announcement-dismissed', false);
@@ -80,7 +98,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   return (
     <>
       {!announcement && (
-        <div className="no-print relative z-40 bg-ink-950 text-white">
+        <div className="no-print relative z-40 bg-plate text-plate-text">
           <div className="wrap flex items-center justify-center gap-3 py-2 text-center text-2xs">
             <Sparkles size={13} className="shrink-0 text-jade-300" aria-hidden="true" />
             <p className="truncate">
@@ -96,7 +114,7 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
             <button
               onClick={() => setAnnouncement(true)}
               aria-label="Melding sluiten"
-              className="absolute right-4 rounded-full p-1 text-white/70 transition-colors hover:text-white"
+              className="absolute right-4 rounded-full p-1 text-plate-text/70 transition-colors hover:text-plate-text"
             >
               <X size={13} />
             </button>
@@ -108,8 +126,8 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         className={cn(
           'no-print sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300',
           scrolled
-            ? 'border-ink-100 bg-white/90 shadow-[0_1px_20px_-14px_rgba(17,24,39,0.35)] backdrop-blur-xl'
-            : 'border-transparent bg-white/70 backdrop-blur-md'
+            ? 'border-ink-100 bg-global-paper/90 shadow-[0_1px_20px_-14px_rgba(17,24,39,0.35)] backdrop-blur-xl'
+            : 'border-transparent bg-global-paper/70 backdrop-blur-md'
         )}
       >
         <div className="wrap flex h-[var(--nav-h)] items-center justify-between gap-4">
@@ -142,10 +160,28 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5">
+            <Link
+              to="/beveiliging"
+              aria-label="Beveiligingscentrum"
+              title="Beveiligingscentrum"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-global-wash hover:text-jade-700"
+            >
+              <ShieldCheck size={19} aria-hidden="true" />
+            </Link>
+
+            <button
+              onClick={onOpenSettings}
+              aria-label="Instellingen"
+              title="Instellingen (thema, tekstgrootte, PrivacyShield)"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-global-wash hover:text-jade-700"
+            >
+              <SlidersHorizontal size={19} aria-hidden="true" />
+            </button>
+
             <button
               onClick={onOpenSearch}
-              className="group flex h-9 items-center gap-2 rounded-full border border-ink-150 bg-white pl-3 pr-2 text-xs font-medium text-ink-400 shadow-plate transition-all duration-200 hover:-translate-y-px hover:border-ink-250 hover:text-ink-700 sm:pr-2.5"
+              className="group flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-ink-150 bg-white text-xs font-medium text-ink-400 shadow-plate transition-all duration-200 hover:-translate-y-px hover:border-ink-250 hover:text-ink-700 sm:w-auto sm:justify-start sm:pl-3 sm:pr-2.5"
               aria-label="Zoeken (Command of Control + K)"
             >
               <Search size={15} aria-hidden="true" />
@@ -154,27 +190,6 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <Command size={9} /> K
               </kbd>
             </button>
-
-            <NavLink
-              to="/academie"
-              className={({ isActive }) =>
-                cn(
-                  'hidden h-9 items-center gap-1.5 rounded-full px-3.5 font-display text-xs font-bold transition-colors md:flex',
-                  isActive
-                    ? 'bg-ink-900 text-white'
-                    : 'text-ink-600 hover:bg-global-wash hover:text-ink-900'
-                )
-              }
-            >
-              <GraduationCap size={15} aria-hidden="true" /> Academie
-            </NavLink>
-
-            <NavLink
-              to="/voorbereiding"
-              className="hidden h-9 items-center gap-1.5 rounded-full bg-ink-900 px-4 font-display text-xs font-extrabold text-white shadow-[0_10px_24px_-14px_rgba(17,24,39,0.8)] transition-all duration-300 ease-swift hover:-translate-y-0.5 hover:bg-ink-800 hover:shadow-[0_14px_28px_-14px_rgba(17,24,39,0.75)] sm:flex"
-            >
-              Mijn afspraak <ArrowRight size={14} aria-hidden="true" />
-            </NavLink>
 
             <button
               onClick={() => setMobileOpen(true)}
@@ -244,6 +259,33 @@ export function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </Link>
               ))}
             </div>
+          </div>
+
+          <div className="space-y-1.5 border-t border-ink-100 pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenSettings();
+              }}
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-ink-700 transition-colors hover:bg-global-wash"
+            >
+              <span className="flex items-center gap-2">
+                <SlidersHorizontal size={16} className="text-jade-700" aria-hidden="true" />
+                Instellingen
+              </span>
+              <ChevronRight size={15} className="text-ink-300" />
+            </button>
+            <Link
+              to="/beveiliging"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-ink-700 transition-colors hover:bg-global-wash"
+            >
+              <span className="flex items-center gap-2">
+                <ShieldCheck size={16} className="text-jade-700" aria-hidden="true" />
+                Beveiligingscentrum
+              </span>
+              <ChevronRight size={15} className="text-ink-300" />
+            </Link>
           </div>
 
           <div className="flex items-center gap-4 border-t border-ink-100 pt-5 text-xs text-ink-400">

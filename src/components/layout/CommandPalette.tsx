@@ -94,7 +94,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         type="button"
         aria-label="Zoeken sluiten"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-ink-950/40 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-scrim/40 backdrop-blur-[3px] animate-fade-in"
         tabIndex={-1}
       />
       <div
@@ -102,9 +102,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         role="dialog"
         aria-modal="true"
         aria-label="Zoeken in OpenNucMed"
-        className="relative z-10 w-full max-w-xl animate-scale-in overflow-hidden rounded-2xl border border-white/70 bg-global-paper shadow-lift"
+        className="relative z-10 w-full max-w-xl animate-scale-in overflow-hidden rounded-2xl border border-ink-100 bg-global-paper shadow-lift"
       >
-        <div className="flex items-center gap-3 border-b border-ink-100 bg-white px-4 py-3.5">
+        <div className="flex items-center gap-3 border-b border-ink-100 bg-global-paper px-4 py-3.5">
           <Search size={18} className="shrink-0 text-ink-400" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -170,7 +170,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   onClick={() => go(r.href)}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
-                    i === active ? 'bg-white shadow-soft' : 'hover:bg-white/60'
+                    i === active ? 'bg-global-wash shadow-soft' : 'hover:bg-global-wash/60'
                   )}
                 >
                   <span
@@ -202,7 +202,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           </ul>
         </div>
 
-        <div className="flex items-center justify-between border-t border-ink-100 bg-white px-4 py-2.5 text-xs text-ink-400">
+        <div className="flex items-center justify-between border-t border-ink-100 bg-global-paper px-4 py-2.5 text-xs text-ink-400">
           <span className="flex items-center gap-1.5">
             <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↑</kbd>
             <kbd className="rounded border border-ink-150 px-1 py-0.5 font-mono">↓</kbd>
