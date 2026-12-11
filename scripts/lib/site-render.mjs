@@ -356,21 +356,25 @@ function drawPillRow(canvas, actions, x, y, totalWidth, gap, P = PALETTE) {
       index === actions.length - 1
         ? x + totalWidth - cursor
         : ((totalWidth - gap * (actions.length - 1)) * action.flex) / weight;
-    // The ring first, then the label: `strokeRing` punches the interior back to
-    // the surface colour to make the border, so text drawn before it is erased.
-    strokeRing(canvas, cursor, y, width, 46, 23, P.ink200, 1.5);
-    text(canvas, action.label, cursor + width / 2 - widthOf(canvas, action.label) / 2, y + 28, {
+    // The design's `hero-button`: 72 px tall at this frame width (the picture is
+    // a desktop view), 17 px extra-bold, a white plate, a 1 px #e2e8f0 hairline
+    // and the 3 px shadow that makes it sit on the page. This used to be a 46 px
+    // capsule with 13 px type — the image was drawn to an older spec than the
+    // page, which is exactly the drift `--check` cannot see.
+    canvas.fillRoundRect(cursor, y, width, 72, 36, P.paper);
+    canvas.strokeRoundRect(cursor, y, width, 72, 36, P.ink200, 1.5);
+    text(canvas, action.label, cursor + width / 2 - widthOf(canvas, action.label) / 2, y + 43, {
       font: fonts().displayBold,
-      size: 13,
-      color: P.ink800,
+      size: 17,
+      color: P.ink900,
     });
     cursor += width + gap;
   });
 }
 
-/** Centred text needs the width before it can be placed. */
+/** Centred text needs the width before it can be placed (17 px, as `btn-hero`). */
 function widthOf(canvas, value) {
-  return width(canvas, value, { font: fonts().displayBold, size: 13 });
+  return width(canvas, value, { font: fonts().displayBold, size: 17 });
 }
 
 /**
@@ -557,7 +561,9 @@ export function renderPage(page, data, options = {}) {
   const W = 1280;
   // The home page keeps its hero plus the trust bar below it, so its frame is a
   // little taller than the inner pages' 800 px.
-  const H = page === 'mobile-home' ? 900 : page === 'home' ? 860 : 800;
+  // `home` grew 80 px when the four hero pills went from 46 px to the design's
+  // 72: at 860 the trust line under the search field collided with the trust bar.
+  const H = page === 'mobile-home' ? 900 : page === 'home' ? 940 : 800;
   const bitmap = createCanvas(W * SCALE, H * SCALE, palette(theme).paper);
   const canvas = scaled(bitmap);
   const draw = PAGES[page];
@@ -630,7 +636,7 @@ const PAGES = {
       // the width, exactly as in the design — a filled primary here would be a
       // second accent next to the azure dot in the headline.
       const rowY = ledeEnd + 20;
-      const row2Y = rowY + 56;
+      const row2Y = rowY + 72 + 16;
       const column = 520;
       const gap = 16;
       drawPillRow(
@@ -660,7 +666,7 @@ const PAGES = {
 
       // The search field the real hero has under the buttons, now a full-round
       // field with the azure submit disc on the right, as on the page.
-      const searchY = row2Y + 58;
+      const searchY = row2Y + 72 + 22;
       const searchW = 500;
       const searchH = 52;
       canvas.fillRoundRect(PAD, searchY, searchW, searchH, searchH / 2, P.paper);
@@ -687,8 +693,10 @@ const PAGES = {
       arrow(canvas, PAD + searchW - 6 - disc / 2 - 6, searchY + searchH / 2 + 0.5, P.paper);
 
       // Trust line: the three claims the hero makes under the search box, all of
-      // them checkable in this repository.
-      const trustY = searchY + 82;
+      // them checkable in this repository. It sits *above* the hairline of the
+      // trust bar below; at 82 px under the field it collided with it, and the
+      // row read as the labels of the four figures instead of as three claims.
+      const trustY = searchY + 66;
       let tx = PAD;
       for (const claim of ['Medisch gecontroleerd', 'Geen patiëntgegevens', 'MIT-licentie']) {
         canvas.fillCircle(tx + 3, trustY - 4, 3, P.jade600);
@@ -743,17 +751,20 @@ const PAGES = {
       // The trust bar that sits directly under the hero on the real page: a hairline
       // and four figures. The claim chips that used to be here repeated the counts
       // in the right-hand plate and the claims under the search box.
-      canvas.fillRect(0, 766, canvas.width, 1, P.ink100);
+      // Anchored to the frame's bottom, not to a literal: the hero above it can
+      // grow (it just did) without the bar landing on the search field.
+      const barY = 846;
+      canvas.fillRect(0, barY, canvas.width, 1, P.ink100);
       (data.trust ?? []).forEach(([value, label, detail], index) => {
         const sx = PAD + index * 308;
-        text(canvas, value, sx, 806, {
+        text(canvas, value, sx, barY + 40, {
           font: f.display,
           size: 24,
           color: P.ink950,
           letterSpacing: -0.9,
         });
-        text(canvas, label, sx, 826, { font: f.bodySemi, size: 10.5, color: P.ink700 });
-        text(canvas, detail, sx, 842, { font: f.body, size: 9.5, color: P.ink400 });
+        text(canvas, label, sx, barY + 60, { font: f.bodySemi, size: 10.5, color: P.ink700 });
+        text(canvas, detail, sx, barY + 76, { font: f.body, size: 9.5, color: P.ink400 });
       });
     },
   },
@@ -1709,20 +1720,22 @@ const PAGES = {
           { label: 'Voor studenten', flex: 1.6 },
         ],
         ox + 24,
-        528,
+        // The first phone row is 72 px tall like the desktop one, so this row
+        // starts 72 + 12 below it. At a hard-coded 528 the two rows overlapped.
+        470 + 72 + 12,
         inner,
         12,
         P
       );
 
-      canvas.fillRoundRect(ox + 24, 610, W - 48, 150, 20, P.wash);
-      text(canvas, 'WAAR DIT PLATFORM VOOR STAAT', ox + 44, 646, {
+      canvas.fillRoundRect(ox + 24, 640, W - 48, 150, 20, P.wash);
+      text(canvas, 'WAAR DIT PLATFORM VOOR STAAT', ox + 44, 676, {
         font: f.displayBold,
         size: 8.5,
         color: P.jade700,
         letterSpacing: 1.2,
       });
-      paragraph(canvas, 'Complexe wetenschap, in gewone taal.', ox + 44, 678, {
+      paragraph(canvas, 'Complexe wetenschap, in gewone taal.', ox + 44, 708, {
         font: f.display,
         size: 20,
         color: P.ink950,
@@ -1733,7 +1746,7 @@ const PAGES = {
         canvas,
         `${data.counts.procedures} onderzoeken · ${data.counts.therapies} therapieën · ${data.counts.hospitals} afdelingen`,
         ox + 44,
-        738,
+        768,
         {
           font: f.body,
           size: 10.5,

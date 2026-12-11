@@ -52,6 +52,7 @@ export function PageHeader({
   breadcrumbs,
   meta,
   aside,
+  icon,
   className,
 }: {
   eyebrow?: string;
@@ -61,6 +62,8 @@ export function PageHeader({
   breadcrumbs?: Crumb[];
   meta?: React.ReactNode;
   aside?: React.ReactNode;
+  /** The design's app tile, drawn beside the title (see the security centre). */
+  icon?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -81,11 +84,31 @@ export function PageHeader({
                 <span className="kicker text-jade-700">{eyebrow}</span>
               </div>
             )}
-            <h1 className="display text-[2.5rem] text-ink-900 sm:text-6xl lg:text-[4.4rem]">
-              {title}
-              {accent && <span className="text-jade-700"> {accent}</span>}
-            </h1>
-            {description && <p className="lede mt-5">{description}</p>}
+            {/* `icon` is the design's app tile: a filled rounded square on the
+                same baseline as the first line of the title. Only the pages that
+                are a *product surface* rather than an article get one (the
+                security centre), which is what makes it read as an app and not as
+                decoration repeated on 129 pages. */}
+            <div className={cn('flex items-start gap-4 sm:gap-5', Boolean(icon) && 'mt-1')}>
+              {icon}
+              <div className="min-w-0">
+                {/* With a tile beside it the title gives up 64 px of a 320 px
+                    line, so it steps down one size on a phone and returns to the
+                    normal display size from `sm`. Without a tile the size is
+                    unchanged, which is why this is a conditional and not a new
+                    token. */}
+                <h1
+                  className={cn(
+                    'display text-ink-900 sm:text-6xl lg:text-[4.4rem]',
+                    icon ? 'text-[2.1rem]' : 'text-[2.5rem]'
+                  )}
+                >
+                  {title}
+                  {accent && <span className="text-jade-700"> {accent}</span>}
+                </h1>
+                {description && <p className="lede mt-5">{description}</p>}
+              </div>
+            </div>
             {meta && <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">{meta}</div>}
           </div>
           {aside && <div className="lg:pb-1">{aside}</div>}

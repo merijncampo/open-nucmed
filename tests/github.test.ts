@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { REPO_FACTS } from '../src/content/repo';
 
 /**
  * The parts of the GitHub repository that a reader meets before the code: issue
@@ -79,5 +80,55 @@ describe('github issue forms', () => {
     for (const line of active) {
       expect(line).toMatch(/^(github|open_collective|custom|patreon|ko_fi|liberapay|tidelift):/);
     }
+  });
+});
+
+/**
+ * The claims `/over/github` makes about this repository.
+ *
+ * The page is an argument that its own numbers are checkable, so the numbers
+ * cannot be typed by hand and left to rot — "33 van 33 action-references" was
+ * already ten references out of date. Every figure the page prints is derived
+ * here from the files it talks about, in the same way the page derives its
+ * *count of decisions* from `src/content/github.ts`.
+ */
+describe('the numbers on /over/github', () => {
+  const files = readdirSync('.github/workflows').filter((file) => file.endsWith('.yml'));
+  const raws = files.map((file) => readFileSync(join('.github/workflows', file), 'utf8'));
+
+  /** `uses:` references, excluding the composite actions in this repo. */
+  const uses = raws.flatMap((raw) =>
+    [...raw.matchAll(/^\s*-?\s*uses:\s*(\S+)\s*(?:#.*)?$/gm)]
+      .map((match) => match[1])
+      .filter((ref) => !ref.startsWith('./') && !ref.startsWith('docker://'))
+  );
+
+  it('counts the workflows and the action references that actually exist', () => {
+    expect(REPO_FACTS.workflows).toBe(files.length);
+    expect(REPO_FACTS.actionRefs).toBe(uses.length);
+    expect(REPO_FACTS.pinned).toBe(uses.filter((ref) => /@[0-9a-f]{40}$/.test(ref)).length);
+  });
+
+  it('can still say that nothing triggers on pull_request_target', () => {
+    const triggers = raws.filter((raw) => /^\s*pull_request_target:/m.test(raw));
+    expect(triggers).toHaveLength(REPO_FACTS.inboundTriggers);
+  });
+
+  it('keeps the security page free of a colour that means "current" only there', () => {
+    // The header's shield used to turn jade on `/beveiliging`; the design keeps
+    // the current icon neutral, and `aria-current` is what says "you are here".
+    // This is the regression guard, because the class is one word away.
+    const header = readFileSync('src/components/layout/Header.tsx', 'utf8');
+    expect(header).toContain('circle-btn-active');
+    expect(header).toContain(
+      "aria-current={location.pathname === '/beveiliging' ? 'page' : undefined}"
+    );
+  });
+
+  it('prints no number on the page that is not in the facts module', () => {
+    const page = readFileSync('src/pages/GithubDecisionsPage.tsx', 'utf8');
+    // A literal like '33 van 33' is the failure mode this test exists for.
+    expect(page).not.toMatch(/\d+ van \d+/);
+    expect(page).toContain('REPO_FACTS');
   });
 });

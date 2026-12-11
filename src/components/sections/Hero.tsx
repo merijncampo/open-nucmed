@@ -211,14 +211,10 @@ function HeroButton({ to, label, span }: { to: string; label: string; span: stri
     <Link
       to={to}
       className={[
-        // 58 px on a phone, 72 px from `sm` — the design's own `hero-button`
-        // heights, with its 800 weight and its full-round radius.
-        'group flex h-[3.625rem] items-center justify-center rounded-full px-[1.125rem] text-center',
-        'font-display text-sm font-extrabold tracking-tight sm:h-[4.5rem] sm:px-10 sm:text-[1.0625rem]',
-        'border border-ink-150 bg-white text-ink-900 shadow-plate',
-        'transition-[transform,background-color,box-shadow,color,border-color] duration-300 ease-swift',
-        'hover:-translate-y-[3px] hover:border-jade-200 hover:bg-global-paper hover:text-jade-700 hover:shadow-plate-hover',
-        'active:translate-y-0 active:scale-[0.98]',
+        // The design's `hero-button`, one definition in `global.css` so the hero,
+        // the closing section and every page-level action move together: 58 px on
+        // a phone, 72 px from `sm`, 800 weight, the hover lift of 3 px.
+        'btn-hero text-center',
         span,
       ].join(' ')}
     >

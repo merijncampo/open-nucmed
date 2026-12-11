@@ -67,8 +67,17 @@ De typografische schaal:
 - **Kaarten**: `border` 1 px `ink-100`, `rounded-3xl`, `shadow-plate` (bijna geen
   schaduw). Het ontwerp noemt dit `nm-flat`; het vervangt de oude 24 px-blur die
   elk blok als een zwevend widget liet lezen.
-- **Knoppen**: `rounded-full`, `font-display`, `font-extrabold`, 2 px rand voor de
-  outline-variant, hover `-translate-y-0.5`. Actief: `scale-[0.97]`.
+- **Knoppen**: de paginabrede actie is `.btn-hero`, letterlijk het `hero-button`
+  uit het ontwerp: 72 px hoog (58 px onder 640 px), 17 px/14 px, Plus Jakarta Sans
+  800, 40 px/18 px zijmarge, witte plaat, 1 px rand `#e2e8f0`, schaduw
+  `0 1px 3px rgba(0,0,0,.1)`, hover `translateY(-3px)` + `#2563eb` (hier
+  `--accent-700`, zodat het donkere thema zijn AA-variant krijgt) en active
+  `scale(.98)` zonder schaduw. Op de donkere plaat doet `.btn-hero-plate` hetzelfde
+  met een witte hairline.
+  Kleinere, secundaire knoppen binnen kaarten en dialogs houden `.btn-outline`
+  (1 px rand, 2 px minder hoog): een 72 px-pil in een kaart is een reclamebord.
+  `.btn-primary` blijft de donkere nadruk (formulier verzenden, wissen), want een
+  pagina met twee witte pillen naast elkaar heeft geen primaire actie meer.
 - **Asymmetrische pillen** in de hero: twee rijen van respectievelijk
   breed/smal en smal/breed. Dat is de hiërarchie van het ontwerp zonder pijl.
 - **Het logo** is het `N`-teken met een azuurblauwe `+` ernaast. De letter is
@@ -158,6 +167,7 @@ daar is de beweging de inhoud.
 | Witte kaarten met hairline en weinig schaduw | ja | rustiger dan de oude blur |
 | `N+`-mark | ja | herkenbaarder dan het atoom, en het is *hun* merk |
 | Plus Jakarta Sans | ja, self-hosted | CDN mag niet |
+| `hero-button`-maten en hover-lift | ja | het is de knop die een bezoeker als eerste aanraakt; de oude 2 px-rand-variant was een eigen afwijking. De neumorphic schaduw eronder niet (zie de volgende regel) |
 | Neumorphic schaduwen (`6px 6px 12px #d1d9e6`) | nee | op een echte monitor met lagere gamma wordt dat een grijs vlekje; de hairline-plaat doet hetzelfde rustiger |
 | Hoog-contrast-knop (`filter: grayscale`) | nee | dat is geen toegankelijkheidsvoorziening maar een filter over de hele pagina; de site haalt AA in de basis |
 | Bodytekst op `#6B7280` | nee | 4,83:1 — te laag voor 15 px |
@@ -165,6 +175,53 @@ daar is de beweging de inhoud.
 | `Info Centrum` in de titel | nee | het ontwerp heet "Nucleaire Geneeskunde Info Centrum 5.3"; de naam op de site is **Nucleaire Geneeskunde Info**, zonder versienummer en zonder "Centrum" — een medisch naslagwerk hoort geen versienummer in zijn titel te dragen |
 | Naam "Nucleaire Geneeskunde Info" in header, footer en titels | ja | één `SITE.name`; de tab gebruikt `SITE.shortName` ("NG Info") omdat een `<title>` op 75 tekens wordt gekeurd — `og:title`, `og:site_name` en de JSON-LD houden de volledige naam; de repo, licentie, npm-pakket en het domein blijven OpenNucMed, en de README zegt dat onderscheid in één regel |
 | Kale `N` + azure `+` zonder tegel | ja | in de header, de footer, de favicon, het README-beeld, de social card en de README-schermafbeeldingen; de PWA-iconen houden hun donkere tegel, want 16 px op een witte tabbalk heeft contrast nodig |
+
+## 5b. De derde pas: knoppen, zoekvenster, menu en het beveiligingscentrum
+
+Na de eerste twee passen bleven er vijf plekken over waar de site *naast* het
+ontwerp zat in plaats van erop. Ze zijn nu dicht, en dit is wat er precies is
+veranderd — zodat een volgende pas niet opnieuw hoeft te raden.
+
+1. **De knop.** Zie §3. Eén `.btn-hero` voor de hero, de sluitende sectie, de
+   GitHub-pagina en elke pagina-actie; `btn-outline` blijft voor de kleine
+   secundaire knop. De README-afbeeldingen tekenen dezelfde 72 px-pil (dat deden ze
+   niet: ze stonden op 46 px/13 px, een oudere spec dan de pagina).
+2. **Het zoekvenster** (`⌘K`). Het paneel hing aan de bovenkant van het scherm en
+   kwam op een telefoon onder de header terecht; de placeholder liep achter de
+   verzendknop langs en brak af. Nu: gecentreerd op de viewport, `max-w-[46rem]`,
+   een marge van 1 rem rondom, het veld met `flex-1` zodat de placeholder nooit
+   onder de knop schuift, een ronde azure disc als verzendknop en een blur van
+   10 px over de pagina erachter (het ontwerp gebruikt `backdrop-blur`).
+3. **Het mobiele menu.** Was een witte lade met een mono-titel; het ontwerp maakt
+   er een donkere plaat van, dezelfde als de footer. Nu: donkere plaat, het merk
+   bovenaan, "Direct naar" in twee kolommen met de chevron op één lijn, de groepen
+   eronder (patiënt / academie / meer), en de meta-rij NVNG · EANM · Privacy
+   onderaan. De chevron staat bij elke regel op dezelfde x, wat in het ontwerp de
+   reden is dat de kolom rustig leest.
+4. **Het beveiligingscentrum.** De kop had een leeg vlak boven de titel en de
+   tegels stonden niet op één lijn; de donkere kaart was onderaan afgekapt. Nu
+   staat de app-tegel (48/56 px, `rounded-2xl`, azure vlak, schild) naast de titel
+   op dezelfde basislijn, hebben de drie platen de radius en marge van het ontwerp
+   (2,5rem, 32 px), en zit de statusregel met een hairline en `mt-auto` aan de
+   onderkant van elke plaat vast in plaats van los in het wit te zweven.
+5. **De header.** Het schild werd groen op `/beveiliging`; het ontwerp maakt het
+   icoon van de huidige pagina alleen *donkerder*. Dat is nu `.circle-btn-active`
+   (wash + bijna-zwart glyph) met `aria-current="page"`, en de vier iconen zijn
+   40 px met een 20 px glyph zoals in het ontwerp. Vanaf 640 px stond de
+   zoekknop met label en `⌘K`-toets de header te breed te maken; het label
+   verschijnt nu pas vanaf `md`.
+
+6. **De footer** kreeg de bronnenrij uit het ontwerp (NVNG · EANM · Privacy)
+   onder de tellingen. Het is de enige plek waar de site een externe organisatie
+   bij naam noemt, en het zijn precies de twee wier richtlijnen de inhoud volgt;
+   alle andere bronnen staan per pagina in `src/content/sources.ts`.
+7. **De GitHub-pagina** (`/over/github`). De cijfers op die pagina waren met de
+   hand getypt — "33 van 33 action-references" — en er zijn er 39 in 10 workflows.
+   Ze komen nu uit `src/content/repo.ts`, en `tests/github.test.ts` leidt ze opnieuw
+   af uit de workflowbestanden, telt de `pull_request_target`-triggers en faalt op
+   een letterlijk getal in de JSX. De twee koppen tellen hun eigen afwegingen
+   ("{n} afwegingen, in {m} groepen") in plaats van "elf" en "drie" te beweren, en
+   de knoppen op de donkere plaat zijn dezelfde `.btn-hero-plate` als elders.
 
 ## 6. Wat er nog openstaat
 

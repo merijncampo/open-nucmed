@@ -100,7 +100,7 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
         id: 'action-tags',
         feature: 'Acties op een tag (@v4)',
         what: 'De gebruikelijke notatie in GitHub-workflows.',
-        why: 'Een tag is verplaatsbaar. Wie de upstream-repo beheert — of hem overneemt — kan @v4 naar andere code laten wijzen en de volgende run draait die code met jouw token. Alle 33 action-references staan daarom op een volledige commit-SHA, met de versie in een comment ernaast.',
+        why: 'Een tag is verplaatsbaar. Wie de upstream-repo beheert — of hem overneemt — kan @v4 naar andere code laten wijzen en de volgende run draait die code met jouw token. Elke action-reference staat daarom op een volledige commit-SHA, met de versie in een comment ernaast — het aantal staat in `src/content/repo.ts` en wordt door een test uit de workflows herleid.',
         when: 'Nooit. Pinnen op een SHA is één regel meer en neemt het hele risico weg.',
         cost: 'geen',
         instead: 'Dependabot stelt de SHA voor als er een nieuwe versie is, met de oude en nieuwe versie in de PR-titel.',
