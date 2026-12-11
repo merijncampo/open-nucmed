@@ -36,7 +36,7 @@ De README-beelden worden getekend uit de content, niet geschoten met een browser
 ```bash
 node scripts/render-readme.mjs            # docs/assets/*.png
 node scripts/render-readme.mjs --check    # exit 1 als een beeld verouderd is
-node scripts/render-tour.mjs              # docs/media/tour.webp + .gif (ImageMagick)
+node scripts/render-tour.mjs              # docs/media/tour.gif
 ```
 
 Dat werkt zonder Playwright en zonder `npm run build`, want het script leest dezelfde

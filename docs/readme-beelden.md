@@ -47,12 +47,17 @@ script staat er nog en is niet vervangen.
 
 ## De tour
 
-`docs/media/tour.webp` (en de `.gif` als terugvaloptie) is geen opname van een
-sessie maar een reeks uitsneden van de negen beelden hierboven: per pagina zes
-frames die van boven naar beneden pannen, samengevoegd met ImageMagick.
+`docs/media/tour.gif` is geen opname van een sessie maar een reeks uitsneden van de
+beelden hierboven: per pagina vier frames die pannen, samengevoegd door
+`scripts/lib/gif.mjs` (eigen quantizer + LZW, geen ImageMagick en geen libwebp).
+
+Dat is ook de reden dat het een GIF is en geen WebP: een animated WebP zou kleiner
+zijn, maar vereist libwebp of een VP8-encoder. De eerste versie van dit script
+gebruikte ImageMagick, werkte hier, en liet de refresh-job op `main` falen — een
+externe binary is precies de afhankelijkheid die je op de runner niet wilt.
 
 ```bash
-node scripts/render-tour.mjs
+node scripts/render-tour.mjs     # ~3 s, ±470 kB
 ```
 
 Dat is bewust: de oude tour was een Playwright-opname van een ouder ontwerp (met

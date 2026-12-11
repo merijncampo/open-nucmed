@@ -159,7 +159,7 @@ try {
     .sort()
     .map((f) => join(frames, f));
   const scaled = scale < 100 ? files.map((file) => ['-resize', `${scale}%`, file]).flat() : files;
-  const gif = join(outDir, 'tour.gif');
+  const gif = join(outDir, 'tour-demo.gif');
   execFileSync(
     'convert',
     [
@@ -178,7 +178,7 @@ try {
     ],
     { stdio: 'inherit' }
   );
-  const webp = join(outDir, 'tour.webp');
+  const webp = join(outDir, 'tour-demo.webp');
   execFileSync('convert', [gif, '-quality', '80', '-define', 'webp:method=6', webp], {
     stdio: 'inherit',
   });
