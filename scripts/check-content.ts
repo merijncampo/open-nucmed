@@ -199,13 +199,67 @@ for (const teachingCase of CASES) {
   }
 }
 
+// --- academy: modules and the lessons that make them up ----------------------
+const moduleSlugs = new Set<string>();
+const lessonUrls = new Set<string>();
 for (const academyModule of ACADEMY_MODULES) {
   if (!academyModule.description)
     issues.push(`academiemodule ${academyModule.id}: geen omschrijving`);
-  if (!(academyModule.minutes > 0))
-    issues.push(`academiemodule ${academyModule.id}: ongeldige duur`);
-  if (!Number.isInteger(academyModule.lessons) || academyModule.lessons <= 0) {
-    issues.push(`academiemodule ${academyModule.id}: ongeldig aantal lessen`);
+  if (!/^[a-z0-9-]+$/.test(academyModule.slug))
+    issues.push(`academiemodule ${academyModule.id}: slug is geen url-segment`);
+  if (moduleSlugs.has(academyModule.slug))
+    issues.push(`academiemodule ${academyModule.id}: dubbele slug "${academyModule.slug}"`);
+  moduleSlugs.add(academyModule.slug);
+
+  if (academyModule.lessons.length === 0) {
+    issues.push(`academiemodule ${academyModule.id}: geen lessen`);
+  }
+  // The module's duration is the sum of its lessons; a mismatch means the table
+  // promises a reading time nobody can spend.
+  const sum = academyModule.lessons.reduce((n, l) => n + l.minutes, 0);
+  if (sum !== academyModule.minutes) {
+    issues.push(
+      `academiemodule ${academyModule.id}: ${academyModule.minutes} min, maar de lessen tellen ${sum}`
+    );
+  }
+
+  for (const lesson of academyModule.lessons) {
+    const where = `${academyModule.slug}/${lesson.slug}`;
+    if (!/^[a-z0-9-]+$/.test(lesson.slug)) issues.push(`les ${where}: slug is geen url-segment`);
+    if (lessonUrls.has(where)) issues.push(`les ${where}: dubbel`);
+    lessonUrls.add(where);
+
+    if (!lesson.title || lesson.title.length < 10) issues.push(`les ${where}: titel te kort`);
+    if (!lesson.goal || lesson.goal.length < 40)
+      issues.push(`les ${where}: leerdoel ontbreekt of is te kort`);
+    if (!(lesson.minutes >= 3 && lesson.minutes <= 20))
+      issues.push(`les ${where}: onwaarschijnlijke leestijd (${lesson.minutes} min)`);
+    if (lesson.paragraphs.length < 3)
+      issues.push(`les ${where}: minder dan drie alinea's is geen les`);
+    if (lesson.paragraphs.some((p) => p.length < 120))
+      issues.push(`les ${where}: alinea te kort om iets uit te leggen`);
+    if (!lesson.keyPoint && !lesson.check)
+      issues.push(`les ${where}: geen kernpunt en geen oefening — wat moet de lezer onthouden?`);
+
+    if (lesson.check) {
+      const { options, answer, explanation, question } = lesson.check;
+      if (options.length < 2) issues.push(`les ${where}: oefening met minder dan twee opties`);
+      if (new Set(options).size !== options.length)
+        issues.push(`les ${where}: dubbele optie in de oefening`);
+      if (!Number.isInteger(answer) || answer < 0 || answer >= options.length)
+        issues.push(`les ${where}: antwoord buiten bereik`);
+      if (!question.trim().endsWith('?'))
+        issues.push(`les ${where}: oefenvraag eindigt niet op "?"`);
+      if (explanation.length < 60) issues.push(`les ${where}: uitleg te kort`);
+    }
+
+    // A gloss that points at a term that does not exist is a dead reference in
+    // the lesson body; the page filters it out, which hides the typo.
+    for (const term of lesson.terms ?? []) {
+      if (!GLOSSARY.some((g) => g.term === term)) {
+        issues.push(`les ${where}: begrip "${term}" staat niet in de begrippenlijst`);
+      }
+    }
   }
 }
 

@@ -9,8 +9,8 @@ als eerste ziet.
 **Description** (plakken in *Settings → General → Description*):
 
 ```text
-Open-source, vendor-neutral knowledge platform for nuclear medicine: 18 procedure explainers,
-8 radionuclide therapies, 12 isotopes, synthetic PET/CT cases. Static React + Vite, WCAG 2.2 AA,
+Open-source, vendor-neutral knowledge platform for nuclear medicine: 35 procedure explainers,
+8 radionuclide therapies, 13 isotopes, 18 synthetic PET/CT cases. Static React + Vite, WCAG 2.2 AA,
 no cookies, no trackers, no backend.
 ```
 
@@ -43,24 +43,77 @@ site.
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Dependabot *grouped security updates* | Settings → Security → Dependabot | aan | bundelt securityfixes per ecosysteem in één PR |
-| Branch protection op `main` | Settings → Branches | vereis de checks `build · verify · …`, `lighthouse · …` en `audit workflows` | dan kan er geen niet-groene commit landen |
+| Branch protection op `main` | Settings → Rules → Rulesets → **Protect main** → Edit | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden. De bestaande ruleset dekt nu alleen verwijderen en force-pushen |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
 | Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
 
+## Branch protection: welke checks je aanvinkt
+
+De lijst met checknamen is niet cosmetisch: een **verplichte check die op een PR nooit
+verschijnt**, houdt die PR tegen met "Expected — waiting for status to be reported".
+Daarom staat hierbij hoe vaak de check draait.
+
+| Checknaam (zoals in de PR te zien) | Draait op | Verplicht? |
+| --- | --- | --- |
+| `build · a11y · budget · copy · verify · security · content · smoke` | elke PR | **ja** — dit is de kwaliteitspoort |
+| `images match the content` | elke PR (bewust zonder padfilter) | **ja** — anders landt een verouderd beeld |
+| `lint workflows` | elke PR die `.github/**` raakt | nee — zou elke andere PR blokkeren |
+| `audit workflows` (zizmor) | elke PR die `.github/**` raakt | nee, om dezelfde reden |
+| `dependency review` | elke PR, behalve van een bot | nee — de job wordt overgeslagen als de dependency graph uit staat; een verplichte check die "skipped" is, blokkeert |
+| `external links` | alleen PR's die `README.md`, `sources.ts`, `library.ts` of `.lychee.toml` raken | nee |
+| `lighthouse · accessibility · budgets` | wekelijks + handmatig, **niet** op PR's | nee — een verplichte check die niet op PR's draait bestaat niet op een PR |
+| `say which image is stale` | PR's uit deze repo, als de beelden verouderd zijn | nee — dat is een comment, geen poort |
+| `refresh branch` | alleen op `main` / handmatig | nee |
+| `OpenSSF Scorecard` | wekelijks / op push naar `main` | nee |
+
+Vuistregel: **verplicht alleen wat op élke PR verschijnt en altijd een conclusie geeft.**
+Alles met een padfilter, een `if:` of een schema hoort er niet bij.
+
+### Waar het vinkje staat (rulesets)
+
+De repo heeft één ruleset, **`Protect main`**, met alleen `deletion` en
+`non_fast_forward`. Wie de statuschecks wil toevoegen, moet die ruleset openen:
+
+`Settings → Rules → Rulesets → Protect main` → **Edit**
+
+In de editor is "Require status checks to pass" een **eigen regel in de lijst**, geen
+onderdeel van "Require a pull request before merging". Op een smal scherm staat hij
+onder de vouw; de volgorde is: *Restrict deletions*, *Require linear history*,
+*Require deployments*, **Require status checks to pass**, *Require code scanning*,
+*Require code quality*, *Block force pushes*, *Require signed commits* …
+
+- **Require a pull request before merging** → *Required approvals* = **0**.
+  GitHub laat je je eigen PR niet goedkeuren; met 1 approval kun je je eigen werk
+  nooit meer mergen.
+- **Require status checks to pass** → **Add checks** → zoek op naam. De lijst toont
+  alleen checks die de afgelopen week op een PR gerapporteerd zijn, dus:
+  `build · a11y · budget · copy · verify · security · content · smoke` en
+  `images match the content`.
+- *Require branches to be up to date before merging*: **aan**.
+- **Bypass list** (onderaan): de rol `Repository admin` staat er nu op met
+  *always*. Laat dat staan: zonder bypass kan een beheerder een vastgelopen PR niet
+  meer redden, en deze repo heeft één beheerder. Wie de regel echt wil afdwingen,
+  haalt de rij weg — dan geldt de ruleset ook voor jou.
+
 ## Workflows die na de eerste push verschijnen
 
-Vijf workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
-performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks) en
-`maintenance` (dependency-audit + het verversen van afgeleide bestanden). De eerste drie hebben een
+Zes workflows draaien op `main`: `build` (de kwaliteitspoort), `lighthouse` (a11y- en
+performancebudget), `zizmor` (audit van de workflows zelf), `scorecard` (OpenSSF, wekelijks),
+`maintenance` (dependency-audit + het verversen van afgeleide bestanden) en `screenshots` (de
+README-beelden en de tour tegen de content aanhouden, op een PR melden welk beeld verouderd is,
+en op `main` een refresh-PR openen). De eerste drie hebben een
 check met een vaste naam; die namen gebruik je bij *Require status checks to pass*:
 
 ```text
 build · a11y · budget · copy · verify · security · content · smoke
-lighthouse · accessibility · budgets
-audit workflows
+images match the content
 ```
 
-`scorecard` schrijft alleen naar de Security-tab en hoeft niet verplicht te zijn.
+Die twee zijn de enige die op elke PR verschijnen. `lighthouse` draait wekelijks en
+niet op PR's — hem als verplichte check opnemen betekent dat geen enkele PR ooit
+groen wordt. `audit workflows` en `lint workflows` draaien alleen als een PR
+`.github/**` raakt; verplicht maken blokkeert elke andere PR. `scorecard` schrijft
+alleen naar de Security-tab.
 
 ## Release
 
@@ -69,3 +122,30 @@ Een release is zichtbaar op de repo-pagina en telt als publieke activiteit:
 ```bash
 gh release create v2.0.0 --title "OpenNucMed 2.0.0" --notes-file docs/release-notes-2.0.0.md
 ```
+
+## Wat er bewust *niet* is aangezet
+
+De leesbare versie van deze tabel staat op **`/over/github`** (bron:
+`src/content/github.ts`). Wijzig een afweging daar, niet hier — of in beide, maar
+dan in dezelfde PR: de pagina is wat een bezoeker leest, dit bestand is wat je naast
+het instellingenscherm legt.
+
+Deze repo heeft één beheerder, kleine PR's en een publieke statische site. Dat
+maakt een aantal GitHub-functies die in 2025–2026 zijn uitgebracht technisch
+mogelijk maar hier niet de moeite waard. Ze staan hier zodat de afweging
+navolgbaar is en niet elk half jaar opnieuw wordt gemaakt.
+
+| Functie | Waarom niet | Wanneer wél |
+| --- | --- | --- |
+| **Merge queue** | De queue lost één probleem op: twee PR's die elk groen zijn en samen breken. Met één ontwikkelaar en PR's die op elkaar volgen is dat probleem er niet, en de queue voegt een wachttijd toe aan elke merge. | Zodra er twee of meer mensen parallel aan `main` werken. Aandachtspunt: de queue draait je workflows op een `gh-readonly-queue/…`-ref, dus `on: push: branches: [main]` dekt die run niet af. |
+| **Workflow-lockfiles** (`.github/workflows/actions.lock`, `gh actions-lock`) | Nog in preview. De 17 action-references staan al op een volledige commit-SHA met een versiecomment, wat hetzelfde risico afdekt: een verplaatste tag levert niets op. | Zodra het GA is. Het lost dan een ander probleem op dan pinnen: het controleert ook dat de *transitieve* acties van een action niet zijn veranderd. |
+| **Immutable releases** | Instelling, geen workflowregel — en er is nog geen release gepubliceerd. | Direct bij de eerste `gh release create`. Zet hem **vóór** de eerste release aan: een tag die later immutable wordt, is dat niet met terugwerkende kracht. |
+| **Rulesets voor tags** | Idem: instelling, en zonder releases is er nog niets te beschermen. | Samen met immutable releases: `v*` alleen aanmaakbaar door een beheerder, niet overschrijfbaar. |
+| **`pull_request_target`** | Verboden terrein. Sinds 8 december 2025 draait die trigger altijd in de context van de default branch, en `actions/checkout` (v7+) weigert een fork-merge. Elke PR die repo-rechten nodig heeft, is hier een lek. | Nooit. Een workflow die op een PR reageert, gebruikt `pull_request` met `permissions: contents: read`. |
+| **Cache schrijven vanuit een PR** | De TanStack-aanval: een fork-PR die de cache schrijft die de release daarna leest. `docker.yml` zet `cache-to` daarom leeg op een `pull_request`, en `actions/cache/save` draait alleen buiten PR's. | Nooit. Een PR mag lezen, niet schrijven. |
+
+Twee dingen die wél zijn aangezet en die je in de commit-geschiedenis terugvindt:
+**attestatie** van het gepubliceerde image (`gh attestation verify` laat een
+ziekenhuis controleren wie het bouwde) en **native ARM-runners** in plaats van
+QEMU-emulatie. Beide zijn geen sier: de eerste maakt "gebouwd in CI" controleerbaar,
+de tweede haalde een job uit zijn tijdslimiet zonder een check te schrappen.

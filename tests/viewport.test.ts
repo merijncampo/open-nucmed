@@ -67,7 +67,7 @@ describe('window/level', () => {
 
 describe('colour ramp', () => {
   it('picks the first colour at black and the last at white', () => {
-    const ramp = SCINTIGRAM_RAMPS.inferno;
+    const ramp = SCINTIGRAM_RAMPS.hotmetal;
     expect(rampLookup(ramp, 0)).toBe(ramp[0]);
     expect(rampLookup(ramp, 1)).toBe(ramp.at(-1));
   });

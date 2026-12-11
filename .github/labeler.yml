@@ -43,6 +43,19 @@ ci:
           - 'scripts/gen-og.mjs'
           - 'public/**'
 
+# The README pictures. A PR that only touches rendered images still needs a look at
+# the picture, so it gets its own label instead of hiding under `documentation`.
+'assets: readme-beelden':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/assets/**'
+          - 'docs/media/**'
+          - 'scripts/render-readme.mjs'
+          - 'scripts/render-tour.mjs'
+          - 'scripts/lib/site-render.mjs'
+          - 'scripts/lib/canvas.mjs'
+          - 'scripts/lib/truetype.mjs'
+
 docker:
   - changed-files:
       - any-glob-to-any-file:

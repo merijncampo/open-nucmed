@@ -74,8 +74,14 @@ const TOOLS = [
 ];
 
 /** Share and total study time of the whole curriculum. */
-const TOTAL_LESSONS = ACADEMY_MODULES.reduce((n, m) => n + m.lessons, 0);
+const TOTAL_LESSONS = ACADEMY_MODULES.reduce((n, m) => n + m.lessons.length, 0);
 const TOTAL_MINUTES = ACADEMY_MODULES.reduce((n, m) => n + m.minutes, 0);
+
+/** "4,5 uur" — one decimal at most, because the minutes are estimates anyway. */
+const formatHours = (minutes: number) => {
+  const hours = Math.round((minutes / 60) * 10) / 10;
+  return `${hours.toFixed(1).replace('.', ',')} uur`;
+};
 
 export function AcademyPage() {
   // Completed modules are the user's own bookkeeping, kept in this browser only.
@@ -264,7 +270,7 @@ export function AcademyPage() {
               </h2>
             </div>
             <span className="chip">
-              <Layers size={11} /> {TOTAL_LESSONS} lessen · {Math.round(TOTAL_MINUTES / 60)} uur
+              <Layers size={11} /> {TOTAL_LESSONS} lessen · {formatHours(TOTAL_MINUTES)} lezen
             </span>
           </div>
 
@@ -317,11 +323,15 @@ export function AcademyPage() {
                               )}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-ink-900">
+                              <Link
+                                to={`/academie/${mod.slug}`}
+                                className="block truncate text-sm font-semibold text-ink-900 hover:text-jade-800"
+                              >
                                 {mod.title}
-                              </p>
+                                <span className="sr-only"> — module openen</span>
+                              </Link>
                               <p className="mt-0.5 hidden text-xs text-ink-400 sm:block">
-                                {mod.lessons} lessen · {mod.tag}
+                                {mod.lessons.length} lessen · {mod.tag}
                               </p>
                             </div>
                           </div>

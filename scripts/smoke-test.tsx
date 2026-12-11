@@ -30,7 +30,9 @@ for (const route of ROUTES) {
       url: '/',
       pattern: '*',
       element: route.load,
-      expect: ['Nucleaire geneeskunde'],
+      // The hero sets the title across three lines, so the rendered text has a
+      // newline between the words. Match the first line and the lede instead.
+      expect: ['Nucleaire', 'theranostics'],
     });
   } else if (route.path === 'onderzoeken/:slug') {
     for (const p of PROCEDURES) {

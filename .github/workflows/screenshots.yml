@@ -1,0 +1,223 @@
+name: screenshots
+
+# Keeps the README pictures in step with the site.
+#
+# Why this is not a Chromium job: the previous screenshots were captured by hand
+# and drifted — the README showed 18 procedures two releases after the site had 35,
+# and "nine cases" when there were eighteen. A browser would fix that, but CI cannot
+# rely on a 150 MB download, and a refresh that only works on a developer's laptop
+# is exactly how the drift happened in the first place.
+#
+# `scripts/render-readme.mjs` draws the same pages from the same content modules the
+# pages use, in plain JavaScript (see `scripts/lib/site-render.mjs`). The check below
+# compares that output with what is committed; the refresh job opens a pull request
+# with the new images. Nothing is merged automatically: a picture is a claim about
+# the product, so a human looks at it.
+#
+# Pages whose layout is a real component tree (the biodistribution scroll stage, the
+# window/level grid) are listed in BROWSER_ONLY and are not rendered here; those
+# still need a browser capture, and the README lists them as such.
+#
+# The animated tour (`docs/media/tour.gif`) is built from those same renders by
+# `scripts/render-tour.mjs`, in plain JavaScript (own GIF encoder in
+# `scripts/lib/gif.mjs`). No ImageMagick: the first version of that script shelled
+# out to `convert`, worked locally and failed the refresh job on `main`. Because the
+# encoder is deterministic, the tour gets a byte-for-byte `--check` like the images.
+on:
+  # Every pull request, deliberately without a path filter.
+  #
+  # This job's check name ("images match the content") is a required status check on
+  # `main`. A required check that a path filter can skip never reports, so the pull
+  # request sits on "Expected — waiting for status to be reported" and cannot be
+  # merged, for a change that could not possibly have touched a screenshot. The run
+  # costs about forty seconds; a pull request that can never be merged costs a
+  # contributor.
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: images match the content
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Exits with the list of stale files, so a content change that alters a
+      # number on screen cannot land silently.
+      - name: Compare committed images with a fresh render
+        id: render
+        # `--report` writes the list of stale files; the job below turns that into a
+        # comment, because a PNG diff is binary and a reviewer cannot see *which*
+        # page moved from the diff alone.
+        run: node scripts/render-readme.mjs --check --report "$RUNNER_TEMP/images.json"
+
+      - name: Compare the committed tour with a fresh build
+        run: node scripts/render-tour.mjs --check
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: readme-images-report
+          path: ${{ runner.temp }}/images.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Summary
+        if: always()
+        env:
+          OUTCOME: ${{ steps.render.outcome }}
+        run: |
+          {
+            echo "### README-beelden"
+            echo ""
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Controle | $OUTCOME |"
+            echo "| Commit | \`${GITHUB_SHA:0:7}\` |"
+            echo ""
+            echo "De beelden worden getekend uit de content (\`scripts/render-readme.mjs\`),"
+            echo "niet met een browser. Verouderd? Draai \`npm run screenshots:render\`"
+            echo "en commit het resultaat, of start de refresh-job van deze workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  comment:
+    name: say which image is stale
+    # Only on a pull request from this repository: a fork's token is read-only, and a
+    # comment job that fails on every outside contribution is worse than no comment.
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write # the comment
+      actions: read # download the artifact from the check job
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        # If the check job never got as far as writing the report, the download step
+        # fails by design; the comment step below then has nothing to say, which is
+        # correct — the red check is the message.
+        continue-on-error: true
+        with:
+          name: readme-images-report
+          path: ${{ runner.temp }}/report
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT: ${{ runner.temp }}/report/images.json
+        run: |
+          if [ ! -f "$REPORT" ]; then
+            echo "Geen rapport; de render stap is niet zo ver gekomen."
+            exit 0
+          fi
+          # `jq -r` on the report, never on event data: the file is ours.
+          count=$(jq '.stale | length' "$REPORT")
+          if [ "$count" = "0" ]; then
+            echo "Alle beelden zijn actueel; geen comment nodig."
+            exit 0
+          fi
+          body=$(jq -r '
+            "### Verouderde README-beelden\n\n" +
+            (.stale | map("- `docs/assets/" + . + "`") | join("\n")) +
+            "\n\nDeze PR verandert de content of de renderer, maar niet de plaatjes. " +
+            "Draai `npm run screenshots:render` en commit het resultaat, of start " +
+            "*Actions → screenshots → Run workflow* voor een refresh-PR.\n\n" +
+            "<sub>De beelden worden uit de content getekend; een verouderd beeld " +
+            "betekent niet automatisch een fout, maar wel een README die iets anders " +
+            "belooft dan de site doet.</sub>"
+          ' "$REPORT")
+          # One comment that gets updated, not one per run: a PR with five pushes
+          # should not have five identical comments.
+          existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+            --jq '.[] | select(.body | startswith("### Verouderde README-beelden")) | .id' | head -1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing}" \
+              -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+              -f body="$body" > /dev/null
+          fi
+
+  refresh:
+    name: refresh branch
+    # Only on main or on demand: a pull request from a fork cannot push, and a
+    # refresh in the middle of a review is noise.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push chore/refresh-screenshots
+      pull-requests: write # open or update the pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Render the screenshots
+        run: node scripts/render-readme.mjs
+
+      # The tour is a sequence of crops of those same images, so it can only be
+      # built after them.
+      - name: Rebuild the tour
+        run: node scripts/render-tour.mjs
+
+      - name: Detect drift
+        id: drift
+        run: |
+          if git diff --quiet -- docs/assets docs/media README.md; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Geen verschil: de beelden komen overeen met de content." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- docs/assets docs/media >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open or update the refresh pull request
+        if: steps.drift.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH=chore/refresh-screenshots
+          git config user.name "open-nucmed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout -B "$BRANCH"
+          git add docs/assets docs/media README.md
+          git commit -m "chore: refresh README screenshots from the content layer"
+          git push --force origin "$BRANCH"
+
+          if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "PR already open; branch updated." >> "$GITHUB_STEP_SUMMARY"
+          elif ! gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: README-schermafbeeldingen vernieuwd" \
+              --body "Automatisch gegenereerd door \`.github/workflows/screenshots.yml\` met \`node scripts/render-readme.mjs\` en \`node scripts/render-tour.mjs\`. De beelden worden getekend uit de content zelf, dus elk getal op de foto komt uit dezelfde module als op de pagina; de tour is een reeks crops van diezelfde beelden. Bekijk de diff en merge als hij klopt."; then
+            echo "::warning::Kon de refresh-PR niet openen. Sta 'Allow GitHub Actions to create and approve pull requests' toe in Settings -> Actions -> General, of open de PR vanaf \`$BRANCH\`."
+          fi

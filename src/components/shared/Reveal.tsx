@@ -21,12 +21,14 @@ export function Reveal({
     <Tag
       ref={ref}
       className={cn(
-        'transition-[opacity,transform] duration-700 ease-swift will-change-[opacity,transform]',
+        // The design's entrance: a long, decelerating rise (0.16, 1, 0.3, 1).
+        // 700 ms on purpose — 300 ms reads as a flicker, 1 s as a wait.
+        'transition-[opacity,transform] duration-700 ease-rise will-change-[opacity,transform] motion-reduce:transition-none',
         reduced && !inView
           ? 'opacity-100'
           : inView
             ? 'translate-y-0 opacity-100'
-            : 'translate-y-4 opacity-0',
+            : 'translate-y-6 opacity-0',
         className
       )}
       style={reduced ? undefined : { transitionDelay: `${delay}ms` }}

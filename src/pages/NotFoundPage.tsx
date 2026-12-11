@@ -41,7 +41,7 @@ export function NotFoundPage() {
 
         <p className="font-mono text-2xs uppercase tracking-[0.22em] text-ink-400">fout 404</p>
         <h1 className="display mt-3 text-[2.5rem] text-ink-950 sm:text-6xl">
-          Deze tracer is <span className="italic text-jade-700">vervallen.</span>
+          Deze tracer is <span className="text-jade-700">vervallen.</span>
         </h1>
         <p className="lede mx-auto mt-4 max-w-md text-base">
           De pagina die u zoekt bestaat niet meer of is verplaatst. Misschien vindt u hieronder wat

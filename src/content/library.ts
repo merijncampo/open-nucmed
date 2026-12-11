@@ -268,6 +268,12 @@ export const GLOSSARY: GlossaryTerm[] = [
       'Standardized Uptake Value: semikwantitatieve maat voor traceropname in een laesie op PET, gecorrigeerd voor gewicht en dosis.',
   },
   {
+    term: 'PSMA',
+    unit: '—',
+    definition:
+      'Prostaat-specifiek membraanantigeen: eiwit dat sterk tot expressie komt in prostaatkankercellen en, in mindere mate, in speekselklieren, nieren en darm. Target voor zowel 68Ga-PSMA-PET als 177Lu-PSMA-therapie.',
+  },
+  {
     term: 'Theranostiek',
     unit: '—',
     definition:

@@ -1,8 +1,21 @@
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
+/* Plus Jakarta Sans is the design's face: the display voice (headings, hero,
+   wordmark) and the label voice. Self-hosted through Fontsource — the design
+   loads it from fonts.googleapis.com, which this project will not do. */
 
 /* Only the Latin subsets are bundled: the site is Dutch-only, so Cyrillic, Greek
    and Vietnamese glyph files would be dead weight in the build. */
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;
@@ -164,13 +177,30 @@
   }
 
   /* ---------- Typography ---------- */
+  /* The design's headline voice: a heavy geometric sans, tight leading, tight
+     tracking. One class, so every page that already says `.display` changes
+     character at once. `text-wrap: balance` keeps two-word Dutch compounds from
+     leaving a lonely last line. */
   .display {
-    @apply font-display font-normal tracking-tighter;
+    @apply font-display font-extrabold tracking-tighter;
     line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  /* Small tracked-out label, the design's uppercase micro-type. */
+  .kicker {
+    @apply font-display text-3xs font-extrabold uppercase tracking-[0.18em];
   }
 
   .eyebrow {
-    @apply font-mono text-2xs uppercase tracking-[0.22em] text-ink-400;
+    @apply font-display text-2xs font-extrabold uppercase tracking-[0.18em] text-ink-400;
+  }
+
+  /* The same micro-type on a dark surface: one definition for the dark sections
+     (theranostics, biodistribution, closing plate) and the footer, so the
+     uppercase label does not drift between blocks. */
+  .kicker-on-dark {
+    @apply font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-jade-300;
   }
 
   .lede {
@@ -189,12 +219,15 @@
   }
 
   /* ---------- Surfaces ---------- */
+  /* A card is a plate with a hairline and almost no shadow — the design's
+     `nm-flat`. The old version carried a 24px blur, which read as "floating
+     widget"; this sits on the page. */
   .card {
-    @apply relative rounded-3xl border border-ink-100 bg-white shadow-soft;
+    @apply relative rounded-3xl border border-ink-100 bg-white shadow-plate;
   }
 
   .card-hover {
-    @apply transition-[transform,box-shadow,border-color] duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-lift;
+    @apply transition-[transform,box-shadow,border-color] duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-plate-hover;
   }
 
   .card-glass {
@@ -221,10 +254,10 @@
 
   /* ---------- Buttons ---------- */
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold
+    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-display text-sm font-extrabold
            transition-[transform,background-color,box-shadow,color,border-color] duration-200 ease-swift
-           active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
-    padding: 0.7rem 1.15rem;
+           active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45;
+    padding: 0.75rem 1.25rem;
   }
 
   .btn-sm {
@@ -238,15 +271,15 @@
   }
 
   .btn-primary {
-    @apply btn bg-ink-900 text-white shadow-[0_10px_24px_-12px_rgba(16,27,30,0.65)] hover:bg-ink-800 hover:shadow-[0_16px_30px_-14px_rgba(16,27,30,0.7)];
+    @apply btn bg-ink-900 text-white shadow-[0_10px_24px_-14px_rgba(17,24,39,0.55)] hover:-translate-y-0.5 hover:bg-ink-800 hover:shadow-[0_18px_34px_-18px_rgba(17,24,39,0.6)];
   }
 
   .btn-jade {
-    @apply btn bg-jade-600 text-white shadow-[0_12px_28px_-14px_rgba(15,129,101,0.85)] hover:bg-jade-700;
+    @apply btn bg-jade-600 text-white shadow-[0_12px_28px_-16px_rgba(59,130,246,0.8)] hover:-translate-y-0.5 hover:bg-jade-700;
   }
 
   .btn-outline {
-    @apply btn border border-ink-200 bg-white/80 text-ink-800 hover:border-ink-300 hover:bg-white;
+    @apply btn border-2 border-ink-150 bg-white text-ink-800 shadow-plate hover:-translate-y-0.5 hover:border-ink-250 hover:text-ink-900 hover:shadow-plate-hover;
   }
 
   .btn-ghost {
