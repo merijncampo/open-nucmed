@@ -374,6 +374,17 @@ export const ROUTES: RouteDef[] = [
     sitemap: true,
   },
   {
+    path: 'over/github',
+    load: () =>
+      import('./pages/GithubDecisionsPage').then((m) => ({ default: m.GithubDecisionsPage })),
+    head: {
+      title: 'Waarom deze repo zo is ingesteld',
+      description:
+        'GitHub-functies die bewust uit staan, met de reden en het moment waarop dat verandert: merge queue, wiki, pull_request_target en immutable releases.',
+    },
+    sitemap: true,
+  },
+  {
     path: '*',
     load: () => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
     head: {
