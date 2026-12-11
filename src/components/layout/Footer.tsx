@@ -62,10 +62,13 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
-            {FOOTER_GROUPS.map((group) => (
-              <nav key={group.title} aria-labelledby={`footer-${group.title}`}>
+            {FOOTER_GROUPS.map((group, index) => (
+              // The id cannot be built from the title: "Voor patiënten" has a
+              // space, and `aria-labelledby` splits on whitespace, so the label
+              // pointed at three ids that do not exist.
+              <nav key={group.title} aria-labelledby={`footer-groep-${index}`}>
                 <h2
-                  id={`footer-${group.title}`}
+                  id={`footer-groep-${index}`}
                   className="font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-white/40"
                 >
                   {group.title}

@@ -58,8 +58,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 13 |
-| Prerendered pages | 118 |
-| Sitemap URLs | 115 |
+| Prerendered pages | 127 |
+| Sitemap URLs | 124 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
