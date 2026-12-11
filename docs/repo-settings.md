@@ -43,7 +43,7 @@ site.
 | Private vulnerability reporting | Settings → Security | aan | `SECURITY.md` verwijst ernaar |
 | Dependabot alerts + security updates | Settings → Security | aan | `dependabot.yml` bestaat al |
 | Dependabot *grouped security updates* | Settings → Security → Dependabot | aan | bundelt securityfixes per ecosysteem in één PR |
-| Branch protection op `main` | Settings → Rules → New ruleset (of Branches) | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven voor de rest | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden |
+| Branch protection op `main` | Settings → Rules → Rulesets → **Protect main** → Edit | vereis `build · a11y · …` en `images match the content`; zie de tabel hierboven | dan kan er geen niet-groene commit landen — en geen PR met verouderde README-beelden. De bestaande ruleset dekt nu alleen verwijderen en force-pushen |
 | Actions → *Allow all actions* | Settings → Actions → General | standaard | alle workflows zijn gepind op een commit-hash, dus een tag-hijack levert niets op |
 | Actions → *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions | **aan** | zonder dit vinkje pusht de refresh-bot zijn branch wél, maar kan hij geen PR openen; de job meldt dat dan als waarschuwing in plaats van te falen |
 
@@ -68,6 +68,32 @@ Daarom staat hierbij hoe vaak de check draait.
 
 Vuistregel: **verplicht alleen wat op élke PR verschijnt en altijd een conclusie geeft.**
 Alles met een padfilter, een `if:` of een schema hoort er niet bij.
+
+### Waar het vinkje staat (rulesets)
+
+De repo heeft één ruleset, **`Protect main`**, met alleen `deletion` en
+`non_fast_forward`. Wie de statuschecks wil toevoegen, moet die ruleset openen:
+
+`Settings → Rules → Rulesets → Protect main` → **Edit**
+
+In de editor is "Require status checks to pass" een **eigen regel in de lijst**, geen
+onderdeel van "Require a pull request before merging". Op een smal scherm staat hij
+onder de vouw; de volgorde is: *Restrict deletions*, *Require linear history*,
+*Require deployments*, **Require status checks to pass**, *Require code scanning*,
+*Require code quality*, *Block force pushes*, *Require signed commits* …
+
+- **Require a pull request before merging** → *Required approvals* = **0**.
+  GitHub laat je je eigen PR niet goedkeuren; met 1 approval kun je je eigen werk
+  nooit meer mergen.
+- **Require status checks to pass** → **Add checks** → zoek op naam. De lijst toont
+  alleen checks die de afgelopen week op een PR gerapporteerd zijn, dus:
+  `build · a11y · budget · copy · verify · security · content · smoke` en
+  `images match the content`.
+- *Require branches to be up to date before merging*: **aan**.
+- **Bypass list** (onderaan): de rol `Repository admin` staat er nu op met
+  *always*. Laat dat staan: zonder bypass kan een beheerder een vastgelopen PR niet
+  meer redden, en deze repo heeft één beheerder. Wie de regel echt wil afdwingen,
+  haalt de rij weg — dan geldt de ruleset ook voor jou.
 
 ## Workflows die na de eerste push verschijnen
 
