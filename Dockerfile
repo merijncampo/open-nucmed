@@ -61,6 +61,10 @@ COPY .dockerignore ./
 COPY .lychee.toml ./
 COPY .github/workflows ./.github/workflows
 COPY docs/logo.png docs/social-preview.png ./docs/
+# tests/readme-images.test.ts checks that every image the README references exists
+# and is not a placeholder. Without the images in the context that test fails on a
+# missing file, which looks like a broken README and is really a missing COPY.
+COPY docs/assets ./docs/assets
 
 # `build` includes the typecheck, so the compiler is checked before anything is
 # asserted. The build itself always runs: the runtime stage needs dist/client.

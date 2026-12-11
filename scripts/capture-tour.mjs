@@ -1,5 +1,11 @@
-// Records the README/demo tour: a 16:9 scroll through the home page, plus a few
-// interaction shots (a case revealed, a quiz answered, the safety calendar).
+// Records a browser tour *with interactions*: a scroll through the home page, a
+// case answered and revealed, the preparation timeline and the safety calendar.
+//
+// This is no longer the file the README shows. `docs/media/tour.*` is assembled by
+// `scripts/render-tour.mjs` from the deterministic renders, because an interaction
+// recording can only be made where Chromium runs and this repo could not refresh it
+// in CI. Keep this script for a demo or a talk, where seeing the reveal happen is
+// the point.
 //
 // Deliberately dependency-free: frames come from Playwright's screenshot API and
 // are encoded here with node:zlib (scripts/lib/png.mjs), so the repo does not
@@ -20,7 +26,9 @@ const pick = (flag, fallback) => {
 };
 const base = pick('--base', 'http://localhost:4173').replace(/\/$/, '');
 const cdp = pick('--cdp', null);
-const outDir = pick('--out', 'docs/media');
+// Not docs/media by default: that directory belongs to render-tour.mjs, and two
+// scripts writing the same file is how the README ends up showing whichever ran last.
+const outDir = pick('--out', 'tour-demo');
 const width = Number(pick('--width', 1440));
 const height = Number(pick('--height', 900));
 // A full-resolution 50-frame GIF of a 1440×900 UI is ~5 MB, which is not something

@@ -48,3 +48,5 @@ docs/*
 # Docs images the asset test compares against the committed PNGs.
 !docs/logo.png
 !docs/social-preview.png
+# The README screenshots: a test reads them, so the gate needs them.
+!docs/assets

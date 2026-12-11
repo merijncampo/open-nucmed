@@ -42,3 +42,6 @@ coverage/
 .shot.mjs
 .preview-render.mjs
 .preview-bio.mjs
+
+# Playwright interaction demo from scripts/capture-tour.mjs (not the README tour).
+tour-demo/

@@ -37,6 +37,7 @@ describe('workflows', () => {
         'maintenance.yml',
         'pr-guard.yml',
         'scorecard.yml',
+        'screenshots.yml',
         'zizmor.yml',
       ])
     );
@@ -111,6 +112,31 @@ describe('workflows', () => {
         expect(block, file).not.toMatch(/\$\{\{\s*inputs\./);
       }
     }
+  });
+});
+
+describe('the screenshot refresh', () => {
+  const raw = readFileSync('.github/workflows/screenshots.yml', 'utf8');
+
+  it('refreshes on a schedule-free trigger and never on a fork pull request', () => {
+    // A fork cannot push to this repository; a refresh job running there would
+    // fail on every contributor's PR.
+    expect(raw).toContain("github.event_name != 'pull_request'");
+    expect(raw).toContain('chore/refresh-screenshots');
+  });
+
+  it('renders instead of downloading a browser', () => {
+    // The reason this workflow exists: the runner has no Chromium and must not
+    // need one, or the images drift again the moment the refresh only works on a
+    // developer's laptop.
+    expect(raw).toContain('scripts/render-readme.mjs');
+    expect(raw).not.toContain('playwright install');
+    expect(raw).not.toContain('actions/setup-chrome');
+  });
+
+  it('commits the images through a branch and a pull request, not straight to main', () => {
+    expect(raw).toContain('git checkout -B "$BRANCH"');
+    expect(raw).toContain('gh pr create');
   });
 });
 
