@@ -211,7 +211,11 @@ veranderd — zodat een volgende pas niet opnieuw hoeft te raden.
    zoekknop met label en `⌘K`-toets de header te breed te maken; het label
    verschijnt nu pas vanaf `md`.
 
-6. **De GitHub-pagina** (`/over/github`). De cijfers op die pagina waren met de
+6. **De footer** kreeg de bronnenrij uit het ontwerp (NVNG · EANM · Privacy)
+   onder de tellingen. Het is de enige plek waar de site een externe organisatie
+   bij naam noemt, en het zijn precies de twee wier richtlijnen de inhoud volgt;
+   alle andere bronnen staan per pagina in `src/content/sources.ts`.
+7. **De GitHub-pagina** (`/over/github`). De cijfers op die pagina waren met de
    hand getypt — "33 van 33 action-references" — en er zijn er 39 in 10 workflows.
    Ze komen nu uit `src/content/repo.ts`, en `tests/github.test.ts` leidt ze opnieuw
    af uit de workflowbestanden, telt de `pull_request_target`-triggers en faalt op

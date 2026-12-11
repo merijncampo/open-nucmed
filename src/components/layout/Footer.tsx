@@ -48,7 +48,39 @@ export function Footer() {
               ))}
             </dl>
 
-            <div className="mt-7 flex flex-wrap items-center gap-2">
+            {/* The design's footer row: the two professional associations the
+                content follows, and the privacy page. They are the only external
+                organisations this site names, which is why they are here rather
+                than a logo wall — every other source is cited per page
+                (`src/content/sources.ts`). */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-2xs">
+              <a
+                href="https://www.nvng.nl/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+              >
+                NVNG
+                <span className="sr-only"> (opent in een nieuw venster)</span>
+              </a>
+              <a
+                href="https://www.eanm.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+              >
+                EANM
+                <span className="sr-only"> (opent in een nieuw venster)</span>
+              </a>
+              <Link
+                to="/privacy"
+                className="font-semibold text-plate-text/55 transition-colors hover:text-plate-text"
+              >
+                Privacy
+              </Link>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-jade-300/30 bg-jade-500/10 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-jade-300">
                 <ShieldCheck size={11} aria-hidden="true" /> medisch herzien
               </span>
@@ -120,7 +152,8 @@ export function Footer() {
               </a>
             </div>
             <p className="text-xs text-plate-text/40">
-              Onafhankelijk <span className="text-plate-text/60">medisch-educatief portaal</span>
+              Onafhankelijk <span aria-hidden="true">·</span>{' '}
+              <span className="text-plate-text/60">medisch-educatief portaal</span>
             </p>
           </div>
         </div>
