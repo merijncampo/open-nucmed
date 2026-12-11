@@ -20,8 +20,8 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 384 passing in 28 suites" src="https://img.shields.io/badge/tests-384%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 104 kB gzip" src="https://img.shields.io/badge/first%20load-104%20kB%20gzip-1ba17c?style=flat-square">
+  <img alt="Tests: 396 passing in 28 suites" src="https://img.shields.io/badge/tests-396%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 106 kB gzip" src="https://img.shields.io/badge/first%20load-106%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
@@ -93,12 +93,20 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
   <a href="https://open-nucmed.org/status">build status</a></sub>
 </p>
 
+<sub>De beelden hieronder worden **getekend uit de content** (`node scripts/render-readme.mjs`), niet met een browser — zie [`docs/readme-beelden.md`](docs/readme-beelden.md). Verandert een getal op de site, dan verandert de foto mee; een verouderd beeld laat de build falen.</sub>
+
 ### The three audiences, side by side
 
 | Patients | Students | Clinical teams |
 | --- | --- | --- |
-| [<img src="docs/assets/preparation.png" alt="Preparation page: a per-procedure checklist and the timeline of the day, from intake to leaving">](docs/assets/preparation.png) | [<img src="docs/assets/cases.png" alt="Case library: nine synthetic teaching cases across PET/CT, SPECT/CT and planar imaging">](docs/assets/cases.png) | [<img src="docs/assets/procedure.png" alt="Procedure page for PSMA PET/CT: purpose, tracer, activity, effective dose and the day plan">](docs/assets/procedure.png) |
+| [<img src="docs/assets/preparation.png" alt="Preparation page: a per-procedure checklist and the timeline of the day, from intake to leaving">](docs/assets/preparation.png) | [<img src="docs/assets/cases.png" alt="Case library: 18 synthetic teaching cases across PET/CT, SPECT/CT and planar imaging">](docs/assets/cases.png) | [<img src="docs/assets/procedure.png" alt="Procedure page for PSMA PET/CT: purpose, tracer, activity, effective dose and the day plan">](docs/assets/procedure.png) |
 | A checklist that survives a reload, and a timeline that says when you go home — with a clock time only where one is actually knowable. | Choose a differential before the diagnosis is revealed; every image is procedurally generated, so no patient data is involved. | Tracer, activity, effective dose and the published uptake and scan time, with the source and its caveats. |
+
+### The catalogue, on two axes
+
+[<img src="docs/assets/catalogue.png" width="100%" alt="Procedure catalogue: 35 studies, filtered by referral category on one row and by organ system on the next, with the counts per filter">](docs/assets/catalogue.png)
+
+Thirty-five studies, filed twice: by what the study was requested for (oncology, cardiology, …) and by where it sits (skeleton, endocrine, …). Every count on a tab is computed within the other filter, so a tab never promises six results and shows four. The visit time is stated where a wait plus a scan cannot describe the day — a SeHCAT study is two appointments a week apart, not twenty-one hours in a department.
 
 | Interactive physics | Radiation safety | Quality, in public |
 | --- | --- | --- |
