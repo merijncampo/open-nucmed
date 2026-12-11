@@ -6,7 +6,7 @@ import './styles/global.css';
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
-  throw new Error('Could not find #root to mount OpenNucMed');
+  throw new Error('Could not find #root to mount the app');
 }
 
 ReactDOM.createRoot(rootElement).render(

@@ -17,7 +17,7 @@ import { UpdatesSection } from '../components/sections/UpdatesSection';
 
 export function HomePage() {
   useSeo({
-    title: 'Nucleaire geneeskunde, helder uitgelegd',
+    title: 'Helder uitgelegd',
     description: SITE.description,
     path: '/',
     schema: { kind: 'website' },

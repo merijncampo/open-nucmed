@@ -181,8 +181,12 @@ for (const file of files) {
   const base = route === '/' ? '' : route;
   const title = $('title').text().trim();
   if (title.length < 10 || title.length > 75) add(route, `title length ${title.length}`);
-  if (!title.includes('OpenNucMed') && route !== '/404')
-    warn.push(`${route}  title lacks brand: ${title}`);
+  // The brand is read from the page itself: the name in `og:site_name`, which the
+  // prerender writes from `SITE.name`. A literal here stayed behind when the site
+  // was renamed, and then warned on all 129 pages at once.
+  const brand = $('meta[property="og:site_name"]').attr('content')?.trim() ?? '';
+  if (brand && !title.includes(brand) && route !== '/404')
+    warn.push(`${route}  title lacks brand (${brand}): ${title}`);
 
   const description = $('meta[name="description"]').attr('content')?.trim() ?? '';
   if (description.length < 50 || description.length > 165)

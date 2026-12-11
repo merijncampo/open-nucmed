@@ -63,6 +63,7 @@ const THEME = {
     jade900: '#adc8fa',
     plate: '#080d18',
     plateInk: '#f8fafc',
+    mark: '#f8fafc',
   },
 };
 
@@ -95,6 +96,8 @@ const PALETTE = {
   // invert with the theme, which is why the dark palette leaves it alone.
   plate: '#0b1220',
   plateInk: '#f8fafc',
+  /** The colour of the letter in the logo: ink on paper, paper on the plate. */
+  mark: '#111827',
 };
 
 /** The palette of one theme: the light values, overridden by the dark column. */
@@ -110,6 +113,15 @@ function fonts() {
   FONTS.bodySemi = load('Inter-SemiBold');
   return FONTS;
 }
+
+/**
+ * The name on the site, mirrored from `src/content/site.ts`.
+ *
+ * Duplicated on purpose: this file is plain `.mjs` run by Node without a build
+ * step, and importing a `.ts` module from it would need a transpiler in CI. The
+ * README image test asserts the two agree, so they cannot drift silently.
+ */
+export const SITE_NAME = 'Nucleaire Geneeskunde Info';
 
 const PAD = 56; // 1280-wide frame with the site's 64 px wrap, minus a hair
 
@@ -236,11 +248,12 @@ function arrow(canvas, x, y, color) {
 }
 
 /** Filled star-free "N+": the mark from scripts/lib/mark.mjs, as two rectangles. */
-function drawMark(canvas, x, y, size, P = PALETTE) {
-  const tile = P.ink900;
-  canvas.fillRoundRect(x, y, size, size, size * 0.22, tile);
+function drawMark(canvas, x, y, size, P = PALETTE, { tone = 'ink' } = {}) {
+  // The design's logo is the letter and the plus, not a tile: a black `N` on the
+  // page, a white one on the dark plate. `size` is the cap height of the letter
+  // (the 40-unit grid is drawn at that scale, so the letter fills the box).
   const unit = size / 40;
-  const ink = P.paper;
+  const ink = tone === 'plate' ? P.plateInk : P.mark;
   // N: two stems and a diagonal, drawn as the union the real logo uses.
   canvas.fillRect(x + 8 * unit, y + 6.4 * unit, 4.8 * unit, 27.2 * unit, ink);
   canvas.fillRect(x + 27.2 * unit, y + 6.4 * unit, 4.8 * unit, 27.2 * unit, ink);
@@ -253,9 +266,12 @@ function drawMark(canvas, x, y, size, P = PALETTE) {
     ],
     ink
   );
-  // The plus, in azure, nudged into the tile's top-right.
-  canvas.fillRect(x + 30.2 * unit, y + 7.56 * unit, 8 * unit, 2.08 * unit, P.jade500);
-  canvas.fillRect(x + 33.16 * unit, y + 4.6 * unit, 2.08 * unit, 8 * unit, P.jade500);
+  // The plus, in azure, up beside the letter's shoulder: two rectangles, the same
+  // arms the SVG wordmark draws (PLUS_BARS in scripts/lib/wordmark.mjs). It sat
+  // inside the old tile; without the tile it has to be visible on paper, and at
+  // 34 px it was reading as a smudge on the N.
+  canvas.fillRect(x + 31.6 * unit, y + 7 * unit, 8.6 * unit, 3 * unit, P.jade500);
+  canvas.fillRect(x + 34.4 * unit, y + 4.2 * unit, 3 * unit, 8.6 * unit, P.jade500);
 }
 
 function pill(
@@ -284,6 +300,65 @@ function pill(
     color: tone === 'primary' || tone === 'dark' ? P.paper : P.ink700,
   });
   return w;
+}
+
+/** The shield glyph as a unit polygon; `drawMark`'s neighbours draw it at any size. */
+const SHIELD_POINTS = [
+  { x: 0, y: -1 },
+  { x: 1, y: -0.62 },
+  { x: 1, y: 0.12 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0.12 },
+  { x: -1, y: -0.62 },
+];
+
+/** An outlined convex polygon: the shape, then the same shape shrunk inward. */
+function outline(canvas, points, color, stroke, background) {
+  const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+  const shrink = (p, by) => ({
+    x: cx + (p.x - cx) * (1 - by),
+    y: cy + (p.y - cy) * (1 - by),
+  });
+  const inset = stroke / Math.max(...points.map((p) => Math.hypot(p.x - cx, p.y - cy)));
+  canvas.fillPolygon(points, color);
+  canvas.fillPolygon(
+    points.map((p) => shrink(p, inset)),
+    background
+  );
+}
+
+/**
+ * A row of pills that fill a fixed column, split by flex weight.
+ *
+ * The page does this with CSS flexbox; the frame has no layout engine, so the
+ * split is arithmetic. It exists as a function because both rows and every page
+ * that shows the hero need the same rule — hand-computed x offsets were how the
+ * three-pill row and the 2×2 in the design drifted apart.
+ */
+function drawPillRow(canvas, actions, x, y, totalWidth, gap, P = PALETTE) {
+  const weight = actions.reduce((sum, action) => sum + action.flex, 0);
+  let cursor = x;
+  actions.forEach((action, index) => {
+    const width =
+      index === actions.length - 1
+        ? x + totalWidth - cursor
+        : ((totalWidth - gap * (actions.length - 1)) * action.flex) / weight;
+    // The ring first, then the label: `strokeRing` punches the interior back to
+    // the surface colour to make the border, so text drawn before it is erased.
+    strokeRing(canvas, cursor, y, width, 46, 23, P.ink200, 1.5);
+    text(canvas, action.label, cursor + width / 2 - widthOf(canvas, action.label) / 2, y + 28, {
+      font: fonts().displayBold,
+      size: 13,
+      color: P.ink800,
+    });
+    cursor += width + gap;
+  });
+}
+
+/** Centred text needs the width before it can be placed. */
+function widthOf(canvas, value) {
+  return width(canvas, value, { font: fonts().displayBold, size: 13 });
 }
 
 /**
@@ -323,9 +398,13 @@ function chrome(
   // banner text); the fallback is deliberately generic so it cannot go stale.
   canvas.fillRect(0, 0, canvas.width, 34, P.plate);
   text(canvas, announcement, PAD, 22, { font: f.bodySemi, size: 11, color: '#cbd5e1' });
-  drawMark(canvas, PAD, 54, 34);
-  text(canvas, 'OpenNucMed', PAD + 44, 72, { font: f.display, size: 21, color: P.ink900 });
-  text(canvas, 'NUCLEAIRE GENEESKUNDE', PAD + 44, 88, {
+  drawMark(canvas, PAD, 52, 30, P);
+  // The name is long ("Nucleaire Geneeskunde Info"), so the nav starts where the
+  // wordmark ends rather than at a fixed x — the previous literal put the first
+  // link on top of it. Both sizes are measured, not guessed.
+  const nameWidth = width(canvas, SITE_NAME, { font: f.display, size: 18 });
+  text(canvas, SITE_NAME, PAD + 40, 71, { font: f.display, size: 18, color: P.ink900 });
+  text(canvas, 'NUCLEAIRE GENEESKUNDE', PAD + 40, 87, {
     font: f.displayBold,
     size: 8,
     color: P.ink400,
@@ -333,7 +412,7 @@ function chrome(
   });
 
   const items = ['Onderzoeken', 'Therapie', 'Voorbereiding', 'Stralingsveiligheid', 'Kennisbank'];
-  let x = 330;
+  let x = PAD + 40 + nameWidth + 30;
   for (const item of items) {
     const w = width(canvas, item, { font: f.displayBold, size: 13 });
     text(canvas, item, x, 75, {
@@ -342,7 +421,7 @@ function chrome(
       color: item === active ? P.ink900 : P.ink500,
     });
     if (item === active) canvas.fillRoundRect(x, 82, w, 2, 1, P.jade500);
-    x += w + 26;
+    x += w + 20;
   }
 
   const searchX = canvas.width - PAD - 254;
@@ -362,10 +441,10 @@ function chrome(
 function footer(canvas, top, P = PALETTE) {
   const f = fonts();
   canvas.fillRect(0, top, canvas.width, canvas.height - top, P.ink950);
-  drawMark(canvas, PAD, top + 44, 34, P);
-  text(canvas, 'OpenNucMed', PAD + 44, top + 62, {
+  drawMark(canvas, PAD, top + 42, 30, P, { tone: 'plate' });
+  text(canvas, SITE_NAME, PAD + 40, top + 62, {
     font: f.display,
-    size: 21,
+    size: 18,
     color: P.paper,
   });
   paragraph(
@@ -383,7 +462,7 @@ function footer(canvas, top, P = PALETTE) {
     ['Voor studenten', ['Leeromgeving', 'Casusbibliotheek', 'Isotopenlab', 'Kennisquiz']],
     [
       'Over het platform',
-      ['Over OpenNucMed', 'Redactionele updates', 'Contact & feedback', 'Privacy'],
+      ['Over dit platform', 'Redactionele updates', 'Contact & feedback', 'Privacy'],
     ],
   ];
   let x = 470;
@@ -534,51 +613,70 @@ const PAGES = {
         { font: f.body, size: 19, color: P.ink600, maxWidth: 760, lineHeight: 27 }
       );
 
-      let x = PAD;
-      const rowY = ledeEnd + 18;
-      x +=
-        pill(canvas, 'Bekijk onderzoeken', x, rowY, {
-          tone: 'primary',
-          height: 44,
-          padding: 24,
-          P,
-        }) + 12;
-      x +=
-        pill(canvas, 'Zoek locatie', x, rowY, { tone: 'ghost', height: 44, padding: 24, P }) + 12;
-      pill(canvas, 'Theranostics', x, rowY, { tone: 'ghost', height: 44, padding: 24, P });
+      // Two rows of asymmetric pills, as the page draws them: wide/narrow, then
+      // narrow/wide. All four are the white pill with a hairline; the hierarchy is
+      // the width, exactly as in the design — a filled primary here would be a
+      // second accent next to the azure dot in the headline.
+      const rowY = ledeEnd + 20;
+      const row2Y = rowY + 56;
+      const column = 520;
+      const gap = 16;
+      drawPillRow(
+        canvas,
+        [
+          { label: 'Bekijk onderzoeken', flex: 1.6 },
+          { label: 'Zoek locatie', flex: 1 },
+        ],
+        PAD,
+        rowY,
+        column,
+        gap,
+        P
+      );
+      drawPillRow(
+        canvas,
+        [
+          { label: 'Theranostics', flex: 1 },
+          { label: 'Voor studenten', flex: 1.6 },
+        ],
+        PAD,
+        row2Y,
+        column,
+        gap,
+        P
+      );
 
-      // The search field the real hero has under the buttons ("Waar zoekt u naar?").
-      // Leaving it out made the fold look emptier than the page is.
-      const searchY = rowY + 62;
-      canvas.fillRoundRect(PAD, searchY, 480, 48, 16, P.paper);
-      strokeRing(canvas, PAD, searchY, 480, 48, 16, P.ink200, 1.5);
+      // The search field the real hero has under the buttons, now a full-round
+      // field with the azure submit disc on the right, as on the page.
+      const searchY = row2Y + 58;
+      const searchW = 500;
+      const searchH = 52;
+      canvas.fillRoundRect(PAD, searchY, searchW, searchH, searchH / 2, P.paper);
+      strokeRing(canvas, PAD, searchY, searchW, searchH, searchH / 2, P.ink200, 1.5);
       // Magnifier: two rings and a diagonal handle, at the size the icon has on the
       // page. (An empty ring read as a missing glyph.)
-      strokeRing(canvas, PAD + 18, searchY + 16, 14, 14, 7, P.ink400, 1.6, P.paper);
+      strokeRing(canvas, PAD + 22, searchY + 17, 14, 14, 7, P.ink400, 1.6, P.paper);
       canvas.fillPolygon(
         [
-          { x: PAD + 30, y: searchY + 27 },
-          { x: PAD + 37, y: searchY + 23 },
-          { x: PAD + 39, y: searchY + 26 },
-          { x: PAD + 32, y: searchY + 30 },
+          { x: PAD + 34, y: searchY + 28 },
+          { x: PAD + 41, y: searchY + 24 },
+          { x: PAD + 43, y: searchY + 27 },
+          { x: PAD + 36, y: searchY + 31 },
         ],
         P.ink400
       );
-      text(canvas, 'Waar zoekt u naar? Bijv. botscan of nuchter', PAD + 46, searchY + 29, {
+      text(canvas, 'Waar zoekt u naar? Bijv. botscan of nuchter', PAD + 52, searchY + 31, {
         font: f.body,
-        size: 12.5,
+        size: 14,
         color: P.ink400,
       });
-      canvas.fillRoundRect(PAD + 480 - 76, searchY + 8, 64, 32, 12, P.ink900);
-      text(canvas, 'Zoek', PAD + 480 - 58, searchY + 28, {
-        font: f.displayBold,
-        size: 10,
-        color: P.paper,
-      });
+      const disc = 40;
+      canvas.fillCircle(PAD + searchW - 6 - disc / 2, searchY + searchH / 2, disc / 2, P.jade600);
+      arrow(canvas, PAD + searchW - 6 - disc / 2 - 6, searchY + searchH / 2 + 0.5, P.paper);
 
       // Trust line: the three claims the hero makes under the search box, all of
       // them checkable in this repository.
-      const trustY = searchY + 78;
+      const trustY = searchY + 82;
       let tx = PAD;
       for (const claim of ['Medisch gecontroleerd', 'Geen patiëntgegevens', 'MIT-licentie']) {
         canvas.fillCircle(tx + 3, trustY - 4, 3, P.jade600);
@@ -1491,13 +1589,48 @@ const PAGES = {
       strokeRing(canvas, ox, 40, W, 840, 44, P.ink200, 2, P.paper);
       canvas.fillRoundRect(ox, 40, W, 34, 44, P.ink950);
 
-      drawMark(canvas, ox + 24, 104, 34);
-      text(canvas, 'OpenNucMed', ox + 68, 122, { font: f.display, size: 19, color: P.ink900 });
-      // The menu button, as three rules: an empty ring reads as a missing glyph.
-      canvas.fillRoundRect(ox + W - 64, 104, 40, 34, 12, P.paper);
-      strokeRing(canvas, ox + W - 64, 104, 40, 34, 12, P.ink200, 1.4);
+      // The phone header is the mark and four icons, exactly as the design's own
+      // screenshot shows it: shield, settings, search, menu. No name: at 390 px a
+      // wordmark sits on top of the icons, and the picture has to show what the
+      // page does, not a wider layout squeezed in.
+      drawMark(canvas, ox + 24, 102, 28, P);
+      const iconY = 112;
+      const iconAt = (index) => ox + W - 40 - (3 - index) * 38;
+      // Icons are strokes on paper: filled shapes at this size read as blobs. So
+      // each one is an outline, drawn with the same 1.6 px stroke as the real
+      // lucide icons at 20 px.
+      const stroke = 1.6;
+      // shield: an outlined pentagon, not a rounded box — the two read very
+      // differently at 18 px, and the box looked like a checkbox.
+      outline(
+        canvas,
+        SHIELD_POINTS.map(({ x, y }) => ({ x: iconAt(0) + x * 8, y: iconY + y * 9 })),
+        P.ink500,
+        stroke,
+        P.paper
+      );
+      // settings: two slider rules with a knob each
+      [0, 1].forEach((row) => {
+        const y = iconY - 4 + row * 8;
+        canvas.fillRect(iconAt(1) - 8, y, 16, stroke, P.ink500);
+        strokeRing(
+          canvas,
+          iconAt(1) + (row ? 3 : -4) - 2.6,
+          y - 1.2,
+          5.2,
+          5.2,
+          2.6,
+          P.ink500,
+          stroke,
+          P.paper
+        );
+      });
+      // search: an outlined ring and a short handle
+      strokeRing(canvas, iconAt(2) - 8, iconY - 9, 12, 12, 6, P.ink500, stroke, P.paper);
+      canvas.fillRect(iconAt(2) + 3, iconY + 2, 5, stroke, P.ink500);
+      // menu: three rules
       [0, 1, 2].forEach((line) => {
-        canvas.fillRect(ox + W - 52, 114 + line * 7, 16, 2, P.ink700);
+        canvas.fillRect(iconAt(3) - 8, iconY - 6 + line * 6, 16, 2, P.ink800);
       });
 
       text(canvas, 'NIEUW', ox + 24, 200, {
@@ -1542,20 +1675,33 @@ const PAGES = {
         { font: f.body, size: 14, color: P.ink600, maxWidth: W - 48, lineHeight: 22 }
       );
 
-      const primary = width(canvas, 'Bekijk onderzoeken', { font: f.displayBold, size: 13 }) + 40;
-      canvas.fillRoundRect(ox + 24, 470, W - 48, 48, 24, P.jade600);
-      text(canvas, 'Bekijk onderzoeken', ox + 44, 500, {
-        font: f.displayBold,
-        size: 13,
-        color: P.paper,
-      });
-      canvas.fillRoundRect(ox + 24, 530, W - 48, 48, 24, P.paper);
-      strokeRing(canvas, ox + 24, 530, W - 48, 48, 24, P.ink200, 1.6);
-      text(canvas, 'Zoek locatie', ox + 44, 560, {
-        font: f.displayBold,
-        size: 13,
-        color: P.ink700,
-      });
+      // 2×2, wide/narrow then narrow/wide — the design's phone layout. All four
+      // are the white pill: the width carries the hierarchy on a phone too.
+      const inner = W - 48;
+      drawPillRow(
+        canvas,
+        [
+          { label: 'Bekijk onderzoeken', flex: 1.6 },
+          { label: 'Zoek locatie', flex: 1 },
+        ],
+        ox + 24,
+        470,
+        inner,
+        12,
+        P
+      );
+      drawPillRow(
+        canvas,
+        [
+          { label: 'Theranostics', flex: 1 },
+          { label: 'Voor studenten', flex: 1.6 },
+        ],
+        ox + 24,
+        528,
+        inner,
+        12,
+        P
+      );
 
       canvas.fillRoundRect(ox + 24, 610, W - 48, 150, 20, P.wash);
       text(canvas, 'WAAR DIT PLATFORM VOOR STAAT', ox + 44, 646, {
@@ -1584,7 +1730,6 @@ const PAGES = {
           lineHeight: 16,
         }
       );
-      void primary;
     },
   },
 };

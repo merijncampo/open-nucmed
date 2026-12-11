@@ -143,7 +143,7 @@ export function SecurityPage() {
   useSeo({
     title: 'Beveiligingscentrum en privacy',
     description:
-      'Hoe OpenNucMed met uw gegevens omgaat: TLS, een strak CSP-beleid, geen trackers, geen accounts en opslag die u zelf kunt wissen.',
+      'Hoe dit platform met uw gegevens omgaat: TLS, een strak CSP-beleid, geen trackers, geen accounts en opslag die u zelf kunt wissen.',
     path: '/beveiliging',
   });
 

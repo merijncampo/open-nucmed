@@ -51,7 +51,7 @@ const MOBILE_GROUPS = [
       { to: '/locaties', label: 'Afdelingen in Nederland' },
       { to: '/updates', label: 'Updates' },
       { to: '/vacatures', label: 'Vacatures' },
-      { to: '/over', label: 'Over OpenNucMed' },
+      { to: '/over', label: 'Over dit platform' },
       { to: '/contact', label: 'Contact' },
     ],
   },
@@ -131,7 +131,13 @@ export function Header({
         )}
       >
         <div className="wrap flex h-[var(--nav-h)] items-center justify-between gap-4">
-          <Logo />
+          {/* On a phone the design shows the naked mark, not the name: the icon row
+              needs the width, and a two-line wordmark next to four buttons reads as
+              a browser tab, not a header. From `sm` the name comes back. */}
+          <Logo compact className="sm:hidden" />
+          <span className="hidden sm:flex">
+            <Logo />
+          </span>
 
           <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-0.5 lg:flex">
             {NAV_PRIMARY.map((item) => (

@@ -15,15 +15,16 @@ const W = 1200;
 const H = 630;
 const px = Buffer.alloc(W * H * 4);
 
-// ---- background: ink with a jade glow behind the atom ----------------
+// ---- background: ink with an azure glow behind the mark --------------
 for (let y = 0; y < H; y++) {
   for (let x = 0; x < W; x++) {
     const glow = Math.max(0, 1 - Math.hypot((x - 1000) / 620, (y - 230) / 420));
     const t = glow ** 1.7;
     const i = (y * W + x) * 4;
-    px[i] = Math.round(16 + t * 11); // 16 -> 27
-    px[i + 1] = Math.round(27 + t * 120);
-    px[i + 2] = Math.round(30 + t * 82);
+    // Toward the accent (#6FAEF7): blue rises, green a little, red least.
+    px[i] = Math.round(11 + t * 30);
+    px[i + 1] = Math.round(18 + t * 82);
+    px[i + 2] = Math.round(32 + t * 130);
     px[i + 3] = 255;
   }
 }
@@ -44,25 +45,29 @@ for (let x = 0; x < W; x++) {
 
 // ---- typography ------------------------------------------------------
 const PAPER = [251, 250, 247];
-const JADE = [64, 189, 148];
+// The accent is the design's azure #6FAEF7, not the old house green.
+const JADE = [111, 174, 247];
 const MUTED = [255, 255, 255];
 
-drawText(px, W, H, 'OpenNucMed', {
+// The name is long; at 40 px in the corner lockup it ran under the mark, so it
+// sits beside a drawn mark instead, at a size that fits the 1200 px card.
+drawText(px, W, H, 'NUCLEAIRE GENEESKUNDE INFO', {
   x: 150,
-  y: 96,
-  size: 40,
+  y: 128,
+  size: 22,
   weight: 'bold',
+  tracking: 2,
   color: PAPER,
   alpha: 1,
 });
-drawText(px, W, H, 'NUCLEAIRE GENEESKUNDE', {
+drawText(px, W, H, 'OPEN · MEDISCH GECONTROLEERD · MIT', {
   x: 151,
-  y: 148,
-  size: 15,
+  y: 160,
+  size: 13,
   weight: 'bold',
-  tracking: 4,
+  tracking: 3,
   color: MUTED,
-  alpha: 0.5,
+  alpha: 0.55,
 });
 // Three short lines instead of two long ones: at this cap height a full
 // sentence would run into the atom mark on the right.
@@ -118,16 +123,19 @@ drawText(px, W, H, 'open source · MIT', {
 });
 
 // ---- atom mark, rendered with the shared shape definition -------------
-// The card used to carry its own copy of the orbits, drawn in flat jade: at this
-// scale it read as a lime tangle rather than the paper orbits the logo uses. It
-// now renders the same geometry as the icons (scripts/lib/mark.mjs) onto an ink
-// disc, so the social card and the favicon show the same object.
-const MARK = 232;
+// The card used to carry its own copy of the orbits, drawn in flat jade; then an
+// ink disc with a white letter. Both were a second, inverted logo. It now draws
+// the same geometry as the icons (scripts/lib/mark.mjs) on a paper disc — the ink
+// N and the azure plus, exactly what the header shows.
+const MARK = 208;
 const MARK_SCALE = 4;
-const TILE = [0x11, 0x18, 0x27];
+// The disc is paper, so the mark reads exactly as it does in the header: an ink
+// N with the azure plus. `shapes()` defaults to a white letter on a dark tile,
+// which on this card was a second, inverted logo.
+const TILE = [0xfb, 0xfa, 0xf7];
 const big = MARK * MARK_SCALE;
 const markHi = Buffer.alloc(big * big * 4);
-const markShapes = shapes({ compact: false, ink: [255, 255, 255] });
+const markShapes = shapes({ compact: false, ink: [0x11, 0x18, 0x27], accent: [0x6f, 0xae, 0xf7] });
 for (let y = 0; y < big; y++) {
   for (let x = 0; x < big; x++) {
     const u = (x + 0.5) / big;
@@ -181,10 +189,12 @@ for (let y = 0; y < MARK; y++) {
 
 // Composite the mark in the top-right corner. It used to sit at 890,172 (300 px),
 // where the disc ran straight through the third headline line ("… uitgelegd.")
-// and the last letters disappeared behind it. Up and in, the corner is empty and
-// the glow behind it does its job.
-const offX = 1218 - MARK;
-const offY = 72;
+// and the last letters disappeared behind it; on a paper disc that collision would
+// be worse, so the size is smaller and the corner is empty.
+// 40 px from the right edge, plus room for the plus: the mark's own grid puts the
+// accent at u ≈ 0.96, so compositing at `W - MARK` clipped the plus in half.
+const offX = W - MARK - 56;
+const offY = 56;
 for (let y = 0; y < MARK; y++) {
   for (let x = 0; x < MARK; x++) {
     const i = (y * MARK + x) * 4;

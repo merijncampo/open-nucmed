@@ -7,6 +7,7 @@ import { searchAll, SEARCH_SUGGESTIONS } from '../lib/search';
 import { useSeo } from '../lib/seo';
 import { useDebounced } from '../lib/hooks';
 import { cn } from '../lib/utils';
+import { SITE } from '../content/site';
 
 const KIND_STYLES: Record<string, string> = {
   onderzoek: 'bg-jade-50 text-jade-700 border-jade-200',
@@ -59,7 +60,7 @@ export function SearchPage() {
       <PageHeader
         eyebrow="Zoeken"
         title="Doorzoek"
-        accent="OpenNucMed"
+        accent={SITE.name}
         breadcrumbs={[{ label: 'Zoeken' }]}
         description="Onderzoeken, therapieën, vragen, locaties en lesmateriaal — in één zoekveld."
       />

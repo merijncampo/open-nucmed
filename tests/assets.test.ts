@@ -149,7 +149,16 @@ describe('social card and README logo', () => {
     expect(svg).toContain('<svg');
     // No raster fallback, no embedded base64: a real vector the site can serve.
     expect(svg).not.toContain('base64');
-    expect(readFileSync('public/favicon.svg', 'utf8')).toContain('viewBox="0 0 40 40"');
+    const favicon = readFileSync('public/favicon.svg', 'utf8');
+    // The box is wider than the 40-unit grid on purpose: the azure plus sits above
+    // and to the right of the letter, and a 0 0 40 40 box clipped it.
+    expect(favicon).toContain('viewBox="-2 -4 46 46"');
+    for (const file of [favicon, svg]) {
+      // The design's mark, not a tile: no background rect, ink letter, azure plus.
+      expect(file).not.toMatch(/<rect[^>]*fill="#111827"/);
+      expect(file).toContain('#6faef7');
+      expect(file).toContain('Nucleaire Geneeskunde Info');
+    }
   });
 });
 

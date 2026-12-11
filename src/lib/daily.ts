@@ -19,6 +19,7 @@
  *  3. **The share card spoils nothing.** The copyable result carries the option
  *     *count* and which one was picked, never the answer text or the question.
  */
+import { SITE } from '../content/site';
 import type { QuizQuestion } from './types';
 import { hashString, mulberry32, shuffle } from './quiz';
 
@@ -86,7 +87,7 @@ export const shareText = ({
     })
     .join('');
   const verdict = picked === null ? 'niet gespeeld' : picked === correct ? 'goed' : 'mis';
-  return `OpenNucMed · dagvraag ${isoDate} · ${squares} (${verdict} in ${options.length} opties)`;
+  return `${SITE.name} · dagvraag ${isoDate} · ${squares} (${verdict} in ${options.length} opties)`;
 };
 
 export interface DailyStreak {

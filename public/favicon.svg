@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="OpenNucMed">
-  <!-- Canonical mark: the drawn N + azure plus from scripts/lib/wordmark.mjs.
-       Every other icon (PNG set, README logo, social card) is generated from the
-       same geometry, so this file and the bitmaps cannot drift apart.
-       Generated-looking numbers, by hand: 8/6.40, 4.80 wide stems, 27.20 tall. -->
-  <title>OpenNucMed</title>
-  <rect width="40" height="40" rx="9" fill="#111827"/>
-  <path fill="#ffffff" d="M8 6.4h4.8v27.2H8zM27.2 6.4h4.8v27.2h-4.8zM12.8 6.4h4.8l9.6 27.2h-4.8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 46 46" role="img" aria-label="Nucleaire Geneeskunde Info">
+  <!-- The mark from scripts/lib/wordmark.mjs: a drawn N with an azure plus beside
+       it, on the page rather than on a tile. The viewBox has room for the plus,
+       which sits above and to the right of the letter; a 0 0 40 40 box clipped it.
+       Numbers by hand from the same geometry: 8/6.40, stems 4.80 wide and 27.20
+       tall, plus arms 8.00 x 2.08 centred on (34.16, 8.60). -->
+  <title>Nucleaire Geneeskunde Info</title>
+  <path fill="#111827" d="M8 6.4h4.8v27.2H8zM27.2 6.4h4.8v27.2h-4.8zM12.8 6.4h4.8l9.6 27.2h-4.8z"/>
   <path fill="#6faef7" d="M30.2 7.56h8v2.08h-8zM33.16 4.6h2.08v8h-2.08z"/>
 </svg>

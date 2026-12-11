@@ -16,3 +16,5 @@ export declare function renderPage(
   options?: RenderOptions
 ): RenderedImage;
 export declare const PALETTE: Record<string, string>;
+/** The name the frames draw; the README test asserts it equals `SITE.name`. */
+export declare const SITE_NAME: string;

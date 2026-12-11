@@ -23,6 +23,7 @@ import { useStats } from '../lib/stats';
 import { CASES, QUIZ_QUESTIONS } from '../content/academy';
 import { COUNTS } from '../content/counts';
 import { cn } from '../lib/utils';
+import { SITE } from '../content/site';
 
 const REPO = 'https://github.com/merijncampo/open-nucmed';
 
@@ -142,7 +143,7 @@ export function StatusPage() {
   useSeo({
     title: 'Ontwikkelaars & projectstatus',
     description:
-      'Live kwaliteitscijfers van de OpenNucMed-build: voorgerenderde pagina’s, gewichten, securityheaders en de checks die elke commit doorstaat.',
+      'Live kwaliteitscijfers van deze build: voorgerenderde pagina’s, gewichten, securityheaders en de checks die elke commit doorstaat.',
     path: '/status',
     noindex: true,
   });
@@ -495,7 +496,7 @@ export function StatusPage() {
               <dl className="mt-4 space-y-3 text-xs">
                 {[
                   ['Licentie', 'MIT (code) · CC BY 4.0 (inhoud)'],
-                  ['Redactie', 'Medische redactie OpenNucMed'],
+                  ['Redactie', `Medische redactie ${SITE.name}`],
                   ['Laatst nagekeken', stats.reviewed],
                   ['Beeldmateriaal', 'Synthetisch — geen patiëntdata'],
                   ['Tracking', 'Geen. Geen cookies, geen analytics'],

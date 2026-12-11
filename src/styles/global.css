@@ -247,9 +247,11 @@
     border-radius: 0.5rem;
   }
 
+  /* Selection is the accent at low opacity, not a fixed green: on the dark
+     ground a fixed light selection reads as a highlighter smear. */
   ::selection {
-    background: rgba(27, 161, 124, 0.22);
-    color: #081113;
+    background: rgb(var(--accent-600) / 0.22);
+    color: rgb(var(--ink-950));
   }
 
   ::-webkit-scrollbar {
@@ -260,12 +262,12 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd6d3;
+    background: rgb(var(--ink-200));
     border-radius: 99px;
-    border: 3px solid #fbfaf7;
+    border: 3px solid rgb(var(--paper));
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #a5b6b7;
+    background: rgb(var(--ink-250));
   }
 
   input[type='range'] {
@@ -276,7 +278,11 @@
   input[type='range']::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 99px;
-    background: linear-gradient(90deg, #1ba17c var(--fill, 0%), #e6ebeb var(--fill, 0%));
+    background: linear-gradient(
+      90deg,
+      rgb(var(--accent-600)) var(--fill, 0%),
+      rgb(var(--ink-150)) var(--fill, 0%)
+    );
   }
   input[type='range']::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -286,8 +292,8 @@
     margin-top: -8px;
     border-radius: 99px;
     background: #fff;
-    border: 2px solid #0f8165;
-    box-shadow: 0 2px 8px rgba(16, 27, 30, 0.18);
+    border: 2px solid rgb(var(--accent-700));
+    box-shadow: 0 2px 8px rgb(var(--scrim) / 0.18);
     cursor: grab;
     transition: transform 0.15s ease;
   }
@@ -298,20 +304,20 @@
   input[type='range']::-moz-range-track {
     height: 4px;
     border-radius: 99px;
-    background: #e6ebeb;
+    background: rgb(var(--ink-150));
   }
   input[type='range']::-moz-range-progress {
     height: 4px;
     border-radius: 99px;
-    background: #1ba17c;
+    background: rgb(var(--accent-600));
   }
   input[type='range']::-moz-range-thumb {
     height: 18px;
     width: 18px;
     border-radius: 99px;
     background: #fff;
-    border: 2px solid #0f8165;
-    box-shadow: 0 2px 8px rgba(16, 27, 30, 0.18);
+    border: 2px solid rgb(var(--accent-700));
+    box-shadow: 0 2px 8px rgb(var(--scrim) / 0.18);
   }
 }
 
