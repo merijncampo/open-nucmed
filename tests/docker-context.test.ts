@@ -116,6 +116,15 @@ describe('docker build context', () => {
     expect(dockerfile).toContain('COPY .github/workflows ./.github/workflows');
   });
 
+  it('ships the deployment headers the security gate reads', () => {
+    // scripts/check-security.mjs compares every host's CSP against the theme
+    // bootstrap's hash and tests/preferences.test.ts does the same; vercel.json is
+    // one of those hosts. It was in neither the COPY list nor the un-ignore list,
+    // so the image built against a checkout that did not have it.
+    expect(dockerfile).toContain('COPY vercel.json ./');
+    expect(isIgnored('vercel.json')).toBe(false);
+  });
+
   it('keeps the metadata the tests check, with an explicit un-ignore', () => {
     // `docs` and `.github` are excluded wholesale; the exceptions must be named.
     expect(dockerignore).toContain('!docs/sponsoring.md');

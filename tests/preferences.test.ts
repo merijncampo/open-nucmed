@@ -147,6 +147,17 @@ describe('bootstrap parity', () => {
     expect(html).toContain('prefers-color-scheme: dark');
   });
 
+  it('lets the security gate report a missing header file instead of crashing', async () => {
+    // The image build failed on an ENOENT at import time, which surfaced as
+    // "process did not complete successfully" with no file name. The gate now
+    // reads through a helper that records the missing path; this pins that the
+    // helper is what it uses, so the failure stays readable.
+    const gate = readFileSync('scripts/check-security.mjs', 'utf8');
+    expect(gate).toContain("const read = (path, encoding = 'utf8')");
+    expect(gate).toMatch(/problems\.push\(`\$\{path\} ontbreekt/);
+    expect(gate).not.toMatch(/^const \w+ = readFileSync\(/m);
+  });
+
   it('is the only inline script, and its hash is in every CSP', async () => {
     const { createHash } = await import('node:crypto');
     const inline = (html.match(/<script>([\s\S]*?)<\/script>/) ?? ['', ''])[1];
