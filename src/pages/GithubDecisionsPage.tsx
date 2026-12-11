@@ -243,7 +243,7 @@ export function GithubDecisionsPage() {
                   href={`${REPO}/actions`}
                   target="_blank"
                   rel="noopener"
-                  className="btn-hero btn-hero-plate px-6"
+                  className="btn-hero btn-hero-on-plate px-6"
                 >
                   <GitBranch size={16} aria-hidden="true" /> De runs
                   <ArrowUpRight size={13} aria-hidden="true" />
@@ -252,7 +252,7 @@ export function GithubDecisionsPage() {
                   href={`${REPO}/settings/security_analysis`}
                   target="_blank"
                   rel="noopener"
-                  className="btn-hero btn-hero-plate px-6"
+                  className="btn-hero btn-hero-ghost-on-plate px-6"
                 >
                   <Lock size={15} aria-hidden="true" /> Security
                   <ArrowUpRight size={13} aria-hidden="true" />

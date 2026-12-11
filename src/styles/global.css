@@ -488,10 +488,16 @@
     }
   }
 
-  /* The same pill on the dark plate (the closing section, the footer's action).
-     It keeps the design's hairline-but-white border, because on #0b1220 an
-     #e2e8f0 hairline would draw a bright box around a dark button. */
-  .btn-hero-plate {
+  /* Two pills for the dark plate (the closing section, the GitHub page).
+     On #0b1220 the *white* plate is the accent — a ghost button next to nothing
+     has no hierarchy at all — so the primary stays the design's white pill with
+     its dark label and its 3 px lift, and the secondary is the ghost.
+     Both are 72/58 px, so a pair on the plate lines up with a pair on paper. */
+  .btn-hero-on-plate {
+    @apply border-white bg-white text-ink-950 hover:bg-plate-text hover:text-jade-700 active:bg-plate-text;
+  }
+
+  .btn-hero-ghost-on-plate {
     @apply border-white/25 bg-white/5 text-plate-text hover:border-white/45 hover:bg-white/10 hover:text-plate-text;
     box-shadow: none;
   }

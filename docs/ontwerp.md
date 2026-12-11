@@ -72,8 +72,9 @@ De typografische schaal:
   800, 40 px/18 px zijmarge, witte plaat, 1 px rand `#e2e8f0`, schaduw
   `0 1px 3px rgba(0,0,0,.1)`, hover `translateY(-3px)` + `#2563eb` (hier
   `--accent-700`, zodat het donkere thema zijn AA-variant krijgt) en active
-  `scale(.98)` zonder schaduw. Op de donkere plaat doet `.btn-hero-plate` hetzelfde
-  met een witte hairline.
+  `scale(.98)` zonder schaduw. Op de donkere plaat is de witte pil de primaire
+  actie (`.btn-hero-on-plate`) en de ghost de secundaire
+  (`.btn-hero-ghost-on-plate`) — een ghost naast niets heeft geen hiërarchie.
   Kleinere, secundaire knoppen binnen kaarten en dialogs houden `.btn-outline`
   (1 px rand, 2 px minder hoog): een 72 px-pil in een kaart is een reclamebord.
   `.btn-primary` blijft de donkere nadruk (formulier verzenden, wissen), want een
@@ -221,7 +222,8 @@ veranderd — zodat een volgende pas niet opnieuw hoeft te raden.
    af uit de workflowbestanden, telt de `pull_request_target`-triggers en faalt op
    een letterlijk getal in de JSX. De twee koppen tellen hun eigen afwegingen
    ("{n} afwegingen, in {m} groepen") in plaats van "elf" en "drie" te beweren, en
-   de knoppen op de donkere plaat zijn dezelfde `.btn-hero-plate` als elders.
+   de knoppen op de donkere plaat zijn dezelfde `.btn-hero-on-plate` /
+   `.btn-hero-ghost-on-plate` als in de sluitende sectie.
 
 ## 6. Wat er nog openstaat
 
