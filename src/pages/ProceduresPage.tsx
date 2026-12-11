@@ -130,7 +130,10 @@ export function ProceduresPage() {
               id="sort"
               value={query.sort}
               onChange={(e) =>
-                setQuery((current) => ({ ...current, sort: e.target.value as CatalogueQuery['sort'] }))
+                setQuery((current) => ({
+                  ...current,
+                  sort: e.target.value as CatalogueQuery['sort'],
+                }))
               }
               className="rounded-full border border-ink-150 bg-white py-1.5 pl-3 pr-8 text-xs text-ink-700 focus:border-jade-500 focus:outline-none"
             >
@@ -169,7 +172,10 @@ export function ProceduresPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-          <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400" aria-live="polite">
+          <p
+            className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400"
+            aria-live="polite"
+          >
             {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'}
             {query.category !== 'alle' && ` · ${CATEGORY_META[query.category].label}`}
             {query.system !== 'alle' && ` · ${SYSTEM_META[query.system as BodySystem].label}`}

@@ -3,7 +3,8 @@
 Dit is de vergelijking die aan de nieuwe inhoud voorafging. Links het ontwerp in
 `Website Ng → Website → nucleaire-geneeskunde-info-centrum-5.3` (hierna: *het
 ontwerp*), rechts de repo op het moment van schrijven (102 pagina's, 18
-onderzoeken, 8 therapieën, 38 lessen).
+onderzoeken, 8 therapieën, 38 lessen). Na deze ronde: 128 pagina's, 35
+onderzoeken, 18 casussen, 25 quizvragen.
 
 Doel van de analyse: niet "wat is mooier", maar **welke inhoud en welke functies
 ontbreken hier werkelijk**, en welke juist niet moeten worden overgenomen.
@@ -60,8 +61,8 @@ stelsel filteren zonder de bestaande URL's te breken.
 | --- | --- | --- | --- |
 | Nieuwsfeed met 12 berichten en bronvermelding | ja | nee (wel `/updates`, changelog van de site) | **overnemen als redactionele rubriek**, maar alleen met berichten die echt zijn na te lezen. |
 | Vacatures | 6, met opleidingseisen | ja, maar dun | uitbreiden naar het formaat van het ontwerp |
-| Quiz met 25 vragen | ja | 16 | uitbreiden naar 25, met dezelfde uitlegvorm |
-| Diagnostische atlas (PET/SPECT-casussen per orgaan) | 16 casussen | 9 casussen | uitbreiden |
+| Quiz met 25 vragen | ja | 16 | **gedaan**: 25 vragen, zelfde schema (vier opties, uitleg, onderwerp) |
+| Diagnostische atlas (PET/SPECT-casussen per orgaan) | 16 casussen | 9 casussen | **gedaan**: 18 casussen, met differentiaalopties waar die didactisch iets toevoegen |
 | Fysiologie-paden (FDG, PSMA, bot, myocard) | 5 | deels in `/biodistributie` | niet dupliceren: de biodistributiekaart doet dit beter |
 | PACS-simulator | ja, met DICOM-achtige viewer | nee | **niet overnemen** — zie `docs/pacs-en-3d.md` |
 | 3D-anatomie | ja | nee | **niet overnemen** — idem |
@@ -103,9 +104,13 @@ naam).
 
 1. Het designsysteem (kleur, type, vorm, beweging, logo) — zie `docs/ontwerp.md`.
 2. Zestien onderzoeken toegevoegd, in dezelfde vorm als de bestaande achttien.
-3. Een tweede categorisatie-as (`system`) op elk onderzoek.
+3. Een tweede categorisatie-as (`system`) op elk onderzoek, plus de filterengine die
+   de tellingen binnen de andere as berekent (`src/lib/catalogue.ts`).
 4. De homepage in de vorm van het ontwerp: filosofie-blok met vier tegels.
 5. Footer, donkere secties en de Biodistributie-chrome naar hetzelfde systeem.
+6. De quiz naar 25 vragen en de atlas naar 18 casussen.
+7. De bezoekduur: `Procedure.visit` voor protocollen die geen "wachten + scannen"
+   zijn, zodat de MIBG-scan niet als 21 uur op de afdeling wordt weergegeven.
 
 ## 4. Nog niet gedaan, en waarom
 
@@ -113,6 +118,8 @@ naam).
   publicaties met datums in 2026. Die overnemen zou verzonnen nieuws zijn. Een
   nieuwsrubriek hoort pas te bestaan als er een redactie is die hem bijhoudt; tot
   die tijd is `/updates` (de changelog van de site zelf) het eerlijke alternatief.
-- **Quiz naar 25 vragen en atlas naar 16 casussen**: wel gedaan waar de inhoud
-  klopt (zie de commit), niet door vragen te verzinnen om een getal te halen.
+- **Quiz en atlas**: uitgebreid naar 25 vragen en 18 casussen. De onderwerpen zijn
+  gekozen op wat de nieuwe onderzoeken oproepen (SeHCAT-retentie, DMSA-litteken,
+  carbidopa, NaF) en niet op een rond getal; 18 casussen is meer dan het ontwerp er
+  heeft, en er zijn er geen bijgemaakt om er 20 te halen.
 - **PACS-simulator en 3D-anatomie**: zie `docs/pacs-en-3d.md`.

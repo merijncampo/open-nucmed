@@ -55,7 +55,10 @@ function visitMinutes(procedure: Procedure, fallback: number): number {
   return procedure.visit?.min ?? fallback;
 }
 
-export function filterProcedures(procedures: readonly Procedure[], query: CatalogueQuery): Procedure[] {
+export function filterProcedures(
+  procedures: readonly Procedure[],
+  query: CatalogueQuery
+): Procedure[] {
   const needle = query.query.trim().toLowerCase();
   const matched = procedures.filter((procedure) => {
     if (query.category !== 'alle' && procedure.category !== query.category) return false;

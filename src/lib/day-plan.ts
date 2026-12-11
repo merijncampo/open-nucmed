@@ -109,11 +109,7 @@ export interface DayPlan {
  * can be as short as the shortest wait plus the shortest scan, and as long as
  * the longest of each. Adding min-to-min would understate a normal visit.
  */
-export function dayPlan(
-  uptake: string,
-  duration: string,
-  visit?: ProcedureVisit
-): DayPlan | null {
+export function dayPlan(uptake: string, duration: string, visit?: ProcedureVisit): DayPlan | null {
   // Some protocols are not "wait, then scan": a SeHCAT study is a week with two
   // short visits, and a GFR measurement is two blood draws hours apart. The
   // content states the time at the department for those instead of leaving the
@@ -172,7 +168,5 @@ export function formatRange(range: Range): string {
  * goes home under instructions. Showing "0 minuten" would be worse than showing
  * nothing, so those entries are excluded by modality rather than by guessing.
  */
-export const hasDayPlan = (procedure: {
-  modality: string;
-  visit?: ProcedureVisit;
-}): boolean => procedure.modality !== 'Therapie';
+export const hasDayPlan = (procedure: { modality: string; visit?: ProcedureVisit }): boolean =>
+  procedure.modality !== 'Therapie';

@@ -196,6 +196,13 @@
     @apply font-display text-2xs font-extrabold uppercase tracking-[0.18em] text-ink-400;
   }
 
+  /* The same micro-type on a dark surface: one definition for the dark sections
+     (theranostics, biodistribution, closing plate) and the footer, so the
+     uppercase label does not drift between blocks. */
+  .kicker-on-dark {
+    @apply font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-jade-300;
+  }
+
   .lede {
     @apply text-lg leading-relaxed text-ink-600 sm:text-xl;
     max-width: 62ch;
