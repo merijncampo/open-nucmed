@@ -163,7 +163,7 @@ daar is de beweging de inhoud.
 | Bodytekst op `#6B7280` | nee | 4,83:1 — te laag voor 15 px |
 | Google Fonts, Leaflet, Cloudflare-scripts | nee | externe requests; de kaart is eigen SVG |
 | `Info Centrum` in de titel | nee | het ontwerp heet "Nucleaire Geneeskunde Info Centrum 5.3"; de naam op de site is **Nucleaire Geneeskunde Info**, zonder versienummer en zonder "Centrum" — een medisch naslagwerk hoort geen versienummer in zijn titel te dragen |
-| Naam "Nucleaire Geneeskunde Info" in header, footer en titels | ja | één `SITE.name`; de repo, licentie, npm-pakket en het domein blijven OpenNucMed, en de README zegt dat onderscheid in één regel |
+| Naam "Nucleaire Geneeskunde Info" in header, footer en titels | ja | één `SITE.name`; de tab gebruikt `SITE.shortName` ("NG Info") omdat een `<title>` op 75 tekens wordt gekeurd — `og:title`, `og:site_name` en de JSON-LD houden de volledige naam; de repo, licentie, npm-pakket en het domein blijven OpenNucMed, en de README zegt dat onderscheid in één regel |
 | Kale `N` + azure `+` zonder tegel | ja | in de header, de footer, de favicon, het README-beeld, de social card en de README-schermafbeeldingen; de PWA-iconen houden hun donkere tegel, want 16 px op een witte tabbalk heeft contrast nodig |
 
 ## 6. Wat er nog openstaat
