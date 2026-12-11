@@ -87,7 +87,7 @@ export const ROUTES: RouteDef[] = [
     headFor: ({ slug }, index) => {
       const procedure = index.procedures?.find((p) => p.slug === slug);
       return procedure
-        ? { title: `${procedure.title} — wat u kunt verwachten`, description: procedure.purpose }
+        ? { title: `${procedure.title} — het onderzoek`, description: procedure.purpose }
         : null;
     },
     sitemap: true,
@@ -327,7 +327,7 @@ export const ROUTES: RouteDef[] = [
     headFor: ({ id }, index) => {
       const teachingCase = index.cases?.find((c) => c.id === id);
       return teachingCase
-        ? { title: `Casus: ${teachingCase.title}`, description: teachingCase.indication }
+        ? { title: `${teachingCase.title}`, description: teachingCase.indication }
         : null;
     },
     sitemap: true,

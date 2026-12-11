@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SITE } from '../content/site';
+import { pageTitle, tabTitle } from './title';
 import { buildSchema, type SchemaInput } from './schema';
 import { readVisibleTrail } from './trail';
 import type { FAQItem } from './types';
@@ -64,8 +65,8 @@ export function useSeo({
   schema,
 }: SeoOptions) {
   useEffect(() => {
-    const fullTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
-    document.title = fullTitle;
+    const fullTitle = pageTitle(title);
+    document.title = tabTitle(title);
 
     setMeta('name', 'description', description);
     setMeta('name', 'robots', noindex ? 'noindex,nofollow' : 'index,follow');

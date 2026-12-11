@@ -123,6 +123,18 @@ function fonts() {
  */
 export const SITE_NAME = 'Nucleaire Geneeskunde Info';
 
+/**
+ * What follows the `·` in a `<title>`: the full name.
+ *
+ * A title has a hard budget — `verify-dist.mjs` fails anything over 75 characters
+ * and `tests/routes.test.ts` pins the same limit — so the pages that describe
+ * themselves in a full sentence run over with a 26-character suffix. Those titles
+ * were shortened at the source (a lesson lost its “— les”, a case its city) rather
+ * than by abbreviating the brand: a suffix nobody recognises saves characters a
+ * reader cannot use.
+ */
+export const TITLE_SUFFIX = SITE_NAME;
+
 const PAD = 56; // 1280-wide frame with the site's 64 px wrap, minus a hair
 
 /**

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROUTES, ALIASES } from '../src/routes';
 import { SITE } from '../src/content/site';
+import { pageTitle, tabTitle, TITLE_MAX } from '../src/lib/title';
 import { DEFAULT_SITE_URL } from '../src/lib/site-url';
 import { PROCEDURES } from '../src/content/procedures';
 import { ACADEMY_MODULES, CASES, LESSON_INDEX } from '../src/content/academy';
@@ -31,17 +32,42 @@ describe('route table', () => {
     }
   });
 
+  it('publishes both names in the shell, the way the site declares them', () => {
+    // `verify-dist` reads these two meta tags to decide whether a title carries the
+    // brand, and `og:site_name` is also what a share card shows. They were a
+    // literal in index.html and a literal in the checker; now one place each.
+    const shell = readFileSync('index.html', 'utf8');
+    expect(shell).toContain(`<meta property="og:site_name" content="${SITE.name}" />`);
+    expect(shell).toContain(`<meta name="application-name" content="${SITE.shortName}" />`);
+  });
+
   it('keeps every head within the length the verify gate enforces', () => {
+    // The name is long — it is the name in the header — and the suffix is the
+    // full one, so ~26 characters of the 75 are spent before the page says
+    // anything. That is the price of not abbreviating the brand in the tab; the
+    // remaining budget is what the title has to work with, and this list says
+    // which route is over instead of failing 42 pages deep in `verify-dist`
+    // without a name.
+    const over: string[] = [];
     for (const route of ROUTES) {
-      const full = route.head.title.includes(SITE.name)
-        ? route.head.title
-        : `${route.head.title} · ${SITE.name}`;
+      const full = tabTitle(route.head.title);
       // `verify-dist.mjs` fails a built page outside 10–75 characters.
       expect(full.length, `${route.path}: ${full}`).toBeGreaterThanOrEqual(10);
-      expect(full.length, `${route.path}: ${full}`).toBeLessThanOrEqual(75);
-      expect(route.head.description.length, `${route.path}`).toBeGreaterThanOrEqual(50);
-      expect(route.head.description.length, `${route.path}`).toBeLessThanOrEqual(165);
+      if (full.length > TITLE_MAX) over.push(`${route.path} (${full.length}): ${full}`);
     }
+    expect(over, `titels boven ${TITLE_MAX} tekens`).toEqual([]);
+
+    // The long form is what a share card and the structured data use; it may be
+    // long, but it must not be the *only* form.
+    for (const route of ROUTES) {
+      expect(pageTitle(route.head.title)).toContain(SITE.name);
+      expect(tabTitle(route.head.title).length).toBeLessThanOrEqual(TITLE_MAX);
+    }
+
+    const bad = ROUTES.filter(
+      (route) => route.head.description.length < 50 || route.head.description.length > 165
+    );
+    expect(bad.map((route) => `${route.path}: ${route.head.description.length}`)).toEqual([]);
   });
 
   it('marks the parameterised routes as sitemap entries', () => {

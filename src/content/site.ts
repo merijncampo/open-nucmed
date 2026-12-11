@@ -12,6 +12,15 @@ export const SITE = {
    * read it; before this there was a literal in each and they could drift.
    */
   name: 'Nucleaire Geneeskunde Info',
+  /**
+   * The name in a browser tab and a bookmark, where 30 characters is the budget.
+   *
+   * Not an abbreviation of convenience: it is the same object, said the way a tab
+   * says things. `og:site_name`, the JSON-LD, the footer and the header all use
+   * `name`; only `<title>` uses this one, and `tests/routes.test.ts` holds every
+   * title it produces under the 75-character limit the build enforces.
+   */
+  shortName: 'NG Info',
   /** The second line under the wordmark; the design's own subtitle. */
   subtitle: 'Nucleaire geneeskunde',
   tagline: 'Nucleaire geneeskunde, helder uitgelegd.',
