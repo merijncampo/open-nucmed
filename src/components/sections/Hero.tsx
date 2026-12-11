@@ -125,7 +125,7 @@ export function Hero() {
             />
             <button
               type="submit"
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink-900 px-4 font-display text-xs font-extrabold text-white transition-colors hover:bg-ink-800"
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink-950 px-4 font-display text-xs font-extrabold text-global-paper transition-colors hover:bg-ink-800"
             >
               Zoek <ArrowRight size={14} aria-hidden="true" />
             </button>
@@ -154,7 +154,7 @@ export function Hero() {
       */}
       <div className="wrap relative pb-16">
         <div className="relative mx-auto max-w-3xl lg:mr-0 lg:max-w-2xl">
-          <div className="grain relative overflow-hidden rounded-hero border border-ink-900/10 bg-ink-950 p-2.5 shadow-lift">
+          <div className="grain relative overflow-hidden rounded-hero border border-ink-900/10 bg-plate p-2.5 shadow-lift">
             <div className="relative overflow-hidden rounded-[1.5rem] bg-black">
               <div className="aspect-[16/10]">
                 <Scintigram
@@ -174,20 +174,20 @@ export function Hero() {
                 />
               </div>
               <div className="pointer-events-none absolute inset-0">
-                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1 font-mono text-3xs uppercase tracking-[0.16em] text-white/70 backdrop-blur-sm">
+                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1 font-mono text-3xs uppercase tracking-[0.16em] text-plate-text/70 backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 animate-dot-pulse rounded-full bg-jade-400" /> live
                   render
                 </div>
-                <div className="absolute right-4 top-4 font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
+                <div className="absolute right-4 top-4 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
                   99mTc-HDP
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-between px-3 py-2.5">
-              <p className="font-mono text-3xs uppercase tracking-[0.16em] text-white/60">
+              <p className="font-mono text-3xs uppercase tracking-[0.16em] text-plate-text/60">
                 synthetisch · geen patiëntdata
               </p>
-              <p className="font-mono text-3xs uppercase tracking-[0.14em] text-white/40">
+              <p className="font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/60">
                 whole-body · 20 min
               </p>
             </div>
@@ -218,7 +218,7 @@ function HeroButton({
         'hover:-translate-y-0.5 active:scale-[0.98] sm:h-[4.25rem] sm:px-8 sm:text-base',
         span,
         tone === 'primary'
-          ? 'bg-ink-900 text-white shadow-[0_12px_28px_-16px_rgba(17,24,39,0.8)] hover:bg-ink-800'
+          ? 'bg-ink-950 text-global-paper shadow-[0_12px_28px_-16px_rgba(17,24,39,0.8)] hover:bg-ink-800'
           : 'border-2 border-ink-150 bg-white text-ink-900 shadow-plate hover:border-ink-250 hover:text-jade-700 hover:shadow-plate-hover',
       ].join(' ')}
     >

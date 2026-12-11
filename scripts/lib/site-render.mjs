@@ -29,6 +29,43 @@ import { parseFont } from './truetype.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const FONT_DIR = join(here, '..', 'assets', 'fonts');
 
+/**
+ * Light values are the design's flat palette. The dark column is what the same
+ * capture looks like with `data-theme="dark"`: the ink axis inverts around the
+ * plate, the surfaces lift, and the accent lightens because #3b82f6 on a dark
+ * ground is 3.7:1. Both columns come from `src/styles/global.css` — the picture
+ * cannot show a theme the site does not have.
+ */
+const THEME = {
+  light: {},
+  dark: {
+    ink950: '#f8fafc',
+    ink900: '#eef2f6',
+    ink800: '#e2e8f0',
+    ink700: '#d6dee9',
+    ink600: '#cbd5e2',
+    ink500: '#becad9',
+    ink400: '#b2bfd0',
+    ink300: '#94a3b8',
+    glowA: '#132033',
+    glowB: '#111a29',
+    ink200: '#3a475a',
+    ink100: '#202a3a',
+    ink50: '#161e2c',
+    wash: '#121926',
+    paper: '#0d131f',
+    jade500: '#6faef7',
+    jade600: '#60a5fa',
+    jade700: '#8db6f5',
+    jade300: '#8db6f5',
+    jade100: '#1a283f',
+    jade50: '#152033',
+    jade900: '#adc8fa',
+    plate: '#080d18',
+    plateInk: '#f8fafc',
+  },
+};
+
 const PALETTE = {
   ink950: '#0b1220',
   ink900: '#111827',
@@ -54,7 +91,14 @@ const PALETTE = {
   sand200: '#eadfd0',
   ember700: '#a4501f',
   cobalt700: '#1d4ed8',
+  // The dark plate: the announcement bar, the footer, the scan frames. It does not
+  // invert with the theme, which is why the dark palette leaves it alone.
+  plate: '#0b1220',
+  plateInk: '#f8fafc',
 };
+
+/** The palette of one theme: the light values, overridden by the dark column. */
+const palette = (theme = 'light') => ({ ...PALETTE, ...(THEME[theme] ?? {}) });
 
 const FONTS = {};
 function fonts() {
@@ -192,11 +236,11 @@ function arrow(canvas, x, y, color) {
 }
 
 /** Filled star-free "N+": the mark from scripts/lib/mark.mjs, as two rectangles. */
-function drawMark(canvas, x, y, size) {
-  const tile = PALETTE.ink900;
+function drawMark(canvas, x, y, size, P = PALETTE) {
+  const tile = P.ink900;
   canvas.fillRoundRect(x, y, size, size, size * 0.22, tile);
   const unit = size / 40;
-  const ink = PALETTE.paper;
+  const ink = P.paper;
   // N: two stems and a diagonal, drawn as the union the real logo uses.
   canvas.fillRect(x + 8 * unit, y + 6.4 * unit, 4.8 * unit, 27.2 * unit, ink);
   canvas.fillRect(x + 27.2 * unit, y + 6.4 * unit, 4.8 * unit, 27.2 * unit, ink);
@@ -210,28 +254,34 @@ function drawMark(canvas, x, y, size) {
     ink
   );
   // The plus, in azure, nudged into the tile's top-right.
-  canvas.fillRect(x + 30.2 * unit, y + 7.56 * unit, 8 * unit, 2.08 * unit, PALETTE.jade500);
-  canvas.fillRect(x + 33.16 * unit, y + 4.6 * unit, 2.08 * unit, 8 * unit, PALETTE.jade500);
+  canvas.fillRect(x + 30.2 * unit, y + 7.56 * unit, 8 * unit, 2.08 * unit, P.jade500);
+  canvas.fillRect(x + 33.16 * unit, y + 4.6 * unit, 2.08 * unit, 8 * unit, P.jade500);
 }
 
-function pill(canvas, label, x, y, { tone = 'ghost', height = 36, padding = 18 } = {}) {
+function pill(
+  canvas,
+  label,
+  x,
+  y,
+  { tone = 'ghost', height = 36, padding = 18, P = PALETTE } = {}
+) {
   const font = fonts().displayBold;
   const size = 13;
   const w = width(canvas, label, { font, size }) + padding * 2;
   if (tone === 'primary') {
-    canvas.fillRoundRect(x, y, w, height, height / 2, PALETTE.jade600);
+    canvas.fillRoundRect(x, y, w, height, height / 2, P.jade600);
   } else if (tone === 'ghost') {
-    canvas.fillRoundRect(x, y, w, height, height / 2, PALETTE.paper);
-    canvas.fillRoundRect(x + 1.5, y + 1.5, w - 3, height - 3, (height - 3) / 2, PALETTE.paper);
+    canvas.fillRoundRect(x, y, w, height, height / 2, P.paper);
+    canvas.fillRoundRect(x + 1.5, y + 1.5, w - 3, height - 3, (height - 3) / 2, P.paper);
     // border: two rings, drawn as the difference of the outer and inner shape
-    strokeRing(canvas, x, y, w, height, height / 2, PALETTE.ink200, 1.5);
+    strokeRing(canvas, x, y, w, height, height / 2, P.ink200, 1.5);
   } else if (tone === 'dark') {
-    canvas.fillRoundRect(x, y, w, height, height / 2, PALETTE.ink900);
+    canvas.fillRoundRect(x, y, w, height, height / 2, P.ink900);
   }
   text(canvas, label, x + padding, y + height / 2 + size * 0.36, {
     font,
     size,
-    color: tone === 'primary' || tone === 'dark' ? PALETTE.paper : PALETTE.ink700,
+    color: tone === 'primary' || tone === 'dark' ? P.paper : P.ink700,
   });
   return w;
 }
@@ -245,25 +295,15 @@ function strokeRing(canvas, x, y, w, h, radius, color, lineWidth, surface = PALE
   canvas.strokeRoundRect(x, y, w, h, radius, color, lineWidth);
 }
 
-function chip(canvas, label, x, y, { tone = 'plain' } = {}) {
+function chip(canvas, label, x, y, { tone = 'plain', P = PALETTE } = {}) {
   const font = fonts().displayBold;
   const size = 10;
   const labelUp = label.toUpperCase();
   const w = width(canvas, labelUp, { font, size }) + 20;
-  const background = tone === 'jade' ? PALETTE.jade50 : PALETTE.paper;
-  const colour = tone === 'jade' ? PALETTE.jade900 : PALETTE.ink500;
+  const background = tone === 'jade' ? P.jade50 : P.paper;
+  const colour = tone === 'jade' ? P.jade900 : P.ink500;
   canvas.fillRoundRect(x, y, w, 24, 12, background);
-  strokeRing(
-    canvas,
-    x,
-    y,
-    w,
-    24,
-    12,
-    tone === 'jade' ? PALETTE.jade100 : PALETTE.ink200,
-    1,
-    background
-  );
+  strokeRing(canvas, x, y, w, 24, 12, tone === 'jade' ? P.jade100 : P.ink200, 1, background);
   text(canvas, labelUp, x + 10, y + 16, { font, size, color: colour, letterSpacing: 1.1 });
   return w;
 }
@@ -274,20 +314,21 @@ function chrome(
   {
     active = null,
     announcement = 'Open source · Nederlandse en Europese bronnen · geen trackers',
+    P = PALETTE,
   } = {}
 ) {
   const f = fonts();
-  canvas.fillRect(0, 0, canvas.width, canvas.height, PALETTE.paper);
+  canvas.fillRect(0, 0, canvas.width, canvas.height, P.paper);
   // Announcement bar. The label comes from the caller (it is the site's own
   // banner text); the fallback is deliberately generic so it cannot go stale.
-  canvas.fillRect(0, 0, canvas.width, 34, PALETTE.ink950);
+  canvas.fillRect(0, 0, canvas.width, 34, P.plate);
   text(canvas, announcement, PAD, 22, { font: f.bodySemi, size: 11, color: '#cbd5e1' });
   drawMark(canvas, PAD, 54, 34);
-  text(canvas, 'OpenNucMed', PAD + 44, 72, { font: f.display, size: 21, color: PALETTE.ink900 });
+  text(canvas, 'OpenNucMed', PAD + 44, 72, { font: f.display, size: 21, color: P.ink900 });
   text(canvas, 'NUCLEAIRE GENEESKUNDE', PAD + 44, 88, {
     font: f.displayBold,
     size: 8,
-    color: PALETTE.ink400,
+    color: P.ink400,
     letterSpacing: 1.3,
   });
 
@@ -298,34 +339,34 @@ function chrome(
     text(canvas, item, x, 75, {
       font: f.displayBold,
       size: 13,
-      color: item === active ? PALETTE.ink900 : PALETTE.ink500,
+      color: item === active ? P.ink900 : P.ink500,
     });
-    if (item === active) canvas.fillRoundRect(x, 82, w, 2, 1, PALETTE.jade500);
+    if (item === active) canvas.fillRoundRect(x, 82, w, 2, 1, P.jade500);
     x += w + 26;
   }
 
   const searchX = canvas.width - PAD - 254;
-  canvas.fillRoundRect(searchX, 56, 120, 34, 17, PALETTE.paper);
-  strokeRing(canvas, searchX, 56, 120, 34, 17, PALETTE.ink200, 1.5);
-  text(canvas, 'Zoeken', searchX + 14, 77, { font: f.body, size: 12, color: PALETTE.ink500 });
-  canvas.fillRoundRect(canvas.width - PAD - 110, 56, 110, 34, 17, PALETTE.ink900);
+  canvas.fillRoundRect(searchX, 56, 120, 34, 17, P.paper);
+  strokeRing(canvas, searchX, 56, 120, 34, 17, P.ink200, 1.5);
+  text(canvas, 'Zoeken', searchX + 14, 77, { font: f.body, size: 12, color: P.ink500 });
+  canvas.fillRoundRect(canvas.width - PAD - 110, 56, 110, 34, 17, P.plate);
   text(canvas, 'Academie', canvas.width - PAD - 94, 77, {
     font: f.displayBold,
     size: 12,
-    color: PALETTE.paper,
+    color: P.plateInk,
   });
-  canvas.fillRect(0, 105, canvas.width, 1, PALETTE.ink100);
+  canvas.fillRect(0, 105, canvas.width, 1, P.ink100);
 }
 
 /** The dark closing plate, cropped to what fits in the frame. */
-function footer(canvas, top) {
+function footer(canvas, top, P = PALETTE) {
   const f = fonts();
-  canvas.fillRect(0, top, canvas.width, canvas.height - top, PALETTE.ink950);
-  drawMark(canvas, PAD, top + 44, 34);
+  canvas.fillRect(0, top, canvas.width, canvas.height - top, P.ink950);
+  drawMark(canvas, PAD, top + 44, 34, P);
   text(canvas, 'OpenNucMed', PAD + 44, top + 62, {
     font: f.display,
     size: 21,
-    color: PALETTE.paper,
+    color: P.paper,
   });
   paragraph(
     canvas,
@@ -419,35 +460,40 @@ function scaled(canvas) {
   };
 }
 
-export function renderPage(page, data) {
+export function renderPage(page, data, options = {}) {
+  const theme = options.theme === 'dark' ? 'dark' : 'light';
   const f = fonts();
   const W = 1280;
   // The home page keeps its hero plus the trust bar below it, so its frame is a
   // little taller than the inner pages' 800 px.
   const H = page === 'mobile-home' ? 900 : page === 'home' ? 860 : 800;
-  const bitmap = createCanvas(W * SCALE, H * SCALE, PALETTE.paper);
+  const bitmap = createCanvas(W * SCALE, H * SCALE, palette(theme).paper);
   const canvas = scaled(bitmap);
   const draw = PAGES[page];
   if (!draw) throw new Error(`geen renderer voor ${page}`);
+  const P = palette(theme);
   // Page ground first (a wash, a phone frame), then the chrome on top of it:
   // drawing a hero wash after the header would paint over the logo.
-  draw.background?.(canvas, data, f);
+  draw.background?.(canvas, data, f, P);
   chrome(canvas, {
     active: draw.active ?? null,
     announcement: data.announcement,
+    P,
   });
-  draw.render(canvas, data, f);
+  draw.render(canvas, data, f, P);
   return { width: bitmap.width, height: bitmap.height, pixels: bitmap.pixels };
 }
 
 const PAGES = {
   home: {
-    background(canvas) {
-      canvas.fillCircle(180, 300, 300, '#f4f8ff');
-      canvas.fillCircle(1180, 150, 220, '#fafcff');
+    background(canvas, data, f, P) {
+      // The hero's two ambient circles. On a dark ground a near-white wash would
+      // be a lamp, so the dark column of the palette supplies a blue that sits
+      // just above the paper.
+      canvas.fillCircle(180, 300, 300, P.glowA ?? '#f4f8ff');
+      canvas.fillCircle(1180, 150, 220, P.glowB ?? '#fafcff');
     },
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'NIEUW', PAD, 164, {
         font: f.displayBold,
         size: 10,
@@ -491,10 +537,15 @@ const PAGES = {
       let x = PAD;
       const rowY = ledeEnd + 18;
       x +=
-        pill(canvas, 'Bekijk onderzoeken', x, rowY, { tone: 'primary', height: 44, padding: 24 }) +
-        12;
-      x += pill(canvas, 'Zoek locatie', x, rowY, { tone: 'ghost', height: 44, padding: 24 }) + 12;
-      pill(canvas, 'Theranostics', x, rowY, { tone: 'ghost', height: 44, padding: 24 });
+        pill(canvas, 'Bekijk onderzoeken', x, rowY, {
+          tone: 'primary',
+          height: 44,
+          padding: 24,
+          P,
+        }) + 12;
+      x +=
+        pill(canvas, 'Zoek locatie', x, rowY, { tone: 'ghost', height: 44, padding: 24, P }) + 12;
+      pill(canvas, 'Theranostics', x, rowY, { tone: 'ghost', height: 44, padding: 24, P });
 
       // The search field the real hero has under the buttons ("Waar zoekt u naar?").
       // Leaving it out made the fold look emptier than the page is.
@@ -599,8 +650,7 @@ const PAGES = {
 
   procedures: {
     active: 'Onderzoeken',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'PATIËNTINFORMATIE', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -627,9 +677,9 @@ const PAGES = {
         { font: f.body, size: 14, color: P.ink600, maxWidth: 720, lineHeight: 22 }
       );
       let mx = PAD;
-      mx += chip(canvas, `${data.counts.procedures} onderzoeken`, mx, 306, { tone: 'jade' }) + 8;
-      mx += chip(canvas, `${data.systems} orgaanstelsels`, mx, 306) + 8;
-      chip(canvas, 'indicatieve doses', mx, 306);
+      mx += chip(canvas, `${data.counts.procedures} onderzoeken`, mx, 306, { tone: 'jade', P }) + 8;
+      mx += chip(canvas, `${data.systems} orgaanstelsels`, mx, 306, { P }) + 8;
+      chip(canvas, 'indicatieve doses', mx, 306, { P });
 
       // Search + sort
       canvas.fillRoundRect(PAD, 372, 360, 40, 12, P.paper);
@@ -780,8 +830,7 @@ const PAGES = {
 
   procedure: {
     active: 'Onderzoeken',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       const procedure = data.procedure;
       text(canvas, `ONDERZOEK · ${procedure.category.toUpperCase()}`, PAD, 170, {
         font: f.displayBold,
@@ -803,13 +852,13 @@ const PAGES = {
         lineHeight: 22,
       });
       let mx = PAD;
-      mx += chip(canvas, procedure.modality, mx, 306, { tone: 'jade' }) + 8;
+      mx += chip(canvas, procedure.modality, mx, 306, { tone: 'jade', P }) + 8;
       // Module short name only: the full tracer line ("18F-PSMA-1007 / 68Ga-PSMA-11")
       // is 47 characters and ran under the next chip. The fact strip below states
       // the tracer in full, which is where a reader looks for it anyway.
       const tracerChip = procedure.tracer.split(' / ')[0];
-      mx += chip(canvas, tracerChip, mx, 306) + 8;
-      chip(canvas, procedure.duration, mx, 306);
+      mx += chip(canvas, tracerChip, mx, 306, { P }) + 8;
+      chip(canvas, procedure.duration, mx, 306, { P });
 
       // Fact strip: four cells, one number each.
       const facts = [
@@ -944,8 +993,7 @@ const PAGES = {
 
   cases: {
     active: 'Academie',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'ACADEMIE · CASUSBIBLIOTHEEK', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -968,9 +1016,9 @@ const PAGES = {
       let mx = PAD;
       // Counts per modality, computed from the cases themselves — a static
       // "PET/CT · SPECT/CT · Planair" strip says nothing a reader can use.
-      mx += chip(canvas, `${data.cases.length} casussen`, mx, 312, { tone: 'jade' }) + 8;
+      mx += chip(canvas, `${data.cases.length} casussen`, mx, 312, { tone: 'jade', P }) + 8;
       for (const [modality, count] of data.caseFacets) {
-        mx += chip(canvas, `${modality} ${count}`, mx, 312) + 8;
+        mx += chip(canvas, `${modality} ${count}`, mx, 312, { P }) + 8;
       }
 
       // The card is what the case library actually shows: a synthetic acquisition on
@@ -1048,8 +1096,7 @@ const PAGES = {
 
   quiz: {
     active: 'Academie',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'ACADEMIE · KENNISQUIZ', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -1136,8 +1183,7 @@ const PAGES = {
 
   'isotope-lab': {
     active: 'Academie',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'ACADEMIE · ISOTOPENLAB', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -1235,8 +1281,7 @@ const PAGES = {
 
   safety: {
     active: 'Stralingsveiligheid',
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'PATIËNTINFORMATIE · STRALINGSVEILIGHEID', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -1362,8 +1407,7 @@ const PAGES = {
   },
 
   status: {
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       text(canvas, 'PROJECT · STATUS', PAD, 170, {
         font: f.displayBold,
         size: 10,
@@ -1438,8 +1482,7 @@ const PAGES = {
   },
 
   'mobile-home': {
-    render(canvas, data, f) {
-      const P = PALETTE;
+    render(canvas, data, f, P) {
       // Draw the phone: a 390-wide frame centred on a light ground.
       const W = 390;
       const ox = (canvas.width - W) / 2;

@@ -45,6 +45,10 @@ docs/*
 # paths are checked against the labels the repository actually has.
 !.github/workflows
 !.github/labeler.yml
+# The deployment header set has to be in the context: scripts/check-security.mjs
+# and tests/preferences.test.ts recompute the theme bootstrap's hash from
+# index.html and look for it in every CSP, and vercel.json is one of them.
+!vercel.json
 # Docs images the asset test compares against the committed PNGs.
 !docs/logo.png
 !docs/social-preview.png

@@ -5,5 +5,14 @@ export interface RenderedImage {
   pixels: Buffer;
 }
 
-export declare function renderPage(page: string, data: Record<string, unknown>): RenderedImage;
+export interface RenderOptions {
+  /** `dark` draws the same page with the dark theme's palette. */
+  theme?: 'light' | 'dark';
+}
+
+export declare function renderPage(
+  page: string,
+  data: Record<string, unknown>,
+  options?: RenderOptions
+): RenderedImage;
 export declare const PALETTE: Record<string, string>;

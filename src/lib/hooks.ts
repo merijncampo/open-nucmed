@@ -178,18 +178,23 @@ export function useCopy(timeout = 1800) {
 }
 
 /** Keyboard shortcut listener, e.g. ⌘K / Ctrl+K. */
-export function useHotkey(combo: { key: string; meta?: boolean }, handler: () => void) {
+export function useHotkey(
+  combo: { key: string; meta?: boolean; shift?: boolean },
+  handler: () => void
+) {
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       const metaOk = combo.meta ? e.metaKey || e.ctrlKey : true;
-      if (metaOk && e.key.toLowerCase() === combo.key.toLowerCase()) {
+      const shiftOk = combo.shift === undefined ? true : combo.shift === e.shiftKey;
+      if (!metaOk || !shiftOk) return;
+      if (e.key.toLowerCase() === combo.key.toLowerCase()) {
         e.preventDefault();
         handler();
       }
     };
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
-  }, [combo.key, combo.meta, handler]);
+  }, [combo.key, combo.meta, combo.shift, handler]);
 }
 
 export const formatDate = (iso: string) =>

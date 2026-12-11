@@ -187,7 +187,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
                 className={cn(
                   'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors',
                   isDone
-                    ? 'border-jade-500 bg-jade-500 text-white'
+                    ? 'border-jade-500 bg-jade-500 text-ink-950'
                     : 'border-ink-200 bg-white text-ink-700 hover:border-jade-300 hover:text-jade-800'
                 )}
               >
@@ -302,7 +302,7 @@ function LessonRail({
                     className={cn(
                       'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border font-mono text-[9px]',
                       isRead
-                        ? 'border-jade-500 bg-jade-500 text-white'
+                        ? 'border-jade-500 bg-jade-500 text-ink-950'
                         : 'border-ink-200 text-ink-400'
                     )}
                     aria-hidden="true"
@@ -385,7 +385,7 @@ function LessonCheck({
                 className={cn(
                   'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-2xs',
                   answered && isAnswer
-                    ? 'border-jade-500 bg-jade-500 text-white'
+                    ? 'border-jade-500 bg-jade-500 text-ink-950'
                     : answered && chosen
                       ? 'border-rose-400 bg-rose-400 text-white'
                       : 'border-ink-200 text-ink-400'

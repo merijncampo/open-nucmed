@@ -78,6 +78,60 @@ De typografische schaal:
 - **Radius**: `rounded-3xl` (1,5rem) voor kaarten, `rounded-hero` (2rem) voor
   grote platen, `rounded-full` voor knoppen en chips.
 
+## 3b. Thema, tekstgrootte en instellingen
+
+Het ontwerp had twee iconen in de header: een schild (beveiligingscentrum) en een
+maan (contrast). Het schild is overgenomen als echte pagina; de maan is vervangen
+door een paneel met vijf instellingen, omdat `filter: grayscale(1.25)` geen
+contrastmodus is — het haalt de kleur uit het scherm en laat elke contrastratio
+precies waar hij was.
+
+**De tokens zijn variabelen.** `ink-*` (dertien stappen), `global-*` (de
+ondergrond), `bg-white` (het kaartvlak, niet de kleur wit) en de accentstappen die
+als tekst of actie worden gebruikt zijn CSS custom properties in `global.css`. Het
+donkere thema herdefinieert ze; geen enkel component weet welk thema het tekent.
+Drie oppervlakken zijn daarvan uitgezonderd en hebben een eigen token:
+
+| Token | Waarom |
+| --- | --- |
+| `plate` / `text-plate-text` | de donkere plaat (aankondigingsbalk, footer, de donkere secties, de scan) keert **niet** om, dus ook de tekst erop niet |
+| `paper` / `global-paper` | de pagina zelf, tegenover `bg-white` als kaart |
+| `scrim` | de waas achter een dialoog; zwart op een donkere pagina is onzichtbaar |
+
+De accentstappen 600/700 zijn in het donker lichter (`#60a5fa` / `#8db6f5`), want
+`#3b82f6` haalt op `#0d131f` maar 3,7:1. In licht zijn ze juist een fractie
+donkerder dan het ontwerp (`#2765dd`), omdat `#3b82f6` op `global-mist` 3,27:1
+haalt en als knoptekst gebruikt wordt. `node scripts/contrast.mjs` meet beide
+thema's en faalt onder AA; `tests/preferences.test.ts` doet dezelfde meting nog
+eens, zodat een paletwijziging niet stil kan passeren.
+
+**Vijf instellingen**, allemaal bewaard in `localStorage` onder één sleutel
+(`onm-preferences`) en toegepast als data-attributen op `<html>`:
+
+| Instelling | Attribuut | Effect |
+| --- | --- | --- |
+| Thema: licht / donker / auto | `data-theme` | `auto` volgt `prefers-color-scheme`; de standaard |
+| Tekstgrootte: normaal / groot / groter | `data-text-size` | `--type-scale` 1 / 1,08 / 1,16 — de letters, niet de layout |
+| Ruimere regelafstand | `data-spacing` | 1,75–1,85 in plaats van 1,6 |
+| Beweging beperken | `data-motion` | zet animaties en de scroll-tour uit, naast de OS-instelling |
+| PrivacyShield | `data-shield` | vervaagt de inhoud zolang het tabblad niet vooraan staat |
+
+Twee dingen die het ontwerp niet deed en hier wel moeten:
+
+1. **Geen flits.** Een inline bootstrap-script in `index.html` zet het thema vóór
+   de eerste paint. Het is het enige inline script op de site en de CSP staat het
+   toe via zijn SHA-256-hash — niet via `unsafe-inline`. `scripts/check-security.mjs`
+   herberekent die hash uit het bestand, dus het script aanpassen zonder de drie
+   headers aan te passen faalt de build.
+2. **Server en client eens.** De eerste render is altijd de lichte standaard; de
+   voorkeuren worden in een effect gelezen. Een voorgerenderde pagina beweert dus
+   nooit donker te zijn voordat er iets is uitgevoerd.
+
+De donkere opname van elke pagina staat naast de lichte in `docs/assets`
+(`home.png` en `home-dark.png`, en zo voor alle negen). Ze komen uit dezelfde
+renderer, met een donkere paletkolom die uit deze CSS is afgeleid; een thema dat
+alleen in de CSS bestaat kan dus niet in een foto verschijnen.
+
 ## 4. Beweging
 
 Eén curve en twee snelheden. Geen animatielibrary, geen tweede scrollloop.
@@ -165,8 +219,8 @@ bepalen of er een tijdlijn is: zonder één aankomstmoment geen klok.
 ## 7. Controleren
 
 ```bash
-node scripts/contrast.mjs       # kleurcontrast per token
-npm run check:a11y              # 128 pagina's, 3297 checks
+node scripts/contrast.mjs        # AA in licht én donker, tekst op elke ondergrond
+npm run check:a11y              # 129 pagina's, 3320 checks
 npm run check:css               # elk klasse-token bestaat in de build
 npm run check:budget            # eerste lading onder 120 kB gzip
 npm run assets                  # favicon, PWA-iconen, README-logo, social card

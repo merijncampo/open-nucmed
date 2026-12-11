@@ -378,7 +378,7 @@ function ProcedureDetail() {
 
           {/* Sticky sidebar (hidden when printing) */}
           <aside className="space-y-4 print:hidden lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-3xl border border-ink-900/10 bg-ink-950">
+            <div className="overflow-hidden rounded-3xl border border-ink-900/10 bg-plate">
               <div className="aspect-[4/3]">
                 <Scintigram
                   image={{

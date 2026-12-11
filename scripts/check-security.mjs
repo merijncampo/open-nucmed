@@ -5,8 +5,8 @@
  *   node scripts/check-security.mjs
  *
  * Verifies:
- *  1. no inline <script>/<style> blocks, no on* handlers (so the CSP needs no
- *     'unsafe-inline' for scripts or styles),
+ *  1. there is at most one inline <script> block — the theme bootstrap — and the
+ *     CSP's SHA-256 hash matches it exactly; no inline <style>, no on* handlers,
  *  2. no third-party origins in markup (fonts, images, scripts, links),
  *  3. every target="_blank" carries rel="noopener",
  *  4. <meta name="referrer"> / viewport sanity,
@@ -16,12 +16,47 @@
  *  7. the Docker runtime sends the same headers as the static hosts, runs
  *     unprivileged, and serves nothing it was not given.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { load } from 'cheerio';
 
 const ROOT = 'dist/client';
 const problems = [];
+
+/**
+ * Read a file the gate depends on, and *say* which one is missing.
+ *
+ * The gate runs on a plain checkout and inside the Docker builder, and those two
+ * have different files. When `index.html` was not in the image, this script threw
+ * an unhandled ENOENT at import time, which the build reported as "process did
+ * not complete successfully" with no file name anywhere. A missing input is a
+ * configuration problem, not a crash: report it and let the other checks run so
+ * the whole list of what is absent appears in one go.
+ */
+const read = (path, encoding = 'utf8') => {
+  try {
+    return readFileSync(path, encoding);
+  } catch {
+    problems.push(`${path} ontbreekt — de securitygate kan het niet controleren`);
+    return '';
+  }
+};
+
+/**
+ * The theme bootstrap is the one inline script the site ships (it has to run
+ * before the first paint, so it cannot be a module the bundler loads). It is
+ * allowed by hash, and that hash is the contract between `index.html` and the
+ * three places that set the CSP. Recomputing it here means editing one without
+ * the other fails the gate — in the other order, dark mode would break in
+ * production with a console error nobody reads.
+ */
+const INLINE_SCRIPT =
+  'sha256-' +
+  createHash('sha256')
+    .update((read('index.html').match(/<script>([\s\S]*?)<\/script>/) ?? ['', ''])[1])
+    .digest('base64');
+const inlineScriptSeen = new Set();
 const notes = [];
 
 const walk = (dir, out = []) => {
@@ -45,14 +80,18 @@ for (const file of htmlFiles) {
     relative(ROOT, file)
       .replace(/\/index\.html$/, '')
       .replace(/^index\.html$/, '');
-  const html = readFileSync(file, 'utf8');
+  const html = read(file);
   const doc = load(html);
 
   doc('script').each((_i, el) => {
     const type = doc(el).attr('type');
     const src = doc(el).attr('src');
     if (!src && type !== 'application/ld+json') {
-      problems.push(`${route}: inline <script> block (needs CSP hash or nonce)`);
+      const body = doc(el).html() ?? '';
+      inlineScriptSeen.add(body);
+      if (inlineScriptSeen.size > 1) {
+        problems.push(`${route}: a second, different inline <script> block`);
+      }
     }
     if (src && !src.startsWith('/') && !src.startsWith('./') && !src.startsWith('http')) {
       problems.push(`${route}: relative script src ${src}`);
@@ -98,8 +137,28 @@ for (const file of htmlFiles) {
 
 notes.push(`${htmlFiles.length} HTML files scanned, ${blankTargets} window-opening links`);
 
+// --- 1b: the inline script's hash must be in every header that sets a CSP ---
+for (const [file, pattern] of [
+  ['public/_headers', /Content-Security-Policy: (.+)/],
+  ['vercel.json', /"value": "([^"]*script-src[^"]*)"/],
+  [
+    'deploy/nginx/snippets/open-nucmed-headers.conf',
+    /add_header Content-Security-Policy "([^"]+)"/,
+  ],
+  ['scripts/serve-dist.mjs', null],
+]) {
+  const text = read(file);
+  const csp = pattern ? (text.match(pattern)?.[1] ?? '') : text;
+  if (csp && !csp.includes(INLINE_SCRIPT)) {
+    problems.push(`${file}: CSP does not carry the theme bootstrap's hash (${INLINE_SCRIPT})`);
+  }
+}
+if (inlineScriptSeen.size === 0) {
+  problems.push('index.html has no theme bootstrap — dark mode would flash on first paint');
+}
+
 // --- 5: header sources must agree -----------------------------------------
-const served = readFileSync('scripts/serve-dist.mjs', 'utf8');
+const served = read('scripts/serve-dist.mjs');
 const servedCsp = served.match(/const CSP = \[([\s\S]*?)\]\.join\('; '\)/)?.[1] ?? '';
 const normalize = (value) => value.replace(/\s+/g, ' ').trim();
 const servedPolicy = normalize(
@@ -109,7 +168,7 @@ const servedPolicy = normalize(
     .replace(/\s+/g, ' ')
 );
 
-const headersFile = readFileSync('public/_headers', 'utf8');
+const headersFile = read('public/_headers');
 const headerCsp = headersFile.match(/Content-Security-Policy: (.+)/)?.[1] ?? '';
 for (const directive of [
   'default-src',
@@ -141,7 +200,7 @@ if (!/X-Content-Type-Options: nosniff/.test(headersFile))
 // Dockerfile honest against the same CSP the static hosts get.
 const readDeployFile = (path) => {
   try {
-    return readFileSync(path, 'utf8');
+    return read(path);
   } catch {
     // The Docker builder runs this gate too; if the file is not there, the image
     // would ship without a checked config, so that is a failure, not a skip.
@@ -234,7 +293,7 @@ for (const file of allFiles.filter((f) => /\.(js|json|html|xml|txt)$/.test(f))) 
   if (file.includes('/assets/') && file.endsWith('.js')) {
     // Bundled vendor code legitimately contains words like "secret"; only flag
     // literal-looking credentials.
-    const text = readFileSync(file, 'utf8');
+    const text = read(file);
     if (/ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) {
       problems.push(`${file}: possible credential in bundle`);
     }

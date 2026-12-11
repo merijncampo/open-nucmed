@@ -44,7 +44,7 @@ export function Dialog({
         type="button"
         aria-label="Sluiten"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-ink-950/35 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-scrim/35 backdrop-blur-[3px] animate-fade-in"
         tabIndex={-1}
       />
       <div
@@ -60,7 +60,7 @@ export function Dialog({
         )}
       >
         {!hideHeader && (
-          <div className="flex items-start justify-between gap-4 border-b border-ink-100 bg-white px-6 py-5">
+          <div className="flex items-start justify-between gap-4 border-b border-ink-100 bg-global-wash/50 px-6 py-5">
             <div>
               <h2 className="text-lg font-semibold tracking-tight text-ink-950">{title}</h2>
               {description && <p className="mt-1 text-sm text-ink-500">{description}</p>}
@@ -78,7 +78,9 @@ export function Dialog({
         <div className={cn('max-h-[74vh] overflow-y-auto px-6 py-6', hideHeader && 'pt-0')}>
           {children}
         </div>
-        {footer && <div className="border-t border-ink-100 bg-white px-6 py-4">{footer}</div>}
+        {footer && (
+          <div className="border-t border-ink-100 bg-global-wash/50 px-6 py-4">{footer}</div>
+        )}
       </div>
     </div>,
     document.body
@@ -111,7 +113,7 @@ export function Sheet({
         type="button"
         aria-label="Sluiten"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-ink-950/40 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-scrim/40 backdrop-blur-[2px] animate-fade-in"
         tabIndex={-1}
       />
       <div
@@ -177,7 +179,7 @@ export function Tabs<T extends string>({
               'shrink-0 rounded-full border font-medium transition-all duration-200 ease-swift',
               size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm',
               active
-                ? 'border-ink-900 bg-ink-900 text-white shadow-sm'
+                ? 'border-ink-900 bg-ink-950 text-global-paper shadow-sm'
                 : 'border-ink-150 bg-white/70 text-ink-500 hover:border-ink-250 hover:text-ink-900'
             )}
           >
@@ -186,7 +188,7 @@ export function Tabs<T extends string>({
               <span
                 className={cn(
                   'ml-1.5 font-mono text-2xs',
-                  active ? 'text-white/70' : 'text-ink-400'
+                  active ? 'text-global-paper/70' : 'text-ink-400'
                 )}
               >
                 {item.count}
