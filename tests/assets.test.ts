@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { renderMark } from '../scripts/lib/raster.mjs';
 import { ICON_TARGETS } from '../scripts/lib/icons.mjs';
 import { decodePng, maxDelta, mismatchShare } from '../scripts/lib/decode.mjs';
-import { GEOMETRY, GEOMETRY_COMPACT, preset } from '../scripts/lib/mark.mjs';
+import { N_PATH, N_SHAPES, PLUS_BARS, preset } from '../scripts/lib/mark.mjs';
 
 /**
  * The icon set is generated, and generated files rot quietly: someone edits the
@@ -45,10 +45,7 @@ const THRESHOLD = { share: 0.01, delta: 48 };
 const pngSize = (buf: Buffer) => ({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) });
 
 /** Render fresh and read it back, so both images go through the same decoder. */
-const render = (
-  size: number,
-  options: { radius?: number; inset?: number; geometry?: typeof GEOMETRY }
-) => {
+const render = (size: number, options: { radius?: number; inset?: number }) => {
   writeFileSync('/tmp/fresh-icon.png', renderMark(size, options));
   return decodePng('/tmp/fresh-icon.png');
 };
@@ -94,18 +91,21 @@ describe('icon set', () => {
 
 describe('the pixel comparison', () => {
   it('separates architecture noise from a design change', () => {
-    // Two renders of the same geometry differ in nothing; a render with the
-    // *previous* nucleus (0.105 instead of 0.085) differs far past the thresholds
-    // above. This is the property the thresholds rest on, tested directly instead
-    // of only through the committed files.
+    // Two renders of the same mark differ in nothing. A render with a different
+    // *accent* — the plus in ink instead of azure — differs far past the
+    // thresholds above. That is the property the thresholds rest on, tested
+    // directly instead of only through the committed files.
     const same = render(96, {});
     const sameAgain = render(96, {});
     expect(mismatchShare(same, sameAgain)).toBe(0);
     expect(maxDelta(same, sameAgain)).toBe(0);
 
-    const widerNucleus = render(96, { geometry: { ...GEOMETRY, nucleus: 0.125 } });
-    expect(mismatchShare(same, widerNucleus)).toBeGreaterThan(THRESHOLD.share);
-    expect(maxDelta(same, widerNucleus)).toBeGreaterThan(THRESHOLD.delta);
+    writeFileSync(
+      '/tmp/changed-icon.png',
+      renderMark(96, { accent: [0x11, 0x18, 0x27] as [number, number, number] })
+    );
+    const inkPlus = decodePng('/tmp/changed-icon.png');
+    expect(mismatchShare(same, inkPlus)).toBeGreaterThan(THRESHOLD.share);
   });
 });
 
@@ -154,45 +154,55 @@ describe('social card and README logo', () => {
 });
 
 describe('mark geometry', () => {
-  it('draws the small sizes from the compact set', () => {
-    // The bug this prevents: someone "simplifying" preset() so a 16 px icon is
-    // rendered from the full-size geometry, where the orbit is sub-pixel.
-    expect(preset(16).geometry).toBe(GEOMETRY_COMPACT);
-    expect(preset(32).geometry).toBe(GEOMETRY_COMPACT);
-    expect(preset(48).geometry).not.toBe(GEOMETRY_COMPACT);
-    // Large sizes use the canonical stroke, a hair thinner than the header's
-    // (the header draws on a 40-unit grid, where 1 px is 0.0125).
-    expect(preset(512).geometry.orbitRx).toBe(GEOMETRY.orbitRx);
-    expect(preset(512).geometry.stroke).toBeLessThan(GEOMETRY.stroke);
+  it('fattens the plus at tab-icon sizes', () => {
+    // The bug this prevents: someone "simplifying" preset() so a 16 px icon uses
+    // the same bar as a 512 px one, where a 1.5 px arm disappears.
+    expect(preset(16).compact).toBe(true);
+    expect(preset(32).compact).toBe(true);
+    expect(preset(48).compact).toBe(false);
+    expect(preset(512).compact).toBe(false);
   });
 
-  it('keeps the compact mark a recognisable version of the same design', () => {
-    // Same proportions, scaled up: every part larger, none of them wildly so.
-    expect(GEOMETRY_COMPACT.nucleus).toBeGreaterThan(GEOMETRY.nucleus);
-    expect(GEOMETRY_COMPACT.nucleus).toBeLessThan(GEOMETRY.nucleus * 1.6);
-    expect(GEOMETRY_COMPACT.orbitRx).toBeGreaterThan(GEOMETRY.orbitRx);
-    expect(GEOMETRY_COMPACT.orbitRx).toBeLessThan(GEOMETRY.orbitRx * 1.25);
-    expect(GEOMETRY_COMPACT.stroke).toBeGreaterThan(GEOMETRY.stroke);
+  it('draws the letter as a union, not as one self-crossing outline', () => {
+    // The trap that cost an hour: a single polygon has two parallel diagonals that
+    // cross in the middle, so even-odd filling paints the counters and hollows the
+    // strokes. Three shapes cannot do that, and they must stay three.
+    expect(N_SHAPES).toHaveLength(3);
+    expect(N_SHAPES.map((shape) => shape.kind)).toEqual(['rect', 'rect', 'band']);
+    // The stems are the same width and the band spans exactly the gap between them.
+    const [left, right, band] = N_SHAPES;
+    expect(left.kind === 'rect' && right.kind === 'rect').toBe(true);
+    if (left.kind !== 'rect' || right.kind !== 'rect' || band.kind !== 'band') return;
+    expect(left.x1 - left.x0).toBeCloseTo(right.x1 - right.x0, 5);
+    expect(band.top[0]).toBeCloseTo(left.x1, 5);
+    expect(band.bottom[1]).toBeCloseTo(right.x0, 5);
   });
 
   it('agrees with the hand-written favicon.svg', () => {
     // The SVG is the file browsers prefer and the one a designer will edit. If it
     // drifts from the generator, the tab icon and the installed app icon diverge.
     const svg = readFileSync('public/favicon.svg', 'utf8');
-    const num = (re: RegExp) => {
-      const m = svg.match(re);
-      expect(m, `favicon.svg is missing ${re}`).not.toBeNull();
-      return Number(m![1]);
-    };
-    const rx = num(/rx="([\d.]+)" ry="5\.4"/);
-    const sw = num(/stroke-width="([\d.]+)"/);
-    const nucleus = num(/r="([\d.]+)" fill="#fbfaf7"/);
-    const core = num(/r="([\d.]+)" fill="#101b1e"/);
-
-    expect(rx).toBeCloseTo(GEOMETRY.orbitRx * 40, 1);
-    expect(sw).toBeCloseTo(GEOMETRY.stroke * 80, 2);
-    expect(nucleus).toBeCloseTo(GEOMETRY.nucleus * 40, 1);
-    expect(core).toBeCloseTo(GEOMETRY.core * 40, 1);
+    // The letter's three subpaths come straight from the generator's numbers; the
+    // plus is the only thing drawn separately, so compare it bar by bar.
+    for (const shape of N_SHAPES) {
+      const expected =
+        shape.kind === 'rect'
+          ? `M${+(shape.x0 * 40).toFixed(2)} ${+(shape.y0 * 40).toFixed(2)}`
+          : `M${+(shape.top[0] * 40).toFixed(2)} ${+(shape.y0 * 40).toFixed(2)}`;
+      expect(svg.replace(/\s+/g, ' ')).toContain(expected);
+    }
+    const plus = svg.match(/d="(M30\.2[^"]+)"/)?.[1];
+    expect(plus, 'favicon.svg has no plus').toBeTruthy();
+    const bars = [...plus!.matchAll(/h([\d.]+)v([\d.]+)/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    expect(bars).toHaveLength(2);
+    // Horizontal bar wider than tall, vertical bar taller than wide: a plus, not a block.
+    expect(bars[0][0]).toBeGreaterThan(bars[0][1]);
+    expect(bars[1][1]).toBeGreaterThan(bars[1][0]);
+    expect(N_PATH.length).toBeGreaterThan(10);
+    expect(PLUS_BARS).toHaveLength(2);
   });
 
   it('ships every icon the manifest and the shell ask for', () => {

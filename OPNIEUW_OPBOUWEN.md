@@ -18,7 +18,7 @@ gemaakt, wat er is veranderd, wat de testresultaten zijn en wat ik als volgende 
 | Performance | Alle pagina's in één bundle, geen code-splitting, geen prerender |
 | Kwaliteit | Geen typecheck in de build, geen tests, geen auditscripts, README verouderd |
 
-De functionele inhoud (18 onderzoeken, 8 therapieën, 12 nucliden, casuïstiek, quiz, FAQ,
+De functionele inhoud (35 onderzoeken, 8 therapieën, 13 nucliden, casuïstiek, quiz, FAQ,
 vacatures, locaties) was bruikbaar en is behouden; de *vorm* en *architectuur* zijn herbouwd.
 
 ---
@@ -188,7 +188,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Formatter | `npm run format:check` | Prettier 3.10, hele repo schoon (data, prose en binaire bestanden bewust uitgesloten) |
 | Routes en aliassen | `tests/routes.test.ts` | unieke paden, één catch-all, kebab-case, sitemap-regels, elke `headFor` haalt de 50–165 tekens van de verify-poort |
 | Typecheck (3 projecten) | `npm run typecheck` | app + tests + buildscripts, 0 fouten |
-| Unit tests | `npm test` | **336 tests in 25 suites**, ~3 s, geen browser |
+| Unit tests | `npm test` | **384 tests in 28 suites**, ~3 s, geen browser |
 | Feed | `tests/feed.test.ts` | Atom-feed gegenereerd uit de updates: geparsed op structuur, escapetekens, stabiele ids, nieuwste eerst |
 | Bronnen | `tests/sources.test.ts` | vier bronorganisaties met scope en publicatietype, alleen https, geen verzonnen jaartallen of documentnummers, disclaimer aanwezig op /over |
 | Casus | `scripts/check-content.ts` + `tests/content.test.ts` | 9 casussen: hotspot-coördinaten binnen het beeld, differentiaal met geldig antwoord dat bij de diagnose past, unieke id's |
@@ -208,7 +208,7 @@ Uitgevoerd op de definitieve build (`rm -rf dist && npm run build`):
 | Quiz | `tests/quiz.test.ts` | deterministische selectie, antwoordpositie geschud, onderwerpbias van de pool begrensd |
 | Zoeken | `tests/search.test.ts` | elke contentsoort vindbaar, inclusief glossarium en tools |
 | Deploy-contract | `tests/deploy.test.ts` | routing zonder catch-all, headers identiek aan `public/_headers`, UID 101, read-only compose, `SITE_URL`-validatie |
-| Container | `.github/workflows/docker.yml` | bouwt amd64 én arm64, start het image, controleert 200/404 + headers met curl, en bouwt opnieuw met een eigen `SITE_URL` |
+| Container | `.github/workflows/docker.yml` | bouwt amd64 én arm64, elk op een runner van die architectuur (geen QEMU) met de volledige poort, start het image, controleert 200/404 + headers met curl, en bouwt opnieuw met een eigen `SITE_URL` |
 | Build | `npm run build` | tsc (3 projecten) ✓ → vite ✓ → **48 pagina's + 404.html geprerenderd, 0 mislukt** → sitemap 45 URL's |
 | Tekst en typografie | `npm run check:copy` | 48 pagina's: geen decimale punt voor een eenheid, geen `undefined`/`NaN`, geen dubbele spatie of spatie vóór een leesteken |
 | Toegankelijkheid | `npm run check:a11y` | axe-core over **48 pagina's**, WCAG 2.2 A/AA: **1.165 checks geslaagd, 0 schendingen** |

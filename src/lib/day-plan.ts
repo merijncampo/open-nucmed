@@ -13,6 +13,8 @@
  * when that happens, so the page never silently invents a schedule.
  */
 
+import type { ProcedureVisit } from './types';
+
 export interface Range {
   min: number;
   max: number;
@@ -50,17 +52,41 @@ export function parseMinutes(text: string): Range | null {
     return parsed ? { min: 0, max: parsed.max } : { min: 0, max: 0 };
   }
   // A range uses an en dash (–), a hyphen or "tot"; a single value is a point.
-  const numbers = [...text.matchAll(/(\d+(?:[.,]\d+)?)/g)].map((match) =>
-    Number(match[1].replace(',', '.'))
-  );
-  if (numbers.length === 0) return null;
+  //
+  // Units are read per part, not per string. "1,5–2 uur" is one part with one
+  // unit, but "15 min en 2 uur" and "4 en 24 uur" are two parts of a protocol,
+  // and a single "uur" flag for the whole string turned 15 into fifteen hours.
+  const parts = text.split(/\s+en\s+/i);
+  const parsedParts = parts.map((part) => readPart(part));
+  const inherited = parsedParts.find((part) => part.unit)?.unit ?? null;
+  const values = parsedParts
+    .flatMap((part) => part.values.map((value) => (part.unit ? scale(value, part.unit) : null)))
+    .filter((value): value is number => value !== null);
+  if (values.length > 0) return { min: Math.min(...values), max: Math.max(...values) };
 
-  const perHour = /\b(uur|hour|h)\b/i.test(text) || /\b\d+\s*u\b/i.test(text);
-  const factor = perHour ? 60 : 1;
-  const values = numbers.map((value) => value * factor).filter((value) => Number.isFinite(value));
-  if (values.length === 0) return null;
+  // Every part was a bare number ("4 en 24 uur" style content where the unit
+  // sits in the part we could not read): fall back to the unit that was found.
+  if (inherited) {
+    const fallback = parsedParts.flatMap((part) =>
+      part.values.length > 0 ? part.values.map((value) => scale(value, inherited)) : []
+    );
+    if (fallback.length > 0) return { min: Math.min(...fallback), max: Math.max(...fallback) };
+  }
+  return null;
+}
 
-  return { min: Math.min(...values), max: Math.max(...values) };
+const HOUR = /^(uur|hour|h|u)$/i;
+
+function scale(value: number, unit: string): number {
+  return HOUR.test(unit) ? value * 60 : value;
+}
+
+/** Numbers in one part, plus the unit that part states (if any). */
+function readPart(part: string): { values: number[]; unit: string | null } {
+  const matches = [...part.matchAll(/(\d+(?:[.,]\d+)?)\s*(uur|hour|minuten|min|u\b|h\b|m\b)?/gi)];
+  const values = matches.map((match) => Number(match[1].replace(',', '.')));
+  const unit = matches.find((match) => match[2])?.[2]?.toLowerCase() ?? null;
+  return { values, unit };
 }
 
 export interface DayPlan {
@@ -70,6 +96,10 @@ export interface DayPlan {
   planned: Range;
   /** True when at least one of the two inputs could not be parsed. */
   partial: boolean;
+  /** Stated by the content for protocols that tie several visits together. */
+  note?: string;
+  /** True when the time is spread over more than one visit or day. */
+  multiVisit?: boolean;
 }
 
 /**
@@ -79,7 +109,20 @@ export interface DayPlan {
  * can be as short as the shortest wait plus the shortest scan, and as long as
  * the longest of each. Adding min-to-min would understate a normal visit.
  */
-export function dayPlan(uptake: string, duration: string): DayPlan | null {
+export function dayPlan(uptake: string, duration: string, visit?: ProcedureVisit): DayPlan | null {
+  // Some protocols are not "wait, then scan": a SeHCAT study is a week with two
+  // short visits, and a GFR measurement is two blood draws hours apart. The
+  // content states the time at the department for those instead of leaving the
+  // sum to a formula that would answer "21 uur" for a two-day protocol.
+  if (visit) {
+    return {
+      total: { min: visit.min, max: visit.max },
+      planned: { min: visit.min, max: visit.max },
+      partial: false,
+      note: visit.note,
+      multiVisit: true,
+    };
+  }
   const wait = parseMinutes(uptake);
   const scan = parseMinutes(duration);
   if (!wait && !scan) return null;
@@ -125,5 +168,5 @@ export function formatRange(range: Range): string {
  * goes home under instructions. Showing "0 minuten" would be worse than showing
  * nothing, so those entries are excluded by modality rather than by guessing.
  */
-export const hasDayPlan = (procedure: { modality: string }): boolean =>
+export const hasDayPlan = (procedure: { modality: string; visit?: ProcedureVisit }): boolean =>
   procedure.modality !== 'Therapie';

@@ -18,6 +18,7 @@ import { PageHeader } from '../components/shared/PageHeader';
 import { EmptyState } from '../components/ui/Feedback';
 import { ButtonLink } from '../components/ui/Button';
 import { Scintigram, ScanChrome } from '../components/visual/Scintigram';
+import type { ScintigramRamp } from '../lib/palette';
 import { CASES } from '../content/academy';
 import { usePersistentState } from '../lib/hooks';
 import { STORAGE_KEYS } from '../lib/progress';
@@ -102,6 +103,17 @@ export function CaseDetailPage() {
   const { id = '' } = useParams();
   const teachingCase = CASES.find((c) => c.id === id);
   const [revealed, setRevealed] = useState(false);
+  /**
+   * Window and colour map, as on a reporting workstation.
+   *
+   * The point of the control is pedagogical: on a bone scan the same acquisition
+   * looks benign at one window and obviously abnormal at another, and a reader who
+   * has never moved those sliders does not know that a "clean" image can be a
+   * choice. Defaults come from the case, so each case opens the way its teaching
+   * point expects; the reader can then change it and see why it matters.
+   */
+  const [window, setWindow] = useState(() => CASES.find((c) => c.id === id)?.images[0].window);
+  const [ramp, setRamp] = useState<ScintigramRamp | null>(null);
   // The reader commits to a differential before the answer appears. Optional in
   // the content (the first cases were written without one), so the card degrades
   // to "describe what you see" when there is nothing to choose.
@@ -167,6 +179,8 @@ export function CaseDetailPage() {
                   <Scintigram
                     image={teachingCase.images[0]}
                     tracer={teachingCase.tracer}
+                    window={window}
+                    colormap={ramp ?? undefined}
                     label={`Synthetisch beeld bij casus ${teachingCase.id}`}
                   />
                 </div>
@@ -181,8 +195,11 @@ export function CaseDetailPage() {
                       .map((h) => (
                         <div
                           key={h.label}
+                          // Positioned from the same normalised coordinates the
+                          // renderer uses (viewBox 100 × 116), so a label sits on
+                          // its uptake instead of near it.
                           className="absolute -translate-x-1/2 -translate-y-full animate-fade-in"
-                          style={{ left: `${h.x * 100}%`, top: `${h.y * 73}%` }}
+                          style={{ left: `${h.x * 100}%`, top: `${h.y * 100}%` }}
                         >
                           <span className="whitespace-nowrap rounded border border-white/20 bg-black/70 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-white/90 backdrop-blur-sm">
                             {h.label}
@@ -191,9 +208,88 @@ export function CaseDetailPage() {
                       ))}
                 </div>
               </div>
+              <div className="mt-2 grid gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 sm:grid-cols-2">
+                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                  <span className="w-14 shrink-0">level</span>
+                  <input
+                    type="range"
+                    min={5}
+                    max={95}
+                    value={Math.round((window?.level ?? 0.42) * 100)}
+                    onChange={(e) =>
+                      setWindow({
+                        level: Number(e.target.value) / 100,
+                        width: window?.width ?? 1,
+                      })
+                    }
+                    className="h-1 w-full accent-jade-400"
+                    aria-label="Window level: het midden van het grijswaardenbereik"
+                  />
+                  <span className="w-8 shrink-0 text-right tabular-nums text-white/80">
+                    {Math.round((window?.level ?? 0.42) * 100)}
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                  <span className="w-14 shrink-0">width</span>
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    value={Math.round((window?.width ?? 1) * 100)}
+                    onChange={(e) =>
+                      setWindow({
+                        level: window?.level ?? 0.42,
+                        width: Number(e.target.value) / 100,
+                      })
+                    }
+                    className="h-1 w-full accent-jade-400"
+                    aria-label="Window width: hoe breed het getoonde bereik is"
+                  />
+                  <span className="w-8 shrink-0 text-right tabular-nums text-white/80">
+                    {Math.round((window?.width ?? 1) * 100)}
+                  </span>
+                </label>
+                <div className="flex items-center gap-1.5 sm:col-span-2">
+                  <span className="w-14 shrink-0 font-mono text-3xs uppercase tracking-[0.1em] text-white/60">
+                    kleur
+                  </span>
+                  {(['hotmetal', 'bone', 'inverse', 'grey'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setRamp(option)}
+                      aria-pressed={(ramp ?? 'hotmetal') === option}
+                      className={[
+                        'rounded-full border px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.08em] transition-colors',
+                        (ramp ?? 'hotmetal') === option
+                          ? 'border-white/60 bg-white/15 text-white'
+                          : 'border-white/15 text-white/55 hover:border-white/35 hover:text-white/80',
+                      ].join(' ')}
+                    >
+                      {option === 'hotmetal'
+                        ? 'pet'
+                        : option === 'bone'
+                          ? 'bot'
+                          : option === 'inverse'
+                            ? 'print'
+                            : 'grijs'}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWindow(teachingCase.images[0].window);
+                      setRamp(null);
+                    }}
+                    className="ml-auto font-mono text-3xs uppercase tracking-[0.08em] text-white/45 underline decoration-white/20 underline-offset-2 hover:text-white/80"
+                  >
+                    reset
+                  </button>
+                </div>
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5">
                 <span className="font-mono text-3xs uppercase tracking-[0.12em] text-white/70">
-                  synthetisch · geen patiëntbeeld
+                  synthetisch · model
                 </span>
                 <button
                   onClick={() => setRevealed((v) => !v)}

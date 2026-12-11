@@ -2,7 +2,7 @@
  * Navigation labels plus the two headline numbers the shell needs.
  *
  * `site.ts` used to be one module that also derived `COUNTS` from every content
- * file. The header therefore imported all 18 procedures and 24 departments to
+ * file. The header therefore imported all 35 procedures and 24 departments to
  * print two integers. The counts are literal now — `tests/content.test.ts` asserts
  * they still equal the length of the content arrays, so they cannot drift.
  */
@@ -16,7 +16,7 @@ export const NAV_PRIMARY = [
 
 /** Counts the shell (header, footer, home) shows without loading the content. */
 export const HEADLINE_COUNTS = {
-  procedures: 18,
+  procedures: 35,
   therapies: 8,
   hospitals: 24,
 } as const;

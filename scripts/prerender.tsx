@@ -21,7 +21,7 @@ import { CONTENT_REVIEWED } from '../src/content/site';
 import { PARTNER_EMAIL } from '../src/content/partners';
 import { Layout } from '../src/components/layout/Layout';
 import { CATEGORY_META, PROCEDURES } from '../src/content/procedures';
-import { CASES } from '../src/content/academy';
+import { ACADEMY_MODULES, CASES } from '../src/content/academy';
 import { FAQS, UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
 import type { HeadIndex } from '../src/lib/head-index';
@@ -80,6 +80,24 @@ for (const route of ROUTES) {
         pattern: route.path,
         params: { slug: p.slug },
       });
+    }
+  } else if (route.path === 'academie/:module') {
+    for (const module of ACADEMY_MODULES) {
+      targets.push({
+        url: `/academie/${module.slug}`,
+        pattern: route.path,
+        params: { module: module.slug },
+      });
+    }
+  } else if (route.path === 'academie/:module/:lesson') {
+    for (const module of ACADEMY_MODULES) {
+      for (const lesson of module.lessons) {
+        targets.push({
+          url: `/academie/${module.slug}/${lesson.slug}`,
+          pattern: route.path,
+          params: { module: module.slug, lesson: lesson.slug },
+        });
+      }
     }
   } else if (route.path === 'academie/casussen/:id') {
     for (const c of CASES) {
@@ -211,6 +229,7 @@ const measureBuild = async () => {
   console.log(
     `content: ${PROCEDURES.length} onderzoeken · ${THERAPIES.length} therapieën · ${RADIONUCLIDES.length} nucliden · ` +
       `${CASES.length} casussen · ${QUIZ_QUESTIONS.length} quizvragen · ${ACADEMY_MODULES.length} modules · ` +
+      `${ACADEMY_MODULES.reduce((n, m) => n + m.lessons.length, 0)} lessen · ` +
       `${FAQS.length} FAQ · ${HOSPITALS.length} afdelingen · ${GLOSSARY.length} begrippen`
   );
 };
@@ -231,6 +250,19 @@ const HEAD_INDEX: HeadIndex = {
     category: CATEGORY_META[p.category].label,
     categoryId: p.category,
   })),
+  modules: ACADEMY_MODULES.map((m) => ({
+    slug: m.slug,
+    title: m.title,
+    description: m.description,
+  })),
+  lessons: ACADEMY_MODULES.flatMap((m) =>
+    m.lessons.map((l) => ({
+      moduleSlug: m.slug,
+      slug: l.slug,
+      title: l.title,
+      goal: l.goal,
+    }))
+  ),
   cases: CASES.map((c) => ({ id: c.id, title: c.title, indication: c.indication })),
   updates: UPDATES.map((u) => ({ id: u.id, title: u.title, summary: u.summary })),
 };

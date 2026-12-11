@@ -24,7 +24,7 @@ export function AcademyTeaser() {
           {ACADEMY_MODULES.slice(0, 3).map((mod, i) => (
             <Reveal key={mod.id} delay={i * 70}>
               <Link
-                to="/academie"
+                to={`/academie/${mod.slug}`}
                 className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
               >
                 <div className="flex items-center justify-between">
@@ -47,7 +47,7 @@ export function AcademyTeaser() {
                 </p>
                 <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
                   <span>
-                    {mod.lessons} lessen · {mod.minutes} min
+                    {mod.lessons.length} lessen · {mod.minutes} min
                   </span>
                   <span className="flex items-center gap-1 text-jade-700">
                     Starten <ArrowRight size={11} aria-hidden="true" />

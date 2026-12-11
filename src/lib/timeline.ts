@@ -75,9 +75,15 @@ export function formatDurationRange(range: Range): string {
   return `${formatDuration(range.min)} tot ${formatDuration(range.max)}`;
 }
 
-/** Single source of truth for whether a procedure gets a timeline at all. */
-export const hasTimeline = (procedure: Pick<Procedure, 'modality'>): boolean =>
-  procedure.modality !== 'Therapie';
+/**
+ * Single source of truth for whether a procedure gets a timeline at all.
+ *
+ * A timeline walks through one visit. When the content says the time is spread
+ * over two visits or days (`visit`), a single arrival clock would be a fiction:
+ * the page prints the stated visit time instead.
+ */
+export const hasTimeline = (procedure: Pick<Procedure, 'modality' | 'visit'>): boolean =>
+  procedure.modality !== 'Therapie' && !procedure.visit;
 
 export function buildTimeline(procedure: Procedure): Timeline | null {
   if (!hasTimeline(procedure)) return null;

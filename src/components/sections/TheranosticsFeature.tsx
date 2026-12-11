@@ -19,13 +19,11 @@ export function TheranosticsFeature() {
       <div className="wrap relative grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
         <div>
           <div className="mb-4 flex items-center gap-3">
-            <span className="h-px w-8 bg-jade-400" />
-            <span className="font-mono text-2xs uppercase tracking-[0.2em] text-jade-300">
-              theranostiek
-            </span>
+            <span className="h-px w-8 bg-jade-400" aria-hidden="true" />
+            <span className="kicker-on-dark">Theranostiek</span>
           </div>
           <h2 className="display text-[2.25rem] text-white sm:text-5xl">
-            Dezelfde target, <span className="italic text-jade-300">een andere lading.</span>
+            Dezelfde target, <span className="text-jade-300">een andere lading.</span>
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">
             Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor

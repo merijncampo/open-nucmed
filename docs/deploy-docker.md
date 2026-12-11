@@ -133,15 +133,20 @@ publiek; een login is niet nodig.
 > Het image is multi-arch, dus Docker kiest automatisch de juiste. Controleer bij
 > twijfel met `uname -m` op de NAS (`x86_64` of `aarch64`).
 >
-> **Waarom de tests niet op arm64 draaien.** Een arm64-build op een x86-runner
-> gaat via QEMU, en daar is alles ruwweg vijftien keer zo traag. De arm64-job
-> liep tegen zijn tijdslimiet aan terwijl hij nog de toolchain testte — hij had
-> geen enkele falende test gevonden. De poort is architectuur-onafhankelijk
-> (zelfde bron, zelfde lockfile, zelfde asserties), dus die draait één keer, native,
-> in de amd64-leg. De arm64-leg bewijst dat de bron voor ARM compileert en dat de
-> runtime-stage compleet is; `run the image` bewijst daarna de nginx-contracten
-> op een container die echt serveert. De controle blijft dus volledig, alleen niet
-> dubbel emulated.
+> **Beide architecturen draaien de volledige poort.** Elke leg van de
+> `docker`-workflow bouwt op een runner van zijn eigen architectuur:
+> `ubuntu-latest` voor amd64, `ubuntu-24.04-arm` voor arm64. GitHub host die
+> ARM-runners gratis voor publieke repo's, dus er is geen reden om te emuleren.
+> Dat is niet voor de symmetrie: de NAS waar dit image voor bedoeld is, is de
+> ARM-variant.
+>
+> Tot voor kort ging arm64 via QEMU op een x86-runner, en dat was de duurste
+> fout in deze workflow. Het is ruwweg vijftien keer trager, dus de job liep
+> tegen zijn tijdslimiet aan terwijl hij nog de toolchain testte — en toen kreeg
+> hij een schakelaar (`GATE=none`) om die controle over te slaan. Een build die
+> de tests overslaat ziet er in het log hetzelfde uit als een groene build. Met
+> een native runner is die schakelaar weg en draaien de tests, de a11y-check,
+> het budget, de contentcheck en de smoke-test op beide architecturen.
 
 ---
 
@@ -152,11 +157,12 @@ gebeurd, in GitHub Actions op de commits van deze repo:
 
 | Gecontroleerd | Resultaat |
 | --- | --- |
-| Image bouwt voor `linux/amd64` (DXP) | ✅ de volledige poort (typecheck, 336 tests, build, a11y, budget, copy, security, css, content, smoke) draait ín de builder |
-| Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ compileert en levert een complete runtime-stage; de poort draait op amd64, niet emulated — zie hieronder |
+| Image bouwt voor `linux/amd64` (DXP) | ✅ de volledige poort (typecheck, tests, build, a11y, budget, copy, security, css, content, smoke) draait ín de builder |
+| Image bouwt voor `linux/arm64` (DH4300 Plus) | ✅ op een native ARM-runner, met dezelfde volledige poort — niet geëmuleerd, zie hierboven |
 | Container start en beantwoordt requests | ✅ job *run the image* |
 | Routing, statuscodes, headers, UID 101 | ✅ per assertie een annotation; nu allemaal groen |
 | `SITE_URL` bereikt canonical, `og:image`, sitemap en `robots.txt` | ✅ tweede build in dezelfde job, gecontroleerd met `grep` |
+| Een self-hosted build laat de repo ongemoeid | ✅ `public/sitemap.xml`, `robots.txt` en `updates.xml` worden alleen herschreven bij de publieke origin; een andere origin schrijft alleen `dist/client`. Anders zette de CI-testorigin een diff in een gecommit bestand |
 
 Wat dat **niet** dekt: UGOS Pro's eigen Project-UI, jouw netwerk, je reverse
 proxy en je certificaten. Die stappen hieronder zijn de documentatie van UGREEN

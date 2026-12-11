@@ -90,7 +90,9 @@ function ProcedureDetail() {
   // minutes of uptake and a 20–30 minute scan is a two-and-a-half-hour visit.
   // Both raw strings stay visible; this only answers the question they leave
   // open, and only when both can be parsed (see src/lib/day-plan.ts).
-  const plan = hasDayPlan(procedure) ? dayPlan(procedure.uptake, procedure.duration) : null;
+  const plan = hasDayPlan(procedure)
+    ? dayPlan(procedure.uptake, procedure.duration, procedure.visit)
+    : null;
 
   const tabs = [
     { id: 'voorbereiding' as const, label: 'Voorbereiding', count: procedure.preparation.length },

@@ -12,16 +12,19 @@ import {
 const bySlug = (slug: string) => PROCEDURES.find((p) => p.slug === slug)!;
 
 describe('timeline', () => {
-  it('gives every diagnostic procedure a timeline, and no therapy one', () => {
+  it('gives every single-visit procedure a timeline, and none to therapy or two-day studies', () => {
     for (const procedure of PROCEDURES) {
       const timeline = buildTimeline(procedure);
-      if (procedure.modality === 'Therapie') {
+      if (procedure.modality === 'Therapie' || procedure.visit) {
+        // Therapy has no camera slot; a study spread over two visits has no
+        // single arrival clock to count from.
         expect(timeline, procedure.slug).toBeNull();
       } else {
         expect(timeline, procedure.slug).not.toBeNull();
       }
     }
     expect(hasTimeline(bySlug('schildklier-ablatie'))).toBe(false);
+    expect(hasTimeline(bySlug('sehcat'))).toBe(false);
   });
 
   it('lays the steps end to end, in a readable order', () => {

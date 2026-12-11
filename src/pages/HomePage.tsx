@@ -4,10 +4,12 @@ import { SITE } from '../content/site';
 // would pull all of them into the home chunk (and `UpdatesSection` pulls the whole
 // library content module with it).
 import { AcademyTeaser } from '../components/sections/AcademyTeaser';
+import { BiodistributionTeaser } from '../components/sections/BiodistributionTeaser';
 import { ClosingCta } from '../components/sections/ClosingCta';
 import { FeaturedProcedures } from '../components/sections/FeaturedProcedures';
 import { Hero } from '../components/sections/Hero';
 import { Paths } from '../components/sections/Paths';
+import { Philosophy } from '../components/sections/Philosophy';
 import { SafetySection } from '../components/sections/SafetySection';
 import { TheranosticsFeature } from '../components/sections/TheranosticsFeature';
 import { TrustBar } from '../components/sections/TrustBar';
@@ -25,9 +27,11 @@ export function HomePage() {
     <>
       <Hero />
       <TrustBar />
+      <Philosophy />
       <Paths />
       <FeaturedProcedures />
       <TheranosticsFeature />
+      <BiodistributionTeaser />
       <SafetySection />
       <AcademyTeaser />
       <UpdatesSection />

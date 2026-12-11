@@ -15,21 +15,8 @@
 ARG NODE_IMAGE=node:22-alpine
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
 
-# Whether this build runs the full gate (typecheck, tests, the eleven checks) or
-# only compiles. Cross-architecture builds run under QEMU, where the same work
-# takes roughly fifteen times as long: the arm64 job did not fail on a test, it
-# was cancelled at its timeout while still checking the compiler instead of the
-# image. The gate runs where the code runs natively; the arm64 build proves the
-# tree compiles and produces a complete image, and `run the image` proves that the
-# resulting nginx config, routes and headers are correct.
-ARG GATE=full
-
 FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
-
-# Re-declared inside the stage: an ARG before the first FROM is only visible to
-# FROM lines, not to RUN.
-ARG GATE=full
 
 # The canonical origin of this copy. Empty (the default) keeps the public site;
 # set it when the image is served from your own hostname, so canonical links,
@@ -74,6 +61,10 @@ COPY .dockerignore ./
 COPY .lychee.toml ./
 COPY .github/workflows ./.github/workflows
 COPY docs/logo.png docs/social-preview.png ./docs/
+# tests/readme-images.test.ts checks that every image the README references exists
+# and is not a placeholder. Without the images in the context that test fails on a
+# missing file, which looks like a broken README and is really a missing COPY.
+COPY docs/assets ./docs/assets
 
 # `build` includes the typecheck, so the compiler is checked before anything is
 # asserted. The build itself always runs: the runtime stage needs dist/client.
@@ -85,24 +76,17 @@ RUN npm run build
 # `--reporter=verbose` for the tests on purpose: when this fails inside a container
 # build, the only trace is the end of the log, and a bare `npm test` hides *which*
 # test failed.
-RUN if [ "$GATE" = "full" ]; then \
-      set -e; \
-      run() { echo "=== npm run $*"; npm run "$@"; }; \
-      run test -- --reporter=verbose; \
-      run verify; \
-      run check:a11y; \
-      run check:budget; \
-      run check:copy; \
-      run check:security; \
-      run check:css; \
-      run check:content; \
-      run smoke; \
-    else \
-      echo "GATE=$GATE: the gate is skipped on this platform."; \
-      echo "It runs natively in the amd64 build and in CI — same tree, same"; \
-      echo "lockfile, same assertions. This build proves the tree compiles for"; \
-      echo "this architecture and that the runtime stage is complete."; \
-    fi
+RUN set -e; \
+    run() { echo "=== npm run $*"; npm run "$@"; }; \
+    run test -- --reporter=verbose; \
+    run verify; \
+    run check:a11y; \
+    run check:budget; \
+    run check:copy; \
+    run check:security; \
+    run check:css; \
+    run check:content; \
+    run smoke
 
 FROM ${NGINX_IMAGE} AS runtime
 

@@ -18,8 +18,8 @@ const BG = {
   paper: '#fbfaf7',
   white: '#ffffff',
   wash: '#f3f1ea',
-  ink950: '#081113',
-  ink900: '#101b1e',
+  ink950: '#0b1220',
+  ink900: '#111827',
 };
 
 // Text colours used on the dark sections. Low-opacity white is blended over the
@@ -48,10 +48,9 @@ const FG = {
   'ink-700': '#2b3f42',
   'ink-800': '#1d2c2f',
   'ink-900': '#101b1e',
-  'jade-600': '#0f8165',
-  'jade-700': '#0d6753',
-  'jade-800': '#0d5244',
-  'jade-300': '#77d7b3',
+  'jade-600': '#3b82f6',
+  'jade-700': '#2563eb',
+  'jade-800': '#1d4ed8',
   'cobalt-600': '#2149eb',
   'cobalt-700': '#1a37d8',
   'ember-600': '#e9420a',
@@ -60,10 +59,13 @@ const FG = {
 };
 
 const ON_DARK = {
-  'jade-300': '#77d7b3',
+  'jade-300': '#8db6f5',
+  'jade-200': '#c9dcff',
   'white/70': blend('#ffffff', BG.ink950, 0.7),
   'white/90': blend('#ffffff', BG.ink950, 0.9),
 };
+
+const DARK_ONLY = new Set(['jade-200', 'jade-300']);
 
 const rows = [];
 for (const [name, color] of Object.entries(FG)) {
@@ -81,6 +83,10 @@ for (const name of Object.keys(FG)) {
   // Report against the paper background, the worst case used for body copy.
   let verdict = 'AA tekst';
   if (onPaper < 4.5) verdict = onPaper >= 3 ? 'alleen groot/UI' : 'ONVOLDOENDE';
+  // A few steps exist *only* for dark sections (the accent text on ink-950).
+  // Listing them here would suggest they are body colours on white, which they
+  // are not; the dark block below measures them where they are used.
+  if (DARK_ONLY.has(name)) verdict = 'alleen op donker';
   console.log(
     name.padEnd(12) +
       fmt(onPaper).padEnd(10) +

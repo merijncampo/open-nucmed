@@ -25,39 +25,56 @@ concurrency:
 jobs:
   build:
     name: build image (${{ matrix.platform }})
-    runs-on: ubuntu-latest
+    # Each leg runs on a runner of its own architecture. Building arm64 through
+    # QEMU on an x86 runner is the one thing that does not fit in this job: with a
+    # warm cache it took 5m36s, from a cold cache it was still compiling when the
+    # 25-minute timeout cancelled it. GitHub hosts ARM runners for public
+    # repositories at no cost, so the emulator is not a saving, it is a failure
+    # mode. See the matrix below.
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     permissions:
       contents: read
       packages: write # publish the image to GHCR (unused on a PR: no login)
-      id-token: write # keyless provenance for the published image
+      id-token: write # keyless signing for the attestation (OIDC, no secret)
+      attestations: write # record the provenance attestation
 
     strategy:
       fail-fast: false
       matrix:
         # DXP models are x86-64; the DH4300 Plus is ARM64. One image, both.
         #
-        # `gate` is `full` only where the tests run natively. Under QEMU every
-        # check is ~15x slower, and the arm64 job was cancelled at its timeout
-        # while testing the toolchain instead of the image: it had not found a
-        # single failing test. The gate is architecture-independent — it is the
-        # same tree, the same lockfile, the same assertions — so running it once
-        # natively is a complete check of the code. The arm64 leg proves the tree
-        # compiles for ARM and that the image is complete; `run the image` then
-        # proves the nginx contract against a container that actually serves.
+        # The runner matches the platform, so nothing is emulated and the full
+        # gate — tests, a11y, budget, content, smoke — runs on both architectures.
+        # That is not symmetry for its own sake: the NAS this image is built for
+        # is the ARM one, so the leg that used to only compile is the leg that
+        # matters most. A native ARM job costs the same as the x86 one.
         include:
           - platform: linux/amd64
-            gate: full
+            runner: ubuntu-latest
           - platform: linux/arm64
-            gate: none
+            runner: ubuntu-24.04-arm
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - name: Set up QEMU (cross-architecture build)
-        uses: docker/setup-qemu-action@49b3bc8e6bdd4a60e6116a5414239cba5943d3cf # v3.2.0
+      # Restore the build cache explicitly instead of letting buildx write it.
+      #
+      # `cache-to: type=gha` writes through the Actions cache API, and GitHub has
+      # required a token scope for that since 2025. Cache poisoning is a real
+      # attack: a fork PR that can write to the cache the release build later reads
+      # is how the TanStack incident worked. Explicit `cache-from` on a read-only
+      # token plus `cache-to` only where the token may write keeps the cache a
+      # speed-up and not a supply-chain hole.
+      - name: Restore build cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /tmp/.buildx-cache
+          key: buildx-${{ matrix.platform }}-${{ github.sha }}
+          restore-keys: |
+            buildx-${{ matrix.platform }}-
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -86,6 +103,7 @@ jobs:
       # matrix). This step proves the image builds on both architectures.
       - name: Build and load (test the image, not the tag)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
         with:
           context: .
           platforms: ${{ matrix.platform }}
@@ -95,11 +113,42 @@ jobs:
           build-args: |
             GIT_SHA=${{ github.sha }}
             BUILD_DATE=${{ github.event.repository.updated_at }}
-            GATE=${{ matrix.gate }}
-          cache-from: type=gha,scope=${{ matrix.platform }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
+          cache-from: type=local,src=/tmp/.buildx-cache
+          # Only the trusted context writes: a pull_request run must never leave a
+          # cache entry behind that a release build can pick up.
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=local,dest=/tmp/.buildx-cache-new,mode=max' || '' }}
           provenance: true
           sbom: true
+
+      # Promote the freshly written cache and drop the previous generation, so the
+      # entry does not grow without bound (the documented buildx pattern).
+      - name: Rotate the build cache
+        if: github.event_name != 'pull_request'
+        run: |
+          rm -rf /tmp/.buildx-cache
+          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+      - name: Save build cache
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /tmp/.buildx-cache
+          key: buildx-${{ matrix.platform }}-${{ github.sha }}
+
+      # Provenance says which workflow built the image; an attestation makes that
+      # claim verifiable by a consumer with `gh attestation verify`. It is the only
+      # thing that turns "built in CI" into something a hospital can check before
+      # it runs the container on a scanner workstation.
+      #
+      # Only on a version tag, and only for the pushed image: attesting an image
+      # that was never published produces a signature for nothing.
+      - name: Attest the published image
+        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
 
   # A published image is only useful if it actually serves the site. This job
   # builds for the runner's own architecture, starts the container, and checks

@@ -68,7 +68,7 @@ export function PageHeader({
       className={cn('relative overflow-hidden border-b border-ink-100 bg-global-paper', className)}
     >
       <div
-        className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full bg-jade-100/40 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full bg-jade-100/70 blur-3xl"
         aria-hidden="true"
       />
       <div className="wrap relative pb-12 pt-8 sm:pb-16 sm:pt-10">
@@ -78,12 +78,12 @@ export function PageHeader({
             {eyebrow && (
               <div className="mb-4 flex items-center gap-3">
                 <span className="h-px w-8 bg-jade-500" />
-                <span className="eyebrow text-ink-500">{eyebrow}</span>
+                <span className="kicker text-jade-700">{eyebrow}</span>
               </div>
             )}
-            <h1 className="display text-[2.4rem] text-ink-950 sm:text-6xl lg:text-[4.1rem]">
+            <h1 className="display text-[2.5rem] text-ink-900 sm:text-6xl lg:text-[4.4rem]">
               {title}
-              {accent && <span className="text-jade-600"> {accent}</span>}
+              {accent && <span className="text-jade-700"> {accent}</span>}
             </h1>
             {description && <p className="lede mt-5">{description}</p>}
             {meta && <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">{meta}</div>}

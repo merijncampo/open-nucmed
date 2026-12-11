@@ -63,6 +63,23 @@ describe('dayPlan', () => {
     expect(plan!.total.max).toBe(275);
   });
 
+  it('reads each unit in a two-part protocol instead of the unit of the string', () => {
+    // "15 min en 2 uur" is 15 minutes plus two hours, not fifteen hours.
+    expect(dayPlan('15 min en 2 uur', '20 min')).toMatchObject({
+      total: { min: 35, max: 140 },
+    });
+  });
+
+  it('prefers the stated visit time over a sum that would be wrong by days', () => {
+    const plan = dayPlan('3 uur en 7 dagen', 'twee korte bezoeken van 15 minuten', {
+      min: 45,
+      max: 60,
+      note: 'twee bezoeken',
+    });
+    expect(plan).toMatchObject({ total: { min: 45, max: 60 }, multiVisit: true });
+    expect(plan!.note).toBe('twee bezoeken');
+  });
+
   it('flags a partial plan rather than inventing the missing half', () => {
     const plan = dayPlan('onbekend', '20–30 min');
     expect(plan).toMatchObject({ total: { min: 20, max: 30 }, partial: true });
@@ -73,7 +90,7 @@ describe('dayPlan', () => {
     const diagnostics = PROCEDURES.filter(hasDayPlan);
     expect(diagnostics.length).toBeGreaterThan(10);
     for (const procedure of diagnostics) {
-      const plan = dayPlan(procedure.uptake, procedure.duration);
+      const plan = dayPlan(procedure.uptake, procedure.duration, procedure.visit);
       expect(plan, procedure.slug).not.toBeNull();
       expect(plan!.total.min, procedure.slug).toBeGreaterThan(0);
       expect(plan!.total.max, procedure.slug).toBeGreaterThanOrEqual(plan!.total.min);
@@ -111,7 +128,9 @@ describe('formatRange', () => {
 
   it('never renders a bare decimal point or an empty value', () => {
     for (const procedure of PROCEDURES.filter(hasDayPlan)) {
-      const text = formatRange(dayPlan(procedure.uptake, procedure.duration)!.total);
+      const text = formatRange(
+        dayPlan(procedure.uptake, procedure.duration, procedure.visit)!.total
+      );
       expect(text).not.toMatch(/\d\.\d/);
       expect(text.trim().length).toBeGreaterThan(3);
       expect(text).not.toContain('NaN');

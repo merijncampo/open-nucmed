@@ -250,12 +250,51 @@ export function AboutPage() {
           </div>
         </section>
 
+        <section className="mt-16 scroll-mt-28" id="repo">
+          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+            <div>
+              <span className="eyebrow">Onder de motorkap</span>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+                Wat deze repo bewust niet aanzet
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-500">
+                Elke GitHub-functie is op zichzelf verdedigbaar. Wij hebben er elf bekeken en er
+                vijf uitgelaten — van merge queue tot immutable releases — en bij elk staat waarom,
+                plus het moment waarop dat antwoord verandert. Wie wil controleren of dat klopt, kan
+                het in de workflows zelf nalezen.
+              </p>
+              <ButtonLink
+                to="/over/github"
+                variant="outline"
+                className="mt-5"
+                iconRight={<ArrowRight size={14} />}
+              >
+                De afwegingen
+              </ButtonLink>
+            </div>
+            <dl className="grid grid-cols-2 gap-3 text-xs">
+              {[
+                ['Acties op een SHA', '33 van 33'],
+                ['pull_request_target', '0'],
+                ['Cache schrijven in een PR', 'uit'],
+                ['Immutable releases', 'vóór de eerste release'],
+              ].map(([term, value]) => (
+                <div key={term} className="rounded-xl border border-ink-100 bg-global-wash/60 p-3">
+                  <dt className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                    {term}
+                  </dt>
+                  <dd className="mt-1 font-semibold text-ink-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         <section className="mt-16 rounded-3xl border border-ink-900/10 bg-ink-950 p-7 text-white sm:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-3xl text-white sm:text-4xl">
-                Bouw mee aan{' '}
-                <span className="italic text-jade-300">open nucleaire geneeskunde.</span>
+                Bouw mee aan <span className="text-jade-300">open nucleaire geneeskunde.</span>
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-white/70">
                 We zoeken technologen, artsen, fysici, vertalers en developers. Of u nu een protocol
