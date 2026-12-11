@@ -112,25 +112,61 @@ daar is de beweging de inhoud.
 
 ## 6. Wat er nog openstaat
 
-Dit is de eerste pas: tokens, logo, header, hero, knoppen, kaarten, page header,
-reveal, en de kleuren van de grafiek. Nog niet aangepakt, in volgorde van opbrengst:
+De eerste pas zette de tokens, het logo, de header, de hero, de knoppen, de kaarten,
+de page header, de reveal en de grafiek. De tweede pas (deze) sloot de vier punten
+die daar nog stonden:
 
-1. **De homepage verder dan de hero.** Het ontwerp heeft daar een filosofie-blok
-   met vier tegels en een nieuwsraster. De huidige `Paths`- en
-   `AcademyTeaser`-secties doen hetzelfde met een andere vorm; die kunnen naar het
-   ontwerp worden getrokken.
-2. **De footer.** Nog in de oude stijl (mono-labels, warme tinten).
-3. **De `BiodistributionMap`-legenda en de instrumentbalk** op `/biodistributie`:
-   de grafiek is nu azuur, de chrome eromheen nog niet.
-4. **De donkere secties** (`TheranosticsFeature`, `ClosingCta`, `BiodistributionTeaser`):
-   de achtergrond is `ink-950`, de accenten kloppen, maar de typografie erin is nog
-   de oude.
+1. **De homepage verder dan de hero** — gedaan. `Philosophy` is het filosofie-blok
+   uit het ontwerp (één brede plaat, statement links, vier tegels rechts), maar met
+   de tellingen als bewijs in plaats van de claim "Medisch Expertise Centrum". De
+   vier tegels zijn dezelfde vier domeinen als in het ontwerp (fysiologie, zorg,
+   onderwijs, zorgvuldigheid) met een regel uitleg erbij.
+   Het **nieuwsraster** is bewust niet overgenomen: de berichten in het ontwerp zijn
+   verzonnen 2026-berichten van EANM/NVNG. `/updates` is het eerlijke alternatief en
+   `UpdatesSection` staat al op de homepage.
+2. **De footer** — gedaan. Donkere plaat (`ink-950`), merk + één zin, de drie
+   tellingen, de drie linkgroepen en de disclaimer; geen mono-labels meer.
+3. **De donkere secties** — gedaan. `TheranosticsFeature`, `ClosingCta` en
+   `BiodistributionTeaser` gebruiken nu dezelfde micro-typografie als de rest
+   (`.kicker-on-dark`, display voor getallen) in plaats van mono-labels, en de
+   laagste tekstcontrasten zijn van `white/25`–`white/35` naar `white/40`–`white/45`
+   gebracht. `white/35` op `ink-950` is 4,2:1 — net onder AA voor 12 px.
+   Op de biodistributiekaart zelf is de legenda nog mono: daar zijn het getallen.
+4. **De instrumentbalk op `/biodistributie`** — de grafiek is azuur, de chrome
+   eromheen volgt nu dezelfde typografie; de legenda blijft mono omdat elke regel
+   een meetwaarde is.
+
+Daarmee is het ontwerp uitgewerkt. Wat er nog open staat is geen ontwerp meer maar
+onderhoud: nieuwe onderzoeken toevoegen via hetzelfde schema, en de medische
+redactiedatum bijwerken (`SITE.contentReviewed`).
+
+## 6b. De tweede as: orgaanstelsel
+
+Het ontwerp catalogueert op orgaanstelsel (9 categorieën); deze repo deed dat al op
+aanleiding (9 categorieën), maar met andere grenzen. In plaats van het ene door het
+andere te vervangen, heeft elk onderzoek nu **beide**: `category` (waarvoor is het
+aangevraagd) en `system` (waar zit het). `/onderzoeken` toont twee filterrijen, en
+de tellingen per rij worden berekend *binnen* de andere rij, zodat een tab nooit
+"6" zegt en vier resultaten toont.
+
+De asymmetrie is de bedoeling: een DOPA PET/CT is een oncologische aanvraag bij een
+endocrien probleem, en een bijschildklier-SPECT/CT is een endocriene aanvraag in de
+hals. Wie alleen op aanvraag filtert, mist de patiënt die op orgaan zoekt.
+
+## 6c. Twee invoervelden die geen som zijn
+
+`uptake` + `duration` beschrijft één bezoek: wachten, dan scannen. Zeven
+onderzoeken in de uitgebreide catalogus zijn dat niet — een SeHCAT-onderzoek is twee
+bezoeken een week uit elkaar, een GFR-bepaling twee bloedafnames. Voor die staat de
+bezoektijd expliciet in de content (`Procedure.visit`) en rekent de pagina niets
+meer uit: de oude som gaf "21 uur ter plekke" voor de MIBG-scan. Dezelfde gegevens
+bepalen of er een tijdlijn is: zonder één aankomstmoment geen klok.
 
 ## 7. Controleren
 
 ```bash
 node scripts/contrast.mjs      # kleurcontrast per token
-npm run check:a11y             # 102 pagina's, 2510 checks
+npm run check:a11y             # 119 pagina's, 3027 checks
 npm run check:css              # elk klasse-token bestaat in de build
 npm run check:budget           # eerste lading onder 120 kB gzip
 npm run assets                 # favicon, PWA-iconen, README-logo, social card

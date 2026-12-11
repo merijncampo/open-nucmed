@@ -18,7 +18,7 @@ gemaakt, wat er is veranderd, wat de testresultaten zijn en wat ik als volgende 
 | Performance | Alle pagina's in één bundle, geen code-splitting, geen prerender |
 | Kwaliteit | Geen typecheck in de build, geen tests, geen auditscripts, README verouderd |
 
-De functionele inhoud (18 onderzoeken, 8 therapieën, 12 nucliden, casuïstiek, quiz, FAQ,
+De functionele inhoud (35 onderzoeken, 8 therapieën, 13 nucliden, casuïstiek, quiz, FAQ,
 vacatures, locaties) was bruikbaar en is behouden; de *vorm* en *architectuur* zijn herbouwd.
 
 ---

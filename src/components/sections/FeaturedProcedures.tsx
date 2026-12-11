@@ -65,10 +65,10 @@ export function FeaturedProcedures() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
                     <div className="absolute inset-x-4 bottom-3 flex items-center justify-between">
-                      <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
+                      <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
                         {proc.modality}
                       </span>
-                      <span className="font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
+                      <span className="font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-white/80">
                         {mSv(proc.dose.mSv)} mSv
                       </span>
                     </div>

@@ -6,6 +6,26 @@
 
 type Modality = 'SPECT' | 'SPECT/CT' | 'PET/CT' | 'Planair' | 'Therapie';
 
+/**
+ * The organ system a study belongs to — the design's first axis.
+ *
+ * `ProcedureCategory` is the finer, older axis (nine groups, used by the filter
+ * bar and the URLs). This second one exists because a referrer thinks in systems,
+ * not in scans: "is this a heart study or an oncology study?". Both are on every
+ * procedure; neither replaces the other.
+ */
+export type BodySystem =
+  | 'hart-vaten'
+  | 'oncologie'
+  | 'zenuwstelsel'
+  | 'longen'
+  | 'nieren'
+  | 'maag-darm-lever'
+  | 'endocrien'
+  | 'skelet'
+  | 'infectie'
+  | 'overig';
+
 export type ProcedureCategory =
   | 'bot'
   | 'cardio'
@@ -24,11 +44,21 @@ interface DoseNote {
   note?: string;
 }
 
+export interface ProcedureVisit {
+  /** Earliest and latest minutes at the department, summed over all visits. */
+  min: number;
+  max: number;
+  /** One sentence a patient can plan around, e.g. "twee bezoeken van een kwartier". */
+  note: string;
+}
+
 export interface Procedure {
   slug: string;
   title: string;
   subtitle: string;
   category: ProcedureCategory;
+  /** The design's coarser axis: which organ system this study belongs to. */
+  system: BodySystem;
   modality: Modality;
   /** Radionuclide + tracer, e.g. "99mTc-HDP". */
   tracer: string;
@@ -39,6 +69,13 @@ export interface Procedure {
   uptake: string;
   /** Camera time. */
   duration: string;
+  /**
+   * How long the patient is at the department, for protocols that uptake plus
+   * camera time cannot describe: two visits, two days, or a pause at home in
+   * between. Stated by the author, never computed from a formula that would be
+   * wrong by hours.
+   */
+  visit?: ProcedureVisit;
   dose: DoseNote;
   /** One-line clinical purpose. */
   purpose: string;

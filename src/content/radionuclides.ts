@@ -148,4 +148,18 @@ export const RADIONUCLIDES: Radionuclide[] = [
     clinicalUse: 'Onderzoek naar PSMA en hypoxie; langere halveringstijd maakt transport mogelijk.',
     category: 'beide',
   },
+  {
+    id: 'se75',
+    name: 'Seleen-75',
+    symbol: '75Se',
+    // 119,79 dagen (NNDC). Gebruikt als 75Se-SeHCAT voor galzuurmalabsorptie.
+    halfLifeSeconds: 119.79 * 24 * H,
+    halfLifeLabel: '119,8 dagen',
+    emission: 'γ',
+    energy: '136 keV / 265 keV',
+    production: 'Reactor',
+    clinicalUse:
+      'SeHCAT-capsule om galzuurmalabsorptie te meten; de lange halveringstijd maakt een meting na een week mogelijk.',
+    category: 'diagnostisch',
+  },
 ];

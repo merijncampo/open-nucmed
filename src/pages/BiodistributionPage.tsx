@@ -101,9 +101,7 @@ export function BiodistributionPage() {
         }
         aside={
           <div className="card p-5">
-            <p className="font-mono text-3xs uppercase tracking-[0.16em] text-ink-400">
-              Wat u hier ziet
-            </p>
+            <p className="kicker text-ink-400">Wat u hier ziet</p>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">
               Vijf profielen, opgebouwd uit de biokinetiek zoals die in de literatuur beschreven
               staat. Relatieve gewichten, geen SUV's — bedoeld om te leren kijken, niet om een dosis
@@ -232,14 +230,14 @@ function TimeStage() {
         <div className="relative mx-auto flex w-full max-w-[88rem] flex-1 flex-col px-4 py-4 sm:px-6 sm:py-6">
           {/* ── The instrument bar ────────────────────────────────────────── */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 pb-3">
-            <span className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.2em] text-jade-300">
+            <span className="flex items-center gap-2 kicker-on-dark">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-jade-400 opacity-75 motion-reduce:hidden" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-jade-400" />
               </span>
               Live model
             </span>
-            <span className="font-mono text-3xs uppercase tracking-[0.14em] text-white/40">
+            <span className="font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-white/50">
               synthetisch · geen patiëntbeeld
             </span>
             <div className="ml-auto flex items-center gap-1">
@@ -323,10 +321,10 @@ function TimeStage() {
 
             <div className="flex min-h-0 flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
               <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-mono text-3xs uppercase tracking-[0.16em] text-white/45">
+                <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/55">
                   Opname per orgaan · 24 uur
                 </h2>
-                <span className="font-mono text-3xs text-white/30">% van max</span>
+                <span className="font-mono text-3xs text-white/45">% van max</span>
               </div>
               <Sparkline
                 series={series}
@@ -355,9 +353,9 @@ function TimeStage() {
           </div>
 
           {/* ── The hint that this is scrollable ─────────────────────────── */}
-          <div className="flex items-center justify-center gap-2 pt-1 text-white/35">
+          <div className="flex items-center justify-center gap-2 pt-1 text-white/45">
             <MoveVertical size={12} aria-hidden="true" />
-            <span className="font-mono text-3xs uppercase tracking-[0.2em]">
+            <span className="font-display text-3xs font-extrabold uppercase tracking-[0.2em]">
               {minute < 1439 ? 'scroll om de tijd te laten lopen' : 'einde van het venster'}
             </span>
           </div>
@@ -382,7 +380,9 @@ function Readout({
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-3xs uppercase tracking-[0.16em] text-white/35">{label}</p>
+      <p className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/45">
+        {label}
+      </p>
       <p
         className={cn(
           'font-mono tabular-nums tracking-tight',
@@ -392,7 +392,7 @@ function Readout({
       >
         {value}
       </p>
-      {hint && <p className="truncate font-mono text-3xs text-white/30">{hint}</p>}
+      {hint && <p className="truncate font-mono text-3xs text-white/45">{hint}</p>}
     </div>
   );
 }
@@ -415,7 +415,7 @@ function ScanOverlay({
       </div>
       <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between font-mono text-3xs uppercase tracking-[0.12em] text-white/50">
         <span className="tabular-nums">T+{minute < 1 ? '0' : Math.round(minute)} min</span>
-        <span className="text-white/30">MIP · window auto</span>
+        <span className="text-white/45">MIP · window auto</span>
       </div>
     </>
   );
@@ -450,9 +450,7 @@ function OrganPanel({
         <>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-mono text-3xs uppercase tracking-[0.16em] text-jade-300">
-                {organ.region}
-              </p>
+              <p className="kicker-on-dark">{organ.region}</p>
               <h2 className="mt-0.5 text-lg font-semibold leading-tight tracking-tight text-white">
                 {organ.label}
               </h2>
@@ -461,7 +459,7 @@ function OrganPanel({
               <p className="font-mono text-xl tabular-nums text-white">
                 {Math.round(value * 100)}%
               </p>
-              <p className="font-mono text-3xs uppercase tracking-[0.1em] text-white/35">
+              <p className="font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-white/45">
                 van maximum
               </p>
             </div>
@@ -506,7 +504,7 @@ function OrganPanel({
         </>
       ) : (
         <>
-          <h2 className="font-mono text-3xs uppercase tracking-[0.16em] text-white/45">
+          <h2 className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-white/55">
             Nu het heetst
           </h2>
           <ul className="mt-2 space-y-1.5">

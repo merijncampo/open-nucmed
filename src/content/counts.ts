@@ -3,7 +3,7 @@
  *
  * Kept apart from `site.ts` on purpose: this module imports every content file,
  * while `site.ts` is needed by the header, the footer and the SEO helper. Mixing
- * the two put all 18 procedures and 24 departments into the entry chunk (~18 kB
+ * the two put all 35 procedures and 24 departments into the entry chunk (~18 kB
  * gzip) for the sake of two integers — the header only needs the counts.
  */
 import { PROCEDURES } from './procedures';
