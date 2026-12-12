@@ -197,13 +197,20 @@ describe('the Actions usage table', () => {
     }
   });
 
-  it('states the dollar side of the alert rather than only the minutes', () => {
+  it('does not turn free runner minutes into a bill', () => {
     const page = readFileSync('src/pages/GithubDecisionsPage.tsx', 'utf8');
-    // The honest answer to "90% of your minutes is gone" is two facts: standard
-    // runners are free on a public repo, and the alert counts a dollar allowance.
     expect(page).toContain('ACTIONS_USAGE');
-    expect(page).toContain('ACTIONS_RATES');
-    // A hardcoded minute figure in the markup is the regression this catches.
+    // The regression this test exists for: an earlier version multiplied the
+    // alert's minutes by the Linux per-minute rate and printed "$10,82 of $12".
+    // Standard runners in a public repository do not draw from the included
+    // compute allowance, so that sum was arithmetic on a price nobody pays.
+    expect(page).not.toMatch(/ACTIONS_RATES/);
+    // No currency figure and no sum that produces one. "per minuut gerekend" is
+    // allowed: that sentence is about larger runners, which are billed.
+    expect(page).not.toMatch(/\$\s?\d/);
+    expect(page).not.toMatch(/\d\s*×\s*\$/);
+    expect(page).not.toMatch(/≈\s*\$/);
+    // A hardcoded minute figure in the markup is the other regression.
     expect(page).not.toMatch(/1\.?804/);
     expect(page).not.toMatch(/2\.?000 minuten/);
   });

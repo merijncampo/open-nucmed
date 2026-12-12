@@ -22,7 +22,7 @@
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
   <img alt="Tests: 441 passing in 33 files" src="https://img.shields.io/badge/tests-441%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 111,6 kB gzip" src="https://img.shields.io/badge/first%20load-111%2C6%20kB%20gzip-1ba17c?style=flat-square">
+  <img alt="First load: 111,9 kB gzip" src="https://img.shields.io/badge/first%20load-111%2C9%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
