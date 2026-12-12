@@ -6,17 +6,20 @@ import {
   Command,
   MapPin,
   Menu,
+  Moon,
   Search,
+  Settings2,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Stethoscope,
+  Sun,
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { HEADLINE_COUNTS, NAV_PRIMARY } from '../../content/nav';
 import { FEATURED_PROCEDURES } from '../../content/featured';
 import { useHotkey, usePersistentState } from '../../lib/hooks';
+import { usePreferences } from '../../lib/preferences';
 import { cn } from '../../lib/utils';
 import { Sheet } from '../ui/Overlay';
 
@@ -94,6 +97,16 @@ export function Header({
   const location = useLocation();
 
   useHotkey({ key: 'k', meta: true }, onOpenSearch);
+
+  /**
+   * The moon toggles between light and dark and writes an explicit preference —
+   * it does not flip `auto` into the opposite of what the screen shows, because a
+   * reader who has never chosen has no `auto` they remember. `auto` stays the
+   * default until the first press; after that the choice is theirs and persisted.
+   */
+  const [preferences, setPreferences] = usePreferences();
+  const isDark = preferences.theme === 'dark';
+  const toggleTheme = () => setPreferences({ theme: isDark ? 'light' : 'dark' });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -199,13 +212,29 @@ export function Header({
               <ShieldCheck size={20} aria-hidden="true" />
             </Link>
 
+            {/* The design's moon, not our sliders.
+                The icon is the second thing a reader looks for in this header, and
+                a sliders glyph does not say "theme" to anyone who has not opened
+                it. So the moon is the shortcut the design intended: one press flips
+                light/dark, long press (or the menu) opens the full panel with the
+                five settings. `aria-pressed` carries the state; the label says both
+                what it does now and how to get to the rest. */}
             <button
-              onClick={onOpenSettings}
-              aria-label="Instellingen"
-              title="Instellingen (thema, tekstgrootte, PrivacyShield)"
+              onClick={toggleTheme}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                onOpenSettings();
+              }}
+              aria-pressed={isDark}
+              aria-label={`Thema: nu ${preferences.theme === 'auto' ? 'automatisch' : isDark ? 'donker' : 'licht'}. Klik om te wisselen, of open de instellingen voor tekstgrootte en meer.`}
+              title={`Thema: ${preferences.theme === 'auto' ? 'auto' : isDark ? 'donker' : 'licht'} — klik om te wisselen`}
               className="circle-btn"
             >
-              <SlidersHorizontal size={20} aria-hidden="true" />
+              {isDark ? (
+                <Sun size={20} aria-hidden="true" />
+              ) : (
+                <Moon size={20} aria-hidden="true" />
+              )}
             </button>
 
             <button
@@ -349,8 +378,8 @@ export function Header({
               className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-plate-text/75 transition-colors hover:bg-white/[0.06] hover:text-plate-text"
             >
               <span className="flex items-center gap-2">
-                <SlidersHorizontal size={16} className="text-plate-text/70" aria-hidden="true" />
-                Instellingen
+                <Settings2 size={16} className="text-plate-text/70" aria-hidden="true" />
+                Instellingen — thema, tekst, PrivacyShield
               </span>
               <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
             </button>

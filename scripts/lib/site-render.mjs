@@ -1615,7 +1615,7 @@ const PAGES = {
       canvas.fillRoundRect(ox, 40, W, 34, 44, P.ink950);
 
       // The phone header is the mark and four icons, exactly as the design's own
-      // screenshot shows it: shield, settings, search, menu. No name: at 390 px a
+      // screenshot shows it: shield, moon, search, menu. No name: at 390 px a
       // wordmark sits on top of the icons, and the picture has to show what the
       // page does, not a wider layout squeezed in.
       drawMark(canvas, ox + 24, 102, 28, P);
@@ -1634,22 +1634,37 @@ const PAGES = {
         stroke,
         P.paper
       );
-      // settings: two slider rules with a knob each
-      [0, 1].forEach((row) => {
-        const y = iconY - 4 + row * 8;
-        canvas.fillRect(iconAt(1) - 8, y, 16, stroke, P.ink500);
-        strokeRing(
-          canvas,
-          iconAt(1) + (row ? 3 : -4) - 2.6,
-          y - 1.2,
-          5.2,
-          5.2,
-          2.6,
-          P.ink500,
-          stroke,
-          P.paper
-        );
-      });
+      // moon: a crescent, built as the difference of two circles rather than a disc
+      // with a disc cut out of it.
+      //
+      // Filled, a moon reads as a blob next to three stroked icons. Cut naively (fill
+      // ink, fill paper on top) the second circle either leaves a lob outside the
+      // first — that happened, and it looked like a quarter-eaten cookie — or gets
+      // painted back over by a stroke. So the ring is sampled exactly: the points of
+      // the outer circle that lie outside the inner one, then the points of the inner
+      // circle that lie inside the outer one, walked backwards. That is the crescent,
+      // with no seam to hide.
+      {
+        const cx = iconAt(1);
+        const R = 9;
+        const inner = { x: cx + 5, y: iconY - 4.5, r: 7.5 };
+        const points = [];
+        const steps = 72;
+        for (let i = 0; i <= steps; i++) {
+          const a = (Math.PI * 2 * i) / steps;
+          const p = { x: cx + Math.cos(a) * R, y: iconY + Math.sin(a) * R };
+          if (Math.hypot(p.x - inner.x, p.y - inner.y) > inner.r) points.push(p);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const a = (Math.PI * 2 * i) / steps;
+          const p = {
+            x: inner.x + Math.cos(a) * inner.r,
+            y: inner.y + Math.sin(a) * inner.r,
+          };
+          if (Math.hypot(p.x - cx, p.y - iconY) < R) points.push(p);
+        }
+        canvas.fillPolygon(points, P.ink500);
+      }
       // search: an outlined ring and a short handle
       strokeRing(canvas, iconAt(2) - 8, iconY - 9, 12, 12, 6, P.ink500, stroke, P.paper);
       canvas.fillRect(iconAt(2) + 3, iconY + 2, 5, stroke, P.ink500);

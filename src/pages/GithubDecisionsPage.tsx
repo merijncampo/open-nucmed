@@ -18,7 +18,6 @@ import { Alert } from '../components/ui/Feedback';
 import { useSeo } from '../lib/seo';
 import {
   ACTIONS_HEAVIEST,
-  ACTIONS_RATES,
   ACTIONS_USAGE,
   GITHUB_DECISIONS,
   GITHUB_YES,
@@ -90,20 +89,24 @@ function DecisionCard({ decision, index }: { decision: Decision; index: number }
  * Where the Actions minutes go — measured, with the window attached.
  *
  * The temptation with a usage alert is to print the two numbers it shows and
- * leave it there. That figure is real but it is not a wall: standard runners
- * are free and unlimited on a public repository, and what the alert is really
- * spending is part of the included-compute dollar allowance. Both halves are on
- * the page, because the first half without the second reads as a bill and the
- * second half without the first reads as an excuse.
+ * leave it there, as if they were about the same thing. They are not: standard
+ * runners in a public repository are free and draw nothing from the account's
+ * included compute. So the page shows what the jobs asked of GitHub, and next to
+ * it the correction — including that this page cannot see where the alert's
+ * figure does come from.
  *
- * Everything numeric comes from `ACTIONS_USAGE`; the page derives the shares,
- * the dollars and the remaining allowance here rather than carrying them.
+ * There is deliberately no dollar figure. An earlier version multiplied the
+ * alert's minutes by the Linux rate and printed the result; that rate applies to
+ * private repositories and to larger runners, and this repo uses neither, so the
+ * sum was arithmetic on a price that is not being charged.
+ *
+ * Everything numeric comes from `ACTIONS_USAGE`; the page derives the shares here
+ * rather than carrying them.
  */
 function ActionsUsageSection() {
   const usage = ACTIONS_USAGE;
   const heaviestMinutes = ACTIONS_HEAVIEST.reduce((sum, job) => sum + job.minutes, 0);
   const maxMinutes = Math.max(...usage.workflows.map((row) => row.minutes));
-  const dollars = usage.alertMinutes * usage.rate;
   const row = (workflow: string) => usage.workflows.find((entry) => entry.workflow === workflow);
   const prGuard = row('pr-guard');
   const docker = row('docker');
@@ -122,9 +125,9 @@ function ActionsUsageSection() {
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
         GitHub stuurde een waarschuwing dat {nlNumber(usage.alertMinutes)} van de{' '}
-        {nlNumber(usage.alertLimit)} minuten bijna op waren. Dat getal is het startpunt van deze
-        sectie, niet het einde: hieronder staat wat er in dezelfde periode werkelijk is gedraaid,
-        per workflow, en daarna wat zo’n minuut hier eigenlijk kost.
+        {nlNumber(usage.alertLimit)} minuten bijna op waren. Hieronder staat wat er in dezelfde
+        periode werkelijk is gedraaid, per workflow — en daarna waarom die twee getallen niet over
+        hetzelfde gaan.
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -286,15 +289,17 @@ function ActionsUsageSection() {
             <p className="label-micro text-ember-700">Wat de waarschuwing telt</p>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">
-            Deze repo is publiek. Standaard runners zijn daar gratis en onbeperkt — ook de native
-            arm64-runner. Wat de waarschuwing wél opmaakt, is het tegoed aan rekenkracht in dollars:
+            Deze repo is publiek. Standaard runners zijn daar gratis en trekken <em>niets</em> af
+            van het tegoed — dat geldt voor elke job hieronder, op beide architecturen, zonder
+            uitzondering.
           </p>
           <dl className="mt-4 space-y-2 border-t border-ember-200/60 pt-3 text-xs">
             {[
               ['Getoond in de melding', `${nlNumber(usage.alertMinutes)} min`],
-              ['Tarief dat erachter zit', `$${nlNumber(usage.rate, 3)} per min`],
-              ['Komt neer op', `$${nlNumber(dollars, 2)} van $${nlNumber(usage.allowance)}`],
-              ['Reset van het tegoed', formatDay(usage.alertReset)],
+              ['Limiet die erbij stond', `${nlNumber(usage.alertLimit)} min`],
+              ['Reset volgens de melding', formatDay(usage.alertReset)],
+              ['Runners in deze repo', usage.runners.join(', ')],
+              ['Daarvan in het tegoed', 'geen'],
             ].map(([term, value]) => (
               <div key={term} className="flex justify-between gap-3">
                 <dt className="text-ink-600">{term}</dt>
@@ -303,15 +308,11 @@ function ActionsUsageSection() {
             ))}
           </dl>
           <p className="mt-3 border-t border-ember-200/60 pt-3 text-2xs leading-relaxed text-ink-600">
-            {/* The multiplication sign loses its spaces between a number and a
-                currency symbol, which is not what Dutch arithmetic looks like;
-                the factors are marked `nowrap` so the line never breaks there. */}
-            <span className="whitespace-nowrap">
-              {nlNumber(usage.alertMinutes)} × ${nlNumber(usage.rate, 3)}
-            </span>{' '}
-            ≈ ${nlNumber(dollars, 2)}. Die twee getallen staan naast elkaar omdat ze allebei waar
-            zijn: de runners kosten niets, en het tegoed raakt op. Wat er ná het tegoed gebeurt, is
-            de vraag die de moeite waard is — en het antwoord staat hieronder.
+            Die twee getallen gaan dus niet over hetzelfde. De {nlNumber(usage.minutes)} minuten
+            hierboven zijn wat deze workflows van GitHub vragen; de {nlNumber(usage.alertMinutes)}{' '}
+            in de melding komen uit iets anders — opslag, of een andere repository in het account.
+            Welk van de twee het is, kan deze pagina niet zien: de verbruiks-API is niet leesbaar
+            met het token van de repo, en gokken zou hier hetzelfde zijn als een getal verzinnen.
           </p>
         </div>
       </div>
@@ -319,34 +320,29 @@ function ActionsUsageSection() {
       <div className="mt-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
         <div className="p-5 sm:p-6">
           <div>
-            <p className="label-micro text-ink-400">Als het tegoed op is</p>
+            <p className="label-micro text-ink-400">Wat er wél gefactureerd wordt</p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-700">
-              Publieke repo’s met standaard runners worden niet gefactureerd, ook niet daarna. Wat
-              wél geld kost, zijn <em>larger runners</em> — die worden in een publieke repo gewoon
-              per minuut gerekend. Deze repo gebruikt ze niet: alle {REPO_FACTS.workflows} workflows
-              draaien op de standaard runners, op één matrix-regel na die per platform kiest.
+              Twee dingen, en geen van beide is een standaard runner in een publieke repo:{' '}
+              <em>larger runners</em> — die worden ook in een publieke repo per minuut gerekend — en
+              artefactopslag boven de 500 MB. Deze repo gebruikt geen larger runners: alle{' '}
+              {REPO_FACTS.workflows} workflows draaien op de standaard runners, op één matrix-regel
+              na die per platform kiest.
             </p>
             <p className="mt-3 max-w-xl text-2xs leading-relaxed text-ink-500">
-              Het getal in de melding is dus een verbruikssignaal, geen rekening. De eerlijke
-              conclusie is niet “we moeten minder doen” maar “deze dagen waren druk”:{' '}
-              {nlNumber(usage.runs)} runs, waarvan {nlNumber(docker?.jobs ?? 0)} docker-jobs. Een
-              rustige maand ziet er anders uit, en daarom staat de meetperiode erbij in plaats van
-              een maandomzet.
+              De eerlijke conclusie is dus niet “we moeten minder doen” en ook niet “dit kost geld”.
+              Het is: deze dagen waren druk — {nlNumber(usage.runs)} runs, waarvan{' '}
+              {nlNumber(docker?.jobs ?? 0)} docker-jobs — en als de teller oploopt, ligt de oorzaak
+              buiten deze workflows. Daarom staat de meetperiode erbij in plaats van een maandomzet.
             </p>
           </div>
         </div>
         <div className="border-t border-ink-100 bg-global-wash/40 px-5 py-4 sm:px-6">
-          <p className="label-micro-sm text-ink-400">Tarief per minuut, voor de volledigheid</p>
-          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5">
-            {ACTIONS_RATES.map((rate) => (
-              <li key={rate.runner} className="text-2xs text-ink-600">
-                <span className="font-mono tabular-nums text-ink-800">
-                  ${nlNumber(rate.perMinute, 3)}
-                </span>{' '}
-                · {rate.runner}
-              </li>
-            ))}
-          </ul>
+          <p className="label-micro-sm text-ink-400">Wat dit kost, in één zin</p>
+          <p className="mt-2 max-w-2xl text-2xs leading-relaxed text-ink-600">
+            Niets. Standaard GitHub-hosted runners in een publieke repo zijn gratis en staan los van
+            het tegoed aan rekenkracht — dat is geen instelling van deze repo maar een regel van
+            GitHub, en ze staat in de documentatie onder “remains free independently”.
+          </p>
         </div>
       </div>
     </section>

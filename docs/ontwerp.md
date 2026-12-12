@@ -264,10 +264,20 @@ geen dashboard heeft:
    verbergen zou het enige interessante feit van de tabel wegnemen: `pr-guard`
    draait 10 minuten en kost 91. De toelichting eronder rekent dat ene geval voor.
 3. **De eerlijke duiding is een eigen plaat, geen voetnoot.** Rechts naast de
-   duurste jobs staat wat de waarschuwing werkelijk telt: de runners zijn gratis
-   op een publieke repo, het tegoed is in dollars, 1.804 × $0,006 ≈ $10,82 van
-   $12. Daaronder de regel die de vraag afmaakt — grotere runners worden in een
-   publieke repo *wel* gefactureerd, en die gebruikt deze repo niet.
+   duurste jobs staat wat de waarschuwing werkelijk telt. Niet een bedrag: de
+   standaard runners in een publieke repo zijn gratis en trekken **niets** af van
+   het tegoed, dus elke vermenigvuldiging met een minuuttarief is rekenen met een
+   prijs die niet in rekening wordt gebracht. Wat er staat is de correctie zelf —
+   welke runners deze repo gebruikt, dat daarvan niets in het tegoed valt, en dat
+   deze pagina niet kan zien waar de 1.804 wél vandaan komt (opslag, of een andere
+   repository). De verbruiks-API is niet leesbaar met het token van de repo; gokken
+   zou hier hetzelfde zijn als een getal verzinnen.
+
+   Een eerdere versie van deze sectie deed dat wél: 1.804 × $0,006 ≈ $10,82 van
+   $12. Dat is de fout die `tests/github.test.ts` nu afvangt (`$`-bedragen,
+   `× $` en `≈ $` zijn verboden op de pagina). De regel eronder blijft staan en is
+   de enige die een bedrag noemt: *larger runners* worden in een publieke repo
+   wél gefactureerd, en die gebruikt deze repo niet.
 
 De cijfers staan in `ACTIONS_USAGE` in `src/content/github.ts` en niet in de JSX;
 `tests/github.test.ts` controleert dat elke rij een bestaande workflow noemt, dat
@@ -284,6 +294,33 @@ bestanden als `check-budget.mjs` telt), en de testbadge heeft een guard in
 eigen toekomstige testaantal niet kennen, een test kan wel zien hoeveel suite-bestanden
 er zijn. De badges "TypeScript 5.9" (5.9.3 geïnstalleerd), "Vite 8", "React 18" en
 "Tailwind 3" klopten al.
+
+## 5d. De maan terug in de header
+
+Het ontwerp heeft vier iconen in de header: schild, maan, vergrootglas, menu. In
+§3b is de maan vervangen door een paneel met vijf instellingen — terecht, want
+`filter: grayscale(1.25)` is geen contrastmodus. Maar het *icoon* dat naar dat
+paneel leidde werd een schuifjes (`SlidersHorizontal`), en dat is een tweede
+afwijking die niets oploste: een schuifjes-icoon zegt niemand "thema".
+
+Nu staat de maan er weer, en doet hij wat het ontwerp bedoelde:
+
+| Actie | Wat er gebeurt |
+| --- | --- |
+| klik | licht ↔ donker, als expliciete en bewaarde voorkeur |
+| lange druk / rechtsklik | het volledige paneel met de vijf instellingen |
+| menu → Instellingen | hetzelfde paneel, met `Settings2` als icoon |
+
+De eerste klik gaat naar `light` of `dark`, niet terug naar `auto`: een lezer die
+nooit heeft gekozen heeft geen `auto` om zich te herinneren, en `auto` blijft de
+standaard tot de eerste druk. `aria-pressed` zegt de staat, het label zegt zowel
+wat de knop nu doet als waar de rest zit.
+
+De tekening in `docs/assets/mobile-home.png` had het schuifjes-icoon — daar was de
+afbeelding eerlijker dan de pagina. Ze tekent nu een sikkel, opgebouwd als het
+verschil van twee cirkels (de punten van de buitenste die buiten de binnenste
+vallen, en omgekeerd), niet als een gevulde schijf met een gat: dat werd een klodder
+naast drie lijniconen, en een naïeve uitsparing werd door de ring weer dichtgeverfd.
 
 ## 6. Wat er nog openstaat
 
