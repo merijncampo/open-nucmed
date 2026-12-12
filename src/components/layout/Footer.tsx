@@ -151,9 +151,9 @@ export function Footer() {
                 GitHub <ArrowUpRight size={11} aria-hidden="true" />
               </a>
             </div>
-            <p className="text-xs text-plate-text/40">
+            <p className="text-xs text-plate-text/60">
               Onafhankelijk <span aria-hidden="true">·</span>{' '}
-              <span className="text-plate-text/60">medisch-educatief portaal</span>
+              <span className="text-plate-text">medisch-educatief portaal</span>
             </p>
           </div>
         </div>

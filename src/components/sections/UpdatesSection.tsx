@@ -6,6 +6,24 @@ import { UPDATES } from '../../content/library';
 import { formatDate } from '../../lib/hooks';
 import { cn } from '../../lib/utils';
 
+/**
+ * The category chip, one definition for the home page and `/updates`.
+ *
+ * The design puts white cards on a wash with a small blue label in the corner;
+ * ours are the same card with a *dated* label, because the point of the block is
+ * that a reader can tell when something changed. The palette is fixed per
+ * category so the same word never appears in two colours.
+ */
+const CATEGORY_STYLE: Record<string, string> = {
+  Klinisch: 'bg-cobalt-50 text-cobalt-700',
+  Veiligheid: 'bg-jade-50 text-jade-700',
+  Platform: 'bg-ink-100 text-ink-700',
+  Onderwijs: 'bg-sand-100 text-sand-800',
+};
+
+/** Exported so `/updates` uses the same map instead of a copy that can drift. */
+export { CATEGORY_STYLE };
+
 export function UpdatesSection() {
   return (
     <section className="wrap py-20 sm:py-24">
@@ -34,7 +52,7 @@ export function UpdatesSection() {
                 className="group flex flex-col gap-2 py-5 transition-colors hover:bg-white/60 sm:flex-row sm:items-baseline sm:gap-6"
               >
                 <div className="flex shrink-0 items-center gap-3 sm:w-40">
-                  <span className="font-mono text-2xs uppercase tracking-[0.1em] text-ink-400">
+                  <span className="font-display text-2xs font-extrabold tracking-wide text-ink-400">
                     {formatDate(update.date)}
                   </span>
                 </div>
@@ -42,14 +60,8 @@ export function UpdatesSection() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={cn(
-                        'rounded px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em]',
-                        update.category === 'Klinisch'
-                          ? 'bg-cobalt-50 text-cobalt-700'
-                          : update.category === 'Veiligheid'
-                            ? 'bg-jade-50 text-jade-700'
-                            : update.category === 'Platform'
-                              ? 'bg-ink-100 text-ink-700'
-                              : 'bg-sand-100 text-sand-700'
+                        'rounded-md px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.12em]',
+                        CATEGORY_STYLE[update.category] ?? CATEGORY_STYLE.Platform
                       )}
                     >
                       {update.category}

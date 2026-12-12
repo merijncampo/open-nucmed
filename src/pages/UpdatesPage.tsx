@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, PenLine, Rss } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
+// One map for the chip, shared with the home page's update block: two copies is
+// how "Klinisch" ends up cobalt on one page and sand on the other.
+import { CATEGORY_STYLE } from '../components/sections/UpdatesSection';
 import { EmptyState } from '../components/ui/Feedback';
 import { ButtonLink } from '../components/ui/Button';
 import { UPDATES } from '../content/library';
@@ -8,13 +11,6 @@ import { formatDate } from '../lib/hooks';
 import { useSeo } from '../lib/seo';
 import type { TrailCrumb } from '../lib/schema';
 import { cn } from '../lib/utils';
-
-const CATEGORY_STYLE: Record<string, string> = {
-  Klinisch: 'bg-cobalt-50 text-cobalt-700',
-  Veiligheid: 'bg-jade-50 text-jade-700',
-  Platform: 'bg-ink-100 text-ink-700',
-  Onderwijs: 'bg-sand-100 text-sand-700',
-};
 
 export function UpdatesPage() {
   useSeo({
@@ -56,13 +52,15 @@ export function UpdatesPage() {
                 <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start sm:gap-1.5">
                   <span
                     className={cn(
-                      'rounded px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em]',
-                      CATEGORY_STYLE[update.category]
+                      'rounded-md px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.12em]',
+                      CATEGORY_STYLE[update.category] ?? CATEGORY_STYLE.Platform
                     )}
                   >
                     {update.category}
                   </span>
-                  <span className="font-mono text-2xs text-ink-400">{formatDate(update.date)}</span>
+                  <span className="font-display text-2xs font-extrabold tracking-wide text-ink-400">
+                    {formatDate(update.date)}
+                  </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">

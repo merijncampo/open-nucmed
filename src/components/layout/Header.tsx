@@ -349,7 +349,7 @@ export function Header({
               className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-plate-text/75 transition-colors hover:bg-white/[0.06] hover:text-plate-text"
             >
               <span className="flex items-center gap-2">
-                <SlidersHorizontal size={16} className="text-plate-text/45" aria-hidden="true" />
+                <SlidersHorizontal size={16} className="text-plate-text/70" aria-hidden="true" />
                 Instellingen
               </span>
               <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function Header({
               className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-base text-plate-text/75 transition-colors hover:bg-white/[0.06] hover:text-plate-text"
             >
               <span className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-plate-text/45" aria-hidden="true" />
+                <ShieldCheck size={16} className="text-plate-text/70" aria-hidden="true" />
                 Beveiligingscentrum
               </span>
               <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
@@ -395,7 +395,7 @@ export function Header({
             >
               Privacy
             </Link>
-            <span className="ml-auto inline-flex items-center gap-1.5 text-plate-text/40">
+            <span className="ml-auto inline-flex items-center gap-1.5 text-plate-text/60">
               <MapPin size={11} aria-hidden="true" /> {HEADLINE_COUNTS.hospitals} afdelingen
             </span>
           </div>
