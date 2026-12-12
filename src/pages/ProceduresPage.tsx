@@ -235,7 +235,7 @@ export function ProceduresPage() {
                       <span className="label-micro-sm text-ink-400">
                         {SYSTEM_META[proc.system].label}
                       </span>
-                      <h2 className="mt-1.5 text-[1.0625rem] font-semibold tracking-tight text-ink-950">
+                      <h2 className="mt-1.5 text-[1.0625rem] font-display font-extrabold text-ink-950 tracking-tight">
                         {proc.title}
                       </h2>
                       <p className="mt-0.5 text-xs text-ink-400">{proc.subtitle}</p>
@@ -270,7 +270,7 @@ export function ProceduresPage() {
         )}
 
         <div className={cn('mt-12 rounded-3xl border border-sand-200 bg-sand-50/60 p-6 sm:p-8')}>
-          <h2 className="text-base font-semibold text-ink-900">
+          <h2 className="text-base font-display font-extrabold text-ink-900 tracking-tight">
             Protocol verschilt per ziekenhuis
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-600">

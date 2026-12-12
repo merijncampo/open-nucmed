@@ -233,7 +233,7 @@ export function QuizPage() {
               <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
                 <h2
                   id="quiz-question"
-                  className="text-lg font-semibold leading-snug tracking-tight text-ink-950 sm:text-xl"
+                  className="text-lg font-display font-extrabold leading-snug text-ink-950 tracking-tight sm:text-xl"
                 >
                   {current.source.question}
                 </h2>
@@ -371,12 +371,14 @@ function ResultCard({
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
           <Trophy size={28} />
         </div>
-        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-950">{verdict.title}</h2>
+        <h2 className="mt-5 text-2xl font-display font-extrabold text-ink-950 tracking-tight">
+          {verdict.title}
+        </h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{verdict.body}</p>
 
         <div className="mx-auto mt-7 max-w-xs">
           <div className="flex items-baseline justify-center gap-1">
-            <span className="font-display text-6xl leading-none tracking-tight text-ink-950">
+            <span className="font-display text-6xl leading-none text-ink-950 tracking-tight">
               {score}
             </span>
             <span className="text-xl font-medium text-ink-400">/ {total}</span>

@@ -192,7 +192,10 @@ export function StatusPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="label-micro text-jade-700">Live uit de build</p>
-              <h2 id="cijfers" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="cijfers"
+                className="mt-1 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 Wat er in deze build zit
               </h2>
             </div>
@@ -234,7 +237,10 @@ export function StatusPage() {
               <Layers size={16} aria-hidden="true" />
               <p className="label-micro">Gewicht</p>
             </div>
-            <h2 id="gewicht" className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
+            <h2
+              id="gewicht"
+              className="mt-2 text-xl font-display font-extrabold text-ink-950 tracking-tight"
+            >
               Wat de browser écht binnenhaalt
             </h2>
             <div className="mt-6">
@@ -264,7 +270,7 @@ export function StatusPage() {
               <ShieldCheck size={16} aria-hidden="true" />
               <p className="label-micro">Kwaliteitslat</p>
             </div>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
+            <h2 className="mt-2 text-xl font-display font-extrabold text-ink-950 tracking-tight">
               Geen beloftes, maar poorten
             </h2>
             <ul className="mt-5 space-y-3">
@@ -294,7 +300,10 @@ export function StatusPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="label-micro text-jade-700">CI</p>
-              <h2 id="checks" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="checks"
+                className="mt-1 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 {stats.checks.length} poorten per commit
               </h2>
             </div>
@@ -353,7 +362,10 @@ export function StatusPage() {
               <Sparkles size={16} aria-hidden="true" />
               <p className="label-micro">Interactie</p>
             </div>
-            <h2 id="demo" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+            <h2
+              id="demo"
+              className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+            >
               Toegankelijk, niet alleen knap
             </h2>
             <p className="mt-3 max-w-prose text-sm leading-relaxed text-ink-600">
@@ -384,7 +396,10 @@ export function StatusPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="label-micro text-jade-700">Wat zit erin</p>
-              <h2 id="modules" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="modules"
+                className="mt-1 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 {visible.length} van {capability.length} modules
               </h2>
             </div>
@@ -432,7 +447,7 @@ export function StatusPage() {
                 <Terminal size={16} aria-hidden="true" />
                 <p className="label-micro">Zelf draaien</p>
               </div>
-              <h2 id="draaien" className="mt-2 text-2xl font-semibold tracking-tight">
+              <h2 id="draaien" className="mt-2 text-2xl font-display font-extrabold tracking-tight">
                 Twee commando’s, geen configuratie
               </h2>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-plate-text/70">

@@ -89,7 +89,7 @@ export function AboutPage() {
         <section className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
             <span className="eyebrow">Waarom</span>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950 sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight sm:text-3xl">
               Het gat tussen de kliniek en de folder
             </h2>
           </div>
@@ -115,7 +115,7 @@ export function AboutPage() {
 
         <section className="mt-16">
           <span className="eyebrow">Principes</span>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950 sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight sm:text-3xl">
             Zes ontwerpkeuzes
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -124,7 +124,9 @@ export function AboutPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-jade-50 text-jade-700">
                   <p.icon size={16} />
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-ink-950">{p.title}</h3>
+                <h3 className="mt-4 text-base font-display font-extrabold text-ink-950 tracking-tight">
+                  {p.title}
+                </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{p.body}</p>
               </div>
             ))}
@@ -136,7 +138,7 @@ export function AboutPage() {
           className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-9"
         >
           <span className="eyebrow">Onderbouwing</span>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+          <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight">
             Waar de getallen vandaan komen
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
@@ -200,7 +202,7 @@ export function AboutPage() {
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <span className="eyebrow">Redactie</span>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight">
                 Hoe inhoud tot stand komt
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-500">
@@ -253,7 +255,7 @@ export function AboutPage() {
           <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-9 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
               <span className="eyebrow">Onder de motorkap</span>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight">
                 Wat deze repo bewust niet aanzet
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-500">
@@ -347,7 +349,7 @@ export function PrivacyPage() {
       <div className="wrap py-12 sm:py-16">
         <div className="mx-auto max-w-2xl space-y-10">
           <section>
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+            <h2 className="text-xl font-display font-extrabold text-ink-950 tracking-tight">
               Geen tracking, geen accounts
             </h2>
             <div className="prose-clinical mt-3 space-y-3">
@@ -364,7 +366,7 @@ export function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+            <h2 className="text-xl font-display font-extrabold text-ink-950 tracking-tight">
               Synthetische beelden
             </h2>
             <div className="prose-clinical mt-3 space-y-3">
@@ -378,7 +380,7 @@ export function PrivacyPage() {
           </section>
 
           <section id="disclaimer" className="scroll-mt-28">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">
+            <h2 className="text-xl font-display font-extrabold text-ink-950 tracking-tight">
               Medisch voorbehoud
             </h2>
             <div className="prose-clinical mt-3 space-y-3">
@@ -396,7 +398,9 @@ export function PrivacyPage() {
           </section>
 
           <section id="licentie" className="scroll-mt-28">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-950">Licentie</h2>
+            <h2 className="text-xl font-display font-extrabold text-ink-950 tracking-tight">
+              Licentie
+            </h2>
             <div className="prose-clinical mt-3">
               <p>
                 De codebase is beschikbaar onder de MIT-licentie. Teksten zijn bedoeld voor

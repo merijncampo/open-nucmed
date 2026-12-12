@@ -210,7 +210,7 @@ export function IsotopeLabPage() {
                   <Activity size={13} />
                   <span className="label-micro-sm">restactiviteit</span>
                 </div>
-                <p className="mt-2 font-display text-4xl leading-none tracking-tight text-jade-900">
+                <p className="mt-2 font-display text-4xl leading-none text-jade-900 tracking-tight">
                   {formatActivity(result.remaining).value}
                   <span className="ml-1 font-sans text-base font-semibold">
                     {formatActivity(result.remaining).unit}
@@ -227,7 +227,7 @@ export function IsotopeLabPage() {
                   <Percent size={13} />
                   <span className="label-micro-sm">overgebleven</span>
                 </div>
-                <p className="mt-2 font-display text-4xl leading-none tracking-tight text-ink-950">
+                <p className="mt-2 font-display text-4xl leading-none text-ink-950 tracking-tight">
                   {number(result.percent, result.percent < 1 ? 2 : 1)}
                   <span className="ml-0.5 text-base">%</span>
                 </p>
@@ -238,7 +238,7 @@ export function IsotopeLabPage() {
                   <Clock size={13} />
                   <span className="label-micro-sm">halveringstijden</span>
                 </div>
-                <p className="mt-2 font-display text-4xl leading-none tracking-tight text-ink-950">
+                <p className="mt-2 font-display text-4xl leading-none text-ink-950 tracking-tight">
                   {number(result.halfLives, 2)}
                   <span className="ml-1 font-sans text-base font-semibold text-ink-400">× T½</span>
                 </p>
@@ -248,7 +248,9 @@ export function IsotopeLabPage() {
             {/* Chart */}
             <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-ink-900">Vervalcurve</h2>
+                <h2 className="text-sm font-display font-extrabold text-ink-900 tracking-tight">
+                  Vervalcurve
+                </h2>
                 <span className="label-micro">0 – {formatDuration(scaleMax)}</span>
               </div>
 
@@ -361,7 +363,7 @@ export function IsotopeLabPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-ink-100 bg-white p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <Beaker size={14} className="text-jade-600" /> Praktische betekenis
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ink-500">
@@ -374,7 +376,7 @@ export function IsotopeLabPage() {
               </div>
 
               <div className="rounded-2xl border border-ink-100 bg-white p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <TrendingDown size={14} className="text-cobalt-600" /> Rekenregel
                 </h3>
                 <p className="mt-2 font-mono text-xs leading-relaxed text-ink-700">

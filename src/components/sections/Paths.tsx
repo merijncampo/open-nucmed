@@ -87,7 +87,7 @@ export function Paths() {
                 </div>
 
                 <p className="mt-6 label-micro">{path.eyebrow}</p>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
+                <h3 className="mt-2 text-xl font-display font-extrabold text-ink-950 tracking-tight">
                   {path.title}
                 </h3>
                 <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-500">

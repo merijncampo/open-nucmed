@@ -253,7 +253,7 @@ function LessonRail({
       <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
         <h2
           id="module-inhoud"
-          className="flex items-center gap-2 text-sm font-semibold text-ink-900"
+          className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight"
         >
           <GraduationCap size={15} className="text-jade-700" aria-hidden="true" />
           {module.title}

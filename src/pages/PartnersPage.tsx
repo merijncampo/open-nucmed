@@ -77,7 +77,10 @@ export function PartnersPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">Samenwerken</span>
-              <h2 id="sporen" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="sporen"
+                className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 Vijf manieren om aan te haken
               </h2>
             </div>
@@ -94,7 +97,9 @@ export function PartnersPage() {
                 className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-base font-semibold text-ink-950">{track.title}</h3>
+                  <h3 className="text-base font-display font-extrabold text-ink-950 tracking-tight">
+                    {track.title}
+                  </h3>
                   <span className={cn(STATUS_CLASS[track.status], 'shrink-0')}>
                     {STATUS_LABEL[track.status]}
                   </span>
@@ -129,7 +134,10 @@ export function PartnersPage() {
         {/* Principles ------------------------------------------------------ */}
         <section aria-labelledby="principes" className="mt-16">
           <span className="eyebrow">Spelregels</span>
-          <h2 id="principes" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+          <h2
+            id="principes"
+            className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+          >
             Wat een samenwerking nooit oplevert
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-500">
@@ -140,7 +148,7 @@ export function PartnersPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {PARTNER_PRINCIPLES.map((principle) => (
               <div key={principle.title} className="rounded-2xl border border-ink-100 bg-white p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <ShieldCheck size={15} className="text-jade-600" aria-hidden="true" />
                   {principle.title}
                 </h3>
@@ -155,7 +163,7 @@ export function PartnersPage() {
           <span className="eyebrow">Steunen</span>
           <h2
             id="steunen-titel"
-            className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+            className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
           >
             Geven, of iets beters doen
           </h2>
@@ -230,7 +238,7 @@ export function PartnersPage() {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+              <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                 <Coins size={15} className="text-jade-600" aria-hidden="true" />
                 Waar een bijdrage heen gaat
               </h3>
@@ -251,7 +259,7 @@ export function PartnersPage() {
             </div>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+              <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                 <Handshake size={15} className="text-jade-600" aria-hidden="true" />
                 Voorwaarden, in twee kolommen
               </h3>
@@ -298,7 +306,7 @@ export function PartnersPage() {
               <div>
                 <h2
                   id="hergebruik"
-                  className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink-950"
+                  className="flex items-center gap-2 text-xl font-display font-extrabold text-ink-950 tracking-tight"
                 >
                   <GitPullRequest size={18} className="text-jade-600" aria-hidden="true" />
                   Zelf hosten is ook steun

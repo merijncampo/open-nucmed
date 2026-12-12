@@ -103,7 +103,7 @@ export function ContactPage() {
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
                   <CheckCircle2 size={26} />
                 </div>
-                <h2 className="mt-5 text-xl font-semibold tracking-tight text-ink-950">
+                <h2 className="mt-5 text-xl font-display font-extrabold text-ink-950 tracking-tight">
                   Uw bericht is klaargezet
                 </h2>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-500">
@@ -126,7 +126,7 @@ export function ContactPage() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
-                <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
                   Stuur een bericht
                 </h2>
                 <p className="mt-1 text-xs text-ink-500">
@@ -278,7 +278,9 @@ export function ContactPage() {
             </div>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5">
-              <h2 className="text-sm font-semibold text-ink-900">Zo werkt onze redactie</h2>
+              <h2 className="text-sm font-display font-extrabold text-ink-900 tracking-tight">
+                Zo werkt onze redactie
+              </h2>
               <ol className="mt-3 space-y-2 text-xs text-ink-500">
                 {[
                   'Uw melding wordt geregistreerd en getrieerd.',

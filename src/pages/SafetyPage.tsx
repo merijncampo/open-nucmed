@@ -103,7 +103,7 @@ export function SafetyPage() {
       <div className="wrap py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-ink-950">
+            <h2 className="text-2xl font-display font-extrabold text-ink-950 tracking-tight">
               Wat is ioniserende straling?
             </h2>
             <p className="prose-clinical mt-3">
@@ -173,7 +173,7 @@ export function SafetyPage() {
               <span className="eyebrow">Interactief</span>
               <h2
                 id="leefregels"
-                className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+                className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
               >
                 Leefregels per situatie
               </h2>
@@ -245,7 +245,7 @@ export function SafetyPage() {
             <span className="eyebrow">Uw situatie</span>
             <h2
               id="leefregelkalender"
-              className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+              className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
             >
               Tot wanneer gelden de leefregels?
             </h2>
@@ -391,7 +391,7 @@ export function SafetyPage() {
 
         {/* Universele regels */}
         <section className="mt-16">
-          <h2 className="text-2xl font-semibold tracking-tight text-ink-950">
+          <h2 className="text-2xl font-display font-extrabold text-ink-950 tracking-tight">
             Vier regels die altijd gelden
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -403,7 +403,9 @@ export function SafetyPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-jade-50 text-jade-700">
                   <rule.icon size={16} />
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-ink-950">{rule.title}</h3>
+                <h3 className="mt-4 text-base font-display font-extrabold text-ink-950 tracking-tight">
+                  {rule.title}
+                </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{rule.body}</p>
               </div>
             ))}
@@ -436,7 +438,9 @@ export function SafetyPage() {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-global-wash text-ink-600">
                 <card.icon size={18} />
               </span>
-              <h3 className="mt-4 text-base font-semibold text-ink-950">{card.title}</h3>
+              <h3 className="mt-4 text-base font-display font-extrabold text-ink-950 tracking-tight">
+                {card.title}
+              </h3>
               <p className="mt-2 text-xs leading-relaxed text-ink-500">{card.body}</p>
             </div>
           ))}
@@ -445,7 +449,7 @@ export function SafetyPage() {
         <div className="mt-12 rounded-3xl border border-jade-200 bg-jade-50/60 p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="max-w-2xl">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-jade-900">
+              <h2 className="flex items-center gap-2 text-lg font-display font-extrabold text-jade-900 tracking-tight">
                 <ShieldCheck size={18} /> Vraagt u zich iets af over uw eigen situatie?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-jade-900/70">

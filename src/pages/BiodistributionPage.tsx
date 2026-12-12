@@ -451,7 +451,7 @@ function OrganPanel({
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="kicker-on-dark">{organ.region}</p>
-              <h2 className="mt-0.5 text-lg font-semibold leading-tight tracking-tight text-plate-text">
+              <h2 className="mt-0.5 text-lg font-display font-extrabold leading-tight tracking-tight text-plate-text">
                 {organ.label}
               </h2>
             </div>
@@ -498,7 +498,7 @@ function OrganPanel({
             </p>
           </div>
 
-          <p className="mt-auto pt-2 label-micro-sm text-plate-text/25">
+          <p className="mt-auto pt-2 label-micro-sm text-plate-text/50">
             klik een orgaan om te wisselen
           </p>
         </>
@@ -529,7 +529,7 @@ function OrganPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-auto pt-3 label-micro-sm text-plate-text/25">
+          <p className="mt-auto pt-3 label-micro-sm text-plate-text/50">
             klik een orgaan in het beeld
           </p>
         </>
@@ -542,7 +542,7 @@ function OrganPanel({
 function Kine({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="font-mono text-[0.6rem] uppercase tracking-[0.1em] text-plate-text/30">
+      <p className="font-display text-[0.6rem] font-extrabold uppercase tracking-[0.14em] text-plate-text/50">
         {label}
       </p>
       <p className="font-mono text-3xs tabular-nums text-plate-text/70">{value}</p>
@@ -567,7 +567,7 @@ function TraceExplorer() {
           <span className="h-px w-8 bg-jade-500" />
           <span className="eyebrow text-ink-500">Vijf tracers, vijf gedragingen</span>
         </div>
-        <h2 className="display text-3xl tracking-tighter text-ink-950 sm:text-4xl">
+        <h2 className="display text-3xl text-ink-950 tracking-tighter sm:text-4xl">
           Dezelfde camera, een heel ander beeld
         </h2>
         <p className="mt-4 text-base leading-relaxed text-ink-500">
@@ -600,7 +600,7 @@ function TraceExplorer() {
                   {tracer.short.slice(0, 3)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold tracking-tight text-ink-950">
+                  <span className="block text-base font-semibold text-ink-950 tracking-tight">
                     {tracer.name}
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-ink-500">
@@ -628,7 +628,7 @@ function TraceExplorer() {
                 <div className="border-t border-ink-100 px-4 pb-5 pt-4 sm:px-5">
                   <div className="grid gap-5 lg:grid-cols-3">
                     <div>
-                      <h3 className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.12em] text-ink-500">
+                      <h3 className="flex items-center gap-1.5 text-2xs label-micro-sm">
                         <Clock size={12} aria-hidden="true" /> Waarom dit tijdstip
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
@@ -636,7 +636,7 @@ function TraceExplorer() {
                       </p>
                     </div>
                     <div>
-                      <h3 className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.12em] text-ink-500">
+                      <h3 className="flex items-center gap-1.5 text-2xs label-micro-sm">
                         <ScanLine size={12} aria-hidden="true" /> Normaal patroon
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
@@ -644,7 +644,7 @@ function TraceExplorer() {
                       </p>
                     </div>
                     <div>
-                      <h3 className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.12em] text-ink-500">
+                      <h3 className="flex items-center gap-1.5 text-2xs label-micro-sm">
                         <Gauge size={12} aria-hidden="true" /> Mechanisme
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
@@ -655,9 +655,7 @@ function TraceExplorer() {
 
                   <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
                     <div>
-                      <h3 className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-500">
-                        Waar het misgaat
-                      </h3>
+                      <h3 className="text-2xs label-micro-sm">Waar het misgaat</h3>
                       <ul className="mt-2 space-y-1.5">
                         {tracer.pitfalls.map((pitfall) => (
                           <li
@@ -738,7 +736,9 @@ function Fact({ icon, title, body }: { icon: React.ReactNode; title: string; bod
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-950 text-jade-300">
         {icon}
       </div>
-      <h3 className="mt-3 text-base font-semibold tracking-tight text-ink-950">{title}</h3>
+      <h3 className="mt-3 text-base font-display font-extrabold text-ink-950 tracking-tight">
+        {title}
+      </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{body}</p>
     </div>
   );

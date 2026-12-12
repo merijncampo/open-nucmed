@@ -34,7 +34,7 @@ export function DoseScale({ className }: { className?: string }) {
     >
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold tracking-tight text-ink-950">
+          <h3 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
             Stralingsdosis in perspectief
           </h3>
           <p className="mt-1 text-sm text-ink-500">

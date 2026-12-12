@@ -62,7 +62,9 @@ export function Dialog({
         {!hideHeader && (
           <div className="flex items-start justify-between gap-4 border-b border-ink-100 bg-global-wash/50 px-6 py-5">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-ink-950">{title}</h2>
+              <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
+                {title}
+              </h2>
               {description && <p className="mt-1 text-sm text-ink-500">{description}</p>}
             </div>
             <button

@@ -92,7 +92,9 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
         <div className="grid gap-10 lg:grid-cols-[1fr_19rem] lg:items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold tracking-tight text-ink-950">Lessen</h2>
+              <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
+                Lessen
+              </h2>
               {read > 0 && (
                 <span className="label-micro text-ink-400">
                   {read} van {module.lessons.length} gelezen

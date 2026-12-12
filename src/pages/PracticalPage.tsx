@@ -93,7 +93,9 @@ export function PracticalPage() {
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-global-wash text-ink-600">
                 <item.icon size={16} />
               </span>
-              <h2 className="mt-4 text-base font-semibold text-ink-950">{item.title}</h2>
+              <h2 className="mt-4 text-base font-display font-extrabold text-ink-950 tracking-tight">
+                {item.title}
+              </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-500">{item.body}</p>
             </div>
           ))}
@@ -101,7 +103,7 @@ export function PracticalPage() {
 
         <div className="mt-10 grid gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-950">
+            <h2 className="flex items-center gap-2 text-lg font-display font-extrabold text-ink-950 tracking-tight">
               <Users size={18} className="text-jade-600" /> Mag ik iemand meenemen?
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-ink-600">
@@ -113,7 +115,7 @@ export function PracticalPage() {
           </div>
 
           <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-950">
+            <h2 className="flex items-center gap-2 text-lg font-display font-extrabold text-ink-950 tracking-tight">
               <HeartHandshake size={18} className="text-ember-500" /> Angst of claustrofobie
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-ink-600">

@@ -167,7 +167,7 @@ export function SearchPage() {
                               >
                                 {r.section}
                               </span>
-                              <h3 className="text-base font-semibold text-ink-900 group-hover:text-jade-800">
+                              <h3 className="text-base font-display font-extrabold text-ink-900 group-hover:text-jade-800 tracking-tight">
                                 {r.title}
                               </h3>
                             </div>

@@ -77,7 +77,7 @@ export function CasesPage() {
                     <User size={10} /> {c.patientAge} jr
                   </span>
                 </div>
-                <h2 className="mt-3 text-base font-semibold tracking-tight text-ink-950">
+                <h2 className="mt-3 text-base font-display font-extrabold text-ink-950 tracking-tight">
                   {c.title}
                 </h2>
                 <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-500">
@@ -355,7 +355,7 @@ export function CaseDetailPage() {
                     <p className="prose-clinical mt-2">{teachingCase.impression}</p>
                   </div>
                   <div className="rounded-2xl border border-jade-200 bg-jade-50/60 p-5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-jade-900">
+                    <h2 className="flex items-center gap-2 text-sm font-display font-extrabold text-jade-900 tracking-tight">
                       <Stethoscope size={15} /> Diagnose
                     </h2>
                     <p className="mt-1.5 text-base font-medium text-jade-900">
@@ -392,7 +392,9 @@ export function CaseDetailPage() {
             </div>
 
             <div className="mt-6">
-              <h2 className="text-lg font-semibold tracking-tight text-ink-950">Leerpunten</h2>
+              <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
+                Leerpunten
+              </h2>
               <ul className="mt-3 space-y-2">
                 {teachingCase.teachingPoints.map((point) => (
                   <li

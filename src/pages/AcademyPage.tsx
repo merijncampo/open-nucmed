@@ -234,7 +234,7 @@ export function AcademyPage() {
                     </span>
                     <span className="label-micro-sm text-ink-400">{tool.meta}</span>
                   </div>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-950">
+                  <h3 className="mt-5 text-lg font-display font-extrabold text-ink-950 tracking-tight">
                     {tool.title}
                   </h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-500">
@@ -260,7 +260,7 @@ export function AcademyPage() {
               <span className="eyebrow">Curriculum</span>
               <h2
                 id="curriculum"
-                className="mt-2 text-2xl font-semibold tracking-tight text-ink-950"
+                className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
               >
                 {moduleCount} modulaire leertrajecten
               </h2>
@@ -375,7 +375,10 @@ export function AcademyPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="eyebrow">Casussen</span>
-              <h2 id="cases" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="cases"
+                className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 Recente leercasussen
               </h2>
             </div>
@@ -399,7 +402,7 @@ export function AcademyPage() {
                   <span className="chip-cobalt">{c.modality}</span>
                   <span className="label-micro-sm text-ink-400">{c.difficulty}</span>
                 </div>
-                <h3 className="mt-3 text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">
+                <h3 className="mt-3 text-base font-display font-extrabold text-ink-950 tracking-tight group-hover:text-jade-800">
                   {c.title}
                 </h3>
                 <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-500">

@@ -170,7 +170,10 @@ function ProcedureDetail() {
 
             {/* Indications */}
             <section className="mt-10" aria-labelledby="indicaties">
-              <h2 id="indicaties" className="text-xl font-semibold tracking-tight text-ink-950">
+              <h2
+                id="indicaties"
+                className="text-xl font-display font-extrabold text-ink-950 tracking-tight"
+              >
                 Wanneer wordt dit onderzoek gedaan?
               </h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -193,7 +196,10 @@ function ProcedureDetail() {
             {/* Step tabs */}
             <section className="mt-10" aria-labelledby="verloop">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="verloop" className="text-xl font-semibold tracking-tight text-ink-950">
+                <h2
+                  id="verloop"
+                  className="text-xl font-display font-extrabold text-ink-950 tracking-tight"
+                >
                   Stap voor stap
                 </h2>
                 <button
@@ -288,7 +294,7 @@ function ProcedureDetail() {
                   <Activity size={19} />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight text-ink-950">
+                  <h2 className="text-base font-display font-extrabold text-ink-950 tracking-tight">
                     Wat betekent {mSv(procedure.dose.mSv)} mSv?
                   </h2>
                   {isTherapeutic ? (
@@ -344,7 +350,7 @@ function ProcedureDetail() {
 
             {related.length > 0 && (
               <section className="mt-10">
-                <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
                   Vergelijkbare onderzoeken
                 </h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">

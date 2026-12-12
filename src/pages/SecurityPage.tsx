@@ -277,7 +277,7 @@ export function SecurityPage() {
             <p className="kicker text-jade-700">Deze sessie</p>
             <h2
               id="check"
-              className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950"
+              className="mt-2 font-display text-2xl font-extrabold text-ink-950 tracking-tight"
             >
               Controleer wat uw browser ziet
             </h2>
@@ -327,7 +327,7 @@ export function SecurityPage() {
           {/* --------------------------------------------------- controls */}
           <div className="space-y-4">
             <section className="rounded-[2.5rem] border border-ink-100 bg-white p-6">
-              <h2 className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink-950">
+              <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-ink-950 tracking-tight">
                 <Eye size={16} className="text-jade-700" aria-hidden="true" /> PrivacyShield
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-600">
@@ -362,7 +362,7 @@ export function SecurityPage() {
             </section>
 
             <section className="rounded-[2.5rem] border border-ink-100 bg-white p-6">
-              <h2 className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink-950">
+              <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-ink-950 tracking-tight">
                 <HardDrive size={16} className="text-jade-700" aria-hidden="true" /> Wat er op dit
                 apparaat staat
               </h2>
@@ -396,7 +396,7 @@ export function SecurityPage() {
         <section className="mt-14" aria-labelledby="verify">
           <h2
             id="verify"
-            className="font-display text-2xl font-extrabold tracking-tight text-ink-950"
+            className="font-display text-2xl font-extrabold text-ink-950 tracking-tight"
           >
             Zelf controleren, zonder ons te geloven
           </h2>
@@ -429,7 +429,7 @@ export function SecurityPage() {
             ].map(({ icon: Icon, title, body, command }) => (
               <div key={title} className="rounded-2xl border border-ink-100 bg-white p-5">
                 <Icon size={18} className="text-jade-700" aria-hidden="true" />
-                <h3 className="mt-3 font-display text-sm font-extrabold tracking-tight text-ink-950">
+                <h3 className="mt-3 font-display text-sm font-extrabold text-ink-950 tracking-tight">
                   {title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-600">{body}</p>

@@ -97,7 +97,7 @@ export function BiodistributionTeaser() {
                 <BiodistributionMap field={field} bloodPool={field.bloed} labels={false} />
                 <figcaption className="flex items-center justify-between border-t border-white/10 px-2.5 py-2 font-display text-3xs font-extrabold uppercase tracking-[0.1em]">
                   <span className="text-plate-text/60">{formatMinutes(minutes)}</span>
-                  <span className="text-plate-text/25">
+                  <span className="text-plate-text/50">
                     {Math.round((field.cortex ?? 0) * 100)}% cortex
                   </span>
                 </figcaption>

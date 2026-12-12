@@ -68,7 +68,7 @@ export function UpdatesSection() {
                 </time>
               </div>
 
-              <h3 className="mt-4 font-display text-base font-extrabold leading-snug tracking-tight text-ink-950 transition-colors group-hover:text-jade-800">
+              <h3 className="mt-4 font-display text-base font-extrabold leading-snug text-ink-950 tracking-tight transition-colors group-hover:text-jade-800">
                 {update.title}
               </h3>
               <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-500">
