@@ -84,7 +84,7 @@ export function Philosophy() {
                   { value: String(HEADLINE_COUNTS.hospitals), label: 'afdelingen op de kaart' },
                 ].map((stat) => (
                   <div key={stat.label}>
-                    <dt className="font-display text-3xl font-extrabold tracking-tighter text-ink-950">
+                    <dt className="font-display text-3xl font-extrabold text-ink-950 tracking-tighter">
                       {stat.value}
                     </dt>
                     <dd className="mt-1 text-xs leading-relaxed text-ink-500">{stat.label}</dd>
@@ -105,7 +105,7 @@ export function Philosophy() {
                     className="rounded-2xl border border-ink-100 bg-global-wash/60 p-4 transition-colors duration-300 hover:border-ink-200 hover:bg-white sm:p-5"
                   >
                     <tile.icon size={18} className="text-jade-600" aria-hidden="true" />
-                    <p className="mt-4 font-display text-sm font-extrabold tracking-tight text-ink-950">
+                    <p className="mt-4 font-display text-sm font-extrabold text-ink-950 tracking-tight">
                       {tile.title}
                     </p>
                     <p className="mt-0.5 label-micro-sm text-jade-700">{tile.detail}</p>

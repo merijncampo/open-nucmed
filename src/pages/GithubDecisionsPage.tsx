@@ -46,7 +46,7 @@ function DecisionCard({ decision, index }: { decision: Decision; index: number }
           >
             {decision.cost === 'geen' ? <Minus size={13} /> : <Clock3 size={13} />}
           </span>
-          <h3 className="text-base font-semibold tracking-tight text-ink-950">
+          <h3 className="text-base font-display font-extrabold text-ink-950 tracking-tight">
             {decision.feature}
           </h3>
         </div>
@@ -141,7 +141,7 @@ export function GithubDecisionsPage() {
               <p className="kicker text-jade-700">Wel aangezet</p>
               <h2
                 id="aan"
-                className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+                className="mt-1 font-display text-2xl font-extrabold text-ink-950 tracking-tight sm:text-3xl"
               >
                 {GITHUB_YES.length} schakelaars die iets opleveren
               </h2>
@@ -178,7 +178,7 @@ export function GithubDecisionsPage() {
           </div>
           <h2
             id="uit"
-            className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+            className="mt-2 font-display text-2xl font-extrabold text-ink-950 tracking-tight sm:text-3xl"
           >
             {total} afwegingen, in {GITHUB_DECISIONS.length} groepen
           </h2>
@@ -195,7 +195,7 @@ export function GithubDecisionsPage() {
                   <span className="rounded-full border border-ink-200 px-2.5 py-0.5 label-micro-sm text-ink-500">
                     {group.label}
                   </span>
-                  <h3 className="text-lg font-semibold tracking-tight text-ink-950">
+                  <h3 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
                     {group.title}
                   </h3>
                 </div>
@@ -228,7 +228,7 @@ export function GithubDecisionsPage() {
                 <ShieldCheck size={16} aria-hidden="true" />
                 <p className="label-micro">Te controleren</p>
               </div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-display font-extrabold tracking-tight sm:text-3xl">
                 Je hoeft dit niet te geloven
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-plate-text/70">

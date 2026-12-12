@@ -67,7 +67,7 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
             <div>
               <h2
                 id={titleId}
-                className="font-display text-lg font-extrabold tracking-tight text-ink-950"
+                className="font-display text-lg font-extrabold text-ink-950 tracking-tight"
               >
                 Instellingen
               </h2>

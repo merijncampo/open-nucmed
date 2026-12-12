@@ -43,7 +43,7 @@ export function VacanciesPage() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-ink-950">
+                  <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
                     {vacancy.title}
                   </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-2xs text-ink-500">

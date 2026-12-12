@@ -111,7 +111,10 @@ export function DailyPage() {
               vandaag ({today}, UTC).
             </p>
           )}
-          <h2 id="vraag" className="text-xl font-semibold tracking-tight text-ink-950">
+          <h2
+            id="vraag"
+            className="text-xl font-display font-extrabold text-ink-950 tracking-tight"
+          >
             {question.question}
           </h2>
           <p className="mt-1.5 label-micro">{question.topic}</p>
@@ -216,7 +219,7 @@ export function DailyPage() {
           <div className="card p-5">
             <h2 className="label-micro text-ink-500">Uw reeks</h2>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-4xl leading-none tracking-tighter text-ink-950">
+              <span className="font-display text-4xl leading-none text-ink-950 tracking-tighter">
                 {alive ? streak.current : 0}
               </span>
               <span className="text-xs text-ink-400">dagen op rij</span>

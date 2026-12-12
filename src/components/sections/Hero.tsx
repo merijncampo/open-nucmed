@@ -79,7 +79,7 @@ export function Hero() {
 
         {/* The poster type. `break-words` + `hyphens: auto` on h1 in global.css keeps
             a 7rem Dutch compound inside the wrap at 390 px. */}
-        <h1 className="mt-8 font-display text-[3.25rem] font-extrabold leading-[0.9] tracking-tighter text-ink-900 sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
+        <h1 className="mt-8 font-display text-[3.25rem] font-extrabold leading-[0.9] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
           <span className="block">Nucleaire</span>
           <span className="block">Geneeskunde</span>
           <span className="flex items-baseline">

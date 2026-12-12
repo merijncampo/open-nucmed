@@ -79,7 +79,7 @@ export function FeaturedProcedures() {
                       <span className={cn('h-1.5 w-1.5 rounded-full bg-current', meta.accent)} />
                       <span className="label-micro-sm text-ink-400">{meta.label}</span>
                     </div>
-                    <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-jade-800">
+                    <h3 className="mt-2 text-lg font-display font-extrabold text-ink-950 tracking-tight transition-colors group-hover:text-jade-800">
                       {proc.title}
                     </h3>
                     <p className="mt-1 text-xs text-ink-400">{proc.subtitle}</p>

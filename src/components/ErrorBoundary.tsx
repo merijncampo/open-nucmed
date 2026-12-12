@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-ember-50 text-ember-600">
             <AlertTriangle size={22} />
           </div>
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink-950">
+          <h1 className="mt-5 text-xl font-semibold text-ink-950 tracking-tight">
             Er ging iets mis bij het laden
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-500">

@@ -66,7 +66,9 @@ export function KnowledgeBasePage() {
               to={cat.to}
               className="group rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 hover:-translate-y-1 hover:border-jade-200 hover:shadow-plate-hover"
             >
-              <h2 className="text-lg font-semibold tracking-tight text-ink-950">{cat.title}</h2>
+              <h2 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
+                {cat.title}
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{cat.description}</p>
               <span className="mt-4 flex items-center gap-1 text-xs font-semibold text-jade-700">
                 Openen{' '}
@@ -107,7 +109,10 @@ function GlossarySection() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="eyebrow">Begrippen</span>
-          <h2 id="glossary" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
+          <h2
+            id="glossary"
+            className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight"
+          >
             Woordenlijst
           </h2>
         </div>
@@ -232,7 +237,10 @@ function IsotopeTable({
   return (
     <section className={cn(controls ? '' : 'mt-16')} aria-labelledby="isotope-table">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h2 id="isotope-table" className="text-xl font-semibold tracking-tight text-ink-950">
+        <h2
+          id="isotope-table"
+          className="text-xl font-display font-extrabold text-ink-950 tracking-tight"
+        >
           Radionucliden
         </h2>
         {controls && setCategory && (

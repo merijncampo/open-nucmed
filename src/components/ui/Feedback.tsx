@@ -99,7 +99,7 @@ export function EmptyState({
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-ink-150 bg-global-wash text-ink-400">
         {icon ?? <SearchX size={22} />}
       </div>
-      <h3 className="text-lg font-semibold tracking-tight text-ink-900">{title}</h3>
+      <h3 className="text-lg font-display font-extrabold text-ink-900 tracking-tight">{title}</h3>
       {description && (
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-500">{description}</p>
       )}

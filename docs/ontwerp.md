@@ -64,7 +64,11 @@ De typografische schaal:
   Eén klasse, omdat er ~120 van die labels met de hand in de pagina's stonden en
   ze allemaal net anders waren (0,1–0,22 em, soms mono, soms niet). Wie een nieuw
   label schrijft, gebruikt deze; wie een *getal* labelt (isotoop, dosis, 512 × 512
-  op de scan) houdt mono.
+  op de scan) houdt mono. De chips (`.chip`) spreken dezelfde stem.
+- **Koppen.** Elke `h1`–`h3` staat in display 800 met `tracking-tight`. Er stond
+  nog een semibold-koppenlaag in de pagina's (65 stuks) naast de display-koppen van
+  de homepage — twee stemmen in één document. `SectionHeading` gebruikt nu ook
+  `.display` in plaats van semibold.
 - Cursief is nergens meer gebruikt. Een schuingedrukte zware sans is geen expressie
   maar een fout.
 

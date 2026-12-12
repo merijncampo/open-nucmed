@@ -124,7 +124,7 @@ export function TherapyPage() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-center gap-2">
-                            <span className="text-[1.0625rem] font-semibold tracking-tight text-ink-950">
+                            <span className="text-[1.0625rem] font-semibold text-ink-950 tracking-tight">
                               {therapy.title}
                             </span>
                             <span className={intent.chip}>{therapy.intent}</span>

@@ -272,7 +272,10 @@ export function ViewportGrid() {
     <section aria-labelledby="viewports" className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="viewports" className="text-base font-semibold text-ink-900">
+          <h2
+            id="viewports"
+            className="text-base font-display font-extrabold text-ink-900 tracking-tight"
+          >
             Viewport-grid
           </h2>
           <p className="mt-1 max-w-md text-xs leading-relaxed text-ink-400">

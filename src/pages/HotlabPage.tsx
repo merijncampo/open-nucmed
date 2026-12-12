@@ -178,7 +178,10 @@ export function HotlabPage() {
           {/* Controls */}
           <div className="space-y-5">
             <section aria-labelledby="controls" className="card p-5">
-              <h2 id="controls" className="text-base font-semibold text-ink-900">
+              <h2
+                id="controls"
+                className="text-base font-display font-extrabold text-ink-900 tracking-tight"
+              >
                 Uw run
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-ink-400">
@@ -247,7 +250,10 @@ export function HotlabPage() {
             </section>
 
             <section aria-labelledby="steps" className="card p-5">
-              <h2 id="steps" className="text-base font-semibold text-ink-900">
+              <h2
+                id="steps"
+                className="text-base font-display font-extrabold text-ink-900 tracking-tight"
+              >
                 De vier stappen
               </h2>
               <ol className="mt-3 space-y-3">
@@ -272,7 +278,10 @@ export function HotlabPage() {
           <div className="space-y-5">
             <section aria-labelledby="result" className="card overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4">
-                <h2 id="result" className="text-base font-semibold text-ink-900">
+                <h2
+                  id="result"
+                  className="text-base font-display font-extrabold text-ink-900 tracking-tight"
+                >
                   Uw resultaat
                 </h2>
                 {/* One sentence for screen readers: a live region on the whole card
@@ -317,7 +326,7 @@ export function HotlabPage() {
                 ].map((stat) => (
                   <div key={stat.label} className="bg-white px-4 py-4">
                     <dt className="label-micro-sm text-ink-400">{stat.label}</dt>
-                    <dd className="mt-1 font-display text-2xl leading-none tracking-tighter text-ink-950">
+                    <dd className="mt-1 font-display text-2xl leading-none text-ink-950 tracking-tighter">
                       {stat.value}
                       <span className="ml-1 font-sans text-xs font-medium text-ink-500">
                         {stat.unit}

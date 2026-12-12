@@ -63,7 +63,7 @@ export function UpdatesPage() {
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">
+                  <h2 className="text-base font-display font-extrabold text-ink-950 tracking-tight group-hover:text-jade-800">
                     {update.title}
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{update.summary}</p>

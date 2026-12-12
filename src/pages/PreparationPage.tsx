@@ -186,7 +186,7 @@ export function PreparationPage() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="label-micro">Checklist</p>
-                    <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink-950">
+                    <h2 className="mt-1 text-xl font-display font-extrabold text-ink-950 tracking-tight">
                       {procedure.title}
                     </h2>
                     <p className="mt-1 text-xs text-ink-500">
@@ -325,7 +325,7 @@ export function PreparationPage() {
                   <div>
                     <h2
                       id="tijdlijn"
-                      className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink-950"
+                      className="flex items-center gap-2 text-lg font-display font-extrabold text-ink-950 tracking-tight"
                     >
                       <Clock size={16} className="text-jade-600" aria-hidden="true" />
                       Hoe uw dag verloopt
@@ -404,7 +404,7 @@ export function PreparationPage() {
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-ink-100 bg-white p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <Utensils size={15} className="text-jade-600" /> Nuchter of niet?
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ink-600">
@@ -414,7 +414,7 @@ export function PreparationPage() {
                 </p>
               </div>
               <div className="rounded-2xl border border-ink-100 bg-white p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <Droplets size={15} className="text-cobalt-600" /> Drinken en plassen
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-ink-600">

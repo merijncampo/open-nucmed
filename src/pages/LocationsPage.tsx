@@ -300,7 +300,7 @@ export function LocationsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="chip">{activeHospital.type}</span>
-                    <h2 className="mt-2 text-base font-semibold tracking-tight text-ink-950">
+                    <h2 className="mt-2 text-base font-display font-extrabold text-ink-950 tracking-tight">
                       {activeHospital.name}
                     </h2>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-400">

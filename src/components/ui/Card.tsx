@@ -47,9 +47,10 @@ export function SectionHeading({
             <span className="eyebrow">{eyebrow}</span>
           </div>
         )}
-        <h2 className="text-[1.75rem] font-semibold leading-[1.1] tracking-tighter text-ink-950 sm:text-4xl">
-          {title}
-        </h2>
+        {/* The design has one heading voice: extra-bold, tight, `leading .94`.
+            A section heading in semibold was the last place that still spoke in
+            the old voice, and it sat right next to page titles that do not. */}
+        <h2 className="display text-[1.9rem] text-ink-950 sm:text-4xl">{title}</h2>
         {description && (
           <p className="mt-3.5 text-base leading-relaxed text-ink-500">{description}</p>
         )}
@@ -62,9 +63,7 @@ export function SectionHeading({
 export function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
     <div className="group">
-      <div className="font-display text-4xl leading-none tracking-tighter text-ink-950 sm:text-5xl">
-        {value}
-      </div>
+      <div className="display text-4xl leading-none text-ink-950 sm:text-5xl">{value}</div>
       <div className="mt-2.5 text-sm font-semibold text-ink-800">{label}</div>
       {detail && <div className="mt-0.5 text-xs leading-relaxed text-ink-400">{detail}</div>}
     </div>
