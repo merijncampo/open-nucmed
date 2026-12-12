@@ -73,7 +73,7 @@ export function CasesPage() {
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center gap-2">
                   <span className="chip">{c.difficulty}</span>
-                  <span className="ml-auto flex items-center gap-1 font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
+                  <span className="ml-auto flex items-center gap-1 label-micro-sm">
                     <User size={10} /> {c.patientAge} jr
                   </span>
                 </div>
@@ -201,7 +201,7 @@ export function CaseDetailPage() {
                           className="absolute -translate-x-1/2 -translate-y-full animate-fade-in"
                           style={{ left: `${h.x * 100}%`, top: `${h.y * 100}%` }}
                         >
-                          <span className="whitespace-nowrap rounded border border-white/20 bg-black/70 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/90 backdrop-blur-sm">
+                          <span className="whitespace-nowrap rounded border border-white/20 bg-black/70 px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/90 backdrop-blur-sm">
                             {h.label}
                           </span>
                         </div>
@@ -209,7 +209,7 @@ export function CaseDetailPage() {
                 </div>
               </div>
               <div className="mt-2 grid gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 sm:grid-cols-2">
-                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
+                <label className="flex items-center gap-2 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
                   <span className="w-14 shrink-0">level</span>
                   <input
                     type="range"
@@ -229,7 +229,7 @@ export function CaseDetailPage() {
                     {Math.round((window?.level ?? 0.42) * 100)}
                   </span>
                 </label>
-                <label className="flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
+                <label className="flex items-center gap-2 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
                   <span className="w-14 shrink-0">width</span>
                   <input
                     type="range"
@@ -250,7 +250,7 @@ export function CaseDetailPage() {
                   </span>
                 </label>
                 <div className="flex items-center gap-1.5 sm:col-span-2">
-                  <span className="w-14 shrink-0 font-mono text-3xs uppercase tracking-[0.1em] text-plate-text/60">
+                  <span className="w-14 shrink-0 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
                     kleur
                   </span>
                   {(['hotmetal', 'bone', 'inverse', 'grey'] as const).map((option) => (
@@ -260,7 +260,7 @@ export function CaseDetailPage() {
                       onClick={() => setRamp(option)}
                       aria-pressed={(ramp ?? 'hotmetal') === option}
                       className={[
-                        'rounded-full border px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.08em] transition-colors',
+                        'rounded-full border px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] transition-colors',
                         (ramp ?? 'hotmetal') === option
                           ? 'border-white/60 bg-white/15 text-plate-text'
                           : 'border-white/15 text-plate-text/60 hover:border-white/35 hover:text-plate-text/80',
@@ -281,16 +281,14 @@ export function CaseDetailPage() {
                       setWindow(teachingCase.images[0].window);
                       setRamp(null);
                     }}
-                    className="ml-auto font-mono text-3xs uppercase tracking-[0.08em] text-plate-text/60 underline decoration-white/20 underline-offset-2 hover:text-plate-text/80"
+                    className="ml-auto font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60 underline decoration-white/20 underline-offset-2 hover:text-plate-text/80"
                   >
                     reset
                   </button>
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5">
-                <span className="font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/70">
-                  synthetisch · model
-                </span>
+                <span className="label-micro-sm text-plate-text/70">synthetisch · model</span>
                 <button
                   onClick={() => setRevealed((v) => !v)}
                   className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-2xs text-plate-text/70 transition-colors hover:border-white/40 hover:text-plate-text"
@@ -304,9 +302,7 @@ export function CaseDetailPage() {
             <div className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-7">
               {!revealed && teachingCase.differential && (
                 <fieldset>
-                  <legend className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                    Wat is uw differentiaaldiagnose?
-                  </legend>
+                  <legend className="label-micro">Wat is uw differentiaaldiagnose?</legend>
                   <div className="mt-3 space-y-2">
                     {teachingCase.differential.options.map((option, index) => (
                       <label
@@ -351,15 +347,11 @@ export function CaseDetailPage() {
               {revealed ? (
                 <div className="mt-6 animate-fade-up space-y-5">
                   <div>
-                    <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                      Bevindingen
-                    </h2>
+                    <h2 className="label-micro">Bevindingen</h2>
                     <p className="prose-clinical mt-2">{teachingCase.findings}</p>
                   </div>
                   <div>
-                    <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                      Impressie
-                    </h2>
+                    <h2 className="label-micro">Impressie</h2>
                     <p className="prose-clinical mt-2">{teachingCase.impression}</p>
                   </div>
                   <div className="rounded-2xl border border-jade-200 bg-jade-50/60 p-5">
@@ -434,9 +426,7 @@ export function CaseDetailPage() {
 
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                Patiëntprofiel
-              </h2>
+              <h2 className="label-micro">Patiëntprofiel</h2>
               <dl className="mt-3 space-y-2 text-xs">
                 {[
                   ['Leeftijd', `${teachingCase.patientAge} jaar`],
@@ -473,9 +463,7 @@ export function CaseDetailPage() {
             </button>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5">
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                Andere casussen
-              </h2>
+              <h2 className="label-micro">Andere casussen</h2>
               <ul className="mt-3 space-y-1">
                 {CASES.filter((c) => c.id !== teachingCase.id).map((c) => (
                   <li key={c.id}>

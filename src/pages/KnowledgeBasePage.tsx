@@ -283,7 +283,7 @@ function IsotopeTable({
                 Radionucliden met halveringstijd, emissie, energie, productie en klinisch gebruik
               </caption>
               <thead className="border-b border-ink-100 bg-global-wash/60">
-                <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                <tr className="label-micro-sm text-ink-400">
                   <th scope="col" className="px-5 py-3">
                     Nuclide
                   </th>
@@ -317,7 +317,7 @@ function IsotopeTable({
                           <p className="text-sm font-semibold text-ink-900">{r.name}</p>
                           <span
                             className={cn(
-                              'mt-0.5 inline-block rounded px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.08em]',
+                              'mt-0.5 inline-block rounded px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em]',
                               r.category === 'therapeutisch'
                                 ? 'bg-ember-50 text-ember-700'
                                 : r.category === 'beide'

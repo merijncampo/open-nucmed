@@ -146,7 +146,7 @@ export function ProceduresPage() {
 
         {/* Two axes, two questions: what was I referred for, and where does it sit? */}
         <div className="mb-3 grid gap-3 sm:grid-cols-[6.5rem_1fr] sm:items-center">
-          <span className="flex items-center gap-1.5 font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+          <span className="flex items-center gap-1.5 label-micro-sm text-ink-400">
             <Stethoscope size={12} aria-hidden="true" /> Aanleiding
           </span>
           <Tabs
@@ -159,7 +159,7 @@ export function ProceduresPage() {
         </div>
 
         <div className="mb-6 grid gap-3 border-t border-ink-100 pt-3 sm:grid-cols-[6.5rem_1fr] sm:items-start">
-          <span className="flex items-center gap-1.5 pt-1.5 font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+          <span className="flex items-center gap-1.5 pt-1.5 label-micro-sm text-ink-400">
             <Layers size={12} aria-hidden="true" /> Orgaan
           </span>
           <Tabs
@@ -172,10 +172,7 @@ export function ProceduresPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-          <p
-            className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400"
-            aria-live="polite"
-          >
+          <p className="label-micro" aria-live="polite">
             {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'}
             {query.category !== 'alle' && ` · ${CATEGORY_META[query.category].label}`}
             {query.system !== 'alle' && ` · ${SYSTEM_META[query.system as BodySystem].label}`}
@@ -225,17 +222,17 @@ export function ProceduresPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-plate via-ink-950/30 to-transparent" />
                       <div className="absolute inset-x-4 bottom-2.5 flex items-center justify-between">
-                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-white/80 backdrop-blur-sm">
+                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-white/80 backdrop-blur-sm">
                           {proc.modality}
                         </span>
-                        <span className="font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
+                        <span className="font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-white/70">
                           {mSv(proc.dose.mSv)} mSv
                         </span>
                       </div>
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
-                      <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
+                      <span className="label-micro-sm text-ink-400">
                         {SYSTEM_META[proc.system].label}
                       </span>
                       <h2 className="mt-1.5 text-[1.0625rem] font-semibold tracking-tight text-ink-950">

@@ -94,7 +94,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold tracking-tight text-ink-950">Lessen</h2>
               {read > 0 && (
-                <span className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
+                <span className="label-micro text-ink-400">
                   {read} van {module.lessons.length} gelezen
                 </span>
               )}
@@ -127,7 +127,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
                         <span className="mt-1 block text-xs leading-relaxed text-ink-500">
                           {lesson.goal}
                         </span>
-                        <span className="mt-2 flex flex-wrap items-center gap-3 font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
+                        <span className="mt-2 flex flex-wrap items-center gap-3 label-micro-sm">
                           <span className="inline-flex items-center gap-1">
                             <Clock size={10} /> {lesson.minutes} min
                           </span>
@@ -169,9 +169,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
 
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
-              <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                Uw voortgang
-              </p>
+              <p className="label-micro">Uw voortgang</p>
               <p className="mt-2 font-display text-3xl tabular-nums text-ink-950">{percent}%</p>
               <div
                 className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-100"
@@ -227,9 +225,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
               className="group flex items-center justify-between rounded-2xl border border-ink-100 bg-white p-4 text-xs shadow-soft transition-colors hover:border-jade-200"
             >
               <span>
-                <span className="block font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                  Volgende module
-                </span>
+                <span className="block label-micro-sm text-ink-400">Volgende module</span>
                 <span className="mt-1 block font-semibold text-ink-900 group-hover:text-jade-800">
                   {nextModule.title}
                 </span>

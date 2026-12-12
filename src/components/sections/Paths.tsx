@@ -81,14 +81,12 @@ export function Paths() {
                   >
                     <Icon size={20} />
                   </span>
-                  <span className="font-mono text-3xs uppercase tracking-[0.16em] text-ink-300">
+                  <span className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-ink-300">
                     0{i + 1}
                   </span>
                 </div>
 
-                <p className="mt-6 font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                  {path.eyebrow}
-                </p>
+                <p className="mt-6 label-micro">{path.eyebrow}</p>
                 <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
                   {path.title}
                 </h3>
@@ -101,7 +99,7 @@ export function Paths() {
                     {path.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md bg-global-wash px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] text-ink-400"
+                        className="rounded-md bg-global-wash px-1.5 py-0.5 label-micro-sm"
                       >
                         {tag}
                       </span>

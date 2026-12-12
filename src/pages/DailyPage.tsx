@@ -114,9 +114,7 @@ export function DailyPage() {
           <h2 id="vraag" className="text-xl font-semibold tracking-tight text-ink-950">
             {question.question}
           </h2>
-          <p className="mt-1.5 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-            {question.topic}
-          </p>
+          <p className="mt-1.5 label-micro">{question.topic}</p>
 
           <ol className="mt-6 space-y-2.5">
             {options.map((option, index) => {
@@ -177,9 +175,7 @@ export function DailyPage() {
 
           {answered && (
             <div className="mt-6 rounded-2xl border border-ink-100 bg-global-wash/60 p-5">
-              <h3 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">
-                Waarom
-              </h3>
+              <h3 className="label-micro text-ink-500">Waarom</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-700">{question.explanation}</p>
               <p className="mt-3 text-2xs leading-relaxed text-ink-400">
                 Educatief, geen protocol. Volg altijd de richtlijn van uw eigen afdeling.
@@ -210,9 +206,7 @@ export function DailyPage() {
 
           {answered && (
             <div className="mt-4 rounded-xl border border-dashed border-ink-150 p-3">
-              <p className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                Deel zonder te verklappen
-              </p>
+              <p className="label-micro-sm text-ink-400">Deel zonder te verklappen</p>
               <p className="mt-1 break-words text-sm text-ink-700">{share}</p>
             </div>
           )}
@@ -220,9 +214,7 @@ export function DailyPage() {
 
         <aside className="space-y-4">
           <div className="card p-5">
-            <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">
-              Uw reeks
-            </h2>
+            <h2 className="label-micro text-ink-500">Uw reeks</h2>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="font-display text-4xl leading-none tracking-tighter text-ink-950">
                 {alive ? streak.current : 0}
@@ -241,9 +233,7 @@ export function DailyPage() {
           </div>
 
           <div className="card p-5">
-            <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">
-              Hoe dit werkt
-            </h2>
+            <h2 className="label-micro text-ink-500">Hoe dit werkt</h2>
             <ul className="mt-3 space-y-2 text-2xs leading-relaxed text-ink-500">
               <li>De vraag wisselt om middernacht UTC, voor iedereen tegelijk.</li>
               <li>Elke vraag komt één keer langs voordat er iets herhaalt.</li>

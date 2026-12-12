@@ -50,20 +50,18 @@ function DecisionCard({ decision, index }: { decision: Decision; index: number }
             {decision.feature}
           </h3>
         </div>
-        <span className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-300">
-          {String(index + 1).padStart(2, '0')}
-        </span>
+        <span className="label-micro-sm text-ink-300">{String(index + 1).padStart(2, '0')}</span>
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-ink-600">{decision.what}</p>
 
       <div className="mt-4 border-t border-ink-100 pt-3">
-        <p className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">Waarom niet</p>
+        <p className="label-micro-sm text-ink-400">Waarom niet</p>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-800">{decision.why}</p>
       </div>
 
       <div className="mt-3 rounded-xl border border-jade-200/70 bg-jade-50/60 px-3.5 py-3">
-        <p className="font-mono text-3xs uppercase tracking-[0.14em] text-jade-700">Wanneer wel</p>
+        <p className="label-micro-sm text-jade-700">Wanneer wel</p>
         <p className="mt-1 text-xs leading-relaxed text-ink-700">{decision.when}</p>
       </div>
 
@@ -121,7 +119,7 @@ export function GithubDecisionsPage() {
           <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft">
             <div className="flex items-center gap-2 text-ink-500">
               <Scale size={15} aria-hidden="true" />
-              <p className="font-mono text-2xs uppercase tracking-[0.14em]">De regel</p>
+              <p className="label-micro">De regel</p>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-ink-700">
               Een instelling komt er alleen in als hij iets doet dat je kunt uitleggen aan iemand
@@ -194,7 +192,7 @@ export function GithubDecisionsPage() {
             {GITHUB_DECISIONS.map((group) => (
               <div key={group.id} id={group.id} className="scroll-mt-28">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-ink-100 pb-3">
-                  <span className="rounded-full border border-ink-200 px-2.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-ink-500">
+                  <span className="rounded-full border border-ink-200 px-2.5 py-0.5 label-micro-sm text-ink-500">
                     {group.label}
                   </span>
                   <h3 className="text-lg font-semibold tracking-tight text-ink-950">
@@ -228,7 +226,7 @@ export function GithubDecisionsPage() {
             <div>
               <div className="flex items-center gap-2 text-jade-300">
                 <ShieldCheck size={16} aria-hidden="true" />
-                <p className="font-mono text-2xs uppercase tracking-[0.16em]">Te controleren</p>
+                <p className="label-micro">Te controleren</p>
               </div>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Je hoeft dit niet te geloven

@@ -39,7 +39,9 @@ export function NotFoundPage() {
           </div>
         </div>
 
-        <p className="font-mono text-2xs uppercase tracking-[0.22em] text-ink-400">fout 404</p>
+        <p className="font-display text-2xs font-extrabold uppercase tracking-[0.22em] text-ink-400">
+          fout 404
+        </p>
         <h1 className="display mt-3 text-[2.5rem] text-ink-950 sm:text-6xl">
           Deze tracer is <span className="text-jade-700">vervallen.</span>
         </h1>
@@ -58,7 +60,7 @@ export function NotFoundPage() {
         </div>
 
         <div className="mt-12 w-full max-w-2xl">
-          <p className="mb-3 flex items-center justify-center gap-1.5 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
+          <p className="mb-3 flex items-center justify-center gap-1.5 label-micro">
             <Compass size={11} /> Snel naar
           </p>
           <div className="flex flex-wrap justify-center gap-1.5">
@@ -75,9 +77,7 @@ export function NotFoundPage() {
         </div>
 
         <div className="mt-10 w-full max-w-2xl border-t border-ink-100 pt-6">
-          <p className="mb-3 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-            Populaire onderzoeken
-          </p>
+          <p className="mb-3 label-micro">Populaire onderzoeken</p>
           <div className="flex flex-wrap justify-center gap-1.5">
             {PROCEDURES.slice(0, 6).map((p) => (
               <Link

@@ -11,7 +11,7 @@ export function RelatedLinks({
 }) {
   return (
     <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft">
-      <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">{title}</h2>
+      <h2 className="label-micro">{title}</h2>
       <ul className="mt-4 divide-y divide-ink-100">
         {links.map((link) => (
           <li key={link.to}>

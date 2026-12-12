@@ -316,9 +316,7 @@ export function HotlabPage() {
                   { label: 'In de spuit', value: number(run.patientMBq, 0), unit: 'MBq' },
                 ].map((stat) => (
                   <div key={stat.label} className="bg-white px-4 py-4">
-                    <dt className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                      {stat.label}
-                    </dt>
+                    <dt className="label-micro-sm text-ink-400">{stat.label}</dt>
                     <dd className="mt-1 font-display text-2xl leading-none tracking-tighter text-ink-950">
                       {stat.value}
                       <span className="ml-1 font-sans text-xs font-medium text-ink-500">

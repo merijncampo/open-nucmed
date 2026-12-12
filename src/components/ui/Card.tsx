@@ -111,7 +111,7 @@ export function Panel({
             {icon}
           </span>
         )}
-        <h3 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-600">{title}</h3>
+        <h3 className="label-micro text-ink-600">{title}</h3>
       </div>
       <div className="prose-clinical">{children}</div>
     </div>

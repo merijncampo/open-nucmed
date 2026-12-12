@@ -160,9 +160,7 @@ function ProcedureDetail() {
               ].map((fact) => (
                 <div key={fact.label} className="bg-white p-4">
                   <fact.icon size={14} className="text-ink-350" aria-hidden="true" />
-                  <p className="mt-2.5 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                    {fact.label}
-                  </p>
+                  <p className="mt-2.5 label-micro-sm text-ink-400">{fact.label}</p>
                   <p className="mt-0.5 text-xs font-semibold leading-snug text-ink-900">
                     {fact.value}
                   </p>
@@ -326,7 +324,7 @@ function ProcedureDetail() {
                           }}
                         />
                       </div>
-                      <div className="mt-1.5 flex justify-between font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
+                      <div className="mt-1.5 flex justify-between label-micro-sm">
                         <span>0 mSv</span>
                         <span>{DOSE_SCALE_MAX} mSv · CT abdomen</span>
                       </div>
@@ -403,9 +401,7 @@ function ProcedureDetail() {
                 />
               </div>
               <div className="px-4 py-3">
-                <p className="font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
-                  synthetische impressie
-                </p>
+                <p className="label-micro-sm text-white/70">synthetische impressie</p>
                 <p className="mt-0.5 text-xs text-white/70">
                   Geen patiëntbeeld — illustratief voor onderwijs en uitleg.
                 </p>
@@ -413,9 +409,7 @@ function ProcedureDetail() {
             </div>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                Samenvatting
-              </h2>
+              <h2 className="label-micro">Samenvatting</h2>
               <dl className="mt-3 divide-y divide-ink-100 text-xs">
                 {[
                   ['Radionuclide', procedure.radionuclide],

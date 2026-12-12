@@ -45,7 +45,7 @@ export function AcademyTeaser() {
                 <p className="mt-2 flex-1 text-xs leading-relaxed text-ink-500">
                   {mod.description}
                 </p>
-                <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-3 label-micro-sm text-ink-400">
                   <span>
                     {mod.lessons.length} lessen · {mod.minutes} min
                   </span>

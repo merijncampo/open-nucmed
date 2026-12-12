@@ -139,9 +139,7 @@ export function AcademyPage() {
         aside={
           <div className="rounded-2xl border border-ink-100 bg-white/70 p-5 shadow-soft">
             <div className="flex items-baseline justify-between">
-              <span className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                voortgang
-              </span>
+              <span className="label-micro">voortgang</span>
               <span className="font-display text-2xl text-ink-950 tabular-nums">{percent}%</span>
             </div>
             <div
@@ -234,9 +232,7 @@ export function AcademyPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-jade-200 bg-jade-50 text-jade-700 transition-transform duration-300 group-hover:scale-105">
                       <tool.icon size={20} />
                     </span>
-                    <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                      {tool.meta}
-                    </span>
+                    <span className="label-micro-sm text-ink-400">{tool.meta}</span>
                   </div>
                   <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-950">
                     {tool.title}
@@ -281,7 +277,7 @@ export function AcademyPage() {
                   Overzicht van academiemodules met niveau, duur en of u de module al hebt afgerond
                 </caption>
                 <thead className="border-b border-ink-100 bg-global-wash/50">
-                  <tr className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                  <tr className="label-micro-sm text-ink-400">
                     <th scope="col" className="px-4 py-3 sm:px-6">
                       Module
                     </th>
@@ -401,9 +397,7 @@ export function AcademyPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="chip-cobalt">{c.modality}</span>
-                  <span className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                    {c.difficulty}
-                  </span>
+                  <span className="label-micro-sm text-ink-400">{c.difficulty}</span>
                 </div>
                 <h3 className="mt-3 text-base font-semibold tracking-tight text-ink-950 group-hover:text-jade-800">
                   {c.title}

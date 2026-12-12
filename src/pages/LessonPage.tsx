@@ -135,9 +135,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
               <aside className="mt-8 flex gap-3 rounded-2xl border border-jade-200 bg-jade-50/60 p-5">
                 <Lightbulb size={18} className="mt-0.5 shrink-0 text-jade-700" aria-hidden="true" />
                 <div>
-                  <p className="font-mono text-3xs uppercase tracking-[0.14em] text-jade-800">
-                    Onthoud dit
-                  </p>
+                  <p className="label-micro-sm text-jade-800">Onthoud dit</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-800">{lesson.keyPoint}</p>
                 </div>
               </aside>
@@ -154,10 +152,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
 
             {terms.length > 0 && (
               <section className="mt-10 border-t border-ink-100 pt-6" aria-labelledby="begrippen">
-                <h2
-                  id="begrippen"
-                  className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400"
-                >
+                <h2 id="begrippen" className="label-micro">
                   Begrippen in deze les
                 </h2>
                 <dl className="mt-3 space-y-3">
@@ -194,9 +189,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
                 <Check size={14} aria-hidden="true" />
                 {isDone ? 'Gelezen — tik om te wissen' : 'Markeer als gelezen'}
               </button>
-              <span className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                alleen in deze browser opgeslagen
-              </span>
+              <span className="label-micro-sm text-ink-400">alleen in deze browser opgeslagen</span>
             </div>
 
             <nav className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Volgende en vorige les">
@@ -205,7 +198,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
                   to={`/academie/${previous.module.slug}/${previous.lesson.slug}`}
                   className="group rounded-2xl border border-ink-100 bg-white p-4 shadow-soft transition-colors hover:border-jade-200"
                 >
-                  <span className="flex items-center gap-1 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                  <span className="flex items-center gap-1 label-micro-sm text-ink-400">
                     <ArrowLeft size={11} aria-hidden="true" /> Vorige
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-ink-900 group-hover:text-jade-800">
@@ -220,7 +213,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
                   to={`/academie/${next.module.slug}/${next.lesson.slug}`}
                   className="group rounded-2xl border border-ink-100 bg-white p-4 text-right shadow-soft transition-colors hover:border-jade-200"
                 >
-                  <span className="flex items-center justify-end gap-1 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+                  <span className="flex items-center justify-end gap-1 label-micro-sm text-ink-400">
                     Volgende <ArrowRight size={11} aria-hidden="true" />
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-ink-900 group-hover:text-jade-800">
@@ -265,7 +258,7 @@ function LessonRail({
           <GraduationCap size={15} className="text-jade-700" aria-hidden="true" />
           {module.title}
         </h2>
-        <p className="mt-1 font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
+        <p className="mt-1 label-micro-sm text-ink-400">
           {read} van {module.lessons.length} gelezen
         </p>
         <div
@@ -351,7 +344,7 @@ function LessonCheck({
       className="mt-10 rounded-3xl border border-ink-100 bg-global-wash/40 p-5 sm:p-6"
       aria-labelledby="oefening"
     >
-      <h2 id="oefening" className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
+      <h2 id="oefening" className="label-micro">
         Even checken
       </h2>
       <p className="mt-2 text-sm font-semibold leading-relaxed text-ink-900">{check.question}</p>

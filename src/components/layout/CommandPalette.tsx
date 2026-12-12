@@ -209,7 +209,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 >
                   <span
                     className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-2xs uppercase',
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-display text-2xs font-extrabold uppercase',
                       i === active
                         ? 'border-jade-200 bg-jade-50 text-jade-700'
                         : 'border-ink-150 bg-global-wash text-ink-400'

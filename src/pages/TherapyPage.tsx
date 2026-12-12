@@ -94,9 +94,7 @@ export function TherapyPage() {
           <section key={group.key} className="mt-12">
             <div className="mb-5 flex items-center gap-3">
               <span className="h-px w-8 bg-ink-300" />
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-500">
-                {group.title}
-              </h2>
+              <h2 className="label-micro text-ink-500">{group.title}</h2>
             </div>
 
             <div className="space-y-3">
@@ -162,9 +160,7 @@ export function TherapyPage() {
                               ['Product', therapy.product.split(' ')[0]],
                             ].map(([label, value]) => (
                               <div key={label} className="bg-white p-3">
-                                <p className="font-mono text-3xs uppercase tracking-[0.1em] text-ink-400">
-                                  {label}
-                                </p>
+                                <p className="label-micro-sm">{label}</p>
                                 <p className="mt-0.5 text-2xs font-medium leading-snug text-ink-800">
                                   {value}
                                 </p>
@@ -216,9 +212,7 @@ export function TherapyPage() {
                           </Panel>
 
                           <div className="rounded-2xl border border-ink-100 bg-white p-5">
-                            <h4 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                              Controle & follow-up
-                            </h4>
+                            <h4 className="label-micro">Controle & follow-up</h4>
                             <ul className="mt-2.5 space-y-1.5">
                               {therapy.followUp.map((f) => (
                                 <li key={f} className="flex gap-2 text-xs text-ink-600">
@@ -284,9 +278,7 @@ export function TherapyPage() {
                   key={row.label}
                   className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
                 >
-                  <span className="font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
-                    {row.label}
-                  </span>
+                  <span className="label-micro-sm text-white/70">{row.label}</span>
                   <span className="text-xs font-medium text-white">{row.value}</span>
                 </div>
               ))}

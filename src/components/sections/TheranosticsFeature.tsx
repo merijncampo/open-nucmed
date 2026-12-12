@@ -52,7 +52,7 @@ export function TheranosticsFeature() {
               >
                 <div className="flex items-center gap-2 text-jade-300">
                   <item.icon size={15} />
-                  <span className="font-mono text-3xs uppercase tracking-[0.16em]">
+                  <span className="font-display text-3xs font-extrabold uppercase tracking-[0.16em]">
                     {item.title}
                   </span>
                 </div>
@@ -98,7 +98,7 @@ export function TheranosticsFeature() {
                     label="Synthetische PSMA PET-opname"
                   />
                 </div>
-                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
+                <div className="px-3 py-2 label-micro-sm text-plate-text/70">
                   diagnostisch · 68Ga
                 </div>
               </div>
@@ -117,14 +117,14 @@ export function TheranosticsFeature() {
                     label="Synthetische therapeutische dosisverdeling"
                   />
                 </div>
-                <div className="px-3 py-2 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
+                <div className="px-3 py-2 label-micro-sm text-plate-text/70">
                   therapeutisch · 177Lu
                 </div>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2.5">
-              <span className="font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/70">
+              <span className="label-micro-sm text-plate-text/70">
                 zelfde molecuul · andere straling
               </span>
               <Atom size={14} className="text-jade-300" />

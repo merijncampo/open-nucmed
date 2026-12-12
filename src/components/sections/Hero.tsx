@@ -182,22 +182,20 @@ export function Hero() {
                 />
               </div>
               <div className="pointer-events-none absolute inset-0">
-                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1 font-mono text-3xs uppercase tracking-[0.16em] text-plate-text/70 backdrop-blur-sm">
+                <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/70 backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 animate-dot-pulse rounded-full bg-jade-400" /> live
                   render
                 </div>
-                <div className="absolute right-4 top-4 font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/70">
+                <div className="absolute right-4 top-4 label-micro-sm text-plate-text/70">
                   99mTc-HDP
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-between px-3 py-2.5">
-              <p className="font-mono text-3xs uppercase tracking-[0.16em] text-plate-text/60">
+              <p className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/60">
                 synthetisch · geen patiëntdata
               </p>
-              <p className="font-mono text-3xs uppercase tracking-[0.14em] text-plate-text/60">
-                whole-body · 20 min
-              </p>
+              <p className="label-micro-sm text-plate-text/60">whole-body · 20 min</p>
             </div>
           </div>
         </div>

@@ -357,6 +357,21 @@
     @apply font-display text-3xs font-extrabold uppercase tracking-[0.18em] text-jade-300;
   }
 
+  /* The label voice, for a place that is not a heading: a field name, a row
+     header, a tile caption. The design writes these in Plus Jakarta Sans 800
+     with a wide track, *not* in mono — mono is for numbers and commands
+     (`.font-mono` stays on the isotope tables, the code blocks and the keys in
+     the command palette). This is that voice in one class, so the 90-odd
+     hand-written `font-mono text-2xs uppercase tracking-[…]` labels can be
+     replaced one at a time without a second visual language appearing. */
+  .label-micro {
+    @apply font-display text-2xs font-extrabold uppercase tracking-[0.16em] text-ink-400;
+  }
+
+  .label-micro-sm {
+    @apply font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-ink-400;
+  }
+
   .lede {
     @apply text-lg leading-relaxed text-ink-600 sm:text-xl;
     max-width: 62ch;

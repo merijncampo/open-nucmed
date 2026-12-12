@@ -148,9 +148,7 @@ export function AboutPage() {
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             {SOURCES.map((source) => (
               <div key={source.id} className="rounded-2xl border border-ink-100 p-5">
-                <dt className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                  {source.scope}
-                </dt>
+                <dt className="label-micro-sm text-ink-400">{source.scope}</dt>
                 <dd className="mt-2">
                   <p className="text-sm font-semibold text-ink-900">{source.institution}</p>
                   <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{source.kind}</p>
@@ -282,9 +280,7 @@ export function AboutPage() {
                 ['Immutable releases', 'vóór de eerste release'],
               ].map(([term, value]) => (
                 <div key={term} className="rounded-xl border border-ink-100 bg-global-wash/60 p-3">
-                  <dt className="font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                    {term}
-                  </dt>
+                  <dt className="label-micro-sm text-ink-400">{term}</dt>
                   <dd className="mt-1 font-semibold text-ink-900">{value}</dd>
                 </div>
               ))}

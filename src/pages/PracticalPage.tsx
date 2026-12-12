@@ -131,10 +131,13 @@ export function PracticalPage() {
         </Alert>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/voorbereiding" className="btn-primary btn-lg">
+          {/* One page-level action, and it is the design's white pill: the
+              checklist. A dark `btn-primary` beside it would be a second primary;
+              the next steps are ghost links. */}
+          <Link to="/voorbereiding" className="btn-hero">
             Naar de voorbereidingschecklist <ArrowRight size={14} />
           </Link>
-          <Link to="/onderzoeken" className="btn-hero">
+          <Link to="/onderzoeken" className="btn-ghost">
             Onderzoeken van A–Z
           </Link>
           <Link to="/faq" className="btn-ghost">
