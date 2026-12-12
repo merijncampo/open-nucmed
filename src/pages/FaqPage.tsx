@@ -163,9 +163,7 @@ export function FaqPage() {
             </div>
 
             <div className="rounded-3xl border border-ink-100 bg-white p-5">
-              <h2 className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                Direct naar
-              </h2>
+              <h2 className="label-micro">Direct naar</h2>
               <ul className="mt-3 space-y-1">
                 {[
                   { to: '/voorbereiding', label: 'Voorbereiding per onderzoek' },

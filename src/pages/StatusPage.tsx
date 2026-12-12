@@ -49,7 +49,7 @@ function WeightBars({ files }: { files: Array<{ file: string; bytes: number }> }
             aria-pressed={isActive}
             className="group block w-full text-left"
           >
-            <div className="flex items-baseline justify-between gap-3 font-mono text-2xs uppercase tracking-[0.12em]">
+            <div className="flex items-baseline justify-between gap-3 label-micro">
               <span
                 className={cn('transition-colors', isActive ? 'text-jade-700' : 'text-ink-500')}
               >
@@ -191,16 +191,12 @@ export function StatusPage() {
         <section aria-labelledby="cijfers">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">
-                Live uit de build
-              </p>
+              <p className="label-micro text-jade-700">Live uit de build</p>
               <h2 id="cijfers" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
                 Wat er in deze build zit
               </h2>
             </div>
-            <p className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
-              bijgewerkt {stats.reviewed}
-            </p>
+            <p className="label-micro text-ink-400">bijgewerkt {stats.reviewed}</p>
           </div>
 
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -236,7 +232,7 @@ export function StatusPage() {
           <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
             <div className="flex items-center gap-2 text-ink-500">
               <Layers size={16} aria-hidden="true" />
-              <p className="font-mono text-2xs uppercase tracking-[0.16em]">Gewicht</p>
+              <p className="label-micro">Gewicht</p>
             </div>
             <h2 id="gewicht" className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
               Wat de browser écht binnenhaalt
@@ -266,7 +262,7 @@ export function StatusPage() {
           <div className="rounded-3xl border border-jade-200 bg-jade-50/60 p-6 sm:p-8">
             <div className="flex items-center gap-2 text-jade-800">
               <ShieldCheck size={16} aria-hidden="true" />
-              <p className="font-mono text-2xs uppercase tracking-[0.16em]">Kwaliteitslat</p>
+              <p className="label-micro">Kwaliteitslat</p>
             </div>
             <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink-950">
               Geen beloftes, maar poorten
@@ -297,7 +293,7 @@ export function StatusPage() {
         <section aria-labelledby="checks">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">CI</p>
+              <p className="label-micro text-jade-700">CI</p>
               <h2 id="checks" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
                 {stats.checks.length} poorten per commit
               </h2>
@@ -316,10 +312,8 @@ export function StatusPage() {
                 className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-jade-50 px-2 py-0.5 font-mono text-2xs uppercase tracking-[0.1em] text-jade-800">
+                  <span className="label-micro">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-jade-50 px-2 py-0.5 font-display text-2xs font-extrabold uppercase tracking-[0.14em] text-jade-800">
                     <Check size={11} aria-hidden="true" /> groen
                   </span>
                 </div>
@@ -357,7 +351,7 @@ export function StatusPage() {
           <div>
             <div className="flex items-center gap-2 text-ink-500">
               <Sparkles size={16} aria-hidden="true" />
-              <p className="font-mono text-2xs uppercase tracking-[0.16em]">Interactie</p>
+              <p className="label-micro">Interactie</p>
             </div>
             <h2 id="demo" className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
               Toegankelijk, niet alleen knap
@@ -389,9 +383,7 @@ export function StatusPage() {
         <section aria-labelledby="modules">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-jade-700">
-                Wat zit erin
-              </p>
+              <p className="label-micro text-jade-700">Wat zit erin</p>
               <h2 id="modules" className="mt-1 text-2xl font-semibold tracking-tight text-ink-950">
                 {visible.length} van {capability.length} modules
               </h2>
@@ -438,7 +430,7 @@ export function StatusPage() {
             <div>
               <div className="flex items-center gap-2 text-jade-300">
                 <Terminal size={16} aria-hidden="true" />
-                <p className="font-mono text-2xs uppercase tracking-[0.16em]">Zelf draaien</p>
+                <p className="label-micro">Zelf draaien</p>
               </div>
               <h2 id="draaien" className="mt-2 text-2xl font-semibold tracking-tight">
                 Twee commando’s, geen configuratie
@@ -491,7 +483,7 @@ export function StatusPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <div className="flex items-center gap-2 text-plate-text/70">
                 <Fingerprint size={15} aria-hidden="true" />
-                <p className="font-mono text-2xs uppercase tracking-[0.14em]">Herkomst</p>
+                <p className="label-micro">Herkomst</p>
               </div>
               <dl className="mt-4 space-y-3 text-xs">
                 {[

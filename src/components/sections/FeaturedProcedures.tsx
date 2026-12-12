@@ -77,9 +77,7 @@ export function FeaturedProcedures() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-center gap-2">
                       <span className={cn('h-1.5 w-1.5 rounded-full bg-current', meta.accent)} />
-                      <span className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                        {meta.label}
-                      </span>
+                      <span className="label-micro-sm text-ink-400">{meta.label}</span>
                     </div>
                     <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-jade-800">
                       {proc.title}

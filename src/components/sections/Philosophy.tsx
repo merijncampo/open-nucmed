@@ -104,9 +104,7 @@ export function Philosophy() {
                     <p className="mt-4 font-display text-sm font-extrabold tracking-tight text-ink-950">
                       {tile.title}
                     </p>
-                    <p className="mt-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-jade-700">
-                      {tile.detail}
-                    </p>
+                    <p className="mt-0.5 label-micro-sm text-jade-700">{tile.detail}</p>
                     <p className="mt-2 text-xs leading-relaxed text-ink-500">{tile.note}</p>
                   </li>
                 ))}

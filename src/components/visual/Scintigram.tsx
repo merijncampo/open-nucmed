@@ -744,22 +744,20 @@ export function Scintigram({
 export function ScanChrome({ label, meta }: { label?: string; meta?: string }) {
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
-      <div className="absolute left-3 top-3 flex items-center gap-2 font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
+      <div className="absolute left-3 top-3 flex items-center gap-2 label-micro-sm text-white/70">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-jade-400" />
         {label ?? 'SYNTHETISCH'}
       </div>
-      {meta && (
-        <div className="absolute right-3 top-3 font-mono text-3xs uppercase tracking-[0.14em] text-white/70">
-          {meta}
-        </div>
-      )}
-      <div className="absolute bottom-3 left-3 flex items-end gap-2 font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
+      {meta && <div className="absolute right-3 top-3 label-micro-sm text-white/70">{meta}</div>}
+      <div className="absolute bottom-3 left-3 flex items-end gap-2 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-white/70">
         <span className="flex flex-col gap-[2px]">
           <span className="block h-2 w-px bg-white/50" />
           <span className="block h-px w-8 bg-white/50" />
         </span>
         10 cm
       </div>
+      {/* The pixel dimensions are a measurement on the chrome, so they keep the
+          mono face: this is the one place in the app where mono is the point. */}
       <div className="absolute bottom-3 right-3 font-mono text-3xs uppercase tracking-[0.1em] text-white/70">
         512 × 512
       </div>

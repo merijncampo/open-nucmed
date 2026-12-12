@@ -223,9 +223,7 @@ export function SafetyPage() {
             </ul>
 
             <div className="rounded-2xl border border-ink-100 bg-global-wash/60 p-5">
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                Aandachtspunt
-              </p>
+              <p className="label-micro">Aandachtspunt</p>
               <p className="mt-2 font-display text-3xl leading-none text-ink-950">
                 {active.days.max === 0
                   ? 'enkele uren'
@@ -331,9 +329,7 @@ export function SafetyPage() {
             </div>
 
             <div className="rounded-2xl border border-ink-100 bg-global-wash/50 p-5">
-              <p className="font-mono text-2xs uppercase tracking-[0.16em] text-ink-400">
-                {window.scenario.label}
-              </p>
+              <p className="label-micro">{window.scenario.label}</p>
               <p className="mt-2 font-display text-3xl leading-tight text-ink-950">
                 {window.active
                   ? remainingLabel(window)
@@ -457,12 +453,14 @@ export function SafetyPage() {
                 kennen uw dosis, tracer en medische context.
               </p>
             </div>
-            <div className="flex gap-2">
-              <Link to="/faq" className="btn-hero">
-                Lees de FAQ
-              </Link>
-              <Link to="/contact" className="btn-primary">
+            {/* Contact is what this block asks for, so it is the pill; the FAQ is
+                the way out for someone who is not ready to write yet. */}
+            <div className="flex flex-wrap gap-3">
+              <Link to="/contact" className="btn-hero">
                 Contact <ArrowRight size={14} />
+              </Link>
+              <Link to="/faq" className="btn-ghost">
+                Lees de FAQ
               </Link>
             </div>
           </div>

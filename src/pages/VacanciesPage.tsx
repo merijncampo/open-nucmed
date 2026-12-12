@@ -67,9 +67,7 @@ export function VacanciesPage() {
               <p className="mt-4 text-sm leading-relaxed text-ink-600">{vacancy.summary}</p>
 
               <div className="mt-5">
-                <h3 className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                  Wat wij vragen
-                </h3>
+                <h3 className="label-micro">Wat wij vragen</h3>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {vacancy.requirements.map((req) => (
                     <li key={req} className="flex gap-2 text-xs text-ink-600">

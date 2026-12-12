@@ -80,10 +80,10 @@ function Viewport({
 
         {/* Window/level overlay: the numbers a reader actually looks at. */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/85">
+          <span className="rounded bg-black/55 px-1.5 py-0.5 label-micro-sm text-plate-text/85">
             W {Math.round(viewportWindow.upper * 100)} / L {Math.round(viewportWindow.lower * 100)}
           </span>
-          <span className="rounded bg-black/55 px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/85">
+          <span className="rounded bg-black/55 px-1.5 py-0.5 label-micro-sm text-plate-text/85">
             {Math.round(viewportWindow.percent)}%
           </span>
         </div>
@@ -118,9 +118,7 @@ function Viewport({
       <figcaption className="space-y-2 border-t border-white/10 bg-plate px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-2xs font-medium text-plate-text/85">{plate.title}</span>
-          <span className="shrink-0 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
-            {plate.tracer}
-          </span>
+          <span className="shrink-0 label-micro-sm text-plate-text/60">{plate.tracer}</span>
         </div>
         <div className="flex flex-wrap items-center gap-1">
           {WINDOW_PRESETS.map((preset) => (
@@ -130,7 +128,7 @@ function Viewport({
               onClick={() => onChange({ ...viewportWindow, mode: preset.id })}
               aria-pressed={viewportWindow.mode === preset.id}
               className={cn(
-                'rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
+                'rounded px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] transition-colors',
                 viewportWindow.mode === preset.id
                   ? 'bg-white text-ink-950'
                   : 'bg-white/10 text-plate-text/70 hover:bg-white/20'
@@ -146,7 +144,7 @@ function Viewport({
             onClick={() => onFusion({ ...fusion, fuse: !fusion.fuse })}
             aria-pressed={fusion.fuse}
             className={cn(
-              'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
+              'flex items-center gap-1 rounded px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] transition-colors',
               fusion.fuse
                 ? 'bg-jade-400 text-ink-950'
                 : 'bg-white/10 text-plate-text/70 hover:bg-white/20'
@@ -159,7 +157,7 @@ function Viewport({
             onClick={() => onFusion({ ...fusion, mip: !fusion.mip })}
             aria-pressed={fusion.mip}
             className={cn(
-              'flex items-center gap-1 rounded px-2 py-0.5 font-mono text-3xs uppercase tracking-[0.1em] transition-colors',
+              'flex items-center gap-1 rounded px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] transition-colors',
               fusion.mip
                 ? 'bg-jade-400 text-ink-950'
                 : 'bg-white/10 text-plate-text/70 hover:bg-white/20'

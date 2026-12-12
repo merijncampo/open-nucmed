@@ -77,7 +77,7 @@ export function LocationsPage() {
           {/* Map */}
           <div className="relative overflow-hidden rounded-3xl border border-ink-100 bg-gradient-to-b from-global-wash to-white shadow-soft">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-3">
-              <div className="flex items-center gap-2 font-mono text-2xs uppercase tracking-[0.14em] text-ink-500">
+              <div className="flex items-center gap-2 label-micro text-ink-500">
                 <Navigation size={12} /> Nederland
               </div>
               <div className="flex items-center gap-3 text-2xs text-ink-400">
@@ -315,9 +315,7 @@ export function LocationsPage() {
             )}
 
             <div className="max-h-[26rem] space-y-1 overflow-y-auto rounded-3xl border border-ink-100 bg-white p-2 shadow-soft">
-              <p className="px-3 py-2 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                {filtered.length} afdelingen
-              </p>
+              <p className="px-3 py-2 label-micro">{filtered.length} afdelingen</p>
               {filtered.map((h) => (
                 <button
                   key={h.id}

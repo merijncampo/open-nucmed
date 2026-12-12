@@ -104,7 +104,7 @@ export function BiodistributionTeaser() {
               </figure>
             );
           })}
-          <p className="col-span-2 font-mono text-3xs uppercase leading-relaxed tracking-[0.1em] text-plate-text/60">
+          <p className="col-span-2 font-display text-3xs font-extrabold uppercase leading-relaxed tracking-[0.14em] text-plate-text/60">
             [18F]FDG · synthetisch model · geen patiëntbeeld
           </p>
         </div>

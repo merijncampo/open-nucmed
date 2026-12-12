@@ -59,6 +59,12 @@ De typografische schaal:
   doorloop: "Nucleaire / Geneeskunde / Informatie".
 - `.kicker` en `.eyebrow` — 800 gewicht, uppercase, `tracking-[0.18em]`. Dit was
   mono; dat leest als techniek, niet als ontwerp. Mono blijft voor getallen.
+- `.label-micro` (12 px) en `.label-micro-sm` (11 px) — hetzelfde label als
+  `.eyebrow`, voor plekken die geen kop zijn: veldnamen, rijkoppen, tegelcaptions.
+  Eén klasse, omdat er ~120 van die labels met de hand in de pagina's stonden en
+  ze allemaal net anders waren (0,1–0,22 em, soms mono, soms niet). Wie een nieuw
+  label schrijft, gebruikt deze; wie een *getal* labelt (isotoop, dosis, 512 × 512
+  op de scan) houdt mono.
 - Cursief is nergens meer gebruikt. Een schuingedrukte zware sans is geen expressie
   maar een fout.
 
@@ -79,6 +85,10 @@ De typografische schaal:
   (1 px rand, 2 px minder hoog): een 72 px-pil in een kaart is een reclamebord.
   `.btn-primary` blijft de donkere nadruk (formulier verzenden, wissen), want een
   pagina met twee witte pillen naast elkaar heeft geen primaire actie meer.
+  **Eén primaire actie per blok.** Waar een pagina eerder een `btn-primary` en een
+  `btn-hero` naast elkaar zette (praktisch, veiligheid) is de belangrijkste van de
+  twee de pil geworden en de rest een ghost; een donkere knop naast een witte pil
+  leest als twee keer "hier moet u klikken".
 - **Asymmetrische pillen** in de hero: twee rijen van respectievelijk
   breed/smal en smal/breed. Dat is de hiërarchie van het ontwerp zonder pijl.
 - **Het logo** is het `N`-teken met een azuurblauwe `+` ernaast. De letter is

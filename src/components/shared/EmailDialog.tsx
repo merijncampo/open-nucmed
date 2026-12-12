@@ -35,7 +35,7 @@ export function EmailDialog({
         {intro && <p className="text-sm leading-relaxed text-ink-600">{intro}</p>}
 
         <div className="rounded-2xl border border-ink-100 bg-white p-4">
-          <p className="font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">E-mailadres</p>
+          <p className="label-micro">E-mailadres</p>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
             <a
               href={mailto}

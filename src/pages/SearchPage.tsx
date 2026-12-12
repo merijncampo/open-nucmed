@@ -97,9 +97,7 @@ export function SearchPage() {
 
           {!debounced && (
             <div className="mt-6">
-              <p className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
-                Veelgezocht
-              </p>
+              <p className="mb-2 label-micro">Veelgezocht</p>
               <div className="flex flex-wrap gap-1.5">
                 {SEARCH_SUGGESTIONS.map((s) => (
                   <button
@@ -116,7 +114,7 @@ export function SearchPage() {
 
           <div aria-live="polite" className="mt-8">
             {debounced.length >= 2 && (
-              <p className="mb-4 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
+              <p className="mb-4 label-micro">
                 {results.length} {results.length === 1 ? 'resultaat' : 'resultaten'} voor “
                 {debounced}”
               </p>
@@ -137,7 +135,7 @@ export function SearchPage() {
             <div className="space-y-8">
               {grouped.map(([kind, items]) => (
                 <section key={kind}>
-                  <h2 className="mb-3 font-mono text-2xs uppercase tracking-[0.14em] text-ink-400">
+                  <h2 className="mb-3 label-micro">
                     {kind === 'onderzoek'
                       ? 'Onderzoeken'
                       : kind === 'therapie'
@@ -163,7 +161,7 @@ export function SearchPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 className={cn(
-                                  'rounded border px-1.5 py-0.5 font-mono text-3xs uppercase tracking-[0.1em]',
+                                  'rounded border px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em]',
                                   KIND_STYLES[r.kind]
                                 )}
                               >

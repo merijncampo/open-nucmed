@@ -101,15 +101,11 @@ export function PartnersPage() {
                 </div>
                 <dl className="mt-3 space-y-2">
                   <div>
-                    <dt className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                      Wat wij vragen
-                    </dt>
+                    <dt className="label-micro-sm text-ink-400">Wat wij vragen</dt>
                     <dd className="mt-0.5 text-sm leading-relaxed text-ink-700">{track.ask}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-3xs uppercase tracking-[0.14em] text-ink-400">
-                      Wat u terugkrijgt
-                    </dt>
+                    <dt className="label-micro-sm text-ink-400">Wat u terugkrijgt</dt>
                     <dd className="mt-0.5 text-sm leading-relaxed text-ink-600">{track.gives}</dd>
                   </div>
                 </dl>
@@ -261,9 +257,7 @@ export function PartnersPage() {
               </h3>
               <div className="mt-3 space-y-4">
                 <div>
-                  <p className="font-mono text-3xs uppercase tracking-[0.14em] text-jade-700">
-                    U krijgt
-                  </p>
+                  <p className="label-micro-sm text-jade-700">U krijgt</p>
                   <ul className="mt-1.5 space-y-1.5">
                     {FUNDING_TERMS.gets.map((term) => (
                       <li key={term} className="flex gap-2 text-xs leading-relaxed text-ink-600">
@@ -278,9 +272,7 @@ export function PartnersPage() {
                   </ul>
                 </div>
                 <div>
-                  <p className="font-mono text-3xs uppercase tracking-[0.14em] text-ember-700">
-                    U krijgt nooit
-                  </p>
+                  <p className="label-micro-sm text-ember-700">U krijgt nooit</p>
                   <ul className="mt-1.5 space-y-1.5">
                     {FUNDING_TERMS.neverGets.map((term) => (
                       <li key={term} className="flex gap-2 text-xs leading-relaxed text-ink-600">

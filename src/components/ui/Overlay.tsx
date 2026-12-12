@@ -144,12 +144,7 @@ export function Sheet({
           )}
         >
           {header ?? (
-            <h2
-              className={cn(
-                'font-mono text-2xs uppercase tracking-[0.16em]',
-                onPlate ? 'text-plate-text/60' : 'text-ink-500'
-              )}
-            >
+            <h2 className={cn('label-micro', onPlate ? 'text-plate-text/60' : 'text-ink-500')}>
               {title}
             </h2>
           )}

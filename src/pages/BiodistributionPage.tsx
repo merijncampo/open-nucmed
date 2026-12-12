@@ -248,7 +248,7 @@ function TimeStage() {
                   onClick={() => chooseTracer(option.id)}
                   aria-pressed={option.id === tracerId}
                   className={cn(
-                    'rounded-full px-2.5 py-1 font-mono text-3xs uppercase tracking-[0.12em] transition-colors duration-200',
+                    'rounded-full px-2.5 py-1 label-micro-sm transition-colors duration-200',
                     option.id === tracerId
                       ? 'bg-jade-400 text-ink-950'
                       : 'text-plate-text/60 hover:bg-white/10 hover:text-plate-text/90'
@@ -409,11 +409,11 @@ function ScanOverlay({
 }) {
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
+      <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between label-micro-sm text-plate-text/60">
         <span>{tracer}</span>
         <span>{modality}</span>
       </div>
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/60">
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between label-micro-sm text-plate-text/60">
         <span className="tabular-nums">T+{minute < 1 ? '0' : Math.round(minute)} min</span>
         <span className="text-plate-text/60">MIP · window auto</span>
       </div>
@@ -498,7 +498,7 @@ function OrganPanel({
             </p>
           </div>
 
-          <p className="mt-auto pt-2 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/25">
+          <p className="mt-auto pt-2 label-micro-sm text-plate-text/25">
             klik een orgaan om te wisselen
           </p>
         </>
@@ -529,7 +529,7 @@ function OrganPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-auto pt-3 font-mono text-3xs uppercase tracking-[0.12em] text-plate-text/25">
+          <p className="mt-auto pt-3 label-micro-sm text-plate-text/25">
             klik een orgaan in het beeld
           </p>
         </>
@@ -609,9 +609,7 @@ function TraceExplorer() {
                   </span>
                 </span>
                 <span className="hidden shrink-0 text-right sm:block">
-                  <span className="block font-mono text-3xs uppercase tracking-[0.12em] text-ink-400">
-                    beste contrast
-                  </span>
+                  <span className="block label-micro-sm text-ink-400">beste contrast</span>
                   <span className="block font-mono text-xs tabular-nums text-ink-700">
                     {formatMinutes(best.minutes)}
                   </span>

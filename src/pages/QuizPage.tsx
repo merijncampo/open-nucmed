@@ -197,7 +197,7 @@ export function QuizPage() {
 
               {/* Progress */}
               <div className="mb-6">
-                <div className="mb-2 flex items-center justify-between font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
+                <div className="mb-2 flex items-center justify-between label-micro text-ink-400">
                   <span>
                     Vraag {step + 1} / {QUESTION_COUNT}
                   </span>
@@ -310,7 +310,7 @@ export function QuizPage() {
                 )}
 
                 <div className="mt-6 flex items-center justify-between">
-                  <span className="font-mono text-2xs uppercase tracking-[0.1em] text-ink-400">
+                  <span className="label-micro">
                     {answered !== null ? 'Antwoord vastgelegd' : 'Kies een antwoord'}
                   </span>
                   <button
@@ -394,9 +394,7 @@ function ResultCard({
               style={{ width: `${pct}%` }}
             />
           </div>
-          <p className="mt-2 font-mono text-2xs uppercase tracking-[0.12em] text-ink-400">
-            {pct}% correct
-          </p>
+          <p className="mt-2 label-micro text-ink-400">{pct}% correct</p>
           {runs > 0 && best !== null && (
             <p className="mt-1 text-2xs text-ink-500">
               Persoonlijk beste: {best} / {total} · {runs} {runs === 1 ? 'ronde' : 'rondes'}
@@ -413,10 +411,7 @@ function ResultCard({
       */}
       {breakdown.length > 1 && (
         <section className="mt-8 border-t border-ink-100 pt-6" aria-labelledby="quiz-breakdown">
-          <h3
-            id="quiz-breakdown"
-            className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400"
-          >
+          <h3 id="quiz-breakdown" className="label-micro text-ink-400">
             Per onderwerp
           </h3>
           <ul className="mt-3 space-y-2">
@@ -453,10 +448,7 @@ function ResultCard({
 
       {missed.length > 0 && (
         <section className="mt-6" aria-labelledby="quiz-reread">
-          <h3
-            id="quiz-reread"
-            className="font-mono text-2xs uppercase tracking-[0.12em] text-ink-400"
-          >
+          <h3 id="quiz-reread" className="label-micro text-ink-400">
             Deze nog eens doornemen
           </h3>
           <ul className="mt-3 space-y-3">
