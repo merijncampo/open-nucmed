@@ -26,7 +26,11 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      <TrustBar />
+      {/* The design puts one plate straight under the hero and the numbers at the
+          foot of the page. Ours does the same: the plate says what this is, the
+          strip is the closing proof before the call to action. The strip sat
+          directly under the hero before, where it repeated the three counts the
+          plate already shows. */}
       <Philosophy />
       <Paths />
       <FeaturedProcedures />
@@ -35,6 +39,7 @@ export function HomePage() {
       <SafetySection />
       <AcademyTeaser />
       <UpdatesSection />
+      <TrustBar />
       <ClosingCta />
     </>
   );

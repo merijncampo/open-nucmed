@@ -559,10 +559,10 @@ export function renderPage(page, data, options = {}) {
   const theme = options.theme === 'dark' ? 'dark' : 'light';
   const f = fonts();
   const W = 1280;
-  // The home page keeps its hero plus the trust bar below it, so its frame is a
-  // little taller than the inner pages' 800 px.
+  // The home page frame shows the hero and, at its foot, the numbers strip that
+  // closes the real page, so it is a little taller than the inner pages' 800 px.
   // `home` grew 80 px when the four hero pills went from 46 px to the design's
-  // 72: at 860 the trust line under the search field collided with the trust bar.
+  // 72: at 860 the trust line under the search field collided with the strip.
   const H = page === 'mobile-home' ? 900 : page === 'home' ? 940 : 800;
   const bitmap = createCanvas(W * SCALE, H * SCALE, palette(theme).paper);
   const canvas = scaled(bitmap);
@@ -694,7 +694,7 @@ const PAGES = {
 
       // Trust line: the three claims the hero makes under the search box, all of
       // them checkable in this repository. It sits *above* the hairline of the
-      // trust bar below; at 82 px under the field it collided with it, and the
+      // numbers strip below; at 82 px under the field it collided with it, and the
       // row read as the labels of the four figures instead of as three claims.
       const trustY = searchY + 66;
       let tx = PAD;
@@ -748,9 +748,11 @@ const PAGES = {
         text(canvas, label, sx, 504, { font: f.body, size: 10, color: P.ink500 });
       });
 
-      // The trust bar that sits directly under the hero on the real page: a hairline
-      // and four figures. The claim chips that used to be here repeated the counts
-      // in the right-hand plate and the claims under the search box.
+      // The numbers strip: a hairline and four figures. On the real page it closes
+      // the home page, just before the call to action; the illustration ends its
+      // frame with it, so the top and the foot of the page are both visible.
+      // The claim chips that used to sit here repeated the counts in the
+      // right-hand plate and the claims under the search box.
       // Anchored to the frame's bottom, not to a literal: the hero above it can
       // grow (it just did) without the bar landing on the search field.
       const barY = 846;
