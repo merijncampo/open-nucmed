@@ -452,7 +452,7 @@ export function StatusPage() {
               </h2>
               <p className="mt-3 max-w-prose text-sm leading-relaxed text-plate-text/70">
                 Geen env-variabelen, geen database, geen API-sleutels. Node 22 of nieuwer en je hebt
-                de hele site lokaal — inclusief de 45 voorgerenderde pagina’s.
+                de hele site lokaal — inclusief de {stats.pages} voorgerenderde pagina’s.
               </p>
 
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-1.5">

@@ -1569,8 +1569,8 @@ const PAGES = {
         text(canvas, label, x + 20, 412, { font: f.body, size: 11, color: P.ink500 });
       });
 
-      // The gates a reader can verify from the repository itself. Deliberately not
-      // "396 tests": a screenshot that quotes a test count is wrong within a week,
+      // The gates a reader can verify from the repository itself. Deliberately no
+      // test count: a screenshot that quotes one is wrong within a week,
       // and this file exists because that kept happening.
       const gates = [
         ['Voorgerenderd', `${data.gates.pages} pagina’s, ${data.gates.routes} sitemap-URL’s`],

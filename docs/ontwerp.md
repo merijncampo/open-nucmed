@@ -242,6 +242,49 @@ veranderd — zodat een volgende pas niet opnieuw hoeft te raden.
    de knoppen op de donkere plaat zijn dezelfde `.btn-hero-on-plate` /
    `.btn-hero-ghost-on-plate` als in de sluitende sectie.
 
+## 5c. De vierde pas: een pagina die over zichzelf meet
+
+De GitHub-pagina vertelde wat er *niet* aan stond. Wat er niet op stond, was wat de
+repo kost — en dat is precies waar GitHub over mailt. De nieuwe sectie
+(`#minuten`, tussen "Bewust uit" en de donkere plaat) laat het gemeten verbruik
+zien: per workflow het aantal jobs, de reële looptijd en de gefactureerde minuten,
+met de meetperiode en het aantal runs erbij.
+
+Drie ontwerpkeuzes die geen van drieën uit het ontwerp komen, omdat het ontwerp
+geen dashboard heeft:
+
+1. **De tabel is een tabel.** Dit is een van de weinige plekken waar een echte
+   `<table>` klopt: rijen die je vergelijkt op dezelfde as. `caption` is
+   `sr-only` en zegt de periode, `th scope="row"` staat op de workflow, en de
+   getallen zijn `font-mono tabular-nums` — mono is hier voor meten, niet voor
+   stijl. De balk per rij is relatief ten opzichte van de grootste, zoals de
+   gewichtsbalken op `/status`; de percentages zijn van het totaal.
+2. **Twee kolommen die niet gelijk zijn, en dat blijft zichtbaar.** "Reëel" en
+   "Gefactureerd" verschillen omdat GitHub per job naar boven afrondt. Dat verschil
+   verbergen zou het enige interessante feit van de tabel wegnemen: `pr-guard`
+   draait 10 minuten en kost 91. De toelichting eronder rekent dat ene geval voor.
+3. **De eerlijke duiding is een eigen plaat, geen voetnoot.** Rechts naast de
+   duurste jobs staat wat de waarschuwing werkelijk telt: de runners zijn gratis
+   op een publieke repo, het tegoed is in dollars, 1.804 × $0,006 ≈ $10,82 van
+   $12. Daaronder de regel die de vraag afmaakt — grotere runners worden in een
+   publieke repo *wel* gefactureerd, en die gebruikt deze repo niet.
+
+De cijfers staan in `ACTIONS_USAGE` in `src/content/github.ts` en niet in de JSX;
+`tests/github.test.ts` controleert dat elke rij een bestaande workflow noemt, dat
+de rijen optellen tot het totaal, dat gefactureerd nooit onder reëel zakt en dat de
+pagina geen tweede kopie van een getal bevat. Wat een test *niet* kan: de meting
+herhalen. Daarom staat de periode erop en niet een maandcijfer — vijf drukke dagen
+zijn geen rustige maand, en de pagina beweert dat ook niet.
+
+De twee meetbadges in de README zijn in dezelfde pas gerepareerd. Ze stonden op
+396 tests in 28 suites en 106 kB, en klopten geen van tweeën meer. De eerste lading
+wordt nu door `scripts/update-readme.mjs` uit de build herrekend (dezelfde vier
+bestanden als `check-budget.mjs` telt), en de testbadge heeft een guard in
+`tests/github.test.ts` die het aantal testbestanden vergelijkt — een script kan zijn
+eigen toekomstige testaantal niet kennen, een test kan wel zien hoeveel suite-bestanden
+er zijn. De badges "TypeScript 5.9" (5.9.3 geïnstalleerd), "Vite 8", "React 18" en
+"Tailwind 3" klopten al.
+
 ## 6. Wat er nog openstaat
 
 De eerste pas zette de tokens, het logo, de header, de hero, de knoppen, de kaarten,

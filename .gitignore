@@ -34,6 +34,10 @@ pnpm-debug.log*
 coverage/
 .turbo/
 
+# The JSON report `npm test` writes, so `update-readme.mjs` can read the test
+# count instead of a human remembering it. Never committed.
+.vitest-report.json
+
 # Lighthouse CI output
 .lighthouseci/
 

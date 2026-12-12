@@ -24,7 +24,7 @@
     "serve:dist": "node scripts/serve-dist.mjs",
     "sitemap": "vite-node scripts/gen-sitemap.mjs",
     "smoke": "vite-node scripts/smoke-test.tsx",
-    "test": "vitest run",
+    "test": "vitest run --reporter=default --reporter=json --outputFile.json=.vitest-report.json",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
     "verify": "node scripts/verify-dist.mjs"

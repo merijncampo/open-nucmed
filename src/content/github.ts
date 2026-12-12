@@ -169,3 +169,125 @@ export const GITHUB_YES = [
 
 /** Where the machine-readable version lives. */
 export const SETTINGS_DOC = 'docs/repo-settings.md';
+
+/**
+ * What the workflows actually cost, measured rather than estimated.
+ *
+ * GitHub's usage alert speaks in minutes, so the honest answer to "where do
+ * they go" is a breakdown per workflow — and the honest caveat is that those
+ * minutes are not what this repo is billed for. Standard runners are free and
+ * unlimited on a public repository; what is consumed is part of the
+ * included-compute *dollar* allowance, and the alert turns minutes back into a
+ * dollar figure with a per-minute rate behind it.
+ *
+ * Two things make the numbers look odd and are therefore stored, not hidden:
+ * `minutes` is billed (rounded up per job — so a job of six seconds costs one
+ * minute), `elapsed` is the sum of real job durations. `pr-guard` is the case
+ * in point: 96 jobs of a few seconds each are ten real minutes and 91 billed.
+ *
+ * The figures come from the job list of 400 consecutive runs, not from the run
+ * list: a run's wall clock counts parallel jobs once, the bill counts each job.
+ * The window, the run count and the job count travel with the numbers, because
+ * a figure without its measurement window is a claim.
+ *
+ * `tests/github.test.ts` re-derives the workflow names from `.github/workflows`
+ * and re-adds the rows, so a renamed or removed workflow cannot leave a row
+ * pointing at nothing, and a typo cannot pass unnoticed.
+ */
+export interface WorkflowUsage {
+  /** Workflow `name:` in `.github/workflows`, or `Dependabot` for its updates. */
+  workflow: string;
+  /** Jobs in the window — the unit the bill uses. */
+  jobs: number;
+  /** Real job duration, summed, in minutes. */
+  elapsed: number;
+  /** Billed minutes: per job, rounded up to the next whole minute. */
+  minutes: number;
+}
+
+export interface ActionsUsage {
+  /** ISO dates, inclusive. */
+  from: string;
+  to: string;
+  /** Runs and jobs behind the table. */
+  runs: number;
+  jobs: number;
+  /** Sum of `elapsed` and `minutes` over every row below. */
+  elapsed: number;
+  minutes: number;
+  /** Where the numbers come from, printed under the table. */
+  source: string;
+  /** Rate the usage alert implies, in dollars per minute. */
+  rate: number;
+  /** Dollars of included compute before usage is charged. */
+  allowance: number;
+  /** Minutes the account's alert showed, and the limit it printed. */
+  alertMinutes: number;
+  alertLimit: number;
+  /** ISO date the allowance resets, as the alert states it. */
+  alertReset: string;
+  workflows: WorkflowUsage[];
+}
+
+export const ACTIONS_USAGE: ActionsUsage = {
+  from: '2026-12-08',
+  to: '2026-12-12',
+  runs: 400,
+  jobs: 701,
+  elapsed: 1206,
+  minutes: 1583,
+  source: 'de joblijst van 400 opeenvolgende runs, opgehaald via de REST-API',
+  rate: 0.006,
+  allowance: 12,
+  alertMinutes: 1804,
+  alertLimit: 2000,
+  alertReset: '2027-01-01',
+  workflows: [
+    { workflow: 'docker', jobs: 264, elapsed: 944, minutes: 1062 },
+    { workflow: 'build', jobs: 88, elapsed: 158, minutes: 204 },
+    { workflow: 'pr-guard', jobs: 96, elapsed: 10, minutes: 91 },
+    { workflow: 'screenshots', jobs: 118, elapsed: 30, minutes: 79 },
+    { workflow: 'links', jobs: 31, elapsed: 30, minutes: 39 },
+    { workflow: 'scorecard', jobs: 37, elapsed: 19, minutes: 37 },
+    { workflow: 'zizmor', jobs: 32, elapsed: 6, minutes: 32 },
+    { workflow: 'actionlint', jobs: 29, elapsed: 3, minutes: 29 },
+    { workflow: 'lighthouse', jobs: 2, elapsed: 4, minutes: 4 },
+    { workflow: 'Dependabot', jobs: 4, elapsed: 3, minutes: 6 },
+  ],
+};
+
+/** The four jobs that are most of the bill, with their cost per run. */
+export const ACTIONS_HEAVIEST = [
+  {
+    job: 'docker · build image (linux/arm64)',
+    runs: 88,
+    /** Real duration per run; the billed figure is the total, rounded up per job. */
+    minutesPerRun: 5.5,
+    minutes: 528,
+  },
+  {
+    job: 'docker · run the image',
+    runs: 88,
+    minutesPerRun: 3,
+    minutes: 296,
+  },
+  {
+    job: 'docker · build image (linux/amd64)',
+    runs: 88,
+    minutesPerRun: 2.2,
+    minutes: 238,
+  },
+  {
+    job: 'build · a11y · budget · copy · verify · security · content · smoke',
+    runs: 88,
+    minutesPerRun: 1.8,
+    minutes: 204,
+  },
+];
+
+/** The rate card behind the dollar figure, quoted so a reader can check it. */
+export const ACTIONS_RATES = [
+  { runner: 'Linux x64 (2 core)', perMinute: 0.006 },
+  { runner: 'Linux arm64', perMinute: 0.005 },
+  { runner: 'Linux 1-core, jobs tot 15 min', perMinute: 0.002 },
+];
