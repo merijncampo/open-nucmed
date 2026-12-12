@@ -133,7 +133,7 @@ export function AboutPage() {
 
         <section
           id="bronnen"
-          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9"
+          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-9"
         >
           <span className="eyebrow">Onderbouwing</span>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">
@@ -195,7 +195,7 @@ export function AboutPage() {
 
         <section
           id="redactie"
-          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9"
+          className="mt-16 scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-9"
         >
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
             <div>
@@ -250,7 +250,7 @@ export function AboutPage() {
         </section>
 
         <section className="mt-16 scroll-mt-28" id="repo">
-          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-9 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-9 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
               <span className="eyebrow">Onder de motorkap</span>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-950">

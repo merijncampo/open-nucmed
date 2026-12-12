@@ -88,7 +88,7 @@ export function PracticalPage() {
           {ITEMS.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-ink-100 bg-white p-5 transition-shadow hover:shadow-soft"
+              className="rounded-2xl border border-ink-100 bg-white p-5 transition-shadow hover:shadow-plate"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-global-wash text-ink-600">
                 <item.icon size={16} />
@@ -100,7 +100,7 @@ export function PracticalPage() {
         </div>
 
         <div className="mt-10 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-950">
               <Users size={18} className="text-jade-600" /> Mag ik iemand meenemen?
             </h2>
@@ -112,7 +112,7 @@ export function PracticalPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-ink-950">
               <HeartHandshake size={18} className="text-ember-500" /> Angst of claustrofobie
             </h2>

@@ -91,7 +91,7 @@ export function PartnersPage() {
             {PARTNER_TRACKS.map((track) => (
               <li
                 key={track.id}
-                className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft"
+                className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-base font-semibold text-ink-950">{track.title}</h3>
@@ -171,7 +171,7 @@ export function PartnersPage() {
                 className={cn(
                   'rounded-3xl border p-5',
                   channel.configured
-                    ? 'border-ink-100 bg-white shadow-soft'
+                    ? 'border-ink-100 bg-white shadow-plate'
                     : 'border-dashed border-ink-200 bg-global-wash/50'
                 )}
               >
@@ -250,7 +250,7 @@ export function PartnersPage() {
               </ul>
             </div>
 
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
                 <Handshake size={15} className="text-jade-600" aria-hidden="true" />
                 Voorwaarden, in twee kolommen

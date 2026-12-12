@@ -587,7 +587,7 @@ function TraceExplorer() {
               key={tracer.id}
               className={cn(
                 'overflow-hidden rounded-2xl border bg-white transition-colors duration-300',
-                isOpen ? 'border-ink-900/15 shadow-soft' : 'border-ink-100'
+                isOpen ? 'border-ink-900/15 shadow-plate' : 'border-ink-100'
               )}
             >
               <button

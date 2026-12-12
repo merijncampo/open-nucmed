@@ -47,7 +47,7 @@ export function UpdatesPage() {
             <li key={update.id}>
               <Link
                 to={`/updates/${update.id}`}
-                className="group flex flex-col gap-3 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-lift sm:flex-row sm:items-start sm:gap-6"
+                className="group flex flex-col gap-3 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-plate-hover sm:flex-row sm:items-start sm:gap-6"
               >
                 <div className="flex shrink-0 items-center gap-3 sm:w-44 sm:flex-col sm:items-start sm:gap-1.5">
                   <span

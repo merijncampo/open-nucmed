@@ -64,7 +64,7 @@ export function KnowledgeBasePage() {
             <Link
               key={cat.to}
               to={cat.to}
-              className="group rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
+              className="group rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 hover:-translate-y-1 hover:border-jade-200 hover:shadow-plate-hover"
             >
               <h2 className="text-lg font-semibold tracking-tight text-ink-950">{cat.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{cat.description}</p>
@@ -276,7 +276,7 @@ function IsotopeTable({
           description="Pas de zoekopdracht of het filter aan."
         />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
+        <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[46rem] text-left">
               <caption className="sr-only">

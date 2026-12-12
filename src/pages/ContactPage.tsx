@@ -97,7 +97,7 @@ export function ContactPage() {
 
       <div className="wrap py-10 sm:py-14">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
             {status === 'sent' ? (
               <div className="py-10 text-center" role="status">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">

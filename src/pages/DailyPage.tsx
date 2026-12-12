@@ -130,7 +130,7 @@ export function DailyPage() {
                     className={cn(
                       'flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200',
                       !answered &&
-                        'border-ink-100 bg-white hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-soft',
+                        'border-ink-100 bg-white hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-plate',
                       answered && isCorrect && 'border-jade-300 bg-jade-50',
                       answered && isPicked && !isCorrect && 'border-ember-300 bg-ember-50',
                       answered && !isCorrect && !isPicked && 'border-ink-100 bg-white opacity-60'

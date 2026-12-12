@@ -282,7 +282,7 @@ function ProcedureDetail() {
             )}
 
             {/* Dose context */}
-            <section className="mt-10 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+            <section className="mt-10 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cobalt-50 text-cobalt-600">
                   <Activity size={19} />
@@ -352,7 +352,7 @@ function ProcedureDetail() {
                     <Link
                       key={r.slug}
                       to={`/onderzoeken/${r.slug}`}
-                      className="group rounded-2xl border border-ink-100 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-soft"
+                      className="group rounded-2xl border border-ink-100 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-plate"
                     >
                       <p className="text-sm font-semibold text-ink-900 group-hover:text-jade-800">
                         {r.title}
@@ -408,7 +408,7 @@ function ProcedureDetail() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
               <h2 className="label-micro">Samenvatting</h2>
               <dl className="mt-3 divide-y divide-ink-100 text-xs">
                 {[

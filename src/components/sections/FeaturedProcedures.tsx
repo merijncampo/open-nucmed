@@ -42,7 +42,7 @@ export function FeaturedProcedures() {
               <Reveal key={proc.slug} delay={i * 60}>
                 <Link
                   to={`/onderzoeken/${proc.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-lift"
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-plate-hover"
                 >
                   <div className="relative h-36 overflow-hidden bg-plate">
                     <Scintigram

@@ -27,7 +27,10 @@ export function DoseScale({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn('rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8', className)}
+      className={cn(
+        'rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8',
+        className
+      )}
     >
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>

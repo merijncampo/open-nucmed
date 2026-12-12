@@ -196,7 +196,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
               {previous ? (
                 <Link
                   to={`/academie/${previous.module.slug}/${previous.lesson.slug}`}
-                  className="group rounded-2xl border border-ink-100 bg-white p-4 shadow-soft transition-colors hover:border-jade-200"
+                  className="group rounded-2xl border border-ink-100 bg-white p-4 shadow-plate transition-colors hover:border-jade-200"
                 >
                   <span className="flex items-center gap-1 label-micro-sm text-ink-400">
                     <ArrowLeft size={11} aria-hidden="true" /> Vorige
@@ -211,7 +211,7 @@ function LessonView({ moduleSlug, lessonSlug }: { moduleSlug: string; lessonSlug
               {next ? (
                 <Link
                   to={`/academie/${next.module.slug}/${next.lesson.slug}`}
-                  className="group rounded-2xl border border-ink-100 bg-white p-4 text-right shadow-soft transition-colors hover:border-jade-200"
+                  className="group rounded-2xl border border-ink-100 bg-white p-4 text-right shadow-plate transition-colors hover:border-jade-200"
                 >
                   <span className="flex items-center justify-end gap-1 label-micro-sm text-ink-400">
                     Volgende <ArrowRight size={11} aria-hidden="true" />
@@ -250,7 +250,7 @@ function LessonRail({
 
   return (
     <aside className="lg:sticky lg:top-24" aria-labelledby="module-inhoud">
-      <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+      <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
         <h2
           id="module-inhoud"
           className="flex items-center gap-2 text-sm font-semibold text-ink-900"

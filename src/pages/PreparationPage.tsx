@@ -132,7 +132,7 @@ export function PreparationPage() {
         <div className="grid gap-8 lg:grid-cols-[19rem_1fr] lg:items-start">
           {/* Procedure picker */}
           <div className="lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-plate">
               <label htmlFor="proc-picker" className="field-label">
                 Kies uw onderzoek
               </label>
@@ -181,7 +181,7 @@ export function PreparationPage() {
 
           {/* Checklist */}
           <div>
-            <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
+            <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
               <div className="border-b border-ink-100 bg-global-wash/50 px-6 py-5 sm:px-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -319,7 +319,7 @@ export function PreparationPage() {
             {timeline && (
               <section
                 aria-labelledby="tijdlijn"
-                className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8"
+                className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>

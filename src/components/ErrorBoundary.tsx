@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-6 py-24">
-        <div className="w-full max-w-lg rounded-3xl border border-ember-200 bg-white p-8 text-center shadow-soft">
+        <div className="w-full max-w-lg rounded-3xl border border-ember-200 bg-white p-8 text-center shadow-plate">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-ember-50 text-ember-600">
             <AlertTriangle size={22} />
           </div>

@@ -213,7 +213,7 @@ export function StatusPage() {
               // because <dd> gets `order-first` in this flex column.
               <div
                 key={item.label}
-                className="flex flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+                className="flex flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-plate"
               >
                 <dt className="order-last mt-2 text-xs font-semibold text-ink-800">{item.label}</dt>
                 <dd className="contents">
@@ -229,7 +229,7 @@ export function StatusPage() {
 
         {/* Weight + quality -------------------------------------------- */}
         <section className="grid gap-6 lg:grid-cols-[1.1fr_1fr]" aria-labelledby="gewicht">
-          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+          <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
             <div className="flex items-center gap-2 text-ink-500">
               <Layers size={16} aria-hidden="true" />
               <p className="label-micro">Gewicht</p>
@@ -309,7 +309,7 @@ export function StatusPage() {
             {stats.checks.map((check, index) => (
               <li
                 key={check.name}
-                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft"
+                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="label-micro">{String(index + 1).padStart(2, '0')}</span>
@@ -412,7 +412,7 @@ export function StatusPage() {
             {visible.map((item) => (
               <li
                 key={item.label}
-                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-plate"
               >
                 <p className="text-sm font-semibold text-ink-950">{item.label}</p>
                 <p className="mt-1 text-xs leading-relaxed text-ink-500">{item.detail}</p>

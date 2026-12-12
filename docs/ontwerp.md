@@ -72,7 +72,10 @@ De typografische schaal:
 
 - **Kaarten**: `border` 1 px `ink-100`, `rounded-3xl`, `shadow-plate` (bijna geen
   schaduw). Het ontwerp noemt dit `nm-flat`; het vervangt de oude 24 px-blur die
-  elk blok als een zwevend widget liet lezen.
+  elk blok als een zwevend widget liet lezen. Die oude schaduw (`shadow-soft`)
+  staat nog op precies twee plekken waar een object *boven* de pagina hoort te
+  zweven — de actieve regel in het commandopalet en de disc op de 404 — en op
+  niets anders.
 - **Knoppen**: de paginabrede actie is `.btn-hero`, letterlijk het `hero-button`
   uit het ontwerp: 72 px hoog (58 px onder 640 px), 17 px/14 px, Plus Jakarta Sans
   800, 40 px/18 px zijmarge, witte plaat, 1 px rand `#e2e8f0`, schaduw

@@ -10,7 +10,7 @@ export function RelatedLinks({
   links: { to: string; label: string; description?: string; icon?: ReactNode }[];
 }) {
   return (
-    <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft">
+    <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate">
       <h2 className="label-micro">{title}</h2>
       <ul className="mt-4 divide-y divide-ink-100">
         {links.map((link) => (

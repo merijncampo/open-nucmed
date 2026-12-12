@@ -137,7 +137,7 @@ export function AcademyPage() {
           </>
         }
         aside={
-          <div className="rounded-2xl border border-ink-100 bg-white/70 p-5 shadow-soft">
+          <div className="rounded-2xl border border-ink-100 bg-white/70 p-5 shadow-plate">
             <div className="flex items-baseline justify-between">
               <span className="label-micro">voortgang</span>
               <span className="font-display text-2xl text-ink-950 tabular-nums">{percent}%</span>
@@ -226,7 +226,7 @@ export function AcademyPage() {
               <Reveal key={tool.to} delay={i * 60}>
                 <Link
                   to={tool.to}
-                  className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
+                  className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-plate-hover"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-jade-200 bg-jade-50 text-jade-700 transition-transform duration-300 group-hover:scale-105">
@@ -270,7 +270,7 @@ export function AcademyPage() {
             </span>
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
+          <div className="mt-6 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[34rem] text-left">
                 <caption className="sr-only">
@@ -393,7 +393,7 @@ export function AcademyPage() {
               <Link
                 key={c.id}
                 to={`/academie/casussen/${c.id}`}
-                className="group rounded-2xl border border-ink-100 bg-white p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-lift"
+                className="group rounded-2xl border border-ink-100 bg-white p-5 shadow-plate transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-lift"
               >
                 <div className="flex items-center justify-between">
                   <span className="chip-cobalt">{c.modality}</span>

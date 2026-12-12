@@ -58,7 +58,7 @@ export function CasesPage() {
             <Link
               key={c.id}
               to={`/academie/casussen/${c.id}`}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-lift"
+              className="group flex flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-plate-hover"
             >
               <div className="relative h-40 bg-ink-950">
                 <Scintigram
@@ -299,7 +299,7 @@ export function CaseDetailPage() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-7">
+            <div className="mt-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-7">
               {!revealed && teachingCase.differential && (
                 <fieldset>
                   <legend className="label-micro">Wat is uw differentiaaldiagnose?</legend>
@@ -425,7 +425,7 @@ export function CaseDetailPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
               <h2 className="label-micro">Patiëntprofiel</h2>
               <dl className="mt-3 space-y-2 text-xs">
                 {[
