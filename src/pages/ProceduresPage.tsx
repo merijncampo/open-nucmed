@@ -205,7 +205,7 @@ export function ProceduresPage() {
                 <Reveal key={proc.slug} delay={Math.min(i * 40, 320)}>
                   <Link
                     to={`/onderzoeken/${proc.slug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-lift"
+                    className="group flex h-full flex-col overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-ink-200 hover:shadow-plate-hover"
                   >
                     <div className="relative h-32 overflow-hidden bg-ink-950">
                       <Scintigram

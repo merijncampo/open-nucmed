@@ -210,7 +210,7 @@ export function SafetyPage() {
             ))}
           </div>
 
-          <div className="mt-6 grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8 lg:grid-cols-[1fr_15rem]">
+          <div className="mt-6 grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8 lg:grid-cols-[1fr_15rem]">
             <ul className="space-y-3.5">
               {active.rules.map((rule, i) => (
                 <li key={rule} className="flex gap-3">
@@ -256,7 +256,7 @@ export function SafetyPage() {
             </p>
           </div>
 
-          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8 lg:grid-cols-[1fr_1.1fr]">
+          <div className="grid gap-6 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8 lg:grid-cols-[1fr_1.1fr]">
             <div className="space-y-4">
               <div>
                 <label htmlFor="therapy-picker" className="field-label">
@@ -398,7 +398,7 @@ export function SafetyPage() {
             {RULES.map((rule) => (
               <div
                 key={rule.title}
-                className="rounded-2xl border border-ink-100 bg-white p-5 transition-shadow hover:shadow-soft"
+                className="rounded-2xl border border-ink-100 bg-white p-5 transition-shadow hover:shadow-plate"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-jade-50 text-jade-700">
                   <rule.icon size={16} />
@@ -431,7 +431,7 @@ export function SafetyPage() {
           ].map((card) => (
             <div
               key={card.title}
-              className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft"
+              className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-global-wash text-ink-600">
                 <card.icon size={18} />

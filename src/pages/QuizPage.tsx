@@ -230,7 +230,7 @@ export function QuizPage() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-soft sm:p-8">
+              <div className="rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
                 <h2
                   id="quiz-question"
                   className="text-lg font-semibold leading-snug tracking-tight text-ink-950 sm:text-xl"

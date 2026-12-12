@@ -155,7 +155,7 @@ export function SearchPage() {
                       <li key={r.id}>
                         <Link
                           to={r.href}
-                          className="group flex items-start gap-4 rounded-2xl border border-ink-100 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-soft"
+                          className="group flex items-start gap-4 rounded-2xl border border-ink-100 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-plate"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">

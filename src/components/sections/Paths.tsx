@@ -68,7 +68,7 @@ export function Paths() {
               <Link
                 to={path.to}
                 className={cn(
-                  'group relative flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:shadow-lift sm:p-7',
+                  'group relative flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:shadow-plate-hover sm:p-7',
                   tones[path.tone]
                 )}
               >

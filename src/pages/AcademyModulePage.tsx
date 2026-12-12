@@ -100,7 +100,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
               )}
             </div>
 
-            <ol className="mt-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-soft">
+            <ol className="mt-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
               {module.lessons.map((lesson, i) => {
                 const isRead = done.includes(`${module.id}/${lesson.slug}`);
                 return (
@@ -168,7 +168,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
               <p className="label-micro">Uw voortgang</p>
               <p className="mt-2 font-display text-3xl tabular-nums text-ink-950">{percent}%</p>
               <div
@@ -222,7 +222,7 @@ function ModuleView({ module }: { module: (typeof ACADEMY_MODULES)[number] }) {
 
             <Link
               to={`/academie/${nextModule.slug}`}
-              className="group flex items-center justify-between rounded-2xl border border-ink-100 bg-white p-4 text-xs shadow-soft transition-colors hover:border-jade-200"
+              className="group flex items-center justify-between rounded-2xl border border-ink-100 bg-white p-4 text-xs shadow-plate transition-colors hover:border-jade-200"
             >
               <span>
                 <span className="block label-micro-sm text-ink-400">Volgende module</span>

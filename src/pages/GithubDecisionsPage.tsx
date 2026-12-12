@@ -32,7 +32,7 @@ const REPO = `https://github.com/${REPO_FACTS.slug}`;
 
 function DecisionCard({ decision, index }: { decision: Decision; index: number }) {
   return (
-    <article className="relative rounded-2xl border border-ink-100 bg-white p-5 shadow-soft sm:p-6">
+    <article className="relative rounded-2xl border border-ink-100 bg-white p-5 shadow-plate sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <span
@@ -116,7 +116,7 @@ export function GithubDecisionsPage() {
           </>
         }
         aside={
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft">
+          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate">
             <div className="flex items-center gap-2 text-ink-500">
               <Scale size={15} aria-hidden="true" />
               <p className="label-micro">De regel</p>
@@ -156,7 +156,7 @@ export function GithubDecisionsPage() {
             {GITHUB_YES.map((item) => (
               <li
                 key={item.feature}
-                className="flex gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+                className="flex gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-plate"
               >
                 <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-jade-600 text-white">
                   <Check size={13} aria-hidden="true" />

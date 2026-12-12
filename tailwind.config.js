@@ -152,6 +152,10 @@ export default {
         hero: '2rem',
       },
       boxShadow: {
+        // `soft` is the old 24 px-blur card shadow, kept only for the two places
+        // that still want a *raised* object rather than a plate: the active row in
+        // the command palette and the 404 disc. Everything that is a card on the
+        // page uses `plate` — see `docs/ontwerp.md` §3.
         soft: '0 1px 2px rgba(16, 27, 30, 0.04), 0 8px 24px -12px rgba(16, 27, 30, 0.12)',
         lift: '0 2px 4px rgba(16, 27, 30, 0.04), 0 24px 48px -24px rgba(16, 27, 30, 0.22)',
         inset: 'inset 0 1px 0 rgba(255,255,255,0.6)',

@@ -25,7 +25,7 @@ export function AcademyTeaser() {
             <Reveal key={mod.id} delay={i * 70}>
               <Link
                 to={`/academie/${mod.slug}`}
-                className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-soft transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-lift"
+                className="group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:border-jade-200 hover:shadow-plate-hover"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink-150 bg-global-wash text-ink-600 transition-colors group-hover:border-jade-200 group-hover:bg-jade-50 group-hover:text-jade-700">

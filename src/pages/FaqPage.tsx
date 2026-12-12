@@ -106,7 +106,7 @@ export function FaqPage() {
                       id={faq.id}
                       className={cn(
                         'overflow-hidden rounded-2xl border bg-white transition-all duration-200',
-                        isOpen ? 'border-ink-200 shadow-soft' : 'border-ink-100'
+                        isOpen ? 'border-ink-200 shadow-plate' : 'border-ink-100'
                       )}
                     >
                       <h2>

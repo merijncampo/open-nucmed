@@ -66,7 +66,7 @@ export function TherapyPage() {
           </>
         }
         aside={
-          <div className="rounded-2xl border border-ink-100 bg-white/70 p-4 shadow-soft">
+          <div className="rounded-2xl border border-ink-100 bg-white/70 p-4 shadow-plate">
             <p className="flex items-center gap-2 text-2xs text-ink-500">
               <ShieldCheck size={14} className="shrink-0 text-jade-600" />
               Uw afdeling geeft altijd een persoonlijk, juridisch geldig leefregelschema. Deze
@@ -109,7 +109,7 @@ export function TherapyPage() {
                       'overflow-hidden rounded-3xl border bg-white transition-all duration-300',
                       open
                         ? 'border-ink-200 shadow-lift'
-                        : 'border-ink-100 shadow-soft hover:border-ink-200'
+                        : 'border-ink-100 shadow-plate hover:border-ink-200'
                     )}
                   >
                     <h3>

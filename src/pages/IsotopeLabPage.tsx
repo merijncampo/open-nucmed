@@ -93,7 +93,7 @@ export function IsotopeLabPage() {
         <div className="grid gap-6 lg:grid-cols-[21rem_1fr] lg:items-start">
           {/* Controls */}
           <div className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate">
               <label htmlFor="isotope" className="field-label">
                 Radionuclide
               </label>
@@ -246,7 +246,7 @@ export function IsotopeLabPage() {
             </div>
 
             {/* Chart */}
-            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-soft sm:p-6">
+            <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-ink-900">Vervalcurve</h2>
                 <span className="label-micro">0 – {formatDuration(scaleMax)}</span>
