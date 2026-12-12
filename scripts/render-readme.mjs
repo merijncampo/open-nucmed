@@ -50,7 +50,7 @@ export const BROWSER_ONLY = [
  * count from the committed sitemap, and the last two are properties the gates
  * enforce (WCAG 2.2 AA, zero external requests) rather than measurements. The test
  * count is *not* here: it changes with every test, and a screenshot that claims
- * "396 tests" is the kind of number that goes stale between two releases.
+ * a test count is the kind of number that goes stale between two releases.
  */
 function buildGates() {
   const read = (path) => {

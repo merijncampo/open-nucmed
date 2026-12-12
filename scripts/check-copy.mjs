@@ -36,7 +36,13 @@ const RULES = [
   {
     id: 'decimal-point',
     label: 'decimale punt voor een eenheid',
-    pattern: new RegExp(`\\d\\.\\d+(?=\\s*(${UNITS})\\b|\\s*%)`),
+    // A dot followed by something that ends the number is a grouping mark, not a
+    // decimal separator: the Dutch locale writes 1.804 minuten and 12.480 kB.
+    // Only a dot with digits *after* it is the mistake this rule is for, so the
+    // match requires a non-digit (or the end of the text) behind the fraction.
+    // Without the lookahead, the usage table on `/over/github` failed the gate for
+    // writing thousands the way the rest of the site writes them.
+    pattern: new RegExp(`\\d\\.(?!\\d{3}\\b)\\d+(?=\\s*(${UNITS})\\b|\\s*%)`),
     hint: 'Nederlands gebruikt een komma: "6,3 %" en "1,1 GBq". Gebruik `number()` of `mSv()`.',
   },
   {

@@ -4,8 +4,14 @@
  *
  *   node scripts/update-readme.mjs        # rewrite README.md
  *   node scripts/update-readme.mjs --check # exit 1 when the block is stale
+ *
+ * Two of the badges are measurements rather than versions: the test count and the
+ * first-load weight. Both were typed by hand and both had gone stale (396 tests
+ * in 28 suites, 106 kB), which is the failure mode the screenshots already had a
+ * guard for. They are regenerated here, from evidence, instead of remembered.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { PROCEDURES } from '../src/content/procedures.ts';
 import { THERAPIES } from '../src/content/therapies.ts';
@@ -15,6 +21,26 @@ import { FAQS, HOSPITALS, GLOSSARY } from '../src/content/library.ts';
 
 const START = '<!-- metrics:start -->';
 const END = '<!-- metrics:end -->';
+
+/**
+ * The test count, from the report `npm test` writes.
+ *
+ * A test cannot count itself, and a script cannot know how many tests a run will
+ * execute — but the run leaves a JSON report, and that is evidence. `null` when
+ * the report is missing (a fresh clone, `--check` before `npm test`), in which
+ * case the badge is left alone rather than guessed.
+ */
+function testCounts() {
+  try {
+    const report = JSON.parse(readFileSync('.vitest-report.json', 'utf8'));
+    const tests = report.numTotalTests;
+    const files = report.testResults?.length ?? report.numTotalTestSuites;
+    if (!Number.isInteger(tests) || !Number.isInteger(files)) return null;
+    return { tests, files };
+  } catch {
+    return null;
+  }
+}
 
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const urls = (sitemap.match(/<url>/g) ?? []).length;
@@ -29,6 +55,29 @@ const walk = (dir, out = []) => {
   return out;
 };
 const pages = walk('dist/client').length;
+
+/**
+ * The first-load weight, measured exactly as `check-budget.mjs` measures it: the
+ * four files a first visit downloads, gzipped. Kept in sync with that file's
+ * pick() rather than imported, because that script exits the process on failure.
+ */
+function firstLoadKb() {
+  const assets = 'dist/client/assets';
+  const files = readdirSync(assets).filter((file) => /\.(js|css)$/.test(file));
+  const pick = (pattern) => {
+    const match = files.filter((file) => pattern.test(file));
+    if (match.length !== 1) return null;
+    return gzipSync(readFileSync(join(assets, match[0]))).length;
+  };
+  const parts = [
+    /^react-[\w-]+\.js$/,
+    /^index-[\w-]+\.js$/,
+    /^site-[\w-]+\.js$/,
+    /^index-[\w-]+\.css$/,
+  ].map(pick);
+  if (parts.some((bytes) => bytes === null)) return null;
+  return (parts.reduce((sum, bytes) => sum + bytes, 0) / 1024).toFixed(1).replace('.', ',');
+}
 
 const rows = [
   ['Procedures', PROCEDURES.length],
@@ -60,7 +109,44 @@ if (!pattern.test(readme)) {
   console.error('README.md is missing the metrics block markers.');
   process.exit(1);
 }
-const next = readme.replace(pattern, block);
+let next = readme.replace(pattern, block);
+
+/**
+ * The two measurement badges. Each is matched by its alt text as well as its URL,
+ * so the wording stays readable and a hand-edited colour survives a rewrite.
+ */
+const badges = [];
+
+const firstLoad = firstLoadKb();
+if (firstLoad) {
+  badges.push([
+    /<img alt="First load: [^"]*" src="https:\/\/img\.shields\.io\/badge\/first%20load-[^"]*">/,
+    `<img alt="First load: ${firstLoad} kB gzip" src="https://img.shields.io/badge/first%20load-${encodeURIComponent(`${firstLoad} kB gzip`)}-1ba17c?style=flat-square">`,
+  ]);
+} else {
+  console.warn('dist/client/assets is incomplete — first-load badge left as it is');
+}
+
+const counts = testCounts();
+if (counts) {
+  // `441 passing in 32 files` in the alt text, `tests-441 passing` in the URL:
+  // two places, one source. 28 suites was the number that went stale.
+  badges.push([
+    /<img alt="Tests: [^"]*" src="https:\/\/img\.shields\.io\/badge\/tests-[^"]*">/,
+    `<img alt="Tests: ${counts.tests} passing in ${counts.files} files" src="https://img.shields.io/badge/tests-${counts.tests}%20passing-1ba17c?style=flat-square">`,
+  ]);
+} else {
+  console.warn('no .vitest-report.json — test badge left as it is (run `npm test` first)');
+}
+
+const testBadges = badges.map(([pattern, replacement]) => {
+  if (!pattern.test(next)) {
+    console.error('README.md is missing a measurement badge this script maintains.');
+    process.exit(1);
+  }
+  next = next.replace(pattern, replacement);
+  return replacement;
+});
 
 if (process.argv.includes('--check')) {
   if (next !== readme) {
@@ -70,5 +156,7 @@ if (process.argv.includes('--check')) {
   console.log('README metrics are up to date');
 } else {
   writeFileSync('README.md', next);
-  console.log(`README metrics updated (${rows.length} rows, ${urls} sitemap URLs)`);
+  console.log(
+    `README metrics updated (${rows.length} rows, ${urls} sitemap URLs, ${testBadges.length} badge(s))`
+  );
 }

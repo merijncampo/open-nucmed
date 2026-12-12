@@ -5,18 +5,29 @@ import {
   Check,
   Clock3,
   GitBranch,
+  Gauge,
   Info,
   Lock,
   Minus,
   Scale,
   ShieldCheck,
+  Timer,
 } from 'lucide-react';
 import { PageHeader } from '../components/shared/PageHeader';
 import { Alert } from '../components/ui/Feedback';
 import { useSeo } from '../lib/seo';
-import { GITHUB_DECISIONS, GITHUB_YES, SETTINGS_DOC, type Decision } from '../content/github';
+import {
+  ACTIONS_HEAVIEST,
+  ACTIONS_RATES,
+  ACTIONS_USAGE,
+  GITHUB_DECISIONS,
+  GITHUB_YES,
+  SETTINGS_DOC,
+  type Decision,
+} from '../content/github';
 import { REPO_FACTS } from '../content/repo';
-import { cn } from '../lib/utils';
+import { cn, nlNumber } from '../lib/utils';
+import { formatDate as formatDay } from '../lib/hooks';
 import { SITE } from '../content/site';
 
 const REPO = `https://github.com/${REPO_FACTS.slug}`;
@@ -72,6 +83,273 @@ function DecisionCard({ decision, index }: { decision: Decision; index: number }
         </p>
       )}
     </article>
+  );
+}
+
+/**
+ * Where the Actions minutes go — measured, with the window attached.
+ *
+ * The temptation with a usage alert is to print the two numbers it shows and
+ * leave it there. That figure is real but it is not a wall: standard runners
+ * are free and unlimited on a public repository, and what the alert is really
+ * spending is part of the included-compute dollar allowance. Both halves are on
+ * the page, because the first half without the second reads as a bill and the
+ * second half without the first reads as an excuse.
+ *
+ * Everything numeric comes from `ACTIONS_USAGE`; the page derives the shares,
+ * the dollars and the remaining allowance here rather than carrying them.
+ */
+function ActionsUsageSection() {
+  const usage = ACTIONS_USAGE;
+  const heaviestMinutes = ACTIONS_HEAVIEST.reduce((sum, job) => sum + job.minutes, 0);
+  const maxMinutes = Math.max(...usage.workflows.map((row) => row.minutes));
+  const dollars = usage.alertMinutes * usage.rate;
+  const row = (workflow: string) => usage.workflows.find((entry) => entry.workflow === workflow);
+  const prGuard = row('pr-guard');
+  const docker = row('docker');
+
+  return (
+    <section aria-labelledby="minuten" className="scroll-mt-28">
+      <div className="flex items-center gap-3">
+        <span className="h-px w-8 bg-ink-300" />
+        <span className="kicker text-ink-500">Gemeten</span>
+      </div>
+      <h2
+        id="minuten"
+        className="mt-2 font-display text-2xl font-extrabold text-ink-950 tracking-tight sm:text-3xl"
+      >
+        Waar de Actions-minuten heen gaan
+      </h2>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
+        GitHub stuurde een waarschuwing dat {nlNumber(usage.alertMinutes)} van de{' '}
+        {nlNumber(usage.alertLimit)} minuten bijna op waren. Dat getal is het startpunt van deze
+        sectie, niet het einde: hieronder staat wat er in dezelfde periode werkelijk is gedraaid,
+        per workflow, en daarna wat zo’n minuut hier eigenlijk kost.
+      </p>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            label: 'Meetperiode',
+            value: `${formatDay(usage.from)} – ${formatDay(usage.to)}`,
+            note: 'vijf opeenvolgende dagen',
+          },
+          { label: 'Runs', value: nlNumber(usage.runs), note: 'opeenvolgend, uit de API' },
+          {
+            label: 'Jobs',
+            value: nlNumber(usage.jobs),
+            note: 'de eenheid die de factuur telt',
+          },
+          {
+            label: 'Gefactureerde minuten',
+            value: nlNumber(usage.minutes),
+            note: `reëel ${nlNumber(Math.round(usage.elapsed))} min; de rest is afronding`,
+          },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-2xl border border-ink-100 bg-white p-4 shadow-plate"
+          >
+            <p className="label-micro-sm text-ink-400">{stat.label}</p>
+            <p className="mt-1.5 font-display text-xl font-extrabold tracking-tight text-ink-950 sm:text-2xl">
+              {stat.value}
+            </p>
+            <p className="mt-1 text-2xs leading-relaxed text-ink-500">{stat.note}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-left">
+            <caption className="sr-only">
+              Gefactureerde Actions-minuten per workflow, {formatDay(usage.from)} tot en met{' '}
+              {formatDay(usage.to)}, met het aantal jobs en de reële looptijd
+            </caption>
+            <thead className="border-b border-ink-100 bg-global-wash/60">
+              <tr className="label-micro-sm text-ink-400">
+                <th scope="col" className="px-5 py-3">
+                  Workflow
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Jobs
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Reëel
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Gefactureerd
+                </th>
+                <th scope="col" className="px-5 py-3">
+                  Aandeel
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink-100">
+              {usage.workflows.map((row) => (
+                <tr key={row.workflow} className="align-middle">
+                  <th scope="row" className="px-5 py-3 font-mono text-xs font-normal text-ink-800">
+                    {row.workflow}
+                  </th>
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-ink-600">
+                    {nlNumber(row.jobs)}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-ink-500">
+                    {nlNumber(Math.round(row.elapsed))} min
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-ink-950">
+                    {nlNumber(row.minutes)} min
+                  </td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-1.5 w-full max-w-24 overflow-hidden rounded-full bg-ink-100">
+                        <div
+                          className={cn(
+                            'h-full rounded-full',
+                            // ember-600 and not 500: the bar is 6 px tall, and 500 measures
+                            // 2,84:1 on the ink-100 track — under the 3:1 that a UI
+                            // component needs. The percentage next to it carries the
+                            // meaning; the bar only has to be visible.
+                            row.workflow === 'docker' ? 'bg-ember-600' : 'bg-jade-600/60'
+                          )}
+                          style={{ width: `${Math.round((row.minutes / maxMinutes) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="w-9 shrink-0 text-right font-mono text-2xs tabular-nums text-ink-500">
+                        {Math.round((row.minutes / usage.minutes) * 100)}%
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot className="border-t border-ink-200 bg-global-wash/40">
+              <tr>
+                <th scope="row" className="px-5 py-3 label-micro-sm text-ink-500">
+                  Totaal
+                </th>
+                <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-ink-700">
+                  {nlNumber(usage.jobs)}
+                </td>
+                <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-ink-500">
+                  {nlNumber(Math.round(usage.elapsed))} min
+                </td>
+                <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-ink-950">
+                  {nlNumber(usage.minutes)} min
+                </td>
+                <td className="px-5 py-3 font-mono text-2xs tabular-nums text-ink-400">100%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p className="border-t border-ink-100 px-5 py-3 text-2xs leading-relaxed text-ink-400">
+          Bron: {usage.source}. “Reëel” is de opgetelde looptijd van de jobs, “gefactureerd” is
+          dezelfde tijd per job naar boven afgerond op hele minuten — dat verschil is het hele
+          verhaal achter <code className="font-mono">pr-guard</code>:{' '}
+          {nlNumber(prGuard?.elapsed ?? 0)} reële minuten over {nlNumber(prGuard?.jobs ?? 0)} korte
+          jobs worden {nlNumber(prGuard?.minutes ?? 0)} gefactureerde.
+        </p>
+      </div>
+
+      <div className="mt-4 grid gap-3 lg:grid-cols-[1.15fr_1fr]">
+        <div className="rounded-3xl border border-ink-100 bg-white p-5 shadow-plate sm:p-6">
+          <div className="flex items-center gap-2 text-ink-500">
+            <Timer size={15} aria-hidden="true" />
+            <p className="label-micro">De vier duurste jobs</p>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink-600">
+            Samen {nlNumber(heaviestMinutes)} van de {nlNumber(usage.minutes)} minuten —{' '}
+            {Math.round((heaviestMinutes / usage.minutes) * 100)}% in vier regels. Alle vier draaien
+            ze op elke pull request én op elke push naar main — de arm64-leg op een eigen native
+            runner, de rest op <code className="font-mono text-2xs">ubuntu-latest</code>.
+          </p>
+          <ul className="mt-4 space-y-3">
+            {ACTIONS_HEAVIEST.map((job) => (
+              <li key={job.job} className="border-t border-ink-100 pt-3 first:border-0 first:pt-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-mono text-2xs leading-relaxed text-ink-800">{job.job}</p>
+                  <p className="shrink-0 font-mono text-xs tabular-nums text-ink-950">
+                    {nlNumber(job.minutes)} min
+                  </p>
+                </div>
+                <p className="mt-1 text-2xs text-ink-400">
+                  {nlNumber(job.runs)} × {nlNumber(job.minutesPerRun, 1)} min per run
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-3xl border border-ember-200/70 bg-ember-50/50 p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-ember-700">
+            <Gauge size={15} aria-hidden="true" />
+            <p className="label-micro text-ember-700">Wat de waarschuwing telt</p>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink-700">
+            Deze repo is publiek. Standaard runners zijn daar gratis en onbeperkt — ook de native
+            arm64-runner. Wat de waarschuwing wél opmaakt, is het tegoed aan rekenkracht in dollars:
+          </p>
+          <dl className="mt-4 space-y-2 border-t border-ember-200/60 pt-3 text-xs">
+            {[
+              ['Getoond in de melding', `${nlNumber(usage.alertMinutes)} min`],
+              ['Tarief dat erachter zit', `$${nlNumber(usage.rate, 3)} per min`],
+              ['Komt neer op', `$${nlNumber(dollars, 2)} van $${nlNumber(usage.allowance)}`],
+              ['Reset van het tegoed', formatDay(usage.alertReset)],
+            ].map(([term, value]) => (
+              <div key={term} className="flex justify-between gap-3">
+                <dt className="text-ink-600">{term}</dt>
+                <dd className="font-mono tabular-nums text-ink-950">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 border-t border-ember-200/60 pt-3 text-2xs leading-relaxed text-ink-600">
+            {/* The multiplication sign loses its spaces between a number and a
+                currency symbol, which is not what Dutch arithmetic looks like;
+                the factors are marked `nowrap` so the line never breaks there. */}
+            <span className="whitespace-nowrap">
+              {nlNumber(usage.alertMinutes)} × ${nlNumber(usage.rate, 3)}
+            </span>{' '}
+            ≈ ${nlNumber(dollars, 2)}. Die twee getallen staan naast elkaar omdat ze allebei waar
+            zijn: de runners kosten niets, en het tegoed raakt op. Wat er ná het tegoed gebeurt, is
+            de vraag die de moeite waard is — en het antwoord staat hieronder.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-plate">
+        <div className="p-5 sm:p-6">
+          <div>
+            <p className="label-micro text-ink-400">Als het tegoed op is</p>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-700">
+              Publieke repo’s met standaard runners worden niet gefactureerd, ook niet daarna. Wat
+              wél geld kost, zijn <em>larger runners</em> — die worden in een publieke repo gewoon
+              per minuut gerekend. Deze repo gebruikt ze niet: alle {REPO_FACTS.workflows} workflows
+              draaien op de standaard runners, op één matrix-regel na die per platform kiest.
+            </p>
+            <p className="mt-3 max-w-xl text-2xs leading-relaxed text-ink-500">
+              Het getal in de melding is dus een verbruikssignaal, geen rekening. De eerlijke
+              conclusie is niet “we moeten minder doen” maar “deze dagen waren druk”:{' '}
+              {nlNumber(usage.runs)} runs, waarvan {nlNumber(docker?.jobs ?? 0)} docker-jobs. Een
+              rustige maand ziet er anders uit, en daarom staat de meetperiode erbij in plaats van
+              een maandomzet.
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-ink-100 bg-global-wash/40 px-5 py-4 sm:px-6">
+          <p className="label-micro-sm text-ink-400">Tarief per minuut, voor de volledigheid</p>
+          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5">
+            {ACTIONS_RATES.map((rate) => (
+              <li key={rate.runner} className="text-2xs text-ink-600">
+                <span className="font-mono tabular-nums text-ink-800">
+                  ${nlNumber(rate.perMinute, 3)}
+                </span>{' '}
+                · {rate.runner}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -209,6 +487,9 @@ export function GithubDecisionsPage() {
             ))}
           </div>
         </section>
+
+        {/* Minuten ------------------------------------------------------ */}
+        <ActionsUsageSection />
 
         <Alert tone="info" title="Twee soorten “uit”">
           <p>

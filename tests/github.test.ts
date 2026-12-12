@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_FACTS } from '../src/content/repo';
+import { ACTIONS_HEAVIEST, ACTIONS_USAGE } from '../src/content/github';
 
 /**
  * The parts of the GitHub repository that a reader meets before the code: issue
@@ -130,5 +131,80 @@ describe('the numbers on /over/github', () => {
     // A literal like '33 van 33' is the failure mode this test exists for.
     expect(page).not.toMatch(/\d+ van \d+/);
     expect(page).toContain('REPO_FACTS');
+  });
+});
+
+/**
+ * The usage table on `/over/github`.
+ *
+ * This is the one block on the site whose numbers do *not* come out of the repo:
+ * they come out of GitHub's API over a five-day window, and nobody can re-derive
+ * them from the source. That makes them exactly the numbers that rot silently.
+ * The guards below are therefore about internal consistency and about the repo
+ * half of the claim — a workflow that was renamed or removed may not stay in the
+ * table, the rows must add up to the total, and the page must not carry a second
+ * copy of a figure it already gets from the module.
+ */
+describe('the Actions usage table', () => {
+  const names = readdirSync('.github/workflows')
+    .filter((file) => file.endsWith('.yml'))
+    .map((file) => readFileSync(join('.github/workflows', file), 'utf8'))
+    .map((raw) => raw.match(/^name:\s*(.+)$/m)?.[1]?.trim())
+    .filter((name): name is string => Boolean(name));
+
+  it('lists only workflows that exist, plus the Dependabot updates', () => {
+    for (const row of ACTIONS_USAGE.workflows) {
+      if (row.workflow === 'Dependabot') continue;
+      expect(names, row.workflow).toContain(row.workflow);
+    }
+  });
+
+  it('has a row for every workflow except the one that never ran', () => {
+    const listed = new Set(ACTIONS_USAGE.workflows.map((row) => row.workflow));
+    const missing = names.filter((name) => !listed.has(name));
+    // `maintenance` is scheduled monthly and fell outside the window; it is the
+    // only workflow that may be absent, and the test says so instead of hiding it.
+    expect(missing).toEqual(['maintenance']);
+  });
+
+  it('adds up: rows to the total, and billed is never below the real duration', () => {
+    const jobs = ACTIONS_USAGE.workflows.reduce((sum, row) => sum + row.jobs, 0);
+    const minutes = ACTIONS_USAGE.workflows.reduce((sum, row) => sum + row.minutes, 0);
+    expect(jobs).toBe(ACTIONS_USAGE.jobs);
+    expect(minutes).toBe(ACTIONS_USAGE.minutes);
+    for (const row of ACTIONS_USAGE.workflows) {
+      // Rounding up per job can only add: this catches a row where the two
+      // columns were swapped, which is the mistake that reads as plausible.
+      expect(row.minutes, row.workflow).toBeGreaterThanOrEqual(Math.floor(row.elapsed));
+      expect(row.jobs, row.workflow).toBeGreaterThan(0);
+    }
+    expect(ACTIONS_USAGE.elapsed).toBeLessThanOrEqual(ACTIONS_USAGE.minutes);
+  });
+
+  it('keeps the window and the counts that make the figures checkable', () => {
+    expect(ACTIONS_USAGE.from < ACTIONS_USAGE.to).toBe(true);
+    expect(ACTIONS_USAGE.runs).toBeGreaterThan(0);
+    // The heaviest jobs are a subset of the bill, never more than all of it.
+    const heaviest = ACTIONS_HEAVIEST.reduce((sum, job) => sum + job.minutes, 0);
+    expect(heaviest).toBeLessThan(ACTIONS_USAGE.minutes);
+    // Billing rounds up per job, so `runs × per run` sits between the real
+    // duration and that duration plus one minute per job. This is the band
+    // the two columns are allowed to differ in: no job may bill more.
+    for (const job of ACTIONS_HEAVIEST) {
+      const real = job.runs * job.minutesPerRun;
+      expect(real, job.job).toBeLessThanOrEqual(job.minutes + 0.5);
+      expect(real, job.job).toBeGreaterThan(job.minutes - job.runs);
+    }
+  });
+
+  it('states the dollar side of the alert rather than only the minutes', () => {
+    const page = readFileSync('src/pages/GithubDecisionsPage.tsx', 'utf8');
+    // The honest answer to "90% of your minutes is gone" is two facts: standard
+    // runners are free on a public repo, and the alert counts a dollar allowance.
+    expect(page).toContain('ACTIONS_USAGE');
+    expect(page).toContain('ACTIONS_RATES');
+    // A hardcoded minute figure in the markup is the regression this catches.
+    expect(page).not.toMatch(/1\.?804/);
+    expect(page).not.toMatch(/2\.?000 minuten/);
   });
 });

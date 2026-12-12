@@ -84,7 +84,7 @@ subset is Latijns, dus `→`, `γ` en `β⁺` bestaan er niet in. Pijlen worden 
 geometrie getekend en stralingssoorten worden voluit geschreven.
 
 Twee dingen die er bewust **niet** op staan: een testaantal en de a11y-check-teller.
-Die veranderen bij elke commit, en een foto die "396 tests" belooft is binnen een
+Die veranderen bij elke commit, en een foto die een testaantal belooft is binnen een
 week onwaar. Op de statuskaart staan daarom alleen cijfers die uit een bestand in
 deze repo komen (voorgerenderde pagina's uit de README-metrics, sitemap-URL's uit
 `public/sitemap.xml`) plus de eigenschappen die de poorten afdwingen.
