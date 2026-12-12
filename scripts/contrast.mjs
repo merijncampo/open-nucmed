@@ -91,6 +91,10 @@ function audit(theme, vars) {
       'white/70': blend(WHITE, plate, 0.7),
       'white/60': blend(WHITE, plate, 0.6),
       'white/55': blend(WHITE, plate, 0.55),
+      // The footer and the phone menu use 60 % and 55 % for body-sized links and
+      // labels; 40–45 % only for decorative chevrons and one illustration caption.
+      // Anything that carries words sits at or above the 55 % rung.
+      'white/40': blend(WHITE, plate, 0.4),
       'white/50': blend(WHITE, plate, 0.5),
       'jade-300': vars['accent-300'],
     };
