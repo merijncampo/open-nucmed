@@ -123,9 +123,10 @@ export function buildData() {
     },
     announcement: `Open source · ${PROCEDURES.length} onderzoeken · ${THERAPIES.length} therapieën · geen trackers`,
     heroLink: 'Biodistributie in de tijd: scroll van injectie naar 24 uur',
-    // The trust bar under the hero. `src/content/counts.ts` cannot be imported here
-    // (it pulls the content layer in through extensionless specifiers, which Node's
-    // own TypeScript loader does not resolve), so the three labels live here — and
+    // The numbers strip that closes the home page. `src/content/counts.ts` cannot
+    // be imported here (it pulls the content layer in through extensionless
+    // specifiers, which Node's own TypeScript loader does not resolve), so the
+    // three labels live here — and
     // `tests/readme-images.test.ts` asserts each of them still appears verbatim in
     // that module. Move a label there and the test tells you to move it here.
     trust: [

@@ -24,65 +24,72 @@ const CATEGORY_STYLE: Record<string, string> = {
 /** Exported so `/updates` uses the same map instead of a copy that can drift. */
 export { CATEGORY_STYLE };
 
+/** Newest first: the block says "nieuwste eerst", so it cannot rely on the order
+ * a content file happens to have. A copy, because `.sort()` mutates. */
+const LATEST = [...UPDATES].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+
 export function UpdatesSection() {
   return (
     <section className="wrap py-20 sm:py-24">
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-        <div>
-          <SectionHeading
-            eyebrow="Redactioneel"
-            title="Wat er verandert in de nucleaire geneeskunde"
-            description="Richtlijnen, veiligheidsadviezen en platformreleases — met bron en datum, zodat u weet waar u op afgaat."
-          />
-          <ButtonLink
-            to="/updates"
-            variant="ghost"
-            className="mt-6 -ml-3"
-            iconRight={<ArrowRight size={15} />}
-          >
+      <SectionHeading
+        eyebrow="Redactioneel"
+        title="Actueel & innovatie"
+        description="Richtlijnen, veiligheidsadviezen en platformreleases — nieuwste eerst, met bron en datum, zodat u weet waar u op afgaat."
+        action={
+          <ButtonLink to="/updates" variant="outline" iconRight={<ArrowRight size={15} />}>
             Alle updates
           </ButtonLink>
-        </div>
+        }
+      />
+      {/* The design's band: four white cards in a row, each a teaser. Ours keeps
+          the date in the corner instead of a bookmark icon, because the date is
+          the one thing a reader of a medical update needs to judge. */}
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        {LATEST.map((update) => (
+          <li key={update.id} className="min-w-0">
+            <Link
+              to={`/updates/${update.id}`}
+              className="card card-hover group flex h-full flex-col p-6"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span
+                  className={cn(
+                    'rounded-md px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.12em]',
+                    CATEGORY_STYLE[update.category] ?? CATEGORY_STYLE.Platform
+                  )}
+                >
+                  {update.category}
+                </span>
+                <time
+                  dateTime={update.date}
+                  className="shrink-0 font-display text-3xs font-extrabold uppercase tracking-[0.12em] text-ink-400"
+                >
+                  {formatDate(update.date)}
+                </time>
+              </div>
 
-        <ul className="divide-y divide-ink-100">
-          {UPDATES.slice(0, 4).map((update) => (
-            <li key={update.id}>
-              <Link
-                to={`/updates/${update.id}`}
-                className="group flex flex-col gap-2 py-5 transition-colors hover:bg-white/60 sm:flex-row sm:items-baseline sm:gap-6"
-              >
-                <div className="flex shrink-0 items-center gap-3 sm:w-40">
-                  <span className="font-display text-2xs font-extrabold tracking-wide text-ink-400">
-                    {formatDate(update.date)}
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        'rounded-md px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.12em]',
-                        CATEGORY_STYLE[update.category] ?? CATEGORY_STYLE.Platform
-                      )}
-                    >
-                      {update.category}
-                    </span>
-                    <h3 className="text-base font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-jade-800">
-                      {update.title}
-                    </h3>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-500">
-                    {update.summary}
-                  </p>
-                </div>
-                <ArrowRight
-                  size={15}
-                  className="hidden shrink-0 text-ink-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-ink-700 sm:block"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+              <h3 className="mt-4 font-display text-base font-extrabold leading-snug tracking-tight text-ink-950 transition-colors group-hover:text-jade-800">
+                {update.title}
+              </h3>
+              <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-500">
+                {update.summary}
+              </p>
+
+              <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+                <span className="inline-flex items-center gap-1.5 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-jade-700">
+                  Lees verder
+                  <ArrowRight
+                    size={12}
+                    aria-hidden="true"
+                    className="transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </span>
+                <span className="truncate text-3xs font-medium text-ink-400">{update.author}</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

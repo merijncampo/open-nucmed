@@ -245,10 +245,15 @@ die daar nog stonden:
    uit het ontwerp (één brede plaat, statement links, vier tegels rechts), maar met
    de tellingen als bewijs in plaats van de claim "Medisch Expertise Centrum". De
    vier tegels zijn dezelfde vier domeinen als in het ontwerp (fysiologie, zorg,
-   onderwijs, zorgvuldigheid) met een regel uitleg erbij.
-   Het **nieuwsraster** is bewust niet overgenomen: de berichten in het ontwerp zijn
-   verzonnen 2026-berichten van EANM/NVNG. `/updates` is het eerlijke alternatief en
-   `UpdatesSection` staat al op de homepage.
+   onderwijs, zorgvuldigheid) met een regel uitleg erbij; de rechterkolom verspringt
+   zoals in het ontwerp.
+   Het **nieuwsraster** is overgenomen als vorm, niet als inhoud: vier witte kaarten
+   in een rij met het label linksboven en de datum rechtsboven, gevuld uit `UPDATES`
+   in plaats van de verzonnen EANM/NVNG-berichten van het ontwerp. Een kaart zonder
+   bron en datum zou hier een claim zijn.
+   De **volgorde** volgt het ontwerp: plaat direct onder de hero, en de cijferstrip
+   (`TrustBar`) sluit de pagina vóór de call to action in plaats van erboven. Boven
+   de plaat herhaalde de strip de drie getallen die de plaat al noemt.
 2. **De footer** — gedaan. Donkere plaat (`ink-950`), merk + één zin, de drie
    tellingen, de drie linkgroepen en de disclaimer; geen mono-labels meer.
 3. **De donkere secties** — gedaan. `TheranosticsFeature`, `ClosingCta` en

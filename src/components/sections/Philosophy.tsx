@@ -94,7 +94,11 @@ export function Philosophy() {
             </div>
 
             <div className="lg:col-span-5">
-              <ul className="grid grid-cols-2 gap-3">
+              {/* The design staggers the second column: the right-hand tiles sit
+                  half a tile lower, so the block reads as a composition instead of
+                  a table. `even:` is the second column in a two-up grid at every
+                  width this list is shown at. */}
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-3 [&>li:nth-child(even)]:mt-6">
                 {TILES.map((tile) => (
                   <li
                     key={tile.title}
