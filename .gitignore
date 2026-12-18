@@ -49,3 +49,8 @@ coverage/
 
 # Playwright interaction demo from scripts/capture-tour.mjs (not the README tour).
 tour-demo/
+
+# Local AI environments and browser test artifacts may contain private data.
+.venv*/
+playwright-report/
+test-results/
