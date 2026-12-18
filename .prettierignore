@@ -32,3 +32,6 @@ SECURITY.md
 OPNIEUW_OPBOUWEN.md
 docs/*.md
 .github/PULL_REQUEST_TEMPLATE.md
+
+# Third-party skill, preserved verbatim with its licence.
+.claude/skills/frontend-design/SKILL.md

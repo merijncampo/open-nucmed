@@ -13,6 +13,11 @@
 .git
 .gitignore
 node_modules
+.venv*
+playwright-report
+test-results
+.claude
+e2e
 dist
 dist-ssr
 coverage
