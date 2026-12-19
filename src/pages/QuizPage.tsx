@@ -45,7 +45,7 @@ export function QuizPage() {
   // Progress, kept in this browser only (same storage as the academy checklist).
   // A session is worth resuming; a score without its questions is worthless, so
   // the seed travels with the answers and the option order stays reproducible.
-  const [progress, setProgress] = usePersistentState<{
+  const [progress, setProgress, progressHydrated] = usePersistentState<{
     seed: number;
     step: number;
     answers: (number | null)[];
@@ -65,7 +65,8 @@ export function QuizPage() {
   // older question count) from breaking the session.
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
-    if (hydrated) return;
+    // Do not consume the initial placeholder before localStorage has loaded.
+    if (hydrated || !progressHydrated) return;
     setHydrated(true);
     // Validated, not cast: the entry is reader-editable storage, and an old build
     // may have written a different question count.
@@ -78,7 +79,7 @@ export function QuizPage() {
     if (progress.step > 0 || progress.answers.some((answer) => answer !== null)) {
       setRestored(true);
     }
-  }, [hydrated, progress, QUESTION_COUNT]);
+  }, [hydrated, progress, progressHydrated, QUESTION_COUNT]);
 
   useSeo({
     title: 'Kennisquiz nucleaire geneeskunde',
