@@ -1,16 +1,4 @@
-/**
- * Why the repository is configured the way it is — the *no* column.
- *
- * A GitHub repo accumulates features: merge queues, rulesets, lockfiles, release
- * signing. Every one of them is defensible in isolation and every one of them is
- * a thing somebody has to understand at 3 a.m. This module is the visible half of
- * `docs/repo-settings.md`: the decisions that were considered and *not* taken, with
- * the date on which the answer changes.
- *
- * The rule for this file: no feature lands here without a concrete condition under
- * which it becomes the right choice. "Not needed" is not a reason; "one developer,
- * so the queue solves a problem that is not here" is.
- */
+/** Project decisions and recorded usage, not a live view of GitHub settings. */
 
 export interface Decision {
   id: string;
@@ -41,15 +29,15 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
   {
     id: 'samenwerken',
     label: 'Samenwerken',
-    title: 'Dingen die pas werken met meer dan één persoon',
+    title: 'Samenwerken en documentatie',
     intro:
-      'Deze repo heeft één beheerder en kleine pull requests die op elkaar volgen. Een aantal GitHub-functies lost precies het probleem op dat je met een team hebt, en voegt bij één persoon alleen wachttijd toe.',
+      'Samenwerkingsfuncties vragen onderhoud. Hun waarde hangt af van het aantal bijdragers en de manier van werken.',
     decisions: [
       {
         id: 'merge-queue',
         feature: 'Merge queue',
-        what: 'GitHub test elke PR opnieuw tegen de laatste main voordat hij merget, en merget de rij in één keer.',
-        why: 'De queue bestaat voor één situatie: twee pull requests die elk groen zijn en samen breken. Met één ontwikkelaar die zijn PR\'s na elkaar merget, is die situatie er niet — en elke merge krijgt er een wachttijd bij.',
+        what: 'GitHub test wijzigingen in een wachtrij tegen de doelbranch en eerder ingeplande wijzigingen.',
+        why: 'Een merge queue helpt bij parallelle pull requests die samen conflicteren, maar voegt ook extra runs en wachttijd toe.',
         when: 'Zodra twee of meer mensen parallel aan main werken. Let dan op: de queue draait je workflows op een gh-readonly-queue/…-ref, dus een trigger op push naar main dekt die run niet af.',
         cost: 'geen',
       },
@@ -66,8 +54,8 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
         id: 'wiki',
         feature: 'Wiki',
         what: 'Een tweede documentatieplek, los van de code.',
-        why: 'Twee bronnen van waarheid lopen uit elkaar, en de wiki heeft geen review, geen diff en geen CI. De docs staan in docs/ en gaan mee in dezelfde PR als de code waar ze over gaan.',
-        when: 'Nooit voor deze repo. Documentatie die bij de code hoort, hoort in de repo.',
+        why: 'De projectdocumentatie staat in docs/ en kan met de code mee worden beoordeeld. Een extra wiki vraagt apart onderhoud; de instelling kan in GitHub anders staan dan dit advies.',
+        when: 'Herzie deze keuze als er een duidelijke eigenaar en een taak voor de wiki is.',
         cost: 'geen',
       },
     ],
@@ -75,16 +63,16 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
   {
     id: 'veiligheid',
     label: 'Veiligheid',
-    title: 'Waar de grens ligt, en waarom die niet verschuift',
+    title: 'Beveiliging van workflows',
     intro:
-      'Deze repo bouwt een publieke site zonder server en zonder gebruikersgegevens. De aanvalsvlakken die overblijven zitten in de workflows zelf — en daar zijn een paar patronen die er nooit in mogen.',
+      'Een statische site heeft ook risico’s, onder meer in afhankelijkheden en workflows. Beperk rechten en beoordeel wijzigingen.',
     decisions: [
       {
         id: 'pull-request-target',
         feature: 'pull_request_target',
-        what: 'Een trigger waarbij een workflow uit de default branch draait met toegang tot secrets, ook voor een PR uit een fork.',
-        why: 'Sinds 8 december 2025 draait deze trigger altijd in de context van de default branch, en actions/checkout (v7+) weigert een fork-merge. Elke PR die repo-rechten nodig heeft, is hier een lek. Er is geen configuratie die dit veilig maakt.',
-        when: 'Nooit. Een workflow die op een PR reageert gebruikt pull_request met permissions: contents: read.',
+        what: 'Een trigger die draait in de context van de basisrepository en afhankelijk van de instellingen extra rechten en secrets kan krijgen.',
+        why: 'Deze trigger draait in de context van de basisrepository. Onvertrouwde PR-code uitvoeren met die rechten is gevaarlijk. In deze repository gebruiken workflows deze trigger niet.',
+        when: 'Gebruik voor gewone PR-controles pull_request met zo beperkt mogelijke rechten. Een uitzondering vraagt een aparte beveiligingsbeoordeling.',
         cost: 'geen',
       },
       {
@@ -92,16 +80,16 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
         feature: 'Cache schrijven vanuit een PR',
         what: 'Een fork-PR die de Actions-cache vult die de release daarna leest.',
         why: 'Dit is de TanStack-aanval: de cache is geen build-artefact maar een gedeeld kanaal. In docker.yml staat cache-to daarom leeg op een pull_request, en actions/cache/save draait alleen buiten PR\'s.',
-        when: 'Nooit. Een PR mag lezen, niet schrijven.',
+        when: 'Houd vertrouwde releasecaches gescheiden van onbetrouwbare pull requests en beoordeel uitzonderingen zorgvuldig.',
         cost: 'geen',
-        instead: 'Cache alleen schrijven op main, met een token dat niet in een PR bestaat.',
+        instead: 'De Docker-workflow schrijft zijn buildcache niet vanuit een pull request.',
       },
       {
         id: 'action-tags',
         feature: 'Acties op een tag (@v4)',
         what: 'De gebruikelijke notatie in GitHub-workflows.',
         why: 'Een tag is verplaatsbaar. Wie de upstream-repo beheert — of hem overneemt — kan @v4 naar andere code laten wijzen en de volgende run draait die code met jouw token. Elke action-reference staat daarom op een volledige commit-SHA, met de versie in een comment ernaast — het aantal staat in `src/content/repo.ts` en wordt door een test uit de workflows herleid.',
-        when: 'Nooit. Pinnen op een SHA is één regel meer en neemt het hele risico weg.',
+        when: 'Behoud SHA-pinning en beoordeel wijzigingen: de vastgezette code en transitieve afhankelijkheden kunnen nog steeds kwetsbaar zijn.',
         cost: 'geen',
         instead: 'Dependabot stelt de SHA voor als er een nieuwe versie is, met de oude en nieuwe versie in de PR-titel.',
       },
@@ -110,16 +98,16 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
   {
     id: 'release',
     label: 'Releases',
-    title: 'Twee instellingen die je vóór de eerste release moet zetten',
+    title: 'Releases en afhankelijkheden',
     intro:
-      'Deze twee zijn geen workflows maar eenmalige schakelaars, en ze hebben één eigenschap gemeen: ze werken niet met terugwerkende kracht. Een tag die later immutable wordt, is dat niet voor de tags die al bestaan.',
+      'Releasebescherming en lockfiles vragen een aparte afweging. Controleer de actuele instellingen in GitHub; deze website is geen live instellingenoverzicht.',
     decisions: [
       {
         id: 'immutable-release',
         feature: 'Immutable releases',
         what: 'Een gepubliceerde release en zijn tag kunnen niet meer worden gewijzigd of verplaatst.',
-        why: 'Er is nog geen release gepubliceerd, dus er is nu niets te beschermen. Zodra er een image met een attestatie naast een release staat, is een verplaatsbare tag het gat ernaast.',
-        when: 'Direct vóór de eerste gh release create — niet erna.',
+        why: 'Deze keuze moet vóór publicatie worden beoordeeld. De huidige instelling is niet uit de repositorybestanden af te leiden.',
+        when: 'Controleer vóór het maken van een release de actuele GitHub-documentatie en instelling.',
         cost: 'later',
         instead: 'Tot die tijd: releases alleen vanaf een getagde commit op main, en het image verifiëren met gh attestation verify.',
       },
@@ -127,43 +115,43 @@ export const GITHUB_DECISIONS: DecisionGroup[] = [
         id: 'tag-ruleset',
         feature: 'Ruleset voor tags',
         what: 'Wie een tag als v* mag aanmaken, en dat hij niet overschrijfbaar is.',
-        why: 'Zonder releases is er niets te beschermen; de regel zou alleen in de weg zitten bij het zetten van de eerste tag.',
-        when: 'Samen met immutable releases: v* alleen aanmaakbaar door een beheerder.',
+        why: 'Tagbescherming vraagt afstemming over wie releases mag maken. De daadwerkelijke GitHub-regels zijn niet zichtbaar in de broncode.',
+        when: 'Beoordeel wie releasetags mag aanmaken of wijzigen voordat er wordt gepubliceerd.',
         cost: 'later',
       },
       {
         id: 'workflow-lockfiles',
         feature: 'Workflow-lockfiles',
         what: 'actions.lock plus gh actions-lock: één bestand dat elke actie en zijn transities vastlegt.',
-        why: 'Nog in preview. Pinnen op een SHA dekt hetzelfde risico af voor de acties die je zelf aanroept: een verplaatste tag levert niets op. Wat lockfiles extra doen — de transities van een actie controleren — is pas zinvol als het GA is en het formaat niet meer schuift.',
-        when: 'Zodra het algemeen beschikbaar is.',
+        why: 'Direct gebruikte acties zijn op een commit vastgezet. Controleer de actuele beschikbaarheid en aanvullende waarde van lockfiles voordat je ze invoert.',
+        when: 'Als het formaat en de aanvullende beveiliging geschikt zijn voor dit project.',
         cost: 'later',
       },
     ],
   },
 ];
 
-/** The two things that *are* on, and what they bought. */
+/** Repository configuration, not a live view of GitHub account settings. */
 export const GITHUB_YES = [
   {
-    feature: 'Attestatie van het image',
-    detail:
-      'gh attestation verify laat een ziekenhuis controleren wie het image bouwde en uit welke commit — zonder deze repo te vertrouwen.',
+    feature: 'Kwaliteitscontroles',
+    detail: 'De build-workflow controleert onder meer tests, inhoud, toegankelijkheid en beveiliging bij pull requests.',
+    file: '.github/workflows/build.yml',
   },
   {
-    feature: 'Native ARM-runners',
-    detail:
-      'De arm64-build draaide onder QEMU en liep tegen de tijdslimiet. Native runners halen die job eruit zonder een check te schrappen.',
+    feature: 'Afhankelijkheden bijhouden',
+    detail: 'Dependabot is in de repository geconfigureerd voor npm, GitHub Actions en Docker. Controleer waarschuwingen en updates in GitHub.',
+    file: '.github/dependabot.yml',
   },
   {
-    feature: 'Private vulnerability reporting',
-    detail:
-      'SECURITY.md verwijst ernaar; een melder hoeft geen publiek issue te openen om een lek te melden.',
+    feature: 'Container bouwen en testen',
+    detail: 'De Docker-workflow bouwt voor amd64 en arm64. Een versie-tag kan publicatie en herkomstattestatie starten.',
+    file: '.github/workflows/docker.yml',
   },
   {
-    feature: 'Branch protection met verplichte checks',
-    detail:
-      'Geen niet-groene commit kan op main landen. Dat is de reden dat elke PR hier dezelfde negen checks laat zien.',
+    feature: 'Kwetsbaarheid melden',
+    detail: 'De beveiligingsinstructies beschrijven een privé meldroute. Of GitHub-instellingen aanstaan is niet uit deze pagina af te lezen.',
+    file: 'SECURITY.md',
   },
 ];
 
@@ -171,35 +159,13 @@ export const GITHUB_YES = [
 export const SETTINGS_DOC = 'docs/repo-settings.md';
 
 /**
- * What the workflows actually cost, measured rather than estimated.
- *
- * GitHub's usage alert speaks in minutes, so the honest answer to "where do they
- * go" is a breakdown per workflow. The honest caveat is stronger than it first
- * looked: standard runners in a *public* repository are free and do not touch the
- * included compute allowance at all, so the minutes below are a measurement of
- * what this repo asks of GitHub — not a bill, and not a dollar figure. An earlier
- * version of this page multiplied them by the per-minute rate anyway and printed
- * "$10,82 of $12"; that was arithmetic on a rate that does not apply here.
- *
- * Two things make the numbers look odd and are therefore stored, not hidden:
- * `minutes` is usage as GitHub measures it (rounded up per job — so a job of six
- * seconds counts as one minute), `elapsed` is the sum of real job durations.
- * `pr-guard` is the case in point: 96 jobs of a few seconds each are ten real
- * minutes and 91 measured.
- *
- * The figures come from the job list of 400 consecutive runs, not from the run
- * list: a run's wall clock counts parallel jobs once, usage counts each job.
- * The window, the run count and the job count travel with the numbers, because
- * a figure without its measurement window is a claim.
- *
- * `tests/github.test.ts` re-derives the workflow names from `.github/workflows`
- * and re-adds the rows, so a renamed or removed workflow cannot leave a row
- * pointing at nothing, and a typo cannot pass unnoticed.
+ * Recorded Actions usage from a five-day job-list snapshot. Rounded job minutes
+ * are not a bill, current account usage, or proof of an alert's cause.
  */
 export interface WorkflowUsage {
   /** Workflow `name:` in `.github/workflows`, or `Dependabot` for its updates. */
   workflow: string;
-  /** Jobs in the window — the unit the bill uses. */
+  /** Jobs in the historical window. */
   jobs: number;
   /** Real job duration, summed, in minutes. */
   elapsed: number;
@@ -219,16 +185,7 @@ export interface ActionsUsage {
   minutes: number;
   /** Where the numbers come from, printed under the table. */
   source: string;
-  /**
-   * The alert's two figures, quoted because they are what prompted the page.
-   *
-   * Deliberately *not* turned into dollars on this page. Standard runners in a
-   * public repository do not draw from the included compute allowance, so the
-   * per-minute rate has nothing here to multiply — GitHub measures this usage in
-   * minutes and charges nothing for it. What the alert counts is therefore a
-   * question about the account, not about these workflows, and the page says so
-   * instead of inventing a sum.
-   */
+  /** The alert figures recorded alongside this snapshot, not current billing. */
   alertMinutes: number;
   alertLimit: number;
   /** ISO date the alert said its figure resets. */
@@ -264,7 +221,7 @@ export const ACTIONS_USAGE: ActionsUsage = {
   ],
 };
 
-/** The four jobs that are most of the bill, with their cost per run. */
+/** The four largest job groups in the historical measurement. */
 export const ACTIONS_HEAVIEST = [
   {
     job: 'docker · build image (linux/arm64)',
