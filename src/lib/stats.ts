@@ -43,7 +43,7 @@ const EMPTY: ProjectStats = {
     { file: 'index.css', bytes: 12346 },
   ],
   quality: [
-    { label: 'WCAG 2.2 AA', detail: 'alle tekst ≥ 4,5:1' },
+    { label: 'Toegankelijkheid', detail: 'automatische controles; handmatige toets blijft nodig' },
     { label: 'CSP zonder unsafe-inline', detail: 'geen inline scripts of stijlen' },
     { label: '0 externe requests', detail: 'geen CDN, analytics of fonts van derden' },
   ],

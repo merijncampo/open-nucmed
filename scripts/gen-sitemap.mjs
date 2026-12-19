@@ -181,6 +181,8 @@ ${urls
 const { buildAtomFeed } = await import('../src/lib/feed.ts');
 const { UPDATES } = await import('../src/content/library.ts');
 const feed = buildAtomFeed(UPDATES, BASE);
+const { buildLlmsText } = await import('../src/lib/llms.ts');
+const llms = buildLlmsText(BASE);
 
 const robots = `User-agent: *
 Allow: /
@@ -195,8 +197,9 @@ for (const dir of writesSource ? ['public', 'dist/client'] : ['dist/client']) {
   writeFileSync(join(dir, 'sitemap.xml'), xml);
   writeFileSync(join(dir, 'robots.txt'), robots);
   writeFileSync(join(dir, 'updates.xml'), feed);
+  writeFileSync(join(dir, 'llms.txt'), llms);
   written.push(dir);
 }
 console.log(
-  `wrote sitemap.xml (${urls.length} urls), robots.txt and updates.xml for: ${written.join(', ')} (${BASE})`
+  `wrote sitemap.xml (${urls.length} urls), robots.txt, updates.xml and llms.txt for: ${written.join(', ')} (${BASE})`
 );

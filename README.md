@@ -8,7 +8,7 @@
   <strong>Open-source, vendor-neutral patient information and training for nuclear medicine.</strong><br>
   <em>On the site:</em> Nucleaire Geneeskunde Info · <em>repository:</em> OpenNucMed<br>
   35 procedures · 8 radionuclide therapies · 13 isotopes · synthetic PET/CT &amp; SPECT cases<br>
-  Dutch-language, WCAG 2.2 AA (audited with axe on every page), self-hostable,
+  Dutch-language, automated WCAG 2.2 A/AA checks with axe (not a full audit), self-hostable,
   <em>no backend, no cookies, no trackers</em>.
 </p>
 
@@ -20,9 +20,9 @@
   <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
-  <a href="#quality-gate"><img alt="WCAG 2.2 AA — audited with axe on every page" src="https://img.shields.io/badge/WCAG-2.2%20AA-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 441 passing in 33 files" src="https://img.shields.io/badge/tests-441%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 111,9 kB gzip" src="https://img.shields.io/badge/first%20load-111%2C9%20kB%20gzip-1ba17c?style=flat-square">
+  <a href="#quality-gate"><img alt="Automated axe accessibility checks" src="https://img.shields.io/badge/accessibility-automated%20axe%20checks-1ba17c?style=flat-square"></a>
+  <img alt="Tests: 451 passing in 36 files" src="https://img.shields.io/badge/tests-451%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 112,2 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C2%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
@@ -438,6 +438,9 @@ To add a **page**, create the component in `src/pages`, add one entry to `src/ro
   CI proves it: the container job rebuilds with a test origin and greps the output.
 
 Set the canonical origin in `src/content/site.ts` (`SITE.url`) before deploying to a real domain.
+
+For local browser tests, the AI-readable site directory and the status of the optional
+self-hosted tools, see **[docs/ai-en-selfhosting.md](docs/ai-en-selfhosting.md)**.
 
 ### Continuous verification of the container
 

@@ -440,9 +440,11 @@
 
   /* ---------- Buttons ---------- */
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-display text-sm font-extrabold
+    @apply inline-flex max-w-full select-none items-center justify-center gap-2 whitespace-normal rounded-full text-center font-display text-sm font-extrabold
            transition-[transform,background-color,box-shadow,color,border-color] duration-200 ease-swift
            active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45;
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: 0.75rem 1.25rem;
   }
 
@@ -535,7 +537,7 @@
      and not a jade tint. `aria-current="page"` is the machine-readable half; the
      class is the visible half, and they are set from the same comparison. */
   .circle-btn {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-500
+    @apply flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-ink-500
            transition-[transform,background-color,color] duration-300 ease-swift
            hover:-translate-y-px hover:bg-global-wash hover:text-ink-900;
   }

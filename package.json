@@ -27,7 +27,8 @@
     "test": "vitest run --reporter=default --reporter=json --outputFile.json=.vitest-report.json",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
-    "verify": "node scripts/verify-dist.mjs"
+    "verify": "node scripts/verify-dist.mjs",
+    "test:browser": "playwright test --config e2e/playwright.config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -39,6 +40,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/d3-geo": "^3.1.1",
     "@types/jsdom": "^27.0.0",
     "@types/node": "^22.20.7",

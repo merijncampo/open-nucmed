@@ -1574,7 +1574,7 @@ const PAGES = {
       // and this file exists because that kept happening.
       const gates = [
         ['Voorgerenderd', `${data.gates.pages} pagina’s, ${data.gates.routes} sitemap-URL’s`],
-        ['Toegankelijkheid', 'WCAG 2.2 AA, gecontroleerd per pagina'],
+        ['Toegankelijkheid', 'axe-controles; ook handmatig toetsen'],
         ['Externe requests', '0 — geen CDN, analytics of cookies'],
         ['Licentie', 'MIT (code), CC BY 4.0 (inhoud)'],
       ];

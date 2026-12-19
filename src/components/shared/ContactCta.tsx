@@ -47,7 +47,7 @@ export function ContactCta({
             <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{body}</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <button onClick={() => setOpen(true)} className="btn-outline btn-sm">
             Correctie melden <ArrowRight size={13} />
           </button>

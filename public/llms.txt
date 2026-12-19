@@ -1,0 +1,20 @@
+# Nucleaire Geneeskunde Info
+
+> OpenNucMed is een Nederlandstalig kennisplatform voor patiënten en onderwijs over nucleaire geneeskunde.
+
+De informatie is bedoeld voor algemene voorlichting en onderwijs, niet als persoonlijk medisch advies. Volg altijd de instructies van uw eigen behandelteam.
+
+## Pagina’s
+
+- [Onderzoeken](https://open-nucmed.org/onderzoeken): Patiëntinformatie over onderzoeken.
+- [Voorbereiding](https://open-nucmed.org/voorbereiding): Voorbereiding op een onderzoek.
+- [Behandelingen](https://open-nucmed.org/therapie): Informatie over radionuclidetherapie.
+- [Veiligheid](https://open-nucmed.org/veiligheid): Informatie over straling en veiligheid.
+- [Veelgestelde vragen](https://open-nucmed.org/faq): Antwoorden op veelgestelde vragen.
+- [Academie](https://open-nucmed.org/academie): Onderwijs en oefenmateriaal.
+- [Kennisbank](https://open-nucmed.org/kennisbank): Naslag over nucleaire geneeskunde.
+- [Over het platform](https://open-nucmed.org/over): Doel en achtergrond van het platform.
+- [Updates](https://open-nucmed.org/updates): Redactionele updates.
+- [Privacy](https://open-nucmed.org/privacy): Privacy en disclaimer.
+
+Volledige sitemap: https://open-nucmed.org/sitemap.xml

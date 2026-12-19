@@ -1,0 +1,221 @@
+import { test, expect } from '@playwright/test';
+
+test('de homepage is zichtbaar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('main')).toBeVisible();
+});
+
+test('de onderzoekscatalogus is te filteren', async ({ page }) => {
+  await page.goto('/onderzoeken');
+  await page.getByLabel('Zoek in onderzoeken').fill('botscan');
+  await expect(page.getByRole('link', { name: /botscan/i }).first()).toBeVisible();
+});
+
+test('zoeken vindt een onderzoek', async ({ page }) => {
+  await page.goto('/zoeken');
+  await page.getByLabel('Zoek in de hele site').fill('botscan');
+  await expect(page.getByRole('link', { name: /botscan/i }).first()).toBeVisible();
+});
+
+test('zoeken biedt een bruikbare uitweg zonder resultaten', async ({ page }) => {
+  await page.goto('/zoeken');
+  await page.getByLabel('Zoek in de hele site').fill('nietbestaandezoektermxyz123');
+  await expect(page.getByText('Geen resultaten', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Alle onderzoeken bekijken' }).click();
+  await expect(page).toHaveURL(/\/onderzoeken$/);
+});
+
+test('de zoekdialoog opent en sluit met Escape', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Zoeken \(Command/ }).click();
+  const dialog = page.getByRole('dialog', { name: /Zoeken in/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('combobox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('het gekozen thema blijft na verversen bewaard', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Thema: nu/ }).click();
+  await expect(page.getByRole('button', { name: /Thema: nu donker/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Thema: nu donker/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+});
+
+test('een afgevinkte voorbereiding blijft na verversen bewaard', async ({ page }) => {
+  await page.goto('/voorbereiding');
+  const item = page.getByRole('checkbox', { name: /Afspraak en locatie gecontroleerd/ });
+  // The real checkbox is screen-reader-only; a visitor clicks its visible label.
+  await page.getByText('Afspraak en locatie gecontroleerd', { exact: true }).click();
+  await expect(item).toBeChecked();
+  await page.reload();
+  await expect(item).toBeChecked();
+  await page.getByRole('button', { name: /Reset checklist/ }).click();
+  await expect(item).not.toBeChecked();
+});
+
+test('de AI-wegwijzer is leesbaar zonder externe dienst', async ({ request }) => {
+  const response = await request.get('/llms.txt');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('text/plain');
+  expect(await response.text()).toContain('niet als persoonlijk medisch advies');
+});
+
+test('de homepage maakt tijdens het openen geen verzoeken naar andere domeinen', async ({
+  page,
+}) => {
+  const external = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:4179') {
+      external.push(url.origin);
+    }
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(external).toEqual([]);
+});
+
+test('de mobiele navigatie opent en sluit na navigatie', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobiel', 'Navigatiemenu is alleen mobiel zichtbaar.');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu openen' }).click();
+  const nav = page.getByRole('navigation', { name: 'Mobiele navigatie' });
+  await expect(nav).toBeVisible();
+  await nav.getByRole('link', { name: 'Onderzoeken', exact: true }).click();
+  await expect(page).toHaveURL(/\/onderzoeken$/);
+  await expect(nav).toBeHidden();
+});
+
+test('de quiz hervat de opgeslagen vraag na verversen', async ({ page }) => {
+  await page.goto('/academie/quiz');
+  const progress = page.getByRole('progressbar', { name: 'Voortgang van de quiz' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: 'Volgende vraag' }).click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '2');
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('onm-quiz-progress') || '{}').step)
+    )
+    .toBe(1);
+  await page.reload();
+  await expect(progress).toHaveAttribute('aria-valuenow', '2');
+});
+
+test('iedere doelgroep vindt een duidelijke ingang', async ({ page }) => {
+  await page.goto('/');
+  const routes = page.getByRole('navigation', { name: 'Kies uw route' });
+  await expect(routes.getByRole('link', { name: /ik zoek een onderzoek/i })).toHaveAttribute(
+    'href',
+    '/onderzoeken'
+  );
+  await expect(routes.getByRole('link', { name: /studeer of wil oefenen/i })).toHaveAttribute(
+    'href',
+    '/academie'
+  );
+  await expect(routes.getByRole('link', { name: /werk in de zorg/i })).toHaveAttribute(
+    'href',
+    '/kennisbank'
+  );
+});
+
+test('instellingen zijn zichtbaar bereikbaar en toetsenbordbedienbaar', async ({ page }) => {
+  await page.goto('/');
+  if (await page.getByRole('button', { name: 'Menu openen' }).isVisible())
+    await page.getByRole('button', { name: 'Menu openen' }).click();
+  const settings = page.getByRole('button', { name: 'Weergave en toegankelijkheid' });
+  await settings.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Instellingen' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Instellingen' })).toBeHidden();
+});
+
+test('onderzoek toont alle stappen en opent de juiste checklist', async ({ page }) => {
+  await page.goto('/onderzoeken/fdg-pet-ct');
+  for (const name of [
+    'Voorbereiding',
+    'Tijdens het onderzoek',
+    'Na het onderzoek',
+    'Medische en technische informatie',
+  ]) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText('Uw afspraakbrief gaat voor', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Open de checklist voor FDG PET/CT' }).click();
+  await expect(page).toHaveURL(/onderzoek=fdg-pet-ct/);
+  await expect(page.getByRole('heading', { name: 'FDG PET/CT', exact: true })).toBeVisible();
+  await expect(page.getByText('Instructies over eten en drinken gecontroleerd')).toBeVisible();
+  await expect(
+    page.getByText('Ongeveer 1–1,5 liter water en frequent plassen versnelt de uitscheiding.')
+  ).toHaveCount(0);
+  await expect(
+    page.getByText('Alleen water. Geen koffie, thee met melk, snoep of kauwgom.')
+  ).toHaveCount(0);
+});
+
+test('meerdere afspraken worden niet als één doorlopend bezoek gepresenteerd', async ({ page }) => {
+  await page.goto('/onderzoeken/sehcat');
+  await expect(page.getByText(/twee bezoeken/i).first()).toBeVisible();
+});
+
+test('smalle schermen hebben geen horizontale overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ['/', '/onderzoeken/botscan']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+  }
+});
+
+test('grotere tekst blijft bruikbaar op een smal scherm', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu openen' }).click();
+  await page.getByRole('button', { name: 'Weergave en toegankelijkheid' }).click();
+  await page.getByRole('radio', { name: 'Groter', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.goto('/onderzoeken/botscan');
+  await expect(page.getByRole('heading', { name: 'Voorbereiding', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
+});
+
+test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'desktop',
+    'Desktopbreedtes worden hier afzonderlijk gecontroleerd.'
+  );
+  for (const width of [1280, 1360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.documentElement.dataset.textSize = 'xlarge';
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+    const nav = page.getByRole('navigation', { name: 'Hoofdnavigatie' });
+    if (await nav.isVisible())
+      await expect(nav.getByRole('link', { name: 'Academie' })).toBeVisible();
+  }
+});

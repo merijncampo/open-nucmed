@@ -48,7 +48,8 @@ export const BROWSER_ONLY = [
  * Deliberately only numbers that exist in a file this repository already keeps
  * honest: the page count comes from the generated README metrics block, the URL
  * count from the committed sitemap, and the last two are properties the gates
- * enforce (WCAG 2.2 AA, zero external requests) rather than measurements. The test
+ * cover (automated accessibility checks and external requests) rather than a
+ * claim of full accessibility. The test
  * count is *not* here: it changes with every test, and a screenshot that claims
  * a test count is the kind of number that goes stale between two releases.
  */

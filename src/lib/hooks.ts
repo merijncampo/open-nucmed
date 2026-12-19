@@ -56,30 +56,60 @@ export function useInView<T extends HTMLElement>(options?: IntersectionObserverI
  * wrapped because it can throw in private mode or when cookies are blocked.
  */
 export function usePersistentState<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(initial);
-  const hydrated = useRef(false);
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
+  // Keep the key with its value so a key change cannot write the old value to
+  // the new key while its storage entry is still being read.
+  const [state, setState] = useState<{ key: string; value: T; hydrated: boolean }>(() => ({
+    key,
+    value: initial,
+    hydrated: false,
+  }));
 
   useEffect(() => {
+    let stored = initialRef.current;
     try {
       const raw = window.localStorage.getItem(key);
-      if (raw !== null) setValue(JSON.parse(raw) as T);
+      if (raw !== null) stored = JSON.parse(raw) as T;
     } catch {
       /* ignore unreadable or malformed entries */
-    } finally {
-      hydrated.current = true;
     }
+    setState((previous) =>
+      previous.key === key && previous.hydrated ? previous : { key, value: stored, hydrated: true }
+    );
   }, [key]);
 
   useEffect(() => {
-    if (!hydrated.current) return;
+    // Do not write the initial value during the same effect pass as the read.
+    // StrictMode intentionally repeats that pass and would otherwise overwrite
+    // the stored value before hydration has completed.
+    if (!state.hydrated || state.key !== key) return;
     try {
-      window.localStorage.setItem(key, JSON.stringify(value));
+      window.localStorage.setItem(key, JSON.stringify(state.value));
     } catch {
       /* storage may be unavailable (private mode) — silently ignore */
     }
-  }, [key, value]);
+  }, [key, state]);
 
-  return [value, setValue] as const;
+  const setValue = useCallback(
+    (next: React.SetStateAction<T>) => {
+      setState((previous) => {
+        const value = previous.key === key ? previous.value : initialRef.current;
+        return {
+          key,
+          value: typeof next === 'function' ? (next as (current: T) => T)(value) : next,
+          hydrated: true,
+        };
+      });
+    },
+    [key]
+  );
+
+  return [
+    state.key === key ? state.value : initial,
+    setValue,
+    state.key === key && state.hydrated,
+  ] as const;
 }
 
 /** Debounced value for search inputs. */

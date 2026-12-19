@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "OpenNucMed: van broncode naar bezoeker",
+    "output": "opennucmed.html"
+  },
+  "components": [
+    {
+      "id": "source",
+      "type": "external",
+      "label": "Broncode",
+      "sublabel": "React, inhoud en routes",
+      "pos": [40, 100],
+      "size": [160, 70]
+    },
+    {
+      "id": "build",
+      "type": "backend",
+      "label": "Build",
+      "sublabel": "Vite en prerender",
+      "pos": [270, 100],
+      "size": [160, 70]
+    },
+    {
+      "id": "static",
+      "type": "cloud",
+      "label": "Statische bestanden",
+      "sublabel": "HTML, CSS en JavaScript",
+      "pos": [500, 100],
+      "size": [180, 70]
+    },
+    {
+      "id": "host",
+      "type": "cloud",
+      "label": "Hosting",
+      "sublabel": "Bijvoorbeeld nginx / Docker",
+      "pos": [750, 100],
+      "size": [190, 70]
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Bezoeker",
+      "sublabel": "Browser",
+      "pos": [1010, 100],
+      "size": [150, 70]
+    }
+  ],
+  "connections": [
+    { "id": "source-build", "from": "source", "to": "build", "label": "bouwen" },
+    { "id": "build-static", "from": "build", "to": "static", "label": "genereert" },
+    { "id": "static-host", "from": "static", "to": "host", "label": "deploy" },
+    { "id": "host-browser", "from": "host", "to": "browser", "label": "HTTPS" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Publieke site",
+      "items": ["Statische site zonder eigen backend", "Geen accounts, cookies of trackers"]
+    },
+    {
+      "dot": "emerald",
+      "title": "Kwaliteitscontrole",
+      "items": ["Tests en controles kunnen lokaal draaien", "Medische inhoud blijft mensenwerk"]
+    }
+  ]
+}

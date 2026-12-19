@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Check,
@@ -32,7 +32,6 @@ function buildChecklist(slug: string) {
   const proc = PROCEDURES.find((p) => p.slug === slug);
   if (!proc) return [];
 
-  const fasting = /nuchter/i.test(proc.preparation.join(' '));
   const list = [
     {
       id: 'appointment',
@@ -41,17 +40,15 @@ function buildChecklist(slug: string) {
       icon: ClipboardCheck,
     },
     {
-      id: 'fasting',
-      label: fasting ? 'Nuchter vanaf de aangegeven tijd' : 'Normaal eten en drinken',
-      detail: fasting
-        ? 'Alleen water. Geen koffie, thee met melk, snoep of kauwgom.'
-        : 'U hoeft niet nuchter te zijn, tenzij uw afdeling anders aangeeft.',
+      id: 'food-instructions-v2',
+      label: 'Instructies over eten en drinken gecontroleerd',
+      detail: 'Kijk in uw afspraakbrief of vraag uw afdeling wat voor u geldt.',
       icon: Utensils,
     },
     {
-      id: 'hydration',
-      label: 'Goed drinken na de injectie',
-      detail: 'Ongeveer 1–1,5 liter water en frequent plassen versnelt de uitscheiding.',
+      id: 'drinking-instructions-v2',
+      label: 'Advies over drinken nagekeken',
+      detail: 'Volg het advies van uw afdeling, ook als u een vochtbeperking heeft.',
       icon: Droplets,
     },
     {
@@ -78,7 +75,12 @@ function buildChecklist(slug: string) {
 }
 
 export function PreparationPage() {
-  const [slug, setSlug] = useState<string>(PROCEDURES[0].slug);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSlug = searchParams.get('onderzoek');
+  const slug = PROCEDURES.some((p) => p.slug === requestedSlug)
+    ? requestedSlug!
+    : PROCEDURES[0].slug;
+  const setSlug = (next: string) => setSearchParams({ onderzoek: next }, { replace: true });
   const [checked, setChecked] = usePersistentState<Record<string, boolean>>(
     STORAGE_KEYS.preparation,
     {}
@@ -129,6 +131,11 @@ export function PreparationPage() {
       />
 
       <div className="wrap py-10 sm:py-14">
+        <div className="mb-8 rounded-2xl border border-cobalt-200 bg-cobalt-50 p-5 text-base leading-relaxed text-ink-800">
+          <strong>Uw afspraakbrief gaat voor.</strong> Deze checklist is een geheugensteun, geen
+          persoonlijk advies. Volg de instructies van uw eigen afdeling en vraag haar bij twijfel om
+          uitleg.
+        </div>
         <div className="grid gap-8 lg:grid-cols-[19rem_1fr] lg:items-start">
           {/* Procedure picker */}
           <div className="lg:sticky lg:top-24">
@@ -251,7 +258,7 @@ export function PreparationPage() {
                             const nextChecked = !checked[key];
                             setChecked((prev) => ({ ...prev, [key]: nextChecked }));
                             if (nextChecked && done + 1 === checklist.length) {
-                              pushNotice('Checklist compleet — u bent klaar voor uw afspraak.');
+                              pushNotice('Checklist ingevuld. Controleer ook uw afspraakbrief.');
                             }
                           }}
                           className="peer sr-only"
@@ -328,11 +335,11 @@ export function PreparationPage() {
                       className="flex items-center gap-2 text-lg font-display font-extrabold text-ink-950 tracking-tight"
                     >
                       <Clock size={16} className="text-jade-600" aria-hidden="true" />
-                      Hoe uw dag verloopt
+                      Voorbeeld van een dagindeling
                     </h2>
                     <p className="mt-1 max-w-md text-xs leading-relaxed text-ink-500">
-                      Van aankomst tot naar huis: {formatRange(timeline.total)}. Het onderzoek zelf
-                      duurt {procedure.duration}; de rest is wachten en afronden.
+                      Dit is een algemene schatting, geen persoonlijk tijdschema. De volgorde en
+                      duur kunnen bij uw afdeling anders zijn. Vraag uw afdeling wat voor u geldt.
                     </p>
                   </div>
                   <div className="no-print">
@@ -384,7 +391,7 @@ export function PreparationPage() {
                   <p className="mt-4 flex items-start gap-2 rounded-xl bg-jade-50 px-4 py-3 text-xs leading-relaxed text-jade-900">
                     <Clock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <span>
-                      Verwacht naar huis:{' '}
+                      Voorbeeldtijd, niet gegarandeerd:{' '}
                       <strong className="font-semibold">
                         {schedule.leave.from === schedule.leave.to
                           ? schedule.leave.from
@@ -407,19 +414,18 @@ export function PreparationPage() {
                 <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <Utensils size={15} className="text-jade-600" /> Nuchter of niet?
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink-600">
-                  {/nuchter/i.test(procedure.preparation.join(' '))
-                    ? 'Voor dit onderzoek wordt meestal gevraagd om nuchter te komen. Water drinken mag en is juist aan te raden.'
-                    : 'Voor dit onderzoek hoeft u in principe niet nuchter te zijn. Een zware maaltijd vlak vooraf is niet handig.'}
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  Instructies verschillen per onderzoek en situatie. Uw afspraakbrief vertelt wat u
+                  mag eten en drinken; vraag uw afdeling als iets niet duidelijk is.
                 </p>
               </div>
               <div className="rounded-2xl border border-ink-100 bg-white p-5">
                 <h3 className="flex items-center gap-2 text-sm font-display font-extrabold text-ink-900 tracking-tight">
                   <Droplets size={15} className="text-cobalt-600" /> Drinken en plassen
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink-600">
-                  Veel drinken en frequent plassen verlaagt de stralingsdosis in blaas en nieren. Ga
-                  vóór de scan altijd even naar het toilet.
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  Uw afdeling vertelt wat voor u geldt. Overleg zeker als u minder mag drinken of
+                  andere persoonlijke instructies heeft.
                 </p>
               </div>
             </div>

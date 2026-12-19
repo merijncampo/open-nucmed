@@ -125,11 +125,11 @@ export default {
         // font size keeps the layout grid and the spacing on the design's values,
         // and means the hero cannot overflow a 320 px screen because someone asked
         // for larger text.
-        '3xs': ['calc(0.6875rem * var(--type-scale, 1))', { lineHeight: '1rem' }],
-        '2xs': ['calc(0.75rem * var(--type-scale, 1))', { lineHeight: '1.05rem' }],
-        xs: ['calc(0.8125rem * var(--type-scale, 1))', { lineHeight: '1.2rem' }],
-        sm: ['calc(0.875rem * var(--type-scale, 1))', { lineHeight: '1.4rem' }],
-        base: ['calc(0.9375rem * var(--type-scale, 1))', { lineHeight: '1.6rem' }],
+        '3xs': ['calc(0.75rem * var(--type-scale, 1))', { lineHeight: '1.45' }],
+        '2xs': ['calc(0.8125rem * var(--type-scale, 1))', { lineHeight: '1.45' }],
+        xs: ['calc(0.875rem * var(--type-scale, 1))', { lineHeight: '1.5' }],
+        sm: ['calc(0.9375rem * var(--type-scale, 1))', { lineHeight: '1.6' }],
+        base: ['calc(1rem * var(--type-scale, 1))', { lineHeight: '1.65' }],
         // Display steps for the hero. The design goes to 8rem; the largest step
         // here is 7rem and only used at >=1280px, where it still fits the 82rem wrap.
         '7xl': [

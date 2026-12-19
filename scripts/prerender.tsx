@@ -164,7 +164,10 @@ const measureBuild = async () => {
     // the weight of the build.
     files: weights,
     quality: [
-      { label: 'WCAG 2.2 AA', detail: 'alle tekst ≥ 4,5:1, gemeten per token' },
+      {
+        label: 'Toegankelijkheid',
+        detail: 'automatische controles; handmatige toets blijft nodig',
+      },
       { label: 'CSP zonder unsafe-inline', detail: 'geen inline scripts, stijlen of on*-handlers' },
       { label: '0 externe requests', detail: 'geen CDN, analytics, cookies of fonts van derden' },
     ],

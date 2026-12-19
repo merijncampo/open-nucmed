@@ -75,14 +75,9 @@ const MOBILE_GROUPS = [
  * The header, on the design's terms.
  *
  * The design's phone header is a wordmark on the left and a row of icon buttons on
- * the right — shield, contrast, search, menu — with the nav hidden. That row is
- * what makes the design feel like a product rather than a blog, so it is here:
- * shield (beveiliging), sliders (instellingen), search, menu. The contrast icon is
- * now the settings panel, because the contrast toggle it pointed at was the one
- * thing the design did not actually implement.
- *
- * Desktop keeps the text nav but gains the two icon buttons, so every page has the
- * same shield the screenshots show.
+ * the right — shield, moon, search and menu — with the nav hidden on smaller
+ * screens. The moon switches theme; the menu includes a visible settings entry.
+ * On wide screens, text navigation and a separate settings button remain visible.
  */
 export function Header({
   onOpenSearch,
@@ -123,9 +118,9 @@ export function Header({
     <>
       {!announcement && (
         <div className="no-print relative z-40 bg-plate text-plate-text">
-          <div className="wrap flex items-center justify-center gap-3 py-2 text-center text-2xs">
+          <div className="wrap flex items-center justify-center gap-3 py-2 pr-12 text-center text-xs">
             <Sparkles size={13} className="shrink-0 text-jade-300" aria-hidden="true" />
-            <p className="truncate">
+            <p>
               <span className="font-semibold">Nieuw:</span> landelijke richtlijn PSMA PET/CT is
               bijgewerkt —
               <Link
@@ -163,14 +158,17 @@ export function Header({
             <Logo />
           </span>
 
-          <nav aria-label="Hoofdnavigatie" className="hidden items-center gap-0.5 lg:flex">
+          <nav
+            aria-label="Hoofdnavigatie"
+            className="hidden items-center gap-0.5 min-[1360px]:flex"
+          >
             {NAV_PRIMARY.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'relative rounded-full px-3.5 py-2 font-display text-xs font-bold transition-colors duration-200',
+                    'relative rounded-full px-2 py-2 font-display text-xs font-bold transition-colors duration-200',
                     isActive ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900'
                   )
                 }
@@ -216,9 +214,9 @@ export function Header({
                 The icon is the second thing a reader looks for in this header, and
                 a sliders glyph does not say "theme" to anyone who has not opened
                 it. So the moon is the shortcut the design intended: one press flips
-                light/dark, long press (or the menu) opens the full panel with the
-                five settings. `aria-pressed` carries the state; the label says both
-                what it does now and how to get to the rest. */}
+                light/dark. Settings are also available in the menu or through the
+                visible desktop button; a context menu is only an extra shortcut.
+                `aria-pressed` carries the theme state. */}
             <button
               onClick={toggleTheme}
               onContextMenu={(event) => {
@@ -238,8 +236,17 @@ export function Header({
             </button>
 
             <button
+              type="button"
+              onClick={onOpenSettings}
+              className="hidden min-h-10 rounded-full px-2 text-xs font-semibold text-ink-700 hover:bg-global-wash min-[1360px]:inline-flex min-[1360px]:items-center"
+              aria-label="Weergave en toegankelijkheid"
+            >
+              Weergave
+            </button>
+
+            <button
               onClick={onOpenSearch}
-              className="group flex h-10 items-center justify-center gap-2 rounded-full px-2.5 text-ink-600 transition-[transform,background-color,color] duration-300 ease-swift hover:-translate-y-px hover:bg-global-wash hover:text-ink-900 md:w-auto md:justify-start md:pl-3 md:pr-2.5"
+              className="group flex h-[40px] w-[40px] shrink-0 items-center justify-center gap-2 rounded-full text-ink-600 transition-[transform,background-color,color] duration-300 ease-swift hover:-translate-y-px hover:bg-global-wash hover:text-ink-900 md:w-auto md:justify-start md:pl-3 md:pr-2.5"
               aria-label="Zoeken (Command of Control + K)"
             >
               <Search size={20} aria-hidden="true" />
@@ -255,7 +262,7 @@ export function Header({
 
             <button
               onClick={() => setMobileOpen(true)}
-              className="circle-btn lg:hidden"
+              className="circle-btn min-[1360px]:hidden"
               aria-label="Menu openen"
               aria-expanded={mobileOpen}
             >
@@ -379,7 +386,7 @@ export function Header({
             >
               <span className="flex items-center gap-2">
                 <Settings2 size={16} className="text-plate-text/70" aria-hidden="true" />
-                Instellingen — thema, tekst, PrivacyShield
+                Weergave en toegankelijkheid
               </span>
               <ChevronRight size={15} className="text-plate-text/25" aria-hidden="true" />
             </button>

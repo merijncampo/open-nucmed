@@ -99,7 +99,7 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
           <Group
             icon={<Type size={15} aria-hidden="true" />}
             title="Tekstgrootte"
-            hint="Schaalt de letters, niet de indeling: er valt niets weg."
+            hint="Vergroot tekst op de pagina. U kunt ook de zoomfunctie van uw browser gebruiken."
           >
             <Segmented<TextSize>
               label="Tekstgrootte"
