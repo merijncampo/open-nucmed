@@ -10,15 +10,19 @@ niet hetzelfde als hem veilig aansluiten op een agent, een website of een NAS.
 ### Playwright: browsercontroles
 
 `@playwright/test` is een ontwikkelafhankelijkheid. De controles in `e2e/` testen
-home, filteren van onderzoeken en zoeken in Chromium, met desktop- en mobiele
-viewport. Die laatste is emulatie, geen test op een echte iPhone of in Safari.
-Ze starten hun eigen tijdelijke Vite-server en draaien **niet automatisch op
-GitHub**. Ze vervangen geen medische, toegankelijkheids- of beveiligingscontrole.
+onder meer zoeken, navigatie, thema en lokaal bewaarde checklist- en quizvoortgang
+in Chromium, met desktop- en mobiele viewport. Die laatste is emulatie, geen
+test op een echte iPhone of in Safari. Ze starten hun eigen tijdelijke server en
+draaien **niet automatisch op GitHub**. Ze vervangen geen medische,
+toegankelijkheids- of beveiligingscontrole.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run test:browser
+# Ook mogelijk: eerst de productieversie bouwen en daarmee testen
+npm run build
+PLAYWRIGHT_USE_DIST=1 npm run test:browser
 ```
 
 Linux kan extra browserbibliotheken nodig hebben; zie de [installatie-instructies
@@ -29,13 +33,29 @@ fout kunnen inhoud bevatten en horen niet in Git: `test-results/` en
 
 ### Claude SEO: audit en wegwijzer
 
-Een offline proef van de deterministische `page_checks.py` van
-[Claude SEO v3.0.0](https://github.com/AgriciDaniel/claude-seo) op de gebouwde
-homepage gaf geen kritieke of hoge bevindingen, wel een korte titel (een
-heuristiek, geen zoekmachineregel) en een SVG-groep met veel kinderen. HTTP-headers,
-zoekresultaten en alle andere pagina's zijn in die proef niet beoordeeld. Er is
-geen betaalde SEO-dienst geactiveerd. Beoordeel auditadviezen inhoudelijk; meer
-AI-vindbaarheid is geen reden om medische inhoud automatisch te genereren.
+De deterministische `page_checks.py` van
+[Claude SEO v3.0.0](https://github.com/AgriciDaniel/claude-seo) is offline op
+alle 129 gebouwde HTML-bestanden geprobeerd. De tool meldt drie keer `noindex`
+(404, zoeken en status) en een afwijkende canonical op de 404-pagina. Die
+noindex-instellingen zijn bewust; beoordeel ook de canonical in die context.
+Daarnaast zijn er onder meer heuristische opmerkingen over titellengtes en
+inhoud. Dit zijn aandachtspunten, geen automatische fouten of zoekmachineregels.
+HTTP-headers, zoekresultaten en live indexering zijn niet beoordeeld. Er is geen
+betaalde SEO-dienst geactiveerd en er worden geen medische teksten gewijzigd.
+
+Herhaal de vrijblijvende bestandscontrole met een apart, vertrouwd exemplaar van
+Claude SEO v3.0.0 en Python-afhankelijkheden `beautifulsoup4`, `requests` en
+`lxml` in een virtuele omgeving. Het script doet zelf geen netwerkverzoeken en
+faalt niet op inhoudelijke bevindingen:
+
+```sh
+npm run build
+python scripts/claude-seo-offline.py --seo-scripts /pad/naar/claude-seo/scripts
+# Voor een andere build-origin: voeg --base-url https://voorbeeld.nl toe.
+```
+
+Beoordeel auditadviezen inhoudelijk; meer AI-vindbaarheid is geen reden om
+medische inhoud automatisch te genereren.
 
 De build maakt nu `/llms.txt`: een beknopte wegwijzer met links naar de site en
 het medische voorbehoud. De links gebruiken `SITE_URL`, ook bij self-hosting, en
