@@ -44,10 +44,10 @@ export function Logo({
       )}
       aria-label={`${SITE.name} — naar de homepage`}
     >
-      <span className="relative flex h-10 shrink-0 items-baseline">
+      <span className="relative flex h-[40px] shrink-0 items-baseline">
         <svg
           viewBox="0 0 40 40"
-          className="h-9 w-9 overflow-visible"
+          className="h-[36px] w-[36px] overflow-visible"
           aria-hidden="true"
           role="presentation"
         >
@@ -59,7 +59,7 @@ export function Logo({
         </svg>
       </span>
       {!compact && (
-        <span className="flex flex-col leading-none">
+        <span className="flex min-w-0 flex-col break-words leading-none">
           <span className="font-display text-[1.35rem] font-extrabold leading-none tracking-tightest">
             {SITE.name}
           </span>

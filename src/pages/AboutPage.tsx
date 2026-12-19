@@ -29,8 +29,8 @@ const PRINCIPLES = [
   },
   {
     icon: ShieldCheck,
-    title: 'Medisch gecontroleerd',
-    body: 'Inhoud wordt beoordeeld door nucleair geneeskundigen en technologen. Bij twijfel verwijzen we naar lokale protocollen.',
+    title: 'Bronnen en controle',
+    body: 'Medische informatie vraagt controle door deskundigen. Specifieke bronnen en beoordelaars zijn nog niet bij elk onderzoek vermeld. Volg uw lokale instructies.',
   },
   {
     icon: Code2,
@@ -206,8 +206,9 @@ export function AboutPage() {
                 Hoe inhoud tot stand komt
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-500">
-                Medische voorlichting is geen mening. Daarom werken we met een vast proces en
-                vermelden we bij wijzigingen altijd datum en auteur.
+                Medische informatie vraagt om controle door deskundigen en toetsing met patiënten.
+                Specifieke bronnen, beoordelaars en beoordelingsdata zijn nog niet voor ieder
+                onderzoek op de site vermeld. Vraag bij twijfel uw eigen afdeling om advies.
               </p>
               <ButtonLink
                 to="/updates"
@@ -222,19 +223,19 @@ export function AboutPage() {
               {[
                 [
                   'Auteurschap',
-                  'Een inhoudsdeskundige schrijft de eerste versie, gebaseerd op landelijke richtlijnen.',
+                  'Nieuwe medische informatie hoort op betrouwbare en duidelijk genoemde bronnen te steunen.',
                 ],
                 [
                   'Review',
-                  'Een tweede nucleair geneeskundige of technoloog controleert feiten, doses en veiligheidsadviezen.',
+                  'Een bevoegde deskundige moet feiten, doses en veiligheidsadviezen onafhankelijk beoordelen.',
                 ],
                 [
                   'Patiënttoets',
-                  'We toetsen taalniveau en duidelijkheid met niet-medische lezers.',
+                  'Laat begrijpelijkheid en gebruiksgemak toetsen met patiënten en andere niet-medische lezers.',
                 ],
                 [
                   'Publicatie & onderhoud',
-                  'Elke wijziging wordt gelogd; jaarlijks herzien we alle pagina’s.',
+                  'Leg vast wie de inhoud controleerde, op welke datum en wanneer herziening nodig is.',
                 ],
               ].map(([title, body], i) => (
                 <li key={title} className="flex gap-4">

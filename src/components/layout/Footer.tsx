@@ -20,7 +20,7 @@ export function Footer() {
     <footer className="no-print mt-24 bg-plate text-plate-text">
       <div className="wrap py-16 sm:py-20">
         <div className="grid gap-14 lg:grid-cols-[1.05fr_2fr]">
-          <div className="max-w-sm">
+          <div className="min-w-0 max-w-sm break-words">
             <Logo tone="plate" />
             <p className="mt-6 text-sm leading-relaxed text-plate-text/65">
               Een open, vendor-neutraal kennisplatform over nucleaire geneeskunde — voor patiënten,
@@ -28,7 +28,7 @@ export function Footer() {
               geneesmiddelenreclame.
             </p>
 
-            <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+            <dl className="mt-7 grid grid-cols-3 gap-2 border-t border-white/10 pt-6 [overflow-wrap:anywhere]">
               {[
                 // Literal counts from the nav module, not the content module: the
                 // footer sits in the shell, and importing the catalogue here put
@@ -50,9 +50,9 @@ export function Footer() {
 
             {/* The design's footer row: the two professional associations the
                 content follows, and the privacy page. They are the only external
-                organisations this site names, which is why they are here rather
-                than a logo wall — every other source is cited per page
-                (`src/content/sources.ts`). */}
+                organisations shown here rather than a logo wall. The general
+                source overview is in `src/content/sources.ts`; it is not a
+                substitute for references for each individual examination. */}
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-2xs">
               <a
                 href="https://www.nvng.nl/"
@@ -81,19 +81,22 @@ export function Footer() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-jade-300/30 bg-jade-500/10 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-jade-300">
-                <ShieldCheck size={11} aria-hidden="true" /> medisch herzien
-              </span>
+              <Link
+                to="/over#bronnen"
+                className="inline-flex items-center gap-1.5 rounded-full border border-jade-300/30 bg-jade-500/10 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-jade-300"
+              >
+                <ShieldCheck size={11} aria-hidden="true" /> Bronnen
+              </Link>
               <span className="rounded-full border border-white/15 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
                 MIT-licentie
               </span>
-              <span className="rounded-full border border-white/15 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60">
-                WCAG 2.2 AA
+              <span className="min-w-0 max-w-full rounded-full border border-white/15 px-2.5 py-1 font-display text-3xs font-extrabold uppercase tracking-[0.14em] text-plate-text/60 [overflow-wrap:anywhere]">
+                Toegankelijkheid in ontwikkeling
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-10 [overflow-wrap:anywhere] sm:grid-cols-3">
             {FOOTER_GROUPS.map((group, index) => (
               // The id cannot be built from the title: "Voor patiënten" has a
               // space, and `aria-labelledby` splits on whitespace, so the label

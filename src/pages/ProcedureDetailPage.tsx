@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Activity,
@@ -59,7 +59,6 @@ function ProcedureDetail() {
   const procedure = PROCEDURES.find((p) => p.slug === slug)!;
   const meta = CATEGORY_META[procedure.category];
   const isTherapeutic = procedure.modality === 'Therapie';
-  const [tab, setTab] = useState<'voorbereiding' | 'verloop' | 'nazorg'>('voorbereiding');
 
   const related = useMemo(
     () =>
@@ -94,12 +93,6 @@ function ProcedureDetail() {
     ? dayPlan(procedure.uptake, procedure.duration, procedure.visit)
     : null;
 
-  const tabs = [
-    { id: 'voorbereiding' as const, label: 'Voorbereiding', count: procedure.preparation.length },
-    { id: 'verloop' as const, label: 'Tijdens het onderzoek', count: procedure.during.length },
-    { id: 'nazorg' as const, label: 'Na het onderzoek', count: procedure.after.length },
-  ];
-
   return (
     <>
       <PageHeader
@@ -109,12 +102,12 @@ function ProcedureDetail() {
         description={procedure.purpose}
         meta={
           <>
-            <span className="chip-jade">{procedure.modality}</span>
-            <span className="chip">{procedure.tracer}</span>
-            <span className="chip">
-              <Clock size={11} /> {procedure.duration}
-            </span>
-            {plan && !plan.partial && (
+            {!isTherapeutic && (
+              <span className="chip">
+                <Clock size={11} /> Scanduur: {procedure.duration}
+              </span>
+            )}
+            {plan && !plan.partial && !plan.multiVisit && (
               <span className="chip-cobalt">
                 <Hourglass size={11} /> reken op {formatRange(plan.total)} ter plekke
               </span>
@@ -137,36 +130,93 @@ function ProcedureDetail() {
           <hr className="my-4 border-black/20" />
         </div>
 
-        <div className="grid gap-10 print:block lg:grid-cols-[1fr_20rem] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 [overflow-wrap:anywhere] print:block lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           {/* Main column */}
           <div className="min-w-0">
-            {/* Facts strip */}
-            <div
-              className={cn(
-                'grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100',
-                plan && !plan.partial ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
-              )}
+            <section
+              className="rounded-3xl border border-cobalt-200 bg-cobalt-50 p-5 sm:p-6"
+              aria-labelledby="afspraak-informatie"
             >
-              {[
-                { icon: Radio, label: 'Tracer', value: procedure.tracer.split(' ')[0] },
-                { icon: Syringe, label: 'Activiteit', value: procedure.activity },
-                { icon: Timer, label: 'Wachttijd', value: procedure.uptake },
-                { icon: ShieldCheck, label: 'Dosis', value: `${mSv(procedure.dose.mSv)} mSv` },
-                // The sum, not another input: this is the number a patient plans
-                // the day around ("reken op 2 tot 3 uur").
-                ...(plan && !plan.partial
-                  ? [{ icon: Hourglass, label: 'Ter plekke', value: formatRange(plan.total) }]
-                  : []),
-              ].map((fact) => (
-                <div key={fact.label} className="bg-white p-4">
-                  <fact.icon size={14} className="text-ink-350" aria-hidden="true" />
-                  <p className="mt-2.5 label-micro-sm text-ink-400">{fact.label}</p>
-                  <p className="mt-0.5 text-xs font-semibold leading-snug text-ink-900">
-                    {fact.value}
-                  </p>
-                </div>
-              ))}
-            </div>
+              <h2
+                id="afspraak-informatie"
+                className="text-lg font-display font-extrabold text-ink-950"
+              >
+                Uw afspraakbrief gaat voor
+              </h2>
+              <p className="mt-2 text-base leading-relaxed text-ink-800">
+                Deze uitleg is algemeen. Uw eigen afdeling kan andere instructies geven. Volg uw
+                afspraakbrief en neem bij vragen contact op met uw afdeling of behandelend arts.
+              </p>
+              {plan?.note && (
+                <p className="mt-3 text-base leading-relaxed text-ink-800">{plan.note}</p>
+              )}
+              <nav
+                aria-label="Op deze onderzoekspagina"
+                className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"
+              >
+                <a className="text-jade-700 underline underline-offset-4" href="#voorbereiding">
+                  Voorbereiding
+                </a>
+                <a className="text-jade-700 underline underline-offset-4" href="#tijdens">
+                  Tijdens het onderzoek
+                </a>
+                <a className="text-jade-700 underline underline-offset-4" href="#na">
+                  Na het onderzoek
+                </a>
+                <a
+                  className="text-jade-700 underline underline-offset-4"
+                  href="#technische-gegevens"
+                >
+                  Technische informatie
+                </a>
+              </nav>
+            </section>
+
+            <section className="mt-10" aria-labelledby="voorbereiding">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2
+                  id="voorbereiding"
+                  className="scroll-mt-28 text-xl font-display font-extrabold text-ink-950"
+                >
+                  Voorbereiding
+                </h2>
+                <button
+                  onClick={() => window.print()}
+                  className="btn-ghost btn-sm no-print"
+                  aria-label="Deze pagina afdrukken"
+                >
+                  <Printer size={14} /> Afdrukken
+                </button>
+              </div>
+              <div className="mt-4">
+                <StepList steps={procedure.preparation} />
+              </div>
+              <Link
+                className="mt-5 inline-flex text-sm font-semibold text-jade-700 underline underline-offset-4 print:hidden"
+                to={`/voorbereiding?onderzoek=${encodeURIComponent(procedure.slug)}`}
+              >
+                Open de checklist voor {procedure.title}
+              </Link>
+            </section>
+            <section className="mt-10" aria-labelledby="tijdens">
+              <h2
+                id="tijdens"
+                className="scroll-mt-28 text-xl font-display font-extrabold text-ink-950"
+              >
+                Tijdens het onderzoek
+              </h2>
+              <div className="mt-4">
+                <StepList steps={procedure.during} />
+              </div>
+            </section>
+            <section className="mt-10" aria-labelledby="na">
+              <h2 id="na" className="scroll-mt-28 text-xl font-display font-extrabold text-ink-950">
+                Na het onderzoek
+              </h2>
+              <div className="mt-4">
+                <StepList steps={procedure.after} />
+              </div>
+            </section>
 
             {/* Indications */}
             <section className="mt-10" aria-labelledby="indicaties">
@@ -187,86 +237,15 @@ function ProcedureDetail() {
                       className="mt-0.5 shrink-0 text-jade-600"
                       aria-hidden="true"
                     />
-                    <span className="text-xs leading-relaxed text-ink-600">{ind}</span>
+                    <span className="text-base leading-relaxed text-ink-700">{ind}</span>
                   </li>
                 ))}
               </ul>
             </section>
 
-            {/* Step tabs */}
-            <section className="mt-10" aria-labelledby="verloop">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2
-                  id="verloop"
-                  className="text-xl font-display font-extrabold text-ink-950 tracking-tight"
-                >
-                  Stap voor stap
-                </h2>
-                <button
-                  onClick={() => window.print()}
-                  className="btn-ghost btn-sm no-print"
-                  aria-label="Deze pagina afdrukken"
-                >
-                  <Printer size={14} /> Afdrukken
-                </button>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Fases van het onderzoek"
-                className="mt-4 flex gap-1 border-b border-ink-100 print:hidden"
-              >
-                {tabs.map((t) => (
-                  <button
-                    key={t.id}
-                    role="tab"
-                    aria-selected={tab === t.id}
-                    onClick={() => setTab(t.id)}
-                    className={cn(
-                      'relative -mb-px border-b-2 px-3 py-2.5 text-xs font-medium transition-colors sm:px-4',
-                      tab === t.id
-                        ? 'border-jade-600 text-ink-950'
-                        : 'border-transparent text-ink-400 hover:text-ink-800'
-                    )}
-                  >
-                    {t.label}
-                    <span className="ml-1.5 font-mono text-2xs text-ink-350">{t.count}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-6" role="tabpanel">
-                <StepList
-                  steps={
-                    tab === 'voorbereiding'
-                      ? procedure.preparation
-                      : tab === 'verloop'
-                        ? procedure.during
-                        : procedure.after
-                  }
-                />
-              </div>
-
-              <div className="hidden print:block">
-                <h3 className="mt-6 text-base font-bold">Voorbereiding</h3>
-                <StepList steps={procedure.preparation} />
-                <h3 className="mt-6 text-base font-bold">Tijdens het onderzoek</h3>
-                <StepList steps={procedure.during} />
-                <h3 className="mt-6 text-base font-bold">Na het onderzoek</h3>
-                <StepList steps={procedure.after} />
-                <p className="mt-4 text-xs">
-                  Bron: dit platform · educatief.{' '}
-                  <Link to="/over#bronnen" className="underline">
-                    Waar de getallen vandaan komen
-                  </Link>
-                  . Volg altijd het protocol van uw eigen afdeling.
-                </p>
-              </div>
-            </section>
-
             {/* Patient notes */}
             {procedure.patientNotes && (
-              <section className="mt-10 grid gap-4 sm:grid-cols-2">
+              <section className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
                 <Panel title="Goed om te weten" icon={<Sparkles size={14} />} tone="jade">
                   <ul className="space-y-2.5">
                     {procedure.patientNotes.map((note) => (
@@ -281,19 +260,70 @@ function ProcedureDetail() {
                     ))}
                   </ul>
                 </Panel>
-                <Panel title="Let op" icon={<AlertTriangle size={14} />} tone="ember">
-                  <p className="text-xs">{procedure.caveat}</p>
-                </Panel>
               </section>
             )}
 
+            <section className="mt-10" aria-labelledby="technische-gegevens">
+              <h2
+                id="technische-gegevens"
+                className="scroll-mt-28 text-xl font-display font-extrabold text-ink-950"
+              >
+                Medische en technische informatie
+              </h2>
+              <p className="mb-4 mt-2 text-base leading-relaxed text-ink-700">
+                Deze gegevens zijn bedoeld als algemene achtergrond en kunnen per ziekenhuis en
+                persoon verschillen.
+              </p>
+              {/* Facts strip */}
+              <div
+                className={cn(
+                  'grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100',
+                  plan && !plan.partial ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
+                )}
+              >
+                {[
+                  { icon: Radio, label: 'Tracer', value: procedure.tracer.split(' ')[0] },
+                  { icon: Syringe, label: 'Activiteit', value: procedure.activity },
+                  { icon: Timer, label: 'Wachttijd', value: procedure.uptake },
+                  { icon: ShieldCheck, label: 'Dosis', value: `${mSv(procedure.dose.mSv)} mSv` },
+                  // The sum, not another input: this is the number a patient plans
+                  // the day around ("reken op 2 tot 3 uur").
+                  ...(plan && !plan.partial
+                    ? [{ icon: Hourglass, label: 'Ter plekke', value: formatRange(plan.total) }]
+                    : []),
+                ].map((fact) => (
+                  <div key={fact.label} className="bg-white p-4">
+                    <fact.icon size={14} className="text-ink-350" aria-hidden="true" />
+                    <p className="mt-2.5 label-micro-sm text-ink-400">{fact.label}</p>
+                    <p className="mt-0.5 text-xs font-semibold leading-snug text-ink-900">
+                      {fact.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                Bekijk de{' '}
+                <Link to="/over#bronnen" className="font-semibold text-jade-700 underline">
+                  algemene bronnen en hun beperkingen
+                </Link>
+                . Deze verwijzingen zijn niet per onderzoek gespecificeerd.
+              </p>
+            </section>
+
+            <div className="mt-6">
+              <Panel title="Let op" icon={<AlertTriangle size={14} />} tone="ember">
+                <p className="text-base leading-relaxed">{procedure.caveat}</p>
+              </Panel>
+            </div>
+
             {/* Dose context */}
             <section className="mt-10 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8">
-              <div className="flex items-start gap-4">
+              <div className="flex flex-col items-start gap-4 sm:flex-row">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cobalt-50 text-cobalt-600">
                   <Activity size={19} />
                 </div>
-                <div>
+                <div className="min-w-0 max-w-full">
                   <h2 className="text-base font-display font-extrabold text-ink-950 tracking-tight">
                     Wat betekent {mSv(procedure.dose.mSv)} mSv?
                   </h2>
@@ -443,7 +473,7 @@ function ProcedureDetail() {
               title="Handig bij dit onderzoek"
               links={[
                 {
-                  to: '/voorbereiding',
+                  to: `/voorbereiding?onderzoek=${encodeURIComponent(procedure.slug)}`,
                   label: 'Voorbereiding per onderzoek',
                   description: 'Nuchter, medicatie en kleding',
                 },

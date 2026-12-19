@@ -132,7 +132,7 @@ export function buildTimeline(procedure: Procedure): Timeline | null {
       {
         id: 'wachten',
         label: 'Wachten tot het beeld bruikbaar is',
-        note: 'U wacht in de wachtruimte van de afdeling en mag daar niet weglopen. Neem iets te lezen mee.',
+        note: 'Vraag uw afdeling waar u tijdens het wachten kunt blijven en volg haar instructies.',
         estimated: false,
       },
       wait
