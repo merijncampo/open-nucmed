@@ -219,3 +219,18 @@ test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, 
       await expect(nav.getByRole('link', { name: 'Academie' })).toBeVisible();
   }
 });
+
+test('GitHub-pagina heeft bruikbare navigatie en uitklapbare keuzes', async ({ page }) => {
+  await page.goto('/over/github');
+  await page
+    .getByRole('navigation', { name: 'Op deze pagina' })
+    .getByRole('link', { name: 'Afwegingen' })
+    .click();
+  await expect(page).toHaveURL(/#uit$/);
+  const choices = page.locator('details#veiligheid');
+  await choices.locator('summary').click();
+  await expect(choices.getByRole('heading', { name: 'pull_request_target' })).toBeVisible();
+  const minutes = page.getByText('Bekijk de vastgelegde verdeling per workflow');
+  await minutes.click();
+  await expect(page.getByRole('table', { name: /Vastgelegde Actions-cijfers/ })).toBeVisible();
+});

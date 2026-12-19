@@ -21,8 +21,8 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="Automated axe accessibility checks" src="https://img.shields.io/badge/accessibility-automated%20axe%20checks-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 451 passing in 36 files" src="https://img.shields.io/badge/tests-451%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 112,2 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C2%20kB%20gzip-1ba17c?style=flat-square">
+  <img alt="Tests: 453 passing in 37 files" src="https://img.shields.io/badge/tests-453%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 112,0 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C0%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
@@ -35,11 +35,15 @@
   <a href="#quality-gate">Quality gate</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#contributing">Contributing</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="https://open-nucmed.org/over/github">GitHub decisions</a> ·
   <a href="https://open-nucmed.org/status">Build status</a>
 </p>
 
 > **Educational and informational only.** OpenNucMed never replaces local protocols or the
-> advice of a qualified clinician. No patient data — every image is procedurally generated.
+> advice of a qualified clinician. The teaching scans are synthetic; do not submit patient data.
+> Procedure-specific sourcing and medical review are still being documented: see the
+> [editorial worklist](docs/onderzoeken-redactie.md).
 
 ---
 
@@ -83,7 +87,7 @@ OpenNucMed fills that gap with one lightweight platform that
 
 It is written for three audiences that normally get three different products: **patients**
 (what happens, what to do beforehand), **students and AIOS** (cases, isotope physics, a quiz)
-and **clinical teams** (a reviewable, versioned source of truth instead of a folder of PDFs).
+and **clinical teams** (a reviewable, versioned resource, not a substitute for local protocols).
 
 <p align="center">
   <a href="https://open-nucmed.org"><img src="docs/social-preview.png" width="640" alt="OpenNucMed social preview: Nucleaire geneeskunde, helder uitgelegd — patiëntinformatie, isotopenlab, synthetische casussen"></a>
@@ -94,14 +98,14 @@ and **clinical teams** (a reviewable, versioned source of truth instead of a fol
   <a href="https://open-nucmed.org/status">build status</a></sub>
 </p>
 
-<sub>De beelden hieronder worden **getekend uit de content** (`node scripts/render-readme.mjs`), niet met een browser — zie [`docs/readme-beelden.md`](docs/readme-beelden.md). Verandert een getal op de site, dan verandert de foto mee; een verouderd beeld laat de build falen.</sub>
+<sub>The tour and illustrations are **schematic renderings from content**, not browser screenshots. They may differ from the current interface; see [`docs/readme-beelden.md`](docs/readme-beelden.md).</sub>
 
 ### The three audiences, side by side
 
 | Patients | Students | Clinical teams |
 | --- | --- | --- |
 | [<img src="docs/assets/preparation.png" alt="Preparation page: a per-procedure checklist and the timeline of the day, from intake to leaving">](docs/assets/preparation.png) | [<img src="docs/assets/cases.png" alt="Case library: 18 synthetic teaching cases across PET/CT, SPECT/CT and planar imaging">](docs/assets/cases.png) | [<img src="docs/assets/procedure.png" alt="Procedure page for PSMA PET/CT: purpose, tracer, activity, effective dose and the day plan">](docs/assets/procedure.png) |
-| A checklist that survives a reload, and a timeline that says when you go home — with a clock time only where one is actually knowable. | Choose a differential before the diagnosis is revealed; every image is procedurally generated, so no patient data is involved. | Tracer, activity, effective dose and the published uptake and scan time, with the source and its caveats. |
+| A checklist that survives a reload, and a timeline that says when you go home — with a clock time only where one is actually knowable. | Choose a differential before the diagnosis is revealed; every image is procedurally generated, so no patient data is involved. | Tracer, activity, effective dose and timing where available; procedure-specific sourcing and medical review remain ongoing. |
 
 ### The catalogue, on two axes
 
@@ -128,11 +132,10 @@ Thirty-five studies, filed twice: by what the study was requested for (oncology,
 | --- | --- |
 | **Procedures** | 35 procedures (bone scan → SeHCAT → PSMA PET/CT) across two filter axes — referral category and organ system — with tracer, activity, uptake time, indicative effective dose, visit time (not camera time), step-by-step preparation and aftercare. Print-optimised one-pager per procedure. |
 | **Therapy** | 8 radionuclide therapies including ¹³¹I, ¹⁷⁷Lu-PSMA, PRRT, ²²³Ra and SIRT: mechanism, indications, safety rules, side effects, follow-up. |
-| **Preparation** | Interactive, persisted checklist per procedure (fasting, medication, hydration, clothing, pregnancy). |
+| **Preparation** | A persisted checklist for checking appointment instructions, including food, drink and medication, plus a day timeline. The appointment letter and department instructions take precedence. |
 | **Radiation safety** | Explainer on ionising radiation, an interactive dose-perspective chart, scenario-based household rules, and a **rule calendar**: enter the treatment date and see until which day the extra measures apply, plus what gets stricter with children or a pregnant housemate. |
 | **Locations** | Bespoke SVG map of the Netherlands (no map engine, no tiles) with 24 departments, filters by province and type. |
 | **Practical / FAQ** | Day-of logistics, 14 answered questions, print support. |
-| **Preparation** | Per-procedure checklist that survives a reload, plus a **timeline of the day**: pick your appointment time and see intake, injection, the wait, the scan and when you can expect to leave — with a clock time only where one is actually knowable. |
 
 ### Academy
 | Module | Contents |
@@ -237,15 +240,13 @@ the header, the favicon, the PWA icons, the README logo and the social card.
 [docs/ontwerp.md](docs/ontwerp.md) is the agreement: what came over, what did not,
 and why.
 
-### The repository has a visible *no* column
+### GitHub decisions and current status
 
-[`/over/github`](https://open-nucmed.org/over/github) lists the eleven GitHub features this repo
-considered and rejected — merge queue, wiki, `pull_request_target`, writing to the Actions cache
-from a pull request, immutable releases — each with the reason and the concrete condition under
-which the answer changes. A feature page that only shows what is switched on is marketing; the
-rejected half is where a reader can disagree with us.
-[`docs/repo-settings.md`](docs/repo-settings.md) stays the version you keep next to the settings
-screen.
+[`/over/github`](https://open-nucmed.org/over/github) brings together repository links,
+ways to contribute, security considerations and a labelled snapshot of Actions usage.
+It is not a live view of settings or billing. Check current runs in
+[GitHub Actions](https://github.com/merijncampo/open-nucmed/actions) and use
+[`docs/repo-settings.md`](docs/repo-settings.md) as a guide when reviewing settings.
 
 ### What this is not: a PACS, or a 3D anatomical atlas
 
