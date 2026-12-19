@@ -8,9 +8,10 @@
  */
 export const NAV_PRIMARY = [
   { to: '/onderzoeken', label: 'Onderzoeken' },
-  { to: '/therapie', label: 'Therapie' },
+  { to: '/therapie', label: 'Behandelingen' },
   { to: '/voorbereiding', label: 'Voorbereiding' },
-  { to: '/veiligheid', label: 'Stralingsveiligheid' },
+  { to: '/veiligheid', label: 'Veiligheid' },
+  { to: '/academie', label: 'Academie' },
   { to: '/kennisbank', label: 'Kennisbank' },
 ] as const;
 

@@ -76,7 +76,7 @@ export function PageHeader({
       />
       <div className="wrap relative pb-12 pt-8 sm:pb-16 sm:pt-10">
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
-        <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
           <div className="max-w-3xl">
             {eyebrow && (
               <div className="mb-4 flex items-center gap-3">

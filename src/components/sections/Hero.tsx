@@ -1,40 +1,17 @@
-import { ArrowRight, ChevronRight, HeartPulse, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, HeartPulse, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Scintigram } from '../visual/Scintigram';
 
-/**
- * The hero, rebuilt in the design's language.
- *
- * What makes the design work, and what is reproduced here:
- *
- *  - **The headline is the page.** Four lines at up to 7rem, 900 weight, `leading
- *    .9`, stacked as blocks so "Nucleaire / Geneeskunde / Informatie" reads as a
- *    poster. The azure dot after the last word is the only ornament, and it is the
- *    brand mark, not decoration.
- *  - **Two rows of asymmetric pills.** Not a navbar of equal buttons: a wide one
- *    and a narrow one, then reversed. It signals hierarchy without an arrow.
- *  - **Air.** The design leaves a full screen between the headline and the next
- *    block. That is why this section is `min-h-svh` and padded, rather than the
- *    compact hero it replaced.
- *
- * What is deliberately *not* reproduced: the design sets the copy at #6B7280 on
- * pure white, which is 4.83:1 — fine for large text, not for the 15 px body it is
- * also used for. Here the lede is ink-600 (7.87:1). Same look, measured contrast.
- */
-
-/**
- * The four actions, in the design's own order and asymmetry: wide, narrow / narrow,
- * wide. Every pill is the same object — white, a hairline border, 800 weight —
- * because in the design the hierarchy is carried by *width*, not by fill. The
- * azure is reserved for the dot in the headline and the search arrow, so a filled
- * button here would be a second accent and flatten both.
- */
+/** Three starting points, without restricting access to other content. */
 const ACTIONS = [
-  { to: '/onderzoeken', label: 'Bekijk onderzoeken', span: 'flex-[1.6]' },
-  { to: '/locaties', label: 'Zoek locatie', span: 'flex-[1]' },
-  { to: '/therapie', label: 'Theranostics', span: 'flex-[1]' },
-  { to: '/academie', label: 'Voor studenten', span: 'flex-[1.6]' },
+  {
+    to: '/onderzoeken',
+    label: 'Ik zoek een onderzoek',
+    detail: 'Uitleg en voorbereiding voor patiënten en naasten',
+  },
+  { to: '/academie', label: 'Ik studeer of wil oefenen', detail: 'Lessen, casussen en quiz' },
+  { to: '/kennisbank', label: 'Ik werk in de zorg', detail: 'Kennisbank en verdieping' },
 ];
 
 export function Hero() {
@@ -60,26 +37,9 @@ export function Hero() {
       />
 
       <div className="wrap relative pb-20 pt-6 sm:pb-28 sm:pt-10">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="kicker flex items-center gap-1.5 text-jade-700">
-            <Sparkles size={13} aria-hidden="true" /> Nieuw
-          </span>
-          <Link
-            to="/biodistributie"
-            className="group inline-flex items-center gap-1.5 text-xs font-semibold text-ink-600 transition-colors hover:text-ink-900"
-          >
-            Biodistributie in de tijd: scroll van injectie naar 24 uur
-            <ChevronRight
-              size={13}
-              aria-hidden="true"
-              className="transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
-
         {/* The poster type. `break-words` + `hyphens: auto` on h1 in global.css keeps
             a 7rem Dutch compound inside the wrap at 390 px. */}
-        <h1 className="mt-8 font-display text-[3.25rem] font-extrabold leading-[0.9] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
+        <h1 className="mt-2 font-display text-[2.8rem] font-extrabold leading-[0.9] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
           <span className="block">Nucleaire</span>
           <span className="block">Geneeskunde</span>
           <span className="flex items-baseline">
@@ -92,22 +52,32 @@ export function Hero() {
         </h1>
 
         <p className="mt-9 max-w-[42rem] text-lg font-medium leading-snug text-ink-600 sm:text-2xl sm:leading-tight">
-          Het platform voor nucleaire diagnostiek en theranostics. Heldere voorlichting voor
-          patiënten, verdiepende educatie voor studenten en professionals — open source, zonder
-          account.
+          Informatie over onderzoeken en behandelingen met radioactieve stoffen. Voor patiënten,
+          naasten, studenten en zorgprofessionals — zonder account.
         </p>
 
-        <div className="mt-10 flex w-full max-w-[40rem] flex-col gap-4 sm:mt-14 sm:gap-5">
-          <div className="flex gap-4 sm:gap-5">
-            {ACTIONS.slice(0, 2).map((action) => (
-              <HeroButton key={action.to} {...action} />
-            ))}
-          </div>
-          <div className="flex gap-4 sm:gap-5">
-            {ACTIONS.slice(2).map((action) => (
-              <HeroButton key={action.to} {...action} />
-            ))}
-          </div>
+        <nav aria-label="Kies uw route" className="mt-8 grid max-w-4xl gap-3 sm:grid-cols-3">
+          {ACTIONS.map((action) => (
+            <Link
+              key={action.to}
+              to={action.to}
+              className="rounded-2xl border border-ink-150 bg-white p-4 text-left shadow-plate transition-colors hover:border-jade-400 hover:bg-jade-50"
+            >
+              <span className="block text-base font-bold text-ink-950">{action.label}</span>
+              <span className="mt-1 block text-sm text-ink-600">{action.detail}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link className="text-jade-700 underline underline-offset-4" to="/voorbereiding">
+            Bereid uw afspraak voor
+          </Link>
+          <Link className="text-jade-700 underline underline-offset-4" to="/therapie">
+            Behandelingen
+          </Link>
+          <Link className="text-jade-700 underline underline-offset-4" to="/locaties">
+            Zoek een afdeling
+          </Link>
         </div>
 
         <form
@@ -115,7 +85,7 @@ export function Hero() {
             e.preventDefault();
             submit(query);
           }}
-          className="mt-10 max-w-xl sm:mt-14"
+          className="mt-8 max-w-xl"
           role="search"
         >
           <label htmlFor="hero-search" className="sr-only">
@@ -140,11 +110,13 @@ export function Hero() {
           </div>
         </form>
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-2xs font-medium text-ink-500">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck size={14} className="text-jade-600" aria-hidden="true" /> Medisch
-            gecontroleerd
-          </span>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-ink-600">
+          <Link
+            to="/over#bronnen"
+            className="flex items-center gap-1.5 underline underline-offset-2"
+          >
+            <ShieldCheck size={14} className="text-jade-600" aria-hidden="true" /> Bronnen en uitleg
+          </Link>
           <span className="flex items-center gap-1.5">
             <HeartPulse size={14} className="text-jade-600" aria-hidden="true" /> Geen
             patiëntgegevens
@@ -201,22 +173,5 @@ export function Hero() {
         </div>
       </div>
     </section>
-  );
-}
-
-function HeroButton({ to, label, span }: { to: string; label: string; span: string }) {
-  return (
-    <Link
-      to={to}
-      className={[
-        // The design's `hero-button`, one definition in `global.css` so the hero,
-        // the closing section and every page-level action move together: 58 px on
-        // a phone, 72 px from `sm`, 800 weight, the hover lift of 3 px.
-        'btn-hero text-center',
-        span,
-      ].join(' ')}
-    >
-      {label}
-    </Link>
   );
 }
