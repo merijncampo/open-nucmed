@@ -195,9 +195,22 @@ test('grotere tekst blijft bruikbaar op een smal scherm', async ({ page }) => {
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
   });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true
-  );
+  const overflow = await page.evaluate(() => ({
+    width: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    elements: [...document.querySelectorAll('body *')]
+      .map((element) => ({
+        tag: element.tagName,
+        className: element.getAttribute('class'),
+        right: Math.round(element.getBoundingClientRect().right),
+        width: Math.round(element.getBoundingClientRect().width),
+        scrollWidth: element.scrollWidth,
+        text: (element.textContent || '').trim().slice(0, 70),
+      }))
+      .filter((element) => element.right > window.innerWidth + 1)
+      .slice(0, 20),
+  }));
+  expect(overflow.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
 });
 
 test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, testInfo) => {
