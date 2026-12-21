@@ -23,7 +23,6 @@ import { useStats } from '../lib/stats';
 import { CASES, QUIZ_QUESTIONS } from '../content/academy';
 import { COUNTS } from '../content/counts';
 import { cn } from '../lib/utils';
-import { SITE } from '../content/site';
 
 const REPO = 'https://github.com/merijncampo/open-nucmed';
 
@@ -199,7 +198,7 @@ export function StatusPage() {
                 Wat er in deze build zit
               </h2>
             </div>
-            <p className="label-micro text-ink-400">bijgewerkt {stats.reviewed}</p>
+            <p className="label-micro text-ink-400">cijfers uit deze build</p>
           </div>
 
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -503,8 +502,7 @@ export function StatusPage() {
               <dl className="mt-4 space-y-3 text-xs">
                 {[
                   ['Licentie', 'MIT (code) · CC BY 4.0 (inhoud)'],
-                  ['Redactie', `Medische redactie ${SITE.name}`],
-                  ['Laatst nagekeken', stats.reviewed],
+                  ['Medische beoordeling', stats.reviewed ?? 'Niet sitebreed vastgelegd'],
                   ['Beeldmateriaal', 'Synthetisch — geen patiëntdata'],
                   ['Tracking', 'Geen. Geen cookies, geen analytics'],
                 ].map(([term, value]) => (

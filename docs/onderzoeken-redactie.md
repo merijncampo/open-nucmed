@@ -10,6 +10,12 @@ Alle 35 bestaande onderzoekspagina’s tonen de aanwezige voorbereiding, het ver
 - Vermeld bij patiëntinformatie dat instructies van de eigen afdeling voorgaan. Maak onderscheid tussen algemene informatie, lokale variatie en professioneel onderwijs.
 - Publiceer geen verzonnen referenties, beoordelaars, data of patiëntgegevens. Automatische tests controleren geen medische juistheid.
 
+## Status vastleggen in de code
+
+Per onderzoek kan in `src/content/procedures.ts` een optioneel `editorial`-object worden ingevuld, met `sources` (titel, versie en HTTPS-link) en, na echte beoordeling, `review` (naam, rol en ISO-datum). Laat gegevens ontbreken als ze niet aantoonbaar zijn. Een review vereist ten minste één specifieke bron. `npm run check:content` controleert de vorm, niet de medische juistheid of of een beoordeling daadwerkelijk heeft plaatsgevonden. Werk onderstaande lijst bij als een status verandert. De site toont ontbrekende gegevens expliciet; dat bewijst niet dat er nooit een beoordeling is geweest.
+
+De sitebrede beoordelingsdatum staat bewust op `null`; de onderhoudstaak meldt die status in plaats van een recente controle te suggereren. Alleen een gedocumenteerde, daadwerkelijke sitebrede beoordeling kan die waarde vervangen.
+
 ## Te specificeren per pagina
 
 | Onderzoek | Specifieke bron en beoordeling op pagina |

@@ -264,3 +264,23 @@ test('speelse werkklok wisselt van vraag en blijft bruikbaar op mobiel', async (
     true
   );
 });
+
+test('bronstatus is met toetsenbord bereikbaar en duidelijk bij een onderzoek', async ({
+  page,
+}) => {
+  await page.goto('/onderzoeken/botscan');
+  const link = page.getByRole('link', { name: 'Bekijk de toelichting' });
+  await expect(link).toBeVisible();
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#bron-en-beoordeling$/);
+  const section = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Bron en beoordeling' }) });
+  await expect(section).toContainText('niet vastgelegd');
+  await expect(section.getByRole('link', { name: 'algemene bronnen' })).toHaveAttribute(
+    'href',
+    '/over#bronnen'
+  );
+});

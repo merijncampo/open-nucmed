@@ -1,19 +1,4 @@
-/**
- * Where the clinical content comes from.
- *
- * The site asks readers to trust it with doses, waiting times and safety rules,
- * and until now the only answer to "says who?" was a line in the footer
- * ("bron: OpenNucMed · educatief"). That is not an answer. A hospital that adopts
- * this platform needs to see which bodies the numbers rest on, in what kind of
- * document, and that the doses are population-level estimates rather than a
- * protocol.
- *
- * Deliberately *not* fabricated detail: no invented document numbers, no
- * "version 2.1, 2024" that nobody verified, and no link to a PDF that may have
- * moved. These are the organisations and the type of publication, which is what
- * a clinician needs to find the source themselves — and what a reviewer needs to
- * disagree with us in the right place.
- */
+/** General reference organisations; not evidence of a source or review per study. */
 
 export interface SourceGroup {
   id: string;
@@ -35,7 +20,7 @@ export const SOURCES: SourceGroup[] = [
     kind: 'Publicaties 103, 128 en 106 (effectieve dosis en biokinetische modellen)',
     links: [{ label: 'icrp.org', href: 'https://www.icrp.org/' }],
     note:
-      'De mSv-waarden zijn populatiegemiddelden voor een standaardpatiënt. Een afdeling met een ander protocol, een andere activiteit of een andere camera komt op andere getallen uit.',
+      'De weergegeven waarden zijn indicatief. Specifieke bronnen zijn niet per onderzoek vastgelegd; waarden kunnen per protocol verschillen.',
   },
   {
     id: 'radionuclides',
@@ -44,7 +29,7 @@ export const SOURCES: SourceGroup[] = [
     kind: 'NuDat-databank met kerngegevens',
     links: [{ label: 'nndc.bnl.gov', href: 'https://www.nndc.bnl.gov/' }],
     note:
-      'De fysische constanten in het isotopenlab en de hotlab-simulator komen uit deze databank; de berekeningen zelf staan in src/lib/decay.ts en src/lib/hotlab.ts en zijn getest.',
+      'NuDat is een mogelijke referentie voor kerngegevens. Raadpleeg de databank om individuele waarden te controleren.',
   },
   {
     id: 'procedures',
@@ -65,7 +50,7 @@ export const SOURCES: SourceGroup[] = [
     kind: 'Regelgeving en publieksvoorlichting over straling',
     links: [{ label: 'anvs.nl', href: 'https://www.anvs.nl/' }],
     note:
-      'De wettelijke kaders en dosislimieten zijn Nederlands; de leefregels op deze site zijn de gebruikelijke adviezen, niet de wettelijke tekst.',
+      'Raadpleeg ANVS voor Nederlandse regelgeving en voorlichting. Volg de instructies van uw eigen afdeling.',
   },
 ];
 
@@ -76,4 +61,4 @@ export const SOURCES: SourceGroup[] = [
  * site and skips their own protocol has been failed by us, not by their hospital.
  */
 export const SOURCE_DISCLAIMER =
-  'Deze site is educatief en geen medisch hulpmiddel. De waarden zijn populatiegemiddelden uit openbare bronnen, geen protocol en geen persoonlijk advies. Volg altijd de instructies van uw eigen nucleair geneeskundige afdeling.';
+  'Deze site is educatief en geen medisch hulpmiddel. De waarden zijn indicatief, geen protocol en geen persoonlijk advies. Volg altijd de instructies van uw eigen nucleair geneeskundige afdeling.';

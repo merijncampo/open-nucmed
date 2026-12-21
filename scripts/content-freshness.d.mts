@@ -5,11 +5,11 @@ export declare const THRESHOLDS: {
   updateStaleDays: number;
 };
 
-export type Verdict = 'fresh' | 'due' | 'overdue';
+export type Verdict = 'fresh' | 'due' | 'overdue' | 'unknown';
 
 export interface FreshnessResult {
-  reviewed: string;
-  ageDays: number;
+  reviewed: string | null;
+  ageDays: number | null;
   verdict: Verdict;
   futureDated: boolean;
   latestUpdate: string | null;
@@ -23,7 +23,7 @@ export declare function daysBetween(from: Date, to: Date): number;
 export declare function readReviewedDate(source: string): string | null;
 export declare function readUpdateDates(source: string): string[];
 export declare function assess(input: {
-  reviewed: string;
+  reviewed: string | null;
   updates: string[];
   today: Date;
 }): FreshnessResult;

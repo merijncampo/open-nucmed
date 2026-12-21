@@ -23,7 +23,7 @@ import { useCopy } from '../lib/hooks';
 import { pushNotice } from '../lib/notices';
 import { STORAGE_KEY, usePreferences } from '../lib/preferences';
 import { useSeo } from '../lib/seo';
-import { SITE, CONTENT_REVIEWED } from '../content/site';
+import { SITE } from '../content/site';
 import { cn } from '../lib/utils';
 
 /**
@@ -451,7 +451,7 @@ export function SecurityPage() {
         <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
           <span className="flex items-center gap-1.5">
             <ShieldCheck size={13} className="text-jade-700" aria-hidden="true" />
-            Inhoud medisch beoordeeld · bijgewerkt {CONTENT_REVIEWED}
+            Medische beoordeling is niet sitebreed vastgelegd
           </span>
           <Link to="/privacy" className="font-semibold text-jade-700 underline underline-offset-2">
             Privacy &amp; disclaimer
