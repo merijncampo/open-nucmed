@@ -52,7 +52,14 @@ export interface ProcedureVisit {
   note: string;
 }
 
+/** Recorded evidence only; absence means not documented, not that no review occurred. */
+export interface ProcedureEditorial {
+  sources?: Array<{ title: string; version: string; url: string }>;
+  review?: { name: string; role: string; date: string };
+}
+
 export interface Procedure {
+  editorial?: ProcedureEditorial;
   slug: string;
   title: string;
   subtitle: string;

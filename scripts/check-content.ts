@@ -8,6 +8,7 @@
  * FAQ formatting, and dosing metadata. Exits non-zero so CI blocks a bad edit.
  */
 import { PROCEDURES } from '../src/content/procedures';
+import { validateProcedureEditorial } from '../src/lib/procedure-editorial';
 import { THERAPIES } from '../src/content/therapies';
 import { RADIONUCLIDES } from '../src/content/radionuclides';
 import {
@@ -83,6 +84,8 @@ const referencesNuclide = (value: string) => {
 };
 
 for (const procedure of PROCEDURES) {
+  for (const error of validateProcedureEditorial(procedure.editorial))
+    issues.push(`onderzoek ${procedure.slug}: ${error}`);
   if (!procedure.radionuclide) {
     issues.push(`onderzoek ${procedure.slug}: geen radionuclide`);
     continue;

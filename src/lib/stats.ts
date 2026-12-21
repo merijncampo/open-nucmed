@@ -18,7 +18,7 @@ interface ProjectStats {
   faqs: number;
   hospitals: number;
   sitemapUrls: number;
-  reviewed: string;
+  reviewed: string | null;
   css: string;
   files: Array<{ file: string; bytes: number }>;
   quality: Array<{ label: string; detail: string }>;

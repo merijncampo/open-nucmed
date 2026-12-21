@@ -139,12 +139,13 @@ export function AboutPage() {
         >
           <span className="eyebrow">Onderbouwing</span>
           <h2 className="mt-2 text-2xl font-display font-extrabold text-ink-950 tracking-tight">
-            Waar de getallen vandaan komen
+            Algemene bronnen en beperkingen
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-500">
-            Doses, halveringstijden en leefregels zijn geen meningen. Dit zijn de organisaties en
-            het type publicatie waarop de inhoud rust — met de vindplaats, zodat u het zelf kunt
-            nalezen en ons kunt tegenspreken op de plek waar het telt.
+            Hier staan organisaties en publicaties die relevant kunnen zijn voor controle. Deze
+            algemene verwijzingen leggen niet vast welke specifieke bron voor een afzonderlijke
+            onderzoekspagina is gebruikt. Ook een deskundige beoordeling is niet sitebreed
+            vastgelegd.
           </p>
 
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">

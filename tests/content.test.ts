@@ -321,12 +321,8 @@ describe('derived copy', () => {
     }
   });
 
-  it('dates the content review, not the build', () => {
-    // A "last checked" label that follows the clock is a lie: it claims a review
-    // that did not happen. It must be a content fact in ISO format.
-    expect(CONTENT_REVIEWED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(Number.isNaN(Date.parse(CONTENT_REVIEWED)), 'not a real date').toBe(false);
-    expect(new Date(CONTENT_REVIEWED).toISOString().slice(0, 10)).toBe(CONTENT_REVIEWED);
+  it('does not claim an undocumented site-wide medical review', () => {
+    expect(CONTENT_REVIEWED).toBeNull();
   });
 
   it('only links to routes that exist', () => {

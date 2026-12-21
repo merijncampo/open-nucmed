@@ -8,7 +8,7 @@
  * `aria-label`, a `<dl>` in the wrong order, a heading that skips a level — and it
  * does so in three seconds, without Playwright or a headless Chromium.
  *
- * Scope: the WCAG 2.2 A/AA rule sets, which is exactly what the site claims. Any
+ * Scope: selected axe rules tagged WCAG 2.2 A/AA, not a complete accessibility audit. Any
  * violation fails the build; `--report` only prints. Colour contrast is excluded
  * because jsdom cannot compute it (`scripts/contrast.mjs` measures the palette
  * against every text token instead).
@@ -94,5 +94,7 @@ if (reportOnly) {
   console.error('\n--report: not failing the build.');
   process.exit(0);
 }
-console.error('\nEvery page must pass WCAG 2.2 A/AA; the site claims it in the README.');
+console.error(
+  '\nSelected automated accessibility checks failed; manual and browser testing remain necessary.'
+);
 process.exit(1);

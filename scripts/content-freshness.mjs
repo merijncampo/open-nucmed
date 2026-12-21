@@ -16,8 +16,8 @@
  *   node scripts/content-freshness.mjs --issue    # plain text, for `gh issue create`
  *
  * Exit codes are deliberate: 0 = fresh, 1 = review due (a warning in CI, not a
- * failure), 2 = overdue (fails, because at that point the site is claiming more
- * currency than it has).
+ * failure), 2 = overdue, future-dated or undocumented (triggers a review reminder).
+ * --json and --issue print the report and exit successfully.
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 
@@ -47,7 +47,7 @@ export const daysBetween = (from, to) =>
 
 /** Read `CONTENT_REVIEWED` out of the site content without importing TypeScript. */
 export const readReviewedDate = (source) => {
-  const match = /CONTENT_REVIEWED\s*=\s*'([^']+)'/.exec(source);
+  const match = /CONTENT_REVIEWED(?:\s*:\s*[^=]+)?\s*=\s*'([^']+)'/.exec(source);
   return match ? match[1] : null;
 };
 
@@ -59,22 +59,25 @@ export const readUpdateDates = (source) =>
  * Classify the age of the clinical content.
  *
  * `verdict` is what the workflow acts on: `fresh` keeps the run green, `due`
- * annotates a warning, `overdue` fails and opens an issue.
+ * annotates a warning, `overdue` or `unknown` triggers an issue. A date does not prove medical accuracy.
  */
 export const assess = ({ reviewed, updates, today }) => {
-  const reviewedDate = parseIsoDate(reviewed);
-  if (!reviewedDate) throw new Error(`Ongeldige CONTENT_REVIEWED: ${reviewed}`);
+  const reviewedDate = reviewed === null ? null : parseIsoDate(reviewed);
+  if (reviewed !== null && !reviewedDate)
+    throw new Error(`Ongeldige CONTENT_REVIEWED: ${reviewed}`);
   if (!(today instanceof Date) || Number.isNaN(today.getTime())) {
     throw new Error('assess() heeft een geldige `today` nodig');
   }
 
-  const ageDays = daysBetween(reviewedDate, today);
+  const ageDays = reviewedDate ? daysBetween(reviewedDate, today) : null;
   const verdict =
-    ageDays > THRESHOLDS.overdueDays
-      ? 'overdue'
-      : ageDays > THRESHOLDS.reviewDueDays
-        ? 'due'
-        : 'fresh';
+    ageDays === null
+      ? 'unknown'
+      : ageDays < 0 || ageDays > THRESHOLDS.overdueDays
+        ? 'overdue'
+        : ageDays > THRESHOLDS.reviewDueDays
+          ? 'due'
+          : 'fresh';
 
   const updateDates = updates.map(parseIsoDate).filter((d) => d !== null);
   const latestUpdate = updateDates.length ? updateDates.reduce((a, b) => (a > b ? a : b)) : null;
@@ -85,7 +88,7 @@ export const assess = ({ reviewed, updates, today }) => {
     verdict,
     // A negative age means the date is in the future, which is a typo, not a
     // freshly reviewed page. Reported explicitly instead of hiding behind "0".
-    futureDated: ageDays < 0,
+    futureDated: ageDays !== null && ageDays < 0,
     latestUpdate: latestUpdate ? latestUpdate.toISOString().slice(0, 10) : null,
     updateAgeDays: latestUpdate ? daysBetween(latestUpdate, today) : null,
     updateStale: latestUpdate
@@ -97,6 +100,12 @@ export const assess = ({ reviewed, updates, today }) => {
 
 /** The report as plain text, suitable as a GitHub issue body. */
 export const toIssueBody = (result) => {
+  if (result.verdict === 'unknown')
+    return [
+      'Een sitebrede medische beoordeling is niet vastgelegd. Dit bewijst niet of eerder een beoordeling heeft plaatsgevonden.',
+      'Controleer per onderzoek de specifieke bronnen en laat de inhoud door een deskundige beoordelen.',
+      'Leg alleen daadwerkelijk uitgevoerde controles vast; zie docs/onderzoeken-redactie.md.',
+    ].join('\n');
   const lines = [
     `De klinische inhoud is ${result.ageDays} dagen niet inhoudelijk nagekeken.`,
     '',
@@ -119,15 +128,18 @@ export const toIssueBody = (result) => {
 
 /** The report as GitHub-flavoured Markdown, for `$GITHUB_STEP_SUMMARY`. */
 export const toMarkdown = (result) => {
-  const badge = { fresh: '✅ actueel', due: '🟡 herziening nodig', overdue: '🔴 verlopen' }[
-    result.verdict
-  ];
+  const badge = {
+    fresh: '✅ datum binnen termijn',
+    due: '🟡 herziening nodig',
+    overdue: '🔴 verlopen of ongeldige datum',
+    unknown: '⚠️ niet vastgelegd',
+  }[result.verdict];
   const lines = [
     '### Actualiteit van de inhoud',
     '',
     '| | |',
     '| --- | --- |',
-    `| Laatst inhoudelijk nagekeken | \`${result.reviewed}\` (${result.ageDays} dagen geleden) |`,
+    `| Sitebrede beoordeling | ${result.reviewed ? `\`${result.reviewed}\` (${result.ageDays} dagen geleden)` : 'Niet vastgelegd'} |`,
     `| Beoordeling | ${badge} |`,
     `| Laatste redactionele update | ${result.latestUpdate ?? '—'}${result.updateAgeDays !== null ? ` (${result.updateAgeDays} dagen)` : ''} |`,
     `| Drempels | herzien na ${result.thresholds.reviewDueDays} dagen, verlopen na ${result.thresholds.overdueDays} |`,
@@ -139,7 +151,12 @@ export const toMarkdown = (result) => {
       ''
     );
   }
-  if (result.verdict !== 'fresh') {
+  if (result.verdict === 'unknown') {
+    lines.push(
+      'Geen sitebrede beoordeling vastgelegd. Dit bewijst niet of eerder een beoordeling heeft plaatsgevonden. Zie `docs/onderzoeken-redactie.md` voor beoordeling per onderzoek.',
+      ''
+    );
+  } else if (result.verdict !== 'fresh') {
     lines.push(
       'De bot past deze datum bewust niet aan: alleen een mens kan doses, wachttijden en leefregels',
       'opnieuw tegen de bronnen leggen. Lees de inhoud na, werk bij wat verouderd is en zet daarna',
@@ -164,7 +181,7 @@ const main = () => {
   const site = readFileSync('src/content/site.ts', 'utf8');
   const library = readFileSync('src/content/library.ts', 'utf8');
   const reviewed = readReviewedDate(site);
-  if (!reviewed) {
+  if (!/CONTENT_REVIEWED(?:\s*:\s*[^=]+)?\s*=\s*(?:null|'[^']+')/.test(site)) {
     console.error('Kon CONTENT_REVIEWED niet vinden in src/content/site.ts');
     process.exit(1);
   }
@@ -188,7 +205,8 @@ const main = () => {
 
   // Exit codes as documented in the header. `due` is a warning, not a red build:
   // content review is a human task and CI should not cry wolf for months.
-  if (result.verdict === 'overdue') process.exit(2);
+  if (issue || json) return;
+  if (result.verdict === 'overdue' || result.verdict === 'unknown') process.exit(2);
   if (result.verdict === 'due') {
     console.log('::warning::Inhoudelijk nazicht is nodig (ouder dan 180 dagen).');
   }

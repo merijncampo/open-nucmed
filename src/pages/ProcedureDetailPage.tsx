@@ -147,6 +147,19 @@ function ProcedureDetail() {
                 Deze uitleg is algemeen. Uw eigen afdeling kan andere instructies geven. Volg uw
                 afspraakbrief en neem bij vragen contact op met uw afdeling of behandelend arts.
               </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                Specifieke bronnen voor dit onderzoek:{' '}
+                {procedure.editorial?.sources?.length ? 'vastgelegd' : 'niet vastgelegd'}.{' '}
+                Deskundige beoordeling:{' '}
+                {procedure.editorial?.review ? 'vastgelegd' : 'niet vastgelegd'}.{' '}
+                <a
+                  href="#bron-en-beoordeling"
+                  className="font-semibold text-jade-700 underline underline-offset-4"
+                >
+                  Bekijk de toelichting
+                </a>
+                .
+              </p>
               {plan?.note && (
                 <p className="mt-3 text-base leading-relaxed text-ink-800">{plan.note}</p>
               )}
@@ -170,6 +183,49 @@ function ProcedureDetail() {
                   Technische informatie
                 </a>
               </nav>
+            </section>
+
+            <section
+              className="mt-8 rounded-2xl border border-ink-150 bg-white p-5"
+              aria-labelledby="bron-en-beoordeling"
+            >
+              <h2
+                id="bron-en-beoordeling"
+                className="scroll-mt-28 text-lg font-display font-extrabold text-ink-950"
+              >
+                Bron en beoordeling
+              </h2>
+              {procedure.editorial?.sources?.length ? (
+                <ul className="mt-2 list-disc pl-5 text-sm leading-relaxed text-ink-700">
+                  {procedure.editorial.sources.map((source) => (
+                    <li key={source.url}>
+                      <a className="text-jade-700 underline" href={source.url}>
+                        {source.title}
+                      </a>{' '}
+                      · {source.version}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  Specifieke bronnen voor dit onderzoek zijn niet vastgelegd. De{' '}
+                  <Link to="/over#bronnen" className="text-jade-700 underline">
+                    algemene bronnen
+                  </Link>{' '}
+                  zijn geen bronvermelding per onderzoek.
+                </p>
+              )}
+              {procedure.editorial?.review ? (
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  Beoordeling vastgelegd: {procedure.editorial.review.name},{' '}
+                  {procedure.editorial.review.role}, {procedure.editorial.review.date}.
+                </p>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                  Een deskundige beoordeling, beoordelaar en datum zijn niet vastgelegd. Dit zegt
+                  niet of eerder een beoordeling heeft plaatsgevonden.
+                </p>
+              )}
             </section>
 
             <section className="mt-10" aria-labelledby="voorbereiding">
@@ -307,7 +363,7 @@ function ProcedureDetail() {
                 <Link to="/over#bronnen" className="font-semibold text-jade-700 underline">
                   algemene bronnen en hun beperkingen
                 </Link>
-                . Deze verwijzingen zijn niet per onderzoek gespecificeerd.
+                . Bekijk ook de bronstatus hierboven.
               </p>
             </section>
 
@@ -347,8 +403,7 @@ function ProcedureDetail() {
                       <p className="mt-2 text-sm leading-relaxed text-ink-600">
                         Ter vergelijking: de jaarlijkse achtergrondstraling in Nederland is ongeveer
                         2,5 mSv en een CT van het abdomen ongeveer 10 mSv. De{' '}
-                        {mSv(procedure.dose.mSv)} mSv hierboven is een landelijk gemiddelde
-                        schatting
+                        {mSv(procedure.dose.mSv)} mSv hierboven is een indicatieve schatting
                         {procedure.dose.note ? ` (${procedure.dose.note})` : ''} en kan per protocol
                         afwijken.
                       </p>

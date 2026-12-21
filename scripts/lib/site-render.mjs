@@ -698,7 +698,7 @@ const PAGES = {
       // row read as the labels of the four figures instead of as three claims.
       const trustY = searchY + 66;
       let tx = PAD;
-      for (const claim of ['Medisch gecontroleerd', 'Geen patiëntgegevens', 'MIT-licentie']) {
+      for (const claim of ['Educatieve informatie', 'Geen patiëntgegevens', 'MIT-licentie']) {
         canvas.fillCircle(tx + 3, trustY - 4, 3, P.jade600);
         tx = text(canvas, claim, tx + 12, trustY, {
           font: f.body,

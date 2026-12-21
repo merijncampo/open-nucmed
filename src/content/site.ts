@@ -79,13 +79,5 @@ export const FOOTER_GROUPS = [
   },
 ] as const;
 
-/**
- * Date a human last read the clinical content end to end (ISO).
- *
- * This is a review date, not a build date: it must only move when someone has
- * actually compared the doses, waiting times and safety rules against the
- * sources. Setting it automatically would make the site claim a review that did
- * not happen — which is why `.github/workflows/maintenance.yml` reports when it
- * gets old instead of bumping it.
- */
-export const CONTENT_REVIEWED = '2026-12-06';
+/** No site-wide clinical review is documented. Never fill this automatically. */
+export const CONTENT_REVIEWED: string | null = null;

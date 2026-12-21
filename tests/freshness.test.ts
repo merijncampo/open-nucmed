@@ -43,9 +43,9 @@ describe('date parsing', () => {
 });
 
 describe('reading the content', () => {
-  it('finds the review date in the real site content', () => {
+  it('reports the absence of a documented site-wide review', () => {
     const reviewed = readReviewedDate(readFileSync('src/content/site.ts', 'utf8'));
-    expect(reviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(reviewed).toBeNull();
   });
 
   it('finds every update date in the real library', () => {
@@ -57,6 +57,13 @@ describe('reading the content', () => {
 
 describe('assessing freshness', () => {
   const today = iso('2026-12-06');
+
+  it('never treats an undocumented review as fresh', () => {
+    const result = assess({ reviewed: null, updates: [], today });
+    expect(result.verdict).toBe('unknown');
+    expect(result.ageDays).toBeNull();
+    expect(toMarkdown(result)).toContain('Niet vastgelegd');
+  });
 
   it('calls a recent review fresh', () => {
     const result = assess({ reviewed: '2026-12-06', updates: [], today });
@@ -86,7 +93,8 @@ describe('assessing freshness', () => {
   it('flags a review date in the future instead of treating it as fresh', () => {
     const result = assess({ reviewed: '2027-06-01', updates: [], today });
     expect(result.futureDated).toBe(true);
-    expect(result.ageDays).toBeLessThan(0);
+    expect(result.verdict).toBe('overdue');
+    expect(result.ageDays!).toBeLessThan(0);
     expect(toMarkdown(result)).toContain('ligt in de toekomst');
   });
 
