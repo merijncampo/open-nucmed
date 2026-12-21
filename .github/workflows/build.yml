@@ -72,5 +72,5 @@ jobs:
       - run: npm run smoke
       # The README's numbers must match this build.
       - run: node scripts/update-readme.mjs --check
-      # Fail on high/critical dependency advisories in production packages.
-      - run: npm audit --omit=dev --audit-level=high
+      # Include development and build dependencies: they run in CI and local builds.
+      - run: npm audit --audit-level=moderate
