@@ -4,7 +4,7 @@
 
 Open-source, Dutch-language patient information and educational tools for nuclear medicine. Explore the [website](https://open-nucmed.org), [project status](https://open-nucmed.org/status), or [GitHub decisions](https://open-nucmed.org/over/github).
 
-<img alt="Tests: 464 passing in 40 files" src="https://img.shields.io/badge/tests-464%20passing-1ba17c?style=flat-square">
+<img alt="Tests: 467 passing in 41 files" src="https://img.shields.io/badge/tests-467%20passing-1ba17c?style=flat-square">
 <img alt="First load: 112,1 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C1%20kB%20gzip-1ba17c?style=flat-square">
 
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See [editorial follow-up](docs/onderzoeken-redactie.md).
@@ -67,10 +67,14 @@ npm run check:a11y && npm run check:budget && npm run check:copy
 npm run verify && npm run check:css && npm run check:security
 npm run check:content && npm run smoke
 npm run screenshots:check
-npm audit --omit=dev --audit-level=high
+npm audit --audit-level=moderate
 ```
 
 `npm run test:browser` runs the Playwright tests when a browser is available. CI also runs browser checks. The automated axe check examines prerendered HTML and excludes contrast and target size because jsdom has no layout; it is not a complete accessibility or WCAG audit. Human testing, including keyboard, assistive technology and patient testing, remains necessary. Content checks validate structure and selected ranges, not medical correctness.
+
+### Dependency overrides
+
+Cheerio’s current dependency ranges still select vulnerable parser versions. The scoped npm overrides in `package.json` use patched major versions of parse5, its adapters, and css-what only under Cheerio. These versions are outside Cheerio’s declared ranges; targeted compatibility tests and the build checks cover the features this project uses, not all possible Cheerio behavior. Reassess and remove the overrides when upstream supports patched versions, then rerun the full gate and audit. `@types/jsdom` is updated separately to use the patched parse5 major.
 
 ## Contributing and security
 

@@ -43,6 +43,12 @@ describe('workflows', () => {
     );
   });
 
+  it('audits development as well as production dependencies', () => {
+    const build = readFileSync('.github/workflows/build.yml', 'utf8');
+    expect(build).toContain('npm audit --audit-level=moderate');
+    expect(build).not.toContain('npm audit --omit=dev');
+  });
+
   it('pins every action to a full commit SHA', () => {
     // A tag is mutable: `@v7` can be repointed at any commit by whoever controls
     // the action. A 40-character SHA cannot, which is what OpenSSF Scorecard
