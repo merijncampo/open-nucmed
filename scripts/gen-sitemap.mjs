@@ -2,11 +2,8 @@
 // the content layer, so new procedures, cases and updates are discoverable
 // without manual edits.  Runs automatically after a prerender.
 //
-// Determinism: `<lastmod>` is the date of the last commit that touched content,
-// not "today". A clock date would differ on every run, so the maintenance
-// workflow could never report "no drift" and every build would produce a diff.
-// `SOURCE_DATE_EPOCH` is honoured for reproducible builds.
-import { execFileSync } from 'node:child_process';
+// No <lastmod>: a global content commit date does not describe when each page
+// was last changed. Omit it until per-page dates can be established reliably.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEFAULT_SITE_URL } from '../src/lib/site-url.ts';
 import { join } from 'node:path';
@@ -29,31 +26,6 @@ const BASE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_
 // The symptom that found this: the tests read public/sitemap.xml, so they passed
 // locally and failed in CI depending on which build had run last.
 const writesSource = !BASE || BASE === DEFAULT_SITE_URL;
-
-const contentDate = () => {
-  const epoch = process.env.SOURCE_DATE_EPOCH;
-  if (epoch && /^\d+$/.test(epoch))
-    return new Date(Number(epoch) * 1000).toISOString().slice(0, 10);
-  const gitDate = (args) => {
-    try {
-      const iso = execFileSync('git', ['log', '-1', '--format=%cs', ...args], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-      return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
-    } catch {
-      return null;
-    }
-  };
-  // Prefer "last time content changed"; a shallow clone may not know that, in which
-  // case the HEAD commit date is still stable across rebuilds of the same commit.
-  return (
-    gitDate(['--', 'src/content']) ??
-    gitDate([]) ??
-    // Not a git checkout at all (a tarball): the clock is the last resort.
-    new Date().toISOString().slice(0, 10)
-  );
-};
 
 // `src/routes.ts` is the single source of truth for which routes exist. Parse the
 // literal `path: '...'` entries (and their `sitemap: false` opt-outs) instead of
@@ -156,15 +128,12 @@ if (dangling.length > 0 || unexpanded.length > 0) {
   process.exit(1);
 }
 
-const lastmod = contentDate();
-
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
   .map(
     (u) => `  <url>
     <loc>${BASE}${u.path}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority.toFixed(1)}</priority>
   </url>`

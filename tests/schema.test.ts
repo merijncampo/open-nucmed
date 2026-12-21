@@ -30,6 +30,7 @@ const nodesOf = (route: (typeof ROUTES)[number], params: Record<string, string> 
       route.schema?.kind === 'website'
         ? { description: route.head.description, searchPath: '/zoeken?q={search_term_string}' }
         : undefined,
+    webPage: route.schema?.kind === 'webpage',
     article:
       route.schema?.kind === 'article'
         ? { headline: UPDATES[0].title, date: UPDATES[0].date, author: UPDATES[0].author }
@@ -57,6 +58,12 @@ describe('structured data', () => {
       '@type': 'SearchAction',
       'query-input': 'required name=search_term_string',
     });
+  });
+
+  it('identifies the playful clock as a non-medical WebPage', () => {
+    const route = ROUTES.find((r) => r.path === 'is-het-al-tijd')!;
+    expect(nodesOf(route)).toContain('WebPage');
+    expect(nodesOf(route)).not.toContain('MedicalWebPage');
   });
 
   it('gives the FAQ page a FAQPage node with every question', () => {

@@ -7,7 +7,7 @@ import type { FAQItem } from './types';
 
 /** What a page can say about itself beyond title and description. */
 export interface SeoSchema {
-  kind?: 'website' | 'article' | 'medical';
+  kind?: 'website' | 'webpage' | 'article' | 'medical';
   faqs?: FAQItem[];
   procedure?: SchemaInput['procedure'];
   article?: SchemaInput['article'];
@@ -110,6 +110,7 @@ export function useSeo({
           kind === 'website'
             ? { description, searchPath: '/zoeken?q={search_term_string}' }
             : undefined,
+        webPage: kind === 'webpage',
         article: kind === 'article' ? schema?.article : undefined,
         procedure: schema?.procedure,
         faqs: schema?.faqs,

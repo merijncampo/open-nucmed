@@ -234,3 +234,20 @@ test('GitHub-pagina heeft bruikbare navigatie en uitklapbare keuzes', async ({ p
   await minutes.click();
   await expect(page.getByRole('table', { name: /Vastgelegde Actions-cijfers/ })).toBeVisible();
 });
+
+test('speelse werkklok wisselt van vraag en blijft bruikbaar op mobiel', async ({ page }) => {
+  await page.goto('/is-het-al-tijd');
+  await expect(
+    page.getByRole('heading', { name: 'Is het al tijd om te werken?', exact: true, level: 2 })
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Werken?' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await page.getByRole('button', { name: 'Bier?' }).click();
+  await expect(page.getByRole('heading', { name: 'Is het al tijd voor bier?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bier?' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
+});
