@@ -59,7 +59,15 @@ jobs:
       # Use the browser already installed on GitHub's Ubuntu runner: no separate
       # browser download or additional job. Exercises both desktop and mobile.
       - name: Browser interaction tests
-        run: PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(command -v google-chrome)" npm run test:browser
+        shell: bash
+        run: |
+          set +e
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(command -v google-chrome)" npm run test:browser 2>&1 | tee "$RUNNER_TEMP/browser-test.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            node -e 'const fs = require("node:fs"); const text = fs.readFileSync(process.argv[1], "utf8").replace(/\x1b\[[0-9;]*m/g, "").slice(-14000); console.log("::error title=Browser test details::" + text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A"));' "$RUNNER_TEMP/browser-test.log"
+          fi
+          exit "$status"
       # Server-render every route to catch runtime crashes.
       - run: npm run smoke
       # The README's numbers must match this build.
