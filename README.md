@@ -21,8 +21,8 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="Tailwind 3" src="https://img.shields.io/badge/Tailwind-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white">
   <a href="#quality-gate"><img alt="Automated axe accessibility checks" src="https://img.shields.io/badge/accessibility-automated%20axe%20checks-1ba17c?style=flat-square"></a>
-  <img alt="Tests: 453 passing in 37 files" src="https://img.shields.io/badge/tests-453%20passing-1ba17c?style=flat-square">
-  <img alt="First load: 112,0 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C0%20kB%20gzip-1ba17c?style=flat-square">
+  <img alt="Tests: 460 passing in 39 files" src="https://img.shields.io/badge/tests-460%20passing-1ba17c?style=flat-square">
+  <img alt="First load: 112,1 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C1%20kB%20gzip-1ba17c?style=flat-square">
 </p>
 
 <p align="center">
@@ -63,8 +63,8 @@
 | FAQ answers | 14 |
 | Departments on the map | 24 |
 | Glossary terms | 13 |
-| Prerendered pages | 128 |
-| Sitemap URLs | 125 |
+| Prerendered pages | 129 |
+| Sitemap URLs | 126 |
 <!-- metrics:end -->
 
 These numbers are regenerated from the content layer by `scripts/update-readme.mjs` in CI, so
@@ -263,7 +263,7 @@ instead, and what an honest route to a real PACS would look like.
 
 ## Quick start
 
-Requires **Node 22** (see `.nvmrc`) — the maintenance workflow regenerates assets with the
+Requires **Node 22.22.2+, 24.15.0+ or 26+** (see `.nvmrc`) — the maintenance workflow regenerates assets with the
 same version, so generated files stay byte-identical.
 
 ```bash

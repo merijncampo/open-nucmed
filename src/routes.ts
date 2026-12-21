@@ -27,7 +27,7 @@ interface RouteSchema {
    * page about the project itself (who runs it, how it is funded) and otherwise
    * a medical page.
    */
-  kind?: 'website' | 'article' | 'organization' | 'medical';
+  kind?: 'website' | 'webpage' | 'article' | 'organization' | 'medical';
   /** The route whose content is the FAQ list: adds an FAQPage node. */
   faqs?: boolean;
 }
@@ -383,6 +383,16 @@ export const ROUTES: RouteDef[] = [
         'Elke dag één vraag over nucleaire geneeskunde, dezelfde voor iedereen. Antwoord, lees de uitleg en deel uw score zonder het antwoord te verklappen.',
     },
     sitemap: true,
+  },
+  {
+    path: 'is-het-al-tijd',
+    load: () => import('./pages/WorkClockPage').then((m) => ({ default: m.WorkClockPage })),
+    head: {
+      title: 'Is het al tijd om te werken?',
+      description: 'Een speelse klok voor een voorbeeldwerkdag in de nucleaire geneeskunde.',
+    },
+    sitemap: true,
+    schema: { kind: 'webpage' },
   },
   {
     path: 'over/github',

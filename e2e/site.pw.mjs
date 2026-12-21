@@ -195,9 +195,22 @@ test('grotere tekst blijft bruikbaar op een smal scherm', async ({ page }) => {
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
   });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true
-  );
+  const overflow = await page.evaluate(() => ({
+    width: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    elements: [...document.querySelectorAll('body *')]
+      .map((element) => ({
+        tag: element.tagName,
+        className: element.getAttribute('class'),
+        right: Math.round(element.getBoundingClientRect().right),
+        width: Math.round(element.getBoundingClientRect().width),
+        scrollWidth: element.scrollWidth,
+        text: (element.textContent || '').trim().slice(0, 70),
+      }))
+      .filter((element) => element.right > window.innerWidth + 1)
+      .slice(0, 20),
+  }));
+  expect(overflow.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
 });
 
 test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, testInfo) => {
@@ -233,4 +246,21 @@ test('GitHub-pagina heeft bruikbare navigatie en uitklapbare keuzes', async ({ p
   const minutes = page.getByText('Bekijk de vastgelegde verdeling per workflow');
   await minutes.click();
   await expect(page.getByRole('table', { name: /Vastgelegde Actions-cijfers/ })).toBeVisible();
+});
+
+test('speelse werkklok wisselt van vraag en blijft bruikbaar op mobiel', async ({ page }) => {
+  await page.goto('/is-het-al-tijd');
+  await expect(
+    page.getByRole('heading', { name: 'Is het al tijd om te werken?', exact: true, level: 2 })
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Werken?' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await page.getByRole('button', { name: 'Bier?' }).click();
+  await expect(page.getByRole('heading', { name: 'Is het al tijd voor bier?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bier?' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
 });

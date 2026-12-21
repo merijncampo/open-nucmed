@@ -187,6 +187,10 @@ describe('sitemap', () => {
     }
   });
 
+  it('omits misleading global last-modified dates', () => {
+    expect(sitemap).not.toContain('<lastmod>');
+  });
+
   it('contains no route patterns', () => {
     for (const loc of locs) {
       // Only the scheme colon is allowed: `https://` is not a route pattern.

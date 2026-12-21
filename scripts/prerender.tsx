@@ -420,6 +420,7 @@ for (const target of targets) {
         def.schema?.kind === 'website'
           ? { description, searchPath: '/zoeken?q={search_term_string}' }
           : undefined,
+      webPage: def.schema?.kind === 'webpage',
       article:
         def.schema?.kind === 'article' && update
           ? { headline: update.title, date: update.date, author: update.author }

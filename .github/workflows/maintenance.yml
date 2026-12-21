@@ -75,9 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          # Full history: `gen-sitemap.mjs` takes `<lastmod>` from the last commit
-          # that touched `src/content`. On a shallow clone it would fall back to the
-          # HEAD date and this job would open a PR on every run.
+          # Keep full history available for build metadata and future tooling.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:

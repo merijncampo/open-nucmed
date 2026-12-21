@@ -176,7 +176,7 @@ function ProcedureDetail() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <h2
                   id="voorbereiding"
-                  className="scroll-mt-28 text-xl font-display font-extrabold text-ink-950"
+                  className="scroll-mt-28 min-w-0 max-w-full text-xl font-display font-extrabold text-ink-950 [overflow-wrap:anywhere]"
                 >
                   Voorbereiding
                 </h2>

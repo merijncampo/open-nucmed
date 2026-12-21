@@ -419,6 +419,13 @@ export function AcademyPage() {
             ))}
           </div>
         </section>
+        <p className="mt-10 text-sm text-ink-600">
+          Even iets anders?{' '}
+          <Link className="link-arrow" to="/is-het-al-tijd">
+            Bekijk de speelse werkklok
+          </Link>
+          .
+        </p>
       </div>
     </>
   );

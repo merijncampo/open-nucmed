@@ -27,8 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          # `gen-sitemap.mjs` reads the last content commit for `<lastmod>`; a
-          # shallow clone would silently fall back to the HEAD date.
+          # Keep full history available for build metadata and future tooling.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -57,6 +56,18 @@ jobs:
       - run: npm run check:security
       # Clinical content: identifiers, nuclide references, plausible doses, quiz answers.
       - run: npm run check:content
+      # Use the browser already installed on GitHub's Ubuntu runner: no separate
+      # browser download or additional job. Exercises both desktop and mobile.
+      - name: Browser interaction tests
+        shell: bash
+        run: |
+          set +e
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(command -v google-chrome)" npm run test:browser 2>&1 | tee "$RUNNER_TEMP/browser-test.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            node -e 'const fs = require("node:fs"); const raw = fs.readFileSync(process.argv[1], "utf8").replace(/\x1b\[[0-9;]*m/g, ""); const start = raw.search(/\n\s+1\) \[/); const text = start < 0 ? raw.slice(-10000) : raw.slice(start); for (let i = 0; i < text.length; i += 3000) console.log("::error title=Browser test details::" + text.slice(i, i + 3000).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A"));' "$RUNNER_TEMP/browser-test.log"
+          fi
+          exit "$status"
       # Server-render every route to catch runtime crashes.
       - run: npm run smoke
       # The README's numbers must match this build.

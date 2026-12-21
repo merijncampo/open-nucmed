@@ -22,6 +22,8 @@ export interface SchemaInput {
   breadcrumbs: TrailCrumb[];
   /** Home page: WebSite node with the sitelinks search box. */
   website?: { description: string; searchPath: string };
+  /** Non-medical content: a generic WebPage, not a MedicalWebPage. */
+  webPage?: boolean;
   /** Procedure detail page: the procedure as a MedicalProcedure. */
   procedure?: {
     title: string;
@@ -121,6 +123,17 @@ function pageNode(input: SchemaInput): SchemaNode {
       description: input.page.description,
       datePublished: input.article.date,
       author: { '@type': 'Person', name: input.article.author },
+      inLanguage: 'nl-NL',
+      isAccessibleForFree: true,
+    };
+  }
+
+  if (input.webPage) {
+    return {
+      '@type': 'WebPage',
+      name: input.page.title,
+      description: input.page.description,
+      url: input.url,
       inLanguage: 'nl-NL',
       isAccessibleForFree: true,
     };

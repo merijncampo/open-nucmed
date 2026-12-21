@@ -27,7 +27,7 @@ npm ci
 npm run dev      # http://localhost:3000
 ```
 
-Node 22 of nieuwer. De repo gebruikt geen env-variabelen en geen secrets.
+Node 22.22.2+, 24.15.0+ of 26+. De repo gebruikt geen env-variabelen en geen secrets.
 
 ## Screenshots en de demo-opname
 
