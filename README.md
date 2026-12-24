@@ -4,7 +4,7 @@
 
 Open-source, Dutch-language patient information and educational tools for nuclear medicine. Explore the [website](https://open-nucmed.org), [project status](https://open-nucmed.org/status), or [GitHub decisions](https://open-nucmed.org/over/github).
 
-<img alt="Tests: 472 passing in 42 files" src="https://img.shields.io/badge/tests-472%20passing-1ba17c?style=flat-square">
+<img alt="Tests: 475 passing in 43 files" src="https://img.shields.io/badge/tests-475%20passing-1ba17c?style=flat-square">
 <img alt="First load: 112,3 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C3%20kB%20gzip-1ba17c?style=flat-square">
 
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See [editorial follow-up](docs/onderzoeken-redactie.md).

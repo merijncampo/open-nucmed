@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  security-events: read # CodeQL metadata only; SARIF is not uploaded
 
 concurrency:
   group: codeql-manual-${{ github.ref }}
@@ -33,14 +34,8 @@ jobs:
           output: ${{ runner.temp }}/codeql-manual-results
           upload: never
           upload-database: false
-      - name: Explain where to find results
-        run: |
-          {
-            echo '### CodeQL manual analysis'
-            echo ''
-            echo 'Download the SARIF artifact to review findings. A successful run means analysis finished; it does not mean that no issues were found.'
-            echo 'This manual workflow does not upload results to GitHub Code Scanning.'
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Summarize findings in the run
+        run: node scripts/summarize-codeql.mjs "$RUNNER_TEMP/codeql-manual-results" >> "$GITHUB_STEP_SUMMARY"
       - name: Save SARIF report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
