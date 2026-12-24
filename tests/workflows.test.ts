@@ -383,7 +383,9 @@ describe('manual CodeQL analysis', () => {
     expect(triggers).toContain('workflow_dispatch:');
     expect(triggers).not.toMatch(/\n\s*(push|pull_request|schedule):/);
     expect(raw).toContain('contents: read');
+    expect(raw).toMatch(/security-events:\s*read/);
     expect(raw).not.toMatch(/security-events:\s*write/);
+    expect(raw).toContain('scripts/summarize-codeql.mjs');
     expect(raw).toContain('languages: javascript-typescript');
     expect(raw).toContain('upload: never');
     expect(raw).toContain('upload-database: false');
