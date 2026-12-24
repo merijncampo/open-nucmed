@@ -159,12 +159,12 @@ describe('the Actions usage table', () => {
     }
   });
 
-  it('has a row for every workflow except the one that never ran', () => {
+  it('identifies workflows absent from the historical measurement', () => {
     const listed = new Set(ACTIONS_USAGE.workflows.map((row) => row.workflow));
     const missing = names.filter((name) => !listed.has(name));
-    // `maintenance` is scheduled monthly and fell outside the window; it is the
-    // only workflow that may be absent, and the test says so instead of hiding it.
-    expect(missing).toEqual(['maintenance']);
+    // Maintenance was absent from the snapshot; manual CodeQL was added later.
+    // Neither should be assigned invented historical runs or minutes.
+    expect(missing.sort()).toEqual(['CodeQL manual', 'maintenance']);
   });
 
   it('adds up: rows to the total, and billed is never below the real duration', () => {

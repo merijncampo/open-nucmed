@@ -22,13 +22,10 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 
 const ROOT = 'dist/client';
 const reportOnly = process.argv.includes('--report');
-
-/** Elements whose text is code, not prose. */
-const CODE = new Set(['code', 'pre', 'kbd', 'samp']);
 
 const UNITS = '%|mSv|µSv|MBq|GBq|kBq|Bq|Gy|uur|min|seconden|dagen|keer';
 
@@ -84,7 +81,8 @@ walk(ROOT);
 const findings = [];
 
 for (const file of files) {
-  const $ = load(readFileSync(file, 'utf8'));
+  const dom = new JSDOM(readFileSync(file, 'utf8'));
+  const document = dom.window.document;
   const url = `/${relative(ROOT, file)
     .replace(/index\.html$/, '')
     .replace(/\.html$/, '')}`;
@@ -93,28 +91,24 @@ for (const file of files) {
   // siblings (`<span>6.3</span><span>%</span>`), so a node-local check misses
   // exactly the bug this gate exists for. `a`/`button` are included because a
   // chip or a link is often the only text in a card.
-  $('body')
-    .find('p, li, dd, dt, h1, h2, h3, h4, h5, h6, td, th, figcaption, blockquote, button, a, label')
-    .each((_, el) => {
-      const $el = $(el);
-      // Skip code samples and anything inside them: they legitimately contain
-      // dots, double spaces and underscores.
-      if ($el.closest('code, pre, kbd, samp').length > 0) return;
-      if ($el.parents('code, pre, kbd, samp').length > 0) return;
-
-      const text = $el.text().replace(/\s+/g, ' ');
-      if (!text.trim()) return;
-
-      for (const rule of RULES) {
-        const match = text.match(rule.pattern);
-        if (!match) continue;
-        findings.push({
-          url,
-          rule,
-          excerpt: text.slice(Math.max(0, match.index - 40), match.index + 40).trim(),
-        });
-      }
-    });
+  for (const el of document.querySelectorAll(
+    'body p, body li, body dd, body dt, body h1, body h2, body h3, body h4, body h5, body h6, body td, body th, body figcaption, body blockquote, body button, body a, body label'
+  )) {
+    // Code samples legitimately contain punctuation and identifiers.
+    if (el.closest('code, pre, kbd, samp')) continue;
+    const text = (el.textContent ?? '').replace(/\s+/g, ' ');
+    if (!text.trim()) continue;
+    for (const rule of RULES) {
+      const match = text.match(rule.pattern);
+      if (!match) continue;
+      findings.push({
+        url,
+        rule,
+        excerpt: text.slice(Math.max(0, match.index - 40), match.index + 40).trim(),
+      });
+    }
+  }
+  dom.window.close();
 }
 
 const byRule = new Map();

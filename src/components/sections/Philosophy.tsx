@@ -35,7 +35,7 @@ const TILES = [
     icon: ShieldCheck,
     title: 'Zorgvuldigheid',
     detail: 'Bronnen en grenzen',
-    note: 'Elke dosis met een bron, elke aanname benoemd.',
+    note: 'Bronnen, beperkingen en beoordelingsstatus zichtbaar maken.',
   },
 ] as const;
 
@@ -57,23 +57,16 @@ export function Philosophy() {
 
               <div className="mt-7 space-y-5 text-sm leading-[1.75] text-ink-600 sm:text-base">
                 <p>
-                  Nucleaire geneeskunde zit op het snijvlak van fysica, farmacologie en kliniek. Dat
-                  maakt de uitleg lastig, niet omdat de materie te ingewikkeld is, maar omdat
-                  niemand de tijd heeft om hem van begin af aan op te bouwen:{' '}
-                  <span className="font-medium text-ink-900">
-                    de een krijgt een folder van twee kantjes, de ander een collegedictaat.
-                  </span>
+                  Nucleaire geneeskunde verbindt fysica, farmacologie en zorg. We maken die kennis
+                  toegankelijk, van een eerste uitleg tot verdieping voor wie meer wil weten.
                 </p>
                 <p>
-                  Dit platform doet hetzelfde verhaal in drie tempo's: één alinea die u geruststelt
-                  vóór uw afspraak, één pagina die het protocol stap voor stap uitlegt, en één
-                  verdieping met de fysica erachter. Dezelfde bron, dezelfde getallen — alleen de
-                  diepte verschilt.
+                  Patiënten en naasten vinden informatie over onderzoeken en voorbereiding.
+                  Studenten en zorgprofessionals kunnen verder lezen en oefenen.
                 </p>
                 <p>
-                  Waar de praktijk per ziekenhuis verschilt, staat dat erbij. Waar een getal een
-                  aanname is, staat de bron ernaast. En waar iets niet te onderbouwen valt, staat
-                  het er niet.
+                  Instructies kunnen per ziekenhuis verschillen. Volg daarom altijd de aanwijzingen
+                  van uw eigen afdeling en bespreek persoonlijke vragen met uw zorgverlener.
                 </p>
               </div>
 
@@ -115,8 +108,8 @@ export function Philosophy() {
               </ul>
 
               <p className="mt-5 rounded-xl bg-jade-50 px-4 py-3 text-xs leading-relaxed text-jade-900">
-                Alles op deze site is open source en na te lezen. De medische inhoud wordt
-                redactioneel herzien; de datum van de laatste controle staat bij elk onderwerp.
+                De site is open source. Bij onderzoeken staat vermeld of bronnen en een deskundige
+                beoordeling zijn vastgelegd.
               </p>
             </div>
           </div>

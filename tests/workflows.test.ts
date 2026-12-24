@@ -31,6 +31,7 @@ describe('workflows', () => {
       expect.arrayContaining([
         'actionlint.yml',
         'build.yml',
+        'codeql-manual.yml',
         'docker.yml',
         'lighthouse.yml',
         'links.yml',
@@ -371,5 +372,22 @@ describe('the auditor wiring', () => {
     expect(docker).toMatch(/cache-to: \$\{\{ github\.event_name != 'pull_request' &&/);
     const save = docker.slice(docker.indexOf('Save build cache'));
     expect(save).toMatch(/if: github\.event_name != 'pull_request'/);
+  });
+});
+
+describe('manual CodeQL analysis', () => {
+  const raw = readFileSync('.github/workflows/codeql-manual.yml', 'utf8');
+
+  it('runs only on demand and stores results without writing to Code Scanning', () => {
+    const triggers = raw.slice(raw.indexOf('\non:'), raw.indexOf('\npermissions:'));
+    expect(triggers).toContain('workflow_dispatch:');
+    expect(triggers).not.toMatch(/\n\s*(push|pull_request|schedule):/);
+    expect(raw).toContain('contents: read');
+    expect(raw).not.toMatch(/security-events:\s*write/);
+    expect(raw).toContain('languages: javascript-typescript');
+    expect(raw).toContain('upload: never');
+    expect(raw).toContain('upload-database: false');
+    expect(raw).toContain('if-no-files-found: error');
+    expect(raw).toContain('retention-days: 7');
   });
 });

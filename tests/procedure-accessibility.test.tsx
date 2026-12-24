@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter, Route, Routes } from 'react-router-dom';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { PROCEDURES } from '../src/content/procedures';
 import { ProcedureDetailPage } from '../src/pages/ProcedureDetailPage';
@@ -16,10 +16,18 @@ describe('onderzoekspagina’s voor alle onderzoeken', () => {
           </Routes>
         </StaticRouter>
       );
-      const $ = load(html);
-      expect($('#afspraak-informatie').text(), procedure.slug).toContain('afspraakbrief');
-      expect($('a[href="#bron-en-beoordeling"]').length, procedure.slug).toBe(1);
-      const status = $('#bron-en-beoordeling').closest('section').text();
+      const dom = new JSDOM(html);
+      const document = dom.window.document;
+      expect(document.querySelector('#afspraak-informatie')?.textContent, procedure.slug).toContain(
+        'afspraakbrief'
+      );
+      expect(
+        document.querySelectorAll('a[href="#bron-en-beoordeling"]').length,
+        procedure.slug
+      ).toBe(1);
+      const status = document
+        .querySelector('#bron-en-beoordeling')
+        ?.closest('section')?.textContent;
       expect(status, procedure.slug).toContain(
         procedure.editorial?.sources?.length
           ? procedure.editorial.sources[0].title
@@ -31,7 +39,10 @@ describe('onderzoekspagina’s voor alle onderzoeken', () => {
           : 'Een deskundige beoordeling, beoordelaar en datum zijn niet vastgelegd'
       );
       expect(
-        $('#afspraak-informatie').closest('section').next().find('#bron-en-beoordeling').length,
+        document
+          .querySelector('#afspraak-informatie')
+          ?.closest('section')
+          ?.nextElementSibling?.querySelectorAll('#bron-en-beoordeling').length,
         procedure.slug
       ).toBe(1);
       for (const [id, steps] of [
@@ -39,17 +50,19 @@ describe('onderzoekspagina’s voor alle onderzoeken', () => {
         ['tijdens', procedure.during],
         ['na', procedure.after],
       ] as const) {
-        const section = $(`#${id}`).closest('section');
-        expect(section.length, `${procedure.slug}: ${id}`).toBe(1);
+        const section = document.querySelector(`#${id}`)?.closest('section');
+        expect(section, `${procedure.slug}: ${id}`).not.toBeNull();
         for (const step of steps)
-          expect(section.text(), `${procedure.slug}: ${id}`).toContain(step);
+          expect(section?.textContent, `${procedure.slug}: ${id}`).toContain(step);
       }
       expect(
-        $(`a[href="/voorbereiding?onderzoek=${procedure.slug}"]`).length,
+        document.querySelectorAll(`a[href="/voorbereiding?onderzoek=${procedure.slug}"]`).length,
         procedure.slug
       ).toBeGreaterThan(0);
-      expect($('#technische-gegevens').length, procedure.slug).toBe(1);
-      if (procedure.visit) expect($('body').text(), procedure.slug).toContain(procedure.visit.note);
+      expect(document.querySelectorAll('#technische-gegevens').length, procedure.slug).toBe(1);
+      if (procedure.visit)
+        expect(document.body.textContent, procedure.slug).toContain(procedure.visit.note);
+      dom.window.close();
     }
   });
 
@@ -68,11 +81,14 @@ describe('onderzoekspagina’s voor alle onderzoeken', () => {
           </Routes>
         </StaticRouter>
       );
-      const $ = load(html);
-      const section = $('#bron-en-beoordeling').closest('section');
-      expect(section.find('a[href="https://example.org/source"]').text()).toBe('Voorbeeldbron');
-      expect(section.text()).toContain('Voorbeeld, deskundige, 2020-01-01');
-      expect(section.text()).not.toContain('niet vastgelegd');
+      const dom = new JSDOM(html);
+      const section = dom.window.document.querySelector('#bron-en-beoordeling')?.closest('section');
+      expect(section?.querySelector('a[href="https://example.org/source"]')?.textContent).toBe(
+        'Voorbeeldbron'
+      );
+      expect(section?.textContent).toContain('Voorbeeld, deskundige, 2020-01-01');
+      expect(section?.textContent).not.toContain('niet vastgelegd');
+      dom.window.close();
     } finally {
       procedure.editorial = before;
     }
@@ -85,22 +101,22 @@ describe('onderzoekspagina’s voor alle onderzoeken', () => {
           <PreparationPage />
         </StaticRouter>
       );
-      const $ = load(html);
+      const dom = new JSDOM(html);
+      const document = dom.window.document;
       expect(
-        $('h2')
-          .map((_, node) => $(node).text())
-          .get(),
+        [...document.querySelectorAll('h2')].map((node) => node.textContent),
         procedure.slug
       ).toContain(procedure.title);
-      expect($('body').text(), procedure.slug).toContain(
+      expect(document.body.textContent, procedure.slug).toContain(
         'Instructies over eten en drinken gecontroleerd'
       );
-      expect($('body').text(), procedure.slug).not.toContain(
+      expect(document.body.textContent, procedure.slug).not.toContain(
         'Voor dit onderzoek wordt meestal gevraagd om nuchter te komen'
       );
-      expect($('body').text(), procedure.slug).not.toContain(
+      expect(document.body.textContent, procedure.slug).not.toContain(
         'Ongeveer 1–1,5 liter water en frequent plassen versnelt de uitscheiding'
       );
+      dom.window.close();
     }
   });
 });

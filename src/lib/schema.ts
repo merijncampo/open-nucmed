@@ -13,6 +13,12 @@
  */
 import type { FAQItem } from './types';
 
+/** JSON-LD is embedded in an HTML script: prevent a literal closing tag from
+ * ending that element while preserving the original value when JSON is parsed. */
+export function serializeJsonLd(value: object): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 export interface SchemaInput {
   /** Absolute canonical URL of this page. */
   url: string;

@@ -19,7 +19,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 
 const ROOT = 'dist/client';
 const problems = [];
@@ -81,13 +81,14 @@ for (const file of htmlFiles) {
       .replace(/\/index\.html$/, '')
       .replace(/^index\.html$/, '');
   const html = read(file);
-  const doc = load(html);
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
 
-  doc('script').each((_i, el) => {
-    const type = doc(el).attr('type');
-    const src = doc(el).attr('src');
+  for (const el of doc.querySelectorAll('script')) {
+    const type = el.getAttribute('type');
+    const src = el.getAttribute('src');
     if (!src && type !== 'application/ld+json') {
-      const body = doc(el).html() ?? '';
+      const body = el.textContent ?? '';
       inlineScriptSeen.add(body);
       if (inlineScriptSeen.size > 1) {
         problems.push(`${route}: a second, different inline <script> block`);
@@ -96,19 +97,18 @@ for (const file of htmlFiles) {
     if (src && !src.startsWith('/') && !src.startsWith('./') && !src.startsWith('http')) {
       problems.push(`${route}: relative script src ${src}`);
     }
-  });
+  }
 
-  doc('style').each(() => problems.push(`${route}: inline <style> block`));
+  for (const _el of doc.querySelectorAll('style')) problems.push(`${route}: inline <style> block`);
 
-  doc('*').each((_i, el) => {
-    const attribs = el.attribs ?? {};
-    for (const name of Object.keys(attribs)) {
+  for (const el of doc.querySelectorAll('*')) {
+    for (const { name } of el.attributes) {
       if (/^on[a-z]+$/.test(name))
-        problems.push(`${route}: inline handler ${name} on <${el.tagName}>`);
+        problems.push(`${route}: inline handler ${name} on <${el.localName}>`);
     }
-  });
+  }
 
-  blankTargets += doc('a[target="_blank"], form[target="_blank"]').length;
+  blankTargets += doc.querySelectorAll('a[target="_blank"], form[target="_blank"]').length;
 
   for (const [selector, attr] of [
     ['script[src]', 'src'],
@@ -117,22 +117,23 @@ for (const file of htmlFiles) {
     ['a[href]', 'href'],
     ['source[srcset]', 'srcset'],
   ]) {
-    doc(selector).each((_i, el) => {
-      const value = doc(el).attr(attr) ?? '';
+    for (const el of doc.querySelectorAll(selector)) {
+      const value = el.getAttribute(attr) ?? '';
       for (const token of value.split(',')) {
         const url = token.trim().split(' ')[0];
         if (/^https?:\/\//i.test(url)) externalOrigins.add(new URL(url).origin);
       }
-    });
+    }
   }
 
   if (html.includes('.map"')) problems.push(`${route}: source map reference in HTML`);
 
   // target="_blank" needs rel=noopener (modern browsers imply it, but be explicit).
-  doc('a[target="_blank"]').each((_i, el) => {
-    const rel = doc(el).attr('rel') ?? '';
+  for (const el of doc.querySelectorAll('a[target="_blank"]')) {
+    const rel = el.getAttribute('rel') ?? '';
     if (!/noopener/.test(rel)) problems.push(`${route}: target=_blank without rel="noopener"`);
-  });
+  }
+  dom.window.close();
 }
 
 notes.push(`${htmlFiles.length} HTML files scanned, ${blankTargets} window-opening links`);

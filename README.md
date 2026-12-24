@@ -4,8 +4,8 @@
 
 Open-source, Dutch-language patient information and educational tools for nuclear medicine. Explore the [website](https://open-nucmed.org), [project status](https://open-nucmed.org/status), or [GitHub decisions](https://open-nucmed.org/over/github).
 
-<img alt="Tests: 467 passing in 41 files" src="https://img.shields.io/badge/tests-467%20passing-1ba17c?style=flat-square">
-<img alt="First load: 112,1 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C1%20kB%20gzip-1ba17c?style=flat-square">
+<img alt="Tests: 472 passing in 42 files" src="https://img.shields.io/badge/tests-472%20passing-1ba17c?style=flat-square">
+<img alt="First load: 112,3 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C3%20kB%20gzip-1ba17c?style=flat-square">
 
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See [editorial follow-up](docs/onderzoeken-redactie.md).
 
@@ -35,9 +35,11 @@ Open-source, Dutch-language patient information and educational tools for nuclea
 
 ## Preview
 
-<img src="docs/assets/home.png" alt="Illustrative rendering of the home page" width="800">
+View the [live website](https://open-nucmed.org) or run the project locally as described below. The generated images in `docs/assets` are illustrative renders, not browser screenshots of the current layout.
 
-This image is generated from project data; it is an illustration, not a browser screenshot. See [image documentation](docs/readme-beelden.md).
+## Support open knowledge
+
+A thoughtful report or contribution helps this project grow. Share an [issue or idea](https://github.com/merijncampo/open-nucmed/issues/new/choose), read the [contribution guide](CONTRIBUTING.md), or explore [other ways to help](https://open-nucmed.org/samenwerken#steunen). Please do not include patient or personal data in public issues. Medical content requires expert review.
 
 ## Quick start
 
@@ -72,9 +74,9 @@ npm audit --audit-level=moderate
 
 `npm run test:browser` runs the Playwright tests when a browser is available. CI also runs browser checks. The automated axe check examines prerendered HTML and excludes contrast and target size because jsdom has no layout; it is not a complete accessibility or WCAG audit. Human testing, including keyboard, assistive technology and patient testing, remains necessary. Content checks validate structure and selected ranges, not medical correctness.
 
-### Dependency overrides
+### HTML build checks
 
-Cheerio’s current dependency ranges still select vulnerable parser versions. The scoped npm overrides in `package.json` use patched major versions of parse5, its adapters, and css-what only under Cheerio. These versions are outside Cheerio’s declared ranges; targeted compatibility tests and the build checks cover the features this project uses, not all possible Cheerio behavior. Reassess and remove the overrides when upstream supports patched versions, then rerun the full gate and audit. `@types/jsdom` is updated separately to use the patched parse5 major.
+Prerendering and HTML checks use the existing jsdom development dependency. Generated pages are checked for structure, accessibility indicators and security headers; these automated checks do not replace human or clinical review.
 
 ## Contributing and security
 

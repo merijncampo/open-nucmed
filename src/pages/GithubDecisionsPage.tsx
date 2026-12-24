@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, GitBranch, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bot, Coffee, GitBranch, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ACTIONS_USAGE, GITHUB_DECISIONS, GITHUB_YES, SETTINGS_DOC } from '../content/github';
@@ -47,6 +47,8 @@ export function GithubDecisionsPage() {
             {[
               ['aan', 'In de repository'],
               ['meedoen', 'Meedoen'],
+              ['steun', 'Steun'],
+              ['automatisering', 'Bots & controles'],
               ['uit', 'Afwegingen'],
               ['minuten', 'Actions-meting'],
               ['controleren', 'Zelf controleren'],
@@ -130,6 +132,112 @@ export function GithubDecisionsPage() {
               </a>
             </li>
           </ul>
+        </section>
+
+        <section
+          id="steun"
+          aria-labelledby="steun-titel"
+          className="scroll-mt-28 rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8"
+        >
+          <div className="flex flex-wrap items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
+              <Coffee size={20} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="kicker text-jade-700">Een klein gebaar, samen vooruit</p>
+              <h2
+                id="steun-titel"
+                className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950"
+              >
+                Help open kennis verder
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
+                Een fout melden, meedenken of meewerken helpt dit open-sourceproject vooruit. Elke
+                bijdrage begint bij mensen; medische informatie vraagt deskundige beoordeling.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold">
+                <a className={linkClass} href={`${REPO}/issues/new/choose`}>
+                  Meld een idee of fout{' '}
+                  <ArrowUpRight size={14} className="inline" aria-hidden="true" />
+                </a>
+                <Link className={linkClass} to="/samenwerken#steunen">
+                  Ontdek hoe u kunt steunen{' '}
+                  <ArrowRight size={14} className="inline" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="automatisering"
+          aria-labelledby="automatisering-titel"
+          className="scroll-mt-28"
+        >
+          <div className="flex items-center gap-2 text-jade-700">
+            <Bot size={18} aria-hidden="true" />
+            <p className="kicker">Slim onderhoud</p>
+          </div>
+          <h2
+            id="automatisering-titel"
+            className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+          >
+            Bots die werk uit handen nemen
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
+            Deze controles zijn in de repository geconfigureerd. Bekijk op GitHub of ze draaien en
+            wat de laatste uitkomst is; medische inhoud en wijzigingen blijven mensenwerk.
+          </p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {[
+              {
+                name: 'Dependabot',
+                detail: 'Stelt updates voor afhankelijkheden voor.',
+                file: '.github/dependabot.yml',
+              },
+              {
+                name: 'PR-labeler',
+                detail: 'Deelt pull requests in op basis van gewijzigde bestanden.',
+                file: '.github/workflows/pr-guard.yml',
+              },
+              {
+                name: 'Linkcontrole',
+                detail: 'Controleert externe verwijzingen op bereikbaarheid.',
+                file: '.github/workflows/links.yml',
+              },
+              {
+                name: 'Workflowcontrole',
+                detail: 'Controleert automatiseringen op beveiligingsrisico’s.',
+                file: '.github/workflows/zizmor.yml',
+              },
+              {
+                name: 'CodeQL (handmatig)',
+                detail:
+                  'Een handmatige codeanalyse met een tijdelijk SARIF-rapport; geen automatische scans of Security-tabmeldingen.',
+                file: '.github/workflows/codeql-manual.yml',
+              },
+            ].map((bot) => (
+              <li
+                key={bot.name}
+                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate"
+              >
+                <h3 className="font-display text-base font-bold text-ink-950">{bot.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">{bot.detail}</p>
+                <a
+                  className={`${linkClass} mt-3 inline-block text-xs`}
+                  href={`${REPO}/blob/main/${bot.file}`}
+                >
+                  Bekijk configuratie{' '}
+                  <ArrowUpRight size={12} className="inline" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-3xl text-xs leading-relaxed text-ink-600">
+            Standaard GitHub-hosted runners voor openbare repositories zijn onder voorwaarden
+            gratis; controleer het actuele verbruik en eventuele kosten van andere diensten in
+            GitHub Billing.
+          </p>
         </section>
 
         <section aria-labelledby="uit" className="scroll-mt-28">

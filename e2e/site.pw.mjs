@@ -213,6 +213,27 @@ test('grotere tekst blijft bruikbaar op een smal scherm', async ({ page }) => {
   expect(overflow.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
 });
 
+test('homepage blijft bruikbaar op 320 pixels en 200 procent tekst', async ({ page }, testInfo) => {
+  test.fail(
+    testInfo.project.name === 'desktop',
+    'De oorspronkelijke homepage heeft bij deze combinatie nog horizontale overflow.'
+  );
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Kies uw route' })
+      .getByRole('link', { name: /ik zoek een onderzoek/i })
+  ).toBeVisible();
+});
+
 test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name !== 'desktop',
@@ -283,4 +304,30 @@ test('bronstatus is met toetsenbord bereikbaar en duidelijk bij een onderzoek', 
     'href',
     '/over#bronnen'
   );
+});
+
+test('de homepage brengt zoeken en de doelgroeproutes bij elkaar', async ({ page }) => {
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: /nucleaire.*geneeskunde.*informatie/i, level: 1 })
+  ).toBeVisible();
+  const search = page.getByRole('search').filter({ has: page.locator('#hero-search') });
+  await search.getByLabel('Zoek een onderzoek, therapie of vraag').fill('botscan');
+  await search.getByRole('button', { name: 'Zoek' }).click();
+  await expect(page).toHaveURL(/\/zoeken\?q=botscan/);
+  await expect(page.getByRole('link', { name: /botscan/i }).first()).toBeVisible();
+});
+
+test('voorgebouwde paginas hydrateren zonder browserfouten', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  for (const path of ['/', '/over/github', '/onderzoeken/botscan']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(errors).toEqual([]);
 });

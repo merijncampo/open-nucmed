@@ -28,18 +28,18 @@ export function Hero() {
       {/* A faint azure wash behind the headline; the design's ground is white,
           and the wash is what keeps 7rem type from looking pasted on. */}
       <div
-        className="pointer-events-none absolute -left-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-jade-100/60 blur-[120px]"
+        className="pointer-events-none absolute -left-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-jade-100/40 blur-[120px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -right-56 top-24 h-[34rem] w-[34rem] rounded-full bg-jade-50 blur-[100px]"
+        className="pointer-events-none absolute -right-56 top-24 h-[34rem] w-[34rem] rounded-full bg-jade-50/70 blur-[100px]"
         aria-hidden="true"
       />
 
       <div className="wrap relative pb-20 pt-6 sm:pb-28 sm:pt-10">
         {/* The poster type. `break-words` + `hyphens: auto` on h1 in global.css keeps
             a 7rem Dutch compound inside the wrap at 390 px. */}
-        <h1 className="mt-2 font-display text-[2.8rem] font-extrabold leading-[0.9] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
+        <h1 className="mt-2 font-display text-[2.8rem] font-extrabold leading-[0.94] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
           <span className="block">Nucleaire</span>
           <span className="block">Geneeskunde</span>
           <span className="flex items-baseline">
@@ -61,7 +61,7 @@ export function Hero() {
             <Link
               key={action.to}
               to={action.to}
-              className="rounded-2xl border border-ink-150 bg-white p-4 text-left shadow-plate transition-colors hover:border-jade-400 hover:bg-jade-50"
+              className="rounded-2xl border border-ink-150 bg-white p-4 text-left shadow-plate transition-colors duration-200 hover:border-jade-400 hover:bg-jade-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade-600"
             >
               <span className="block text-base font-bold text-ink-950">{action.label}</span>
               <span className="mt-1 block text-sm text-ink-600">{action.detail}</span>
@@ -91,14 +91,14 @@ export function Hero() {
           <label htmlFor="hero-search" className="sr-only">
             Zoek een onderzoek, therapie of vraag
           </label>
-          <div className="group relative flex items-center gap-2 rounded-full border border-ink-150 bg-white py-2 pl-5 pr-2 shadow-plate transition-shadow focus-within:shadow-plate-hover">
+          <div className="group relative flex items-center gap-2 rounded-full border border-ink-150 bg-white py-2 pl-5 pr-2 shadow-plate transition-shadow focus-within:ring-2 focus-within:ring-jade-600 focus-within:ring-offset-2 focus-within:shadow-plate-hover">
             <Search size={19} className="shrink-0 text-ink-400" aria-hidden="true" />
             <input
               id="hero-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Waar zoekt u naar? Bijv. botscan of nuchter"
-              className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink-900 placeholder:text-ink-300 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none"
             />
             <button
               type="submit"
