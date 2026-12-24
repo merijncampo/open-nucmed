@@ -68,7 +68,7 @@ export function Paths() {
               <Link
                 to={path.to}
                 className={cn(
-                  'group relative flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 ease-swift hover:-translate-y-1 hover:shadow-plate-hover sm:p-7',
+                  'group relative flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate transition-all duration-300 ease-swift hover:shadow-plate-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade-600 motion-safe:hover:-translate-y-1 sm:p-7',
                   tones[path.tone]
                 )}
               >
@@ -90,7 +90,7 @@ export function Paths() {
                 <h3 className="mt-2 text-xl font-display font-extrabold text-ink-950 tracking-tight">
                   {path.title}
                 </h3>
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-500">
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-600">
                   {path.description}
                 </p>
 

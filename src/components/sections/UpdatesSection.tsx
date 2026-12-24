@@ -34,7 +34,7 @@ export function UpdatesSection() {
       <SectionHeading
         eyebrow="Redactioneel"
         title="Actueel & innovatie"
-        description="Richtlijnen, veiligheidsadviezen en platformreleases — nieuwste eerst, met bron en datum, zodat u weet waar u op afgaat."
+        description="Lees de meest recente berichten over het platform, onderwijs en ontwikkelingen."
         action={
           <ButtonLink to="/updates" variant="outline" iconRight={<ArrowRight size={15} />}>
             Alle updates

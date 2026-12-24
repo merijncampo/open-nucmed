@@ -1,0 +1,50 @@
+name: CodeQL manual
+
+# Opt-in only: the repository's default code-scanning configuration cannot be
+# read from this environment. Do not add push, PR, or scheduled triggers until
+# that configuration has been checked; parallel scans cost time and can conflict.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-manual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: JavaScript and TypeScript analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - name: Analyze without publishing to Code Scanning
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          output: ${{ runner.temp }}/codeql-manual-results
+          upload: never
+          upload-database: false
+      - name: Explain where to find results
+        run: |
+          {
+            echo '### CodeQL manual analysis'
+            echo ''
+            echo 'Download the SARIF artifact to review findings. A successful run means analysis finished; it does not mean that no issues were found.'
+            echo 'This manual workflow does not upload results to GitHub Code Scanning.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save SARIF report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-manual-sarif
+          path: ${{ runner.temp }}/codeql-manual-results/*.sarif
+          if-no-files-found: error
+          retention-days: 7

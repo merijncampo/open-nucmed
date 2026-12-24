@@ -121,13 +121,13 @@ export function Header({
           <div className="wrap flex items-center justify-center gap-3 py-2 pr-12 text-center text-xs">
             <Sparkles size={13} className="shrink-0 text-jade-300" aria-hidden="true" />
             <p>
-              <span className="font-semibold">Nieuw:</span> landelijke richtlijn PSMA PET/CT is
-              bijgewerkt —
+              <span className="font-semibold">Voor uw afspraak:</span> volg altijd de instructies
+              van uw eigen afdeling —
               <Link
-                to="/updates/update-psma-2026"
+                to="/voorbereiding"
                 className="ml-1 underline decoration-white/35 underline-offset-2 hover:decoration-white"
               >
-                lees de toelichting
+                bekijk de voorbereiding
               </Link>
             </p>
             <button

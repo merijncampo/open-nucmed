@@ -282,6 +282,6 @@ describe('self-hosted origin (SITE_URL)', () => {
     // that drives it, not a string in the template.
     const prerender = readFileSync('scripts/prerender.tsx', 'utf8');
     expect(prerender).toContain('${SITE.url}');
-    expect(prerender).toContain(`$('link[rel="canonical"]').attr('href', canonical)`);
+    expect(prerender).toContain(`['link[rel="canonical"]', 'href', canonical]`);
   });
 });

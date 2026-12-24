@@ -3,7 +3,7 @@ import { ROUTES } from '../src/routes';
 import { SITE } from '../src/content/site';
 import { PROCEDURES } from '../src/content/procedures';
 import { FAQS, UPDATES } from '../src/content/library';
-import { buildSchema } from '../src/lib/schema';
+import { buildSchema, serializeJsonLd } from '../src/lib/schema';
 import { JSDOM } from 'jsdom';
 import { readVisibleTrail, trailFromList } from '../src/lib/trail';
 
@@ -203,5 +203,20 @@ describe('trail from the rendered breadcrumb', () => {
       { name: 'Botscan', path: '/' },
     ]);
     expect(readVisibleTrail(new JSDOM('<p>geen nav</p>').window.document)).toEqual([]);
+  });
+});
+
+describe('JSON-LD in HTML', () => {
+  it('preserves text while preventing a closing script tag from breaking out', () => {
+    const value = { title: '</script><script>alert(1)</script> & uitleg' };
+    const encoded = serializeJsonLd(value);
+    expect(encoded).not.toContain('<');
+    expect(JSON.parse(encoded)).toEqual(value);
+    const dom = new JSDOM(`<script type="application/ld+json">${encoded}</script>`);
+    expect(dom.window.document.querySelectorAll('script')).toHaveLength(1);
+    expect(JSON.parse(dom.window.document.querySelector('script')?.textContent ?? '')).toEqual(
+      value
+    );
+    dom.window.close();
   });
 });

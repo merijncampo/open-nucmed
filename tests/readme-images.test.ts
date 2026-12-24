@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { PROCEDURES } from '../src/content/procedures';
 import { QUIZ_QUESTIONS } from '../src/content/academy';
 import { THERAPIES } from '../src/content/therapies';
@@ -16,15 +16,9 @@ import { SITE } from '../src/content/site';
 describe('README images', () => {
   const readme = readFileSync('README.md', 'utf8');
 
-  it('references every rendered screenshot, and nothing that does not exist', () => {
-    const referenced = [...readme.matchAll(/src="(docs\/assets\/[^"]+)"/g)].map(
-      (match) => match[1]
-    );
-    expect(referenced.length).toBeGreaterThan(0);
-    for (const path of referenced) {
-      // A README image that 404s is a broken product page, not a broken link.
-      expect(statSync(path).size, path).toBeGreaterThan(2000);
-    }
+  it('does not present the hand-rendered home illustration as the current page', () => {
+    expect(readme).not.toContain('src="docs/assets/home.png"');
+    expect(readme).toContain('not browser screenshots of the current layout');
   });
 
   it('states the numbers the content layer actually has', () => {

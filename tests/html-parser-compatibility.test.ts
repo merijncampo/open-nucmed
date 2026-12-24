@@ -1,33 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 
-/** Cheerio currently needs security overrides across upstream major ranges.
- * Exercise the parsing, selection and mutation used by our build and validators;
- * this is not a guarantee of full compatibility with every Cheerio feature.
- */
-describe('Cheerio parser and selector compatibility', () => {
+describe('HTML parser compatibility', () => {
   it('parses a document and selects headings, fragments and escaped attributes', () => {
-    const $ = load(`<!doctype html><html lang="nl"><head><title>Test &amp; uitleg</title></head>
+    const dom =
+      new JSDOM(`<!doctype html><html lang="nl"><head><title>Test &amp; uitleg</title></head>
       <body><main><h1>Onderzoek</h1><section id="bron-en-beoordeling">
       <h2>Bronnen</h2><a href="/over#bronnen" aria-label="Bronnen &amp; uitleg">Bekijk</a>
       <p>Wachttijd: 1 &lt; 2 uur</p></section></main></body></html>`);
-    expect($('html').attr('lang')).toBe('nl');
-    expect($('title').text()).toBe('Test & uitleg');
-    expect($('main > h1').text()).toBe('Onderzoek');
-    expect($('section:has(h2) a[href="/over#bronnen"]').attr('aria-label')).toBe(
-      'Bronnen & uitleg'
-    );
-    expect($('#bron-en-beoordeling p').text()).toBe('Wachttijd: 1 < 2 uur');
+    const doc = dom.window.document;
+    expect(doc.documentElement.getAttribute('lang')).toBe('nl');
+    expect(doc.title).toBe('Test & uitleg');
+    expect(doc.querySelector('main > h1')?.textContent).toBe('Onderzoek');
+    expect(
+      doc.querySelector('section:has(h2) a[href="/over#bronnen"]')?.getAttribute('aria-label')
+    ).toBe('Bronnen & uitleg');
+    expect(doc.querySelector('#bron-en-beoordeling p')?.textContent).toBe('Wachttijd: 1 < 2 uur');
+    dom.window.close();
   });
 
   it('preserves fragment parsing and DOM changes through serialization', () => {
-    const $ = load('<div><p>Oud</p><a href="/veiligheid">Meer</a></div>', {}, false);
-    $('p').text('Nieuw & helder');
-    $('a').attr('aria-label', 'Veiligheid');
-    const html = $.html();
+    const dom = new JSDOM('<div><p>Oud</p><a href="/veiligheid">Meer</a></div>');
+    const document = dom.window.document;
+    const p = document.querySelector('p');
+    const a = document.querySelector('a');
+    expect(p).not.toBeNull();
+    expect(a).not.toBeNull();
+    if (!p || !a) throw new Error('Missing test nodes');
+    p.textContent = 'Nieuw & helder';
+    a.setAttribute('aria-label', 'Veiligheid');
+    const html = document.body.innerHTML;
     expect(html).not.toContain('<html');
-    const again = load(html, {}, false);
-    expect(again('p').text()).toBe('Nieuw & helder');
-    expect(again('a[href="/veiligheid"]').attr('aria-label')).toBe('Veiligheid');
+    const again = new JSDOM(html);
+    expect(again.window.document.querySelector('p')?.textContent).toBe('Nieuw & helder');
+    expect(
+      again.window.document.querySelector('a[href="/veiligheid"]')?.getAttribute('aria-label')
+    ).toBe('Veiligheid');
+    dom.window.close();
+    again.window.close();
   });
 });

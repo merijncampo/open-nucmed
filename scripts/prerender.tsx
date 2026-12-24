@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter, Routes, Route } from 'react-router-dom';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 
 import { ROUTES } from '../src/routes';
 import { CONTENT_REVIEWED } from '../src/content/site';
@@ -27,7 +27,7 @@ import { SITE } from '../src/content/site';
 import { tabTitle } from '../src/lib/title';
 import type { HeadIndex } from '../src/lib/head-index';
 import { setStats, statsSnapshot } from '../src/lib/stats';
-import { buildSchema } from '../src/lib/schema';
+import { buildSchema, serializeJsonLd } from '../src/lib/schema';
 import { trailFromList, type CrumbItem } from '../src/lib/trail';
 
 const CLIENT_DIR = join(process.cwd(), 'dist/client');
@@ -340,8 +340,11 @@ for (const target of targets) {
       );
     }
 
-    const $ = load(SHELL_ABS);
-    $('#root').html(appHtml);
+    const dom = new JSDOM(SHELL_ABS);
+    const document = dom.window.document;
+    const root = document.querySelector('#root');
+    if (!root) throw new Error('Prerender shell has no #root');
+    root.innerHTML = appHtml;
 
     // Bundle assets stay root-absolute (safe at any route depth), while static
     // files in public/ become route-relative so the build also works from a
@@ -353,12 +356,12 @@ for (const target of targets) {
         ? prefix + value.replace(/^\//, '')
         : value;
 
-    $(
+    for (const el of document.querySelectorAll(
       'link[rel="icon"], link[rel="alternate icon"], link[rel="apple-touch-icon"], link[rel="manifest"]'
-    ).each((_i, el) => {
-      const href = $(el).attr('href');
-      if (href && !href.startsWith('http')) $(el).attr('href', relative(href) as string);
-    });
+    )) {
+      const href = el.getAttribute('href');
+      if (href && !href.startsWith('http')) el.setAttribute('href', relative(href) as string);
+    }
     // og:image must be an absolute URL: most crawlers and every social preview
     // ignore a relative one, so a shared link lost its card. The build already
     // knows the origin (SITE_URL), so use it here instead of the route-relative
@@ -374,15 +377,23 @@ for (const target of targets) {
     const canonical =
       target.url === '/404' ? SITE.url : `${SITE.url}${target.url === '/' ? '' : target.url}`;
 
-    $('title').text(title);
-    $('meta[name="description"]').attr('content', description);
-    $('meta[property="og:title"]').attr('content', shareTitle);
-    $('meta[property="og:description"]').attr('content', description);
-    $('meta[property="og:url"]').attr('content', canonical);
-    $('meta[name="twitter:title"]').attr('content', shareTitle);
-    $('meta[name="twitter:description"]').attr('content', description);
-    $('link[rel="canonical"]').attr('href', canonical);
-    $('meta[name="robots"]').attr('content', def.noindex ? 'noindex,nofollow' : 'index,follow');
+    const titleElement = document.querySelector('title');
+    if (!titleElement) throw new Error('Prerender shell has no title');
+    titleElement.textContent = title;
+    for (const [selector, attribute, value] of [
+      ['meta[name="description"]', 'content', description],
+      ['meta[property="og:title"]', 'content', shareTitle],
+      ['meta[property="og:description"]', 'content', description],
+      ['meta[property="og:url"]', 'content', canonical],
+      ['meta[name="twitter:title"]', 'content', shareTitle],
+      ['meta[name="twitter:description"]', 'content', description],
+      ['link[rel="canonical"]', 'href', canonical],
+      ['meta[name="robots"]', 'content', def.noindex ? 'noindex,nofollow' : 'index,follow'],
+    ]) {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`Prerender shell is missing ${selector}`);
+      element.setAttribute(attribute, value);
+    }
 
     // Replace the site-level JSON-LD with the graph this route actually owns.
     //
@@ -400,14 +411,12 @@ for (const target of targets) {
     // words and links the visitor sees, through the same reader the app uses.
     // A page without a breadcrumb publishes no trail; a page with one publishes
     // exactly that trail, so the two can never disagree.
-    // cheerio has no DOM; hand it the same two facts (`name`, `href`) and reuse
-    // the shared conversion so build and browser cannot diverge again.
-    const visibleItems: CrumbItem[] = $('nav[aria-label="Kruimelpad"] li')
-      .toArray()
-      .map((item) => ({
-        name: $(item).text(),
-        href: $(item).find('a').attr('href'),
-      }));
+    const visibleItems: CrumbItem[] = [
+      ...document.querySelectorAll('nav[aria-label="Kruimelpad"] li'),
+    ].map((item) => ({
+      name: item.textContent ?? '',
+      href: item.querySelector('a')?.getAttribute('href') ?? undefined,
+    }));
     const visible = trailFromList(visibleItems);
     const breadcrumbs = visible.length > 1 ? visible : [];
 
@@ -443,14 +452,13 @@ for (const target of targets) {
       faqs: def.schema?.faqs ? FAQS : undefined,
     });
 
-    $('script[type="application/ld+json"]')
-      .first()
-      .replaceWith(
-        `<script type="application/ld+json" id="open-nucmed-jsonld">${JSON.stringify(schema)}</script>`
-      );
+    const jsonLd = document.querySelector('script[type="application/ld+json"]');
+    if (!jsonLd) throw new Error('Prerender shell has no JSON-LD script');
+    jsonLd.id = 'open-nucmed-jsonld';
+    jsonLd.textContent = serializeJsonLd(schema);
 
     // Make the shell's inline fallback copy match the page for no-JS users.
-    $('noscript').remove();
+    document.querySelectorAll('noscript').forEach((element) => element.remove());
 
     const outPath =
       target.url === '/'
@@ -461,7 +469,8 @@ for (const target of targets) {
             join(CLIENT_DIR, '404.html')
           : join(CLIENT_DIR, target.url, 'index.html');
     mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, $.html());
+    writeFileSync(outPath, dom.serialize());
+    dom.window.close();
 
     ok++;
   } catch (error) {
@@ -503,9 +512,12 @@ if (urlCount !== statsSnapshot().sitemapUrls) {
         )
       )
     );
-    const $ = load(readFileSync(join(CLIENT_DIR, 'status/index.html'), 'utf8'));
-    $('#root').html(html);
-    writeFileSync(join(CLIENT_DIR, 'status/index.html'), $.html());
+    const dom = new JSDOM(readFileSync(join(CLIENT_DIR, 'status/index.html'), 'utf8'));
+    const root = dom.window.document.querySelector('#root');
+    if (!root) throw new Error('Prerendered status page has no #root');
+    root.innerHTML = html;
+    writeFileSync(join(CLIENT_DIR, 'status/index.html'), dom.serialize());
+    dom.window.close();
     console.log(`re-rendered /status with ${urlCount} sitemap URLs`);
   }
 }

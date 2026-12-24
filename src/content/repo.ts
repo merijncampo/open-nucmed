@@ -2,7 +2,7 @@
  * Facts about *this repository that ship with the site*.
  *
  * The `/over/github` page used to spell these out in the JSX — "33 van 33" — and
- * the number was wrong for three releases: ten workflows now hold 39 `uses:`
+ * the number was wrong for three releases: eleven workflows now hold 43 `uses:`
  * lines, not 33. A page whose whole argument is "every claim here is checkable"
  * cannot carry a hand-typed count, so the count moved here, and
  * `tests/github.test.ts` derives it again from `.github/workflows/*.yml` and fails
@@ -17,11 +17,11 @@ export const REPO_FACTS = {
   /** `owner/repo`, for links that must not be assembled by hand. */
   slug: 'merijncampo/open-nucmed',
   /** Workflow files in `.github/workflows`. */
-  workflows: 10,
+  workflows: 11,
   /** Every `uses:` reference across those workflows. */
-  actionRefs: 39,
+  actionRefs: 43,
   /** How many of them are pinned to a full commit SHA. */
-  pinned: 39,
+  pinned: 43,
   /** Workflows that trigger on `pull_request_target`. */
   inboundTriggers: 0,
   /** Releases published so far (`gh release list`). */
