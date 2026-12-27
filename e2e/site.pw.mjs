@@ -339,3 +339,48 @@ test('voorgebouwde paginas hydrateren zonder browserfouten', async ({ page }) =>
   }
   expect(errors).toEqual([]);
 });
+
+test('dosisvergelijking blijft leesbaar bij grote tekst en is niet interactief', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const chart = page
+    .getByRole('heading', { name: 'Stralingsdosis in perspectief' })
+    .locator('..')
+    .locator('..')
+    .locator('..');
+  await chart.scrollIntoViewIfNeeded();
+  const rows = chart.locator('li');
+  await expect(rows).toHaveCount(10);
+  for (const row of await rows.all()) {
+    const label = row.locator(':scope > span').nth(0);
+    const value = row.locator(':scope > span').nth(2);
+    const boxes = await Promise.all([label.boundingBox(), value.boundingBox()]);
+    expect(boxes[0]).not.toBeNull();
+    expect(boxes[1]).not.toBeNull();
+    expect(boxes[0].x + boxes[0].width).toBeLessThanOrEqual(boxes[1].x + 1);
+    await expect(row).not.toHaveAttribute('tabindex');
+    await expect(value).toContainText('mSv');
+  }
+  await expect(chart).toContainText('geen persoonlijke dosis');
+});
+
+test('behandelingen tonen bronstatus en openen PSMA via de homepage', async ({ page }) => {
+  await page.goto('/');
+  const link = page.getByRole('link', { name: 'Over PSMA-therapie' });
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
+  await expect(page).toHaveURL(/\/therapie#therapy-lu-psma$/);
+  await expect(page.getByRole('heading', { name: 'Bron en beoordeling' })).toBeVisible();
+  await expect(page.locator('#therapy-editorial').locator('..')).toContainText(
+    'niet per behandeling vastgelegd'
+  );
+  await expect(page.locator('#therapy-lu-psma button').first()).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  );
+});

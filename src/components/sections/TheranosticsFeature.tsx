@@ -4,7 +4,7 @@ import { Scintigram } from '../visual/Scintigram';
 import { THERAPIES } from '../../content/therapies';
 
 export function TheranosticsFeature() {
-  const therapy = THERAPIES[1]; // 177Lu-PSMA
+  const therapy = THERAPIES.find((item) => item.slug === 'lu-psma');
 
   return (
     <section className="relative overflow-hidden bg-plate py-20 text-plate-text sm:py-24">
@@ -26,9 +26,9 @@ export function TheranosticsFeature() {
             Dezelfde target, <span className="text-jade-300">een andere lading.</span>
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-plate-text/70">
-            Theranostiek koppelt diagnostiek aan therapie. Eerst laat een PET-scan zien of de tumor
-            de receptor draagt; daarna kan een radionuclide met bètastraling precies dát weefsel
-            behandelen.
+            Theranostiek verbindt beeldvorming en behandeling. Een scan kan informatie geven die het
+            behandelteam gebruikt om een behandeling te beoordelen. Uw arts bespreekt wat in uw
+            situatie passend is.
           </p>
 
           <div className="mt-9 grid gap-3 sm:grid-cols-2">
@@ -37,13 +37,13 @@ export function TheranosticsFeature() {
                 icon: Target,
                 title: 'Diagnose',
                 value: '68Ga-PSMA PET/CT',
-                detail: 'Licht het target eiwit op',
+                detail: 'Beeldvorming van het doelwit',
               },
               {
                 icon: Activity,
                 title: 'Therapie',
                 value: '177Lu-PSMA-617',
-                detail: 'Bestraalt dezelfde cellen',
+                detail: 'Gerichte behandeling',
               },
             ].map((item) => (
               <div
@@ -64,7 +64,7 @@ export function TheranosticsFeature() {
 
           <div className="mt-9 flex flex-wrap gap-3">
             <ButtonLink
-              to={`/therapie#therapy-${therapy.slug}`}
+              to={therapy ? `/therapie#therapy-${therapy.slug}` : '/therapie'}
               variant="jade"
               iconRight={<ArrowRight size={15} />}
             >
@@ -94,8 +94,8 @@ export function TheranosticsFeature() {
                         { x: 0.5, y: 0.66, r: 0.06, intensity: 0.7 },
                       ],
                     }}
-                    tracer="18F-PSMA"
-                    label="Synthetische PSMA PET-opname"
+                    tracer="68Ga-PSMA-11"
+                    label="Synthetische illustratie van diagnostiek"
                   />
                 </div>
                 <div className="px-3 py-2 label-micro-sm text-plate-text/70">
@@ -113,8 +113,8 @@ export function TheranosticsFeature() {
                         { x: 0.5, y: 0.66, r: 0.09, intensity: 0.75 },
                       ],
                     }}
-                    tracer="177Lu-DOTATATE"
-                    label="Synthetische therapeutische dosisverdeling"
+                    tracer="177Lu-PSMA-617"
+                    label="Synthetische illustratie van therapie"
                   />
                 </div>
                 <div className="px-3 py-2 label-micro-sm text-plate-text/70">
@@ -125,7 +125,9 @@ export function TheranosticsFeature() {
 
             <div className="mt-3 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2.5">
               <span className="label-micro-sm text-plate-text/70">
-                zelfde molecuul · andere straling
+                zelfde doelwit · andere toepassing
+                <br />
+                synthetische illustraties · geen patiëntbeelden
               </span>
               <Atom size={14} className="text-jade-300" />
             </div>

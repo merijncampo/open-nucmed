@@ -26,8 +26,8 @@ export function FeaturedProcedures() {
       <div className="wrap">
         <SectionHeading
           eyebrow="Onderzoeken"
-          title="De meest uitgevoerde scans"
-          description="Elke pagina legt uit waarom het onderzoek gebeurt, hoe lang het duurt, welke tracer gebruikt wordt en wat u zelf kunt doen."
+          title="Uitgelichte onderzoeken"
+          description="Elke pagina beschrijft het onderzoek en de voorbereiding. De afbeeldingen zijn synthetische illustraties, geen patiëntbeelden; doses zijn schattingen."
           action={
             <ButtonLink to="/onderzoeken" variant="outline" iconRight={<ArrowRight size={15} />}>
               Alle {COUNTS.procedures} onderzoeken
@@ -59,7 +59,7 @@ export function FeaturedProcedures() {
                           { x: 0.58, y: 0.6, r: 0.09, intensity: 0.6 },
                         ],
                       }}
-                      tracer={proc.category === 'cardio' ? '99mTc-tetrofosmine' : '99mTc-HDP'}
+                      tracer={proc.tracer}
                       label=""
                       className="opacity-80 transition-transform duration-700 ease-swift group-hover:scale-105"
                     />

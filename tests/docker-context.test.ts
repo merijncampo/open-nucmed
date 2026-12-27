@@ -20,7 +20,7 @@ const dockerignore = readFileSync('.dockerignore', 'utf8')
 
 /** Paths a test reads from the working tree, collected from the source. */
 const readPaths = new Set<string>();
-for (const file of readdirSync('tests').filter((name) => name.endsWith('.test.ts'))) {
+for (const file of readdirSync('tests').filter((name) => /\.test\.tsx?$/.test(name))) {
   const source = readFileSync(join('tests', file), 'utf8');
   for (const match of source.matchAll(/(?:readFileSync|existsSync)\(\s*'([^']+)'/g)) {
     if (!match[1].startsWith('src/') && !match[1].startsWith('tests/')) readPaths.add(match[1]);
@@ -28,10 +28,13 @@ for (const file of readdirSync('tests').filter((name) => name.endsWith('.test.ts
 }
 
 /** COPY <src> … lines in the builder stage. */
-const copied = [...dockerfile.matchAll(/^COPY\s+(.+)$/gm)]
-  .flatMap((line) => line[1].trim().split(/\s+/))
-  .filter((token) => !token.startsWith('--'))
-  .slice(0, -1); // the last token of each COPY is the destination
+const copied = [...dockerfile.matchAll(/^COPY\s+(.+)$/gm)].flatMap((line) =>
+  line[1]
+    .trim()
+    .split(/\s+/)
+    .filter((token) => !token.startsWith('--'))
+    .slice(0, -1)
+); // the last token of each COPY is its destination
 
 const covers = (path: string) =>
   copied.some((source) => {
@@ -66,7 +69,12 @@ describe('docker build context', () => {
     // A guard on the guard: if this list shrinks to nothing, the regex broke.
     expect(readPaths.size).toBeGreaterThan(3);
     expect([...readPaths]).toEqual(
-      expect.arrayContaining(['index.html', 'docker-compose.yml', 'docs/sponsoring.md'])
+      expect.arrayContaining([
+        'index.html',
+        'docker-compose.yml',
+        'docs/sponsoring.md',
+        'docs/behandelingen-redactie.md',
+      ])
     );
   });
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -82,6 +82,24 @@ export function TherapyPage() {
           beenmergreserve. Dit onderdeel beschrijft de principes — niet of een behandeling voor u
           geschikt is.
         </Alert>
+
+        <section
+          aria-labelledby="therapy-editorial"
+          className="mt-6 rounded-2xl border border-ink-150 bg-white p-5"
+        >
+          <h2 id="therapy-editorial" className="font-display text-lg font-extrabold text-ink-950">
+            Bron en beoordeling
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-700">
+            Specifieke bronnen en een deskundige beoordeling zijn niet per behandeling vastgelegd.
+            Dit zegt niet of eerder een beoordeling heeft plaatsgevonden. De instructies van uw
+            eigen afdeling gaan altijd voor deze algemene informatie. Bekijk de{' '}
+            <Link to="/over#bronnen" className="text-jade-700 underline">
+              algemene bronnen en hun beperkingen
+            </Link>
+            .
+          </p>
+        </section>
 
         {[
           { key: 'beide', title: 'Gericht op genezing of controle', items: grouped.beide },
@@ -201,6 +219,10 @@ export function TherapyPage() {
                             icon={<Radio size={13} />}
                             tone="jade"
                           >
+                            <p className="mb-3 text-xs font-semibold text-ink-800">
+                              Volg altijd de persoonlijke instructies van uw eigen afdeling. De
+                              onderstaande algemene voorbeelden kunnen daarvan verschillen.
+                            </p>
                             <ul className="space-y-2">
                               {therapy.safetyRules.map((rule) => (
                                 <li key={rule} className="flex gap-2 text-xs">
@@ -263,9 +285,9 @@ export function TherapyPage() {
                 Theranostiek: <span className="text-jade-300">eerst kijken, dan behandelen.</span>
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
-                Bij theranostiek bepaalt een diagnostische scan met hetzelfde molecuul of een
-                therapeutisch radionuclide zinvol is. Dat voorkomt onnodige behandelingen en maakt
-                dosimetrie op maat mogelijk.
+                Theranostiek verbindt beeldvorming en behandeling. De uitkomst van een scan kan deel
+                uitmaken van de afweging door het behandelteam. Welke behandeling geschikt is,
+                bespreekt u met uw arts.
               </p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
