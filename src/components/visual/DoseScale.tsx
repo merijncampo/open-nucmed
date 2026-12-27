@@ -1,4 +1,3 @@
-import { useMemo, useState } from 'react';
 import { Info } from 'lucide-react';
 import { cn, nlNumber } from '../../lib/utils';
 
@@ -22,8 +21,7 @@ const REFERENCE_DOSES = [
 const MAX = 10;
 
 export function DoseScale({ className }: { className?: string }) {
-  const [hover, setHover] = useState<string | null>(null);
-  const sorted = useMemo(() => [...REFERENCE_DOSES].sort((a, b) => a.mSv - b.mSv), []);
+  const sorted = [...REFERENCE_DOSES].sort((a, b) => a.mSv - b.mSv);
 
   return (
     <div
@@ -49,23 +47,14 @@ export function DoseScale({ className }: { className?: string }) {
       <ul className="space-y-2.5">
         {sorted.map((dose) => {
           const pct = Math.max(2, (dose.mSv / MAX) * 100);
-          const isActive = hover === dose.label;
           return (
             <li
               key={dose.label}
-              onMouseEnter={() => setHover(dose.label)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(dose.label)}
-              onBlur={() => setHover(null)}
-              tabIndex={0}
-              className={cn(
-                'group/reference grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-2 transition-colors duration-200 sm:grid-cols-[13rem_1fr_4.5rem]',
-                isActive ? 'bg-global-wash' : 'hover:bg-global-wash/60'
-              )}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_4.5rem]"
             >
               <span
                 className={cn(
-                  'truncate text-xs transition-colors',
+                  'min-w-0 text-xs [overflow-wrap:anywhere]',
                   dose.highlight ? 'font-semibold text-ink-900' : 'text-ink-600'
                 )}
               >
@@ -79,11 +68,10 @@ export function DoseScale({ className }: { className?: string }) {
                       ? 'bg-gradient-to-r from-jade-400 to-jade-600'
                       : 'bg-gradient-to-r from-ink-200 to-ink-300'
                   )}
-                  style={{ width: `${(pct * (isActive ? 1 : 0.94)).toFixed(1)}%` }}
+                  style={{ width: `${pct.toFixed(1)}%` }}
                 />
               </span>
-              <span className="col-span-2 row-start-1 text-right font-mono text-2xs tabular-nums text-ink-700 sm:col-span-1 sm:row-start-1">
-                <span className="sm:hidden">{dose.label.includes('scan') ? '' : ''}</span>
+              <span className="col-start-2 row-start-1 text-right font-mono text-2xs tabular-nums text-ink-700 sm:col-start-3">
                 {nlNumber(dose.mSv, 2)} <span className="text-ink-400">mSv</span>
               </span>
             </li>
@@ -92,9 +80,9 @@ export function DoseScale({ className }: { className?: string }) {
       </ul>
 
       <p className="mt-6 border-t border-ink-100 pt-4 text-xs leading-relaxed text-ink-400 [overflow-wrap:anywhere]">
-        Bij een therapeutische behandeling liggen de doses bewust veel hoger (tientallen tot
-        honderden mSv), omdat het doel bestraling van tumorweefsel is. Uw arts weegt bij elke
-        aanvraag nut en stralingsbelasting af volgens het ALARA-principe.
+        Dit zijn indicatieve schattingen voor vergelijking, geen persoonlijke dosis. Specifieke
+        bronnen en deskundige beoordeling van deze vergelijking zijn niet vastgelegd. Gebruik de
+        cijfers niet om uw behandeling te beoordelen; bespreek vragen met uw eigen zorgverlener.
       </p>
     </div>
   );
