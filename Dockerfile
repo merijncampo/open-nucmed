@@ -56,6 +56,8 @@ COPY .github ./.github
 COPY CITATION.cff ./
 COPY README.md ./
 COPY docs/sponsoring.md ./docs/sponsoring.md
+# The medical-presentation test verifies this treatment review work list.
+COPY docs/behandelingen-redactie.md ./docs/behandelingen-redactie.md
 COPY .dockerignore ./
 # tests/workflows.test.ts asserts on *every* workflow — that each action is
 # pinned, that each file declares its own permissions — so the whole set is part

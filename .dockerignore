@@ -41,6 +41,7 @@ docs/*
 !LICENSE
 !README.md
 !docs/sponsoring.md
+!docs/behandelingen-redactie.md
 !/.lychee.toml
 !.github/FUNDING.yml
 !.github/ISSUE_TEMPLATE
