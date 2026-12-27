@@ -23,7 +23,6 @@ import { useCopy } from '../lib/hooks';
 import { pushNotice } from '../lib/notices';
 import { STORAGE_KEY, usePreferences } from '../lib/preferences';
 import { useSeo } from '../lib/seo';
-import { SITE } from '../content/site';
 import { cn } from '../lib/utils';
 
 /**
@@ -405,14 +404,14 @@ export function SecurityPage() {
               {
                 icon: Wifi,
                 title: 'Netwerk-tab',
-                body: 'Open DevTools → Netwerk en herlaad. Elk verzoek gaat naar open-nucmed.org, geen enkel naar een derde partij.',
+                body: 'Open DevTools → Netwerk en controleer welke verzoeken uw installatie doet. Hosting en configuratie kunnen verschillen.',
                 command: 'devtools → netwerk',
               },
               {
                 icon: KeyRound,
                 title: 'Beveiligingsheaders',
-                body: 'CSP, HSTS, nosniff, een Referrer-Policy en een Permissions-Policy die camera en locatie blokkeert.',
-                command: 'curl -sI https://open-nucmed.org',
+                body: 'Controleer de HTTP-headers op de daadwerkelijk gebruikte hosting; een lokale controle bewijst niet welke headers een server levert.',
+                command: 'npm run check:security',
               },
               {
                 icon: ServerCog,
@@ -456,12 +455,9 @@ export function SecurityPage() {
           <Link to="/privacy" className="font-semibold text-jade-700 underline underline-offset-2">
             Privacy &amp; disclaimer
           </Link>
-          <a
-            href={`mailto:${SITE.contact.email}`}
-            className="font-semibold text-jade-700 underline underline-offset-2"
-          >
-            Meld een probleem
-          </a>
+          <Link to="/contact" className="font-semibold text-jade-700 underline underline-offset-2">
+            Meldmogelijkheden
+          </Link>
         </p>
       </div>
 

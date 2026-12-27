@@ -26,10 +26,9 @@ patiëntgegevens. Bij herhaling of ernstige gevallen volgt een permanente ban.
 
 ## Melden
 
-Meld een probleem privé via **redactie@open-nucmed.org** of via een
-[privé security advisory](https://github.com/merijncampo/open-nucmed/security/advisories/new).
-Vermeld wat er gebeurde, waar en wanneer. We reageren binnen vijf werkdagen en behandelen de
-melding vertrouwelijk; de melder wordt niet genoemd zonder toestemming.
+Er is nog geen bevestigde privé-meldroute voor dit project. Plaats geen persoonlijke,
+vertrouwelijke of gevoelige informatie in een openbaar issue. De beheerder moet een
+privékanaal inrichten voordat vertrouwelijke meldingen veilig kunnen worden aangenomen.
 
 Deze code of conduct is gebaseerd op de geest van de
 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/),

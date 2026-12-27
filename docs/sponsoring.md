@@ -4,8 +4,8 @@ Dit document is de afspraak tussen OpenNucMed en een partij die tijd of geld bij
 Het is kort met opzet: wie een ziekenhuis of leverancier vertegenwoordigt, moet in twee
 minuten kunnen zien wat wel en niet is afgesproken.
 
-De publieke versie staat op <https://open-nucmed.org/samenwerken>. Wijkt dit document
-daarvan af, dan geldt de site — die is voor iedereen leesbaar en wordt getest.
+De samenwerkingspagina staat in de broncode op `/samenwerken`. Een publiek domein of
+werkend e-mailadres is niet bevestigd; dit document staat in de repository.
 
 ## De kern
 
@@ -49,8 +49,8 @@ partij die bijdraagt.
 
 - **Bedragen** worden niet gepubliceerd tenzij de partij dat zelf wil.
 - **Grootboek.** Zodra er een publiek grootboek is (Open Collective), staan alle inkomsten
-  en uitgaven daar zichtbaar. Tot die tijd gaat een gift via `samenwerken@open-nucmed.org`
-  en krijg je een bevestiging met de bestemming.
+  en uitgaven daar zichtbaar. Er is nog geen bevestigd donatiekanaal; publiceer pas een
+  betaalbestemming nadat deze daadwerkelijk is ingericht en gecontroleerd.
 - **Geen terugbetaling van inhoud.** Levert een samenwerking geen bruikbare bijdrage op, dan
   stopt de vermelding bij de volgende release. Geld dat al is besteed aan review of hosting
   wordt niet terugbetaald.
@@ -59,8 +59,8 @@ partij die bijdraagt.
 
 ## Hoe een voorstel loopt
 
-1. **Issue** via het template *Samenwerking of steun* (openbaar), of een e-mail naar
-   `samenwerken@open-nucmed.org`.
+1. **Issue** via het template *Samenwerking of steun* (openbaar). Deel geen persoons- of
+   patiëntgegevens en geen vertrouwelijke informatie.
 2. **Gesprek** van 30 minuten: wat wil je bijdragen, wat verwacht je terug.
 3. **Akkoord** per e-mail, met de exacte vermelding en de looptijd.
 4. **Publicatie** in dezelfde release als het akkoord; de vermelding staat in de
@@ -76,7 +76,7 @@ Dat is precies de bedoeling.
 
 ## Vragen
 
-- Samenwerking: `samenwerken@open-nucmed.org`
+- Samenwerking: het openbare issue-template *Samenwerking of steun*
 - Medische correctie: via het issue-template *Medische of inhoudelijke fout*
 - Beveiliging: zie [SECURITY.md](../SECURITY.md), nooit in een publiek issue
 

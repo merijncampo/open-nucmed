@@ -199,6 +199,3 @@ export const PARTNER_PRINCIPLES = [
     body: 'Wat u ook bijdraagt: de licentie verandert niet. Uw eigen aanpassingen mag u niet delen, de basis blijft vrij voor iedereen.',
   },
 ];
-
-/** Het e-mailadres voor samenwerking, los van de redactie. */
-export const PARTNER_EMAIL = 'samenwerken@open-nucmed.org';

@@ -41,7 +41,7 @@ De repo gaf geen expliciete doelgroep, toon of merkrichting. Ik ben uitgegaan va
    JetBrains Mono voor getallen/labels — dat laatste maakt dosis- en halfwaardetijdtabellen
    scanbaar.
 4. **Geen backend** — er is geen API, geen database, geen analytics. Contact loopt via
-   e-mail (`redactie@open-nucmed.org`) en GitHub; persoonlijke voorkeuren (checklist,
+   GitHub (openbare meldingen; een e-mailadres is niet bevestigd); persoonlijke voorkeuren (checklist,
    bewaarde casussen) staan alleen in `localStorage`. Er worden geen cookies gezet.
 5. **Hosting** — statische hosting (Netlify/Vercel/Cloudflare Pages of elke webserver met
    directory-index). Daarom is de site volledig voorgerenderd en staan er géén

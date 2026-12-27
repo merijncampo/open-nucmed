@@ -34,7 +34,7 @@ is het eerste wat een reviewer ziet. De volledige lijst staat in
 ```bash
 gh repo edit merijncampo/open-nucmed \
   --description "Open-source patient education and training platform for nuclear medicine: 35 procedures, 8 radionuclide therapies, 13 isotopes, synthetic PET/SPECT cases. Static React + Vite, WCAG 2.2 AA, no trackers, no cookies, no backend." \
-  --homepage "https://open-nucmed.org" \
+  --homepage "https://example.org" \
   --add-topic nuclear-medicine,nuclear-medicine-education,patient-information,patient-education,medical-education,radiology,pet-ct,spect-ct,radionuclide-therapy,theranostics,medical-physics,healthcare,static-site,react,typescript,vite,tailwindcss,accessibility,wcag,dutch
 ```
 

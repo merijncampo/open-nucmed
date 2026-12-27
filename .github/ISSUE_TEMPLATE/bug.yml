@@ -7,7 +7,7 @@ body:
     id: url
     attributes:
       label: Op welke pagina?
-      placeholder: https://open-nucmed.org/academie/quiz
+      placeholder: /academie/quiz
     validations:
       required: true
   - type: textarea

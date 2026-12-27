@@ -1,11 +1,11 @@
-<p align="center"><a href="https://open-nucmed.org"><img src="docs/logo.png" width="96" alt="OpenNucMed logo"></a></p>
+<p align="center"><img src="docs/logo.png" width="96" alt="OpenNucMed logo"></p>
 
 # OpenNucMed
 
-Open-source, Dutch-language patient information and educational tools for nuclear medicine. Explore the [website](https://open-nucmed.org), [project status](https://open-nucmed.org/status), or [GitHub decisions](https://open-nucmed.org/over/github).
+Open-source, Dutch-language patient information and educational tools for nuclear medicine. The website can be run locally; a public deployment and domain are not confirmed.
 
-<img alt="Tests: 479 passing in 44 files" src="https://img.shields.io/badge/tests-479%20passing-1ba17c?style=flat-square">
-<img alt="First load: 112,5 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C5%20kB%20gzip-1ba17c?style=flat-square">
+<img alt="Tests: 482 passing in 45 files" src="https://img.shields.io/badge/tests-482%20passing-1ba17c?style=flat-square">
+<img alt="First load: 112,3 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C3%20kB%20gzip-1ba17c?style=flat-square">
 
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See editorial follow-up for [examinations](docs/onderzoeken-redactie.md) and [treatments](docs/behandelingen-redactie.md).
 
@@ -35,11 +35,11 @@ Open-source, Dutch-language patient information and educational tools for nuclea
 
 ## Preview
 
-View the [live website](https://open-nucmed.org) or run the project locally as described below. The generated images in `docs/assets` are illustrative renders, not browser screenshots of the current layout.
+Run the project locally as described below. The default domain in the build configuration is not proof of a live website. The generated images in `docs/assets` are illustrative renders, not browser screenshots of the current layout.
 
 ## Support open knowledge
 
-A thoughtful report or contribution helps this project grow. Share an [issue or idea](https://github.com/merijncampo/open-nucmed/issues/new/choose), read the [contribution guide](CONTRIBUTING.md), or explore [other ways to help](https://open-nucmed.org/samenwerken#steunen). Please do not include patient or personal data in public issues. Medical content requires expert review.
+A thoughtful report or contribution helps this project grow. Share an [issue or idea](https://github.com/merijncampo/open-nucmed/issues/new/choose), read the [contribution guide](CONTRIBUTING.md), or read the [collaboration guidance](docs/sponsoring.md). Please do not include patient or personal data in public issues. Medical content requires expert review.
 
 ## Quick start
 
