@@ -386,6 +386,8 @@ describe('manual CodeQL analysis', () => {
     expect(raw).toMatch(/security-events:\s*read/);
     expect(raw).not.toMatch(/security-events:\s*write/);
     expect(raw).toContain('scripts/summarize-codeql.mjs');
+    expect(raw).toContain('set -o pipefail');
+    expect(raw).toContain('tee -a "$GITHUB_STEP_SUMMARY"');
     expect(raw).toContain('languages: javascript-typescript');
     expect(raw).toContain('upload: never');
     expect(raw).toContain('upload-database: false');

@@ -34,7 +34,7 @@ export function BiodistributionTeaser() {
         }}
       />
 
-      <div className="wrap relative grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div className="wrap relative grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
           <div className="mb-4 flex items-center gap-3">
             <span className="h-px w-8 bg-jade-400" aria-hidden="true" />
@@ -54,7 +54,7 @@ export function BiodistributionTeaser() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               to="/biodistributie"
-              className="group inline-flex items-center gap-2 rounded-full bg-jade-400 px-5 py-2.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-jade-300"
+              className="group inline-flex max-w-full items-center gap-2 rounded-full bg-jade-400 px-5 py-2.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-jade-300"
             >
               Open de biodistributiekaart
               <ArrowRight
@@ -68,7 +68,7 @@ export function BiodistributionTeaser() {
             </span>
           </div>
 
-          <dl className="mt-9 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
+          <dl className="mt-9 grid max-w-lg grid-cols-[repeat(auto-fit,minmax(min(100%,4rem),1fr))] gap-6 border-t border-white/10 pt-6">
             {[
               { k: '5', v: 'tracers' },
               { k: '24', v: 'uur tijdlijn' },
@@ -95,7 +95,7 @@ export function BiodistributionTeaser() {
                 className="overflow-hidden rounded-2xl border border-white/10 bg-black"
               >
                 <BiodistributionMap field={field} bloodPool={field.bloed} labels={false} />
-                <figcaption className="flex items-center justify-between border-t border-white/10 px-2.5 py-2 font-display text-3xs font-extrabold uppercase tracking-[0.1em]">
+                <figcaption className="flex flex-wrap items-center justify-between gap-x-2 border-t border-white/10 px-2.5 py-2 font-display text-3xs font-extrabold uppercase tracking-[0.1em]">
                   <span className="text-plate-text/60">{formatMinutes(minutes)}</span>
                   <span className="text-plate-text/50">
                     {Math.round((field.cortex ?? 0) * 100)}% cortex

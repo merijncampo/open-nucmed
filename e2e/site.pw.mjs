@@ -213,20 +213,28 @@ test('grotere tekst blijft bruikbaar op een smal scherm', async ({ page }) => {
   expect(overflow.scrollWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
 });
 
-test('homepage blijft bruikbaar op 320 pixels en 200 procent tekst', async ({ page }, testInfo) => {
-  test.fail(
-    testInfo.project.name === 'desktop',
-    'De oorspronkelijke homepage heeft bij deze combinatie nog horizontale overflow.'
-  );
+test('homepage blijft bruikbaar op 320 pixels en 200 procent tekst', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
   });
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true
-  );
+  // Reveal each section before measuring: below-the-fold cards may initially be hidden.
+  for (const section of await page.locator('main > section').all()) {
+    await section.scrollIntoViewIfNeeded();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+  }
+  for (const name of ['Afdelingen bekijken', 'Veelgestelde vragen']) {
+    const link = page.getByRole('link', { name, exact: true }).last();
+    await expect(link).toBeVisible();
+    const bounds = await link.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  }
   await expect(
     page
       .getByRole('navigation', { name: 'Kies uw route' })

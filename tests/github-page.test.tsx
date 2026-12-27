@@ -54,6 +54,12 @@ describe('GitHub projectpagina', () => {
     ]) {
       expect(document.querySelector('#automatisering')?.textContent).toContain(name);
     }
+    expect(document.querySelector('#automatisering')?.textContent).toContain(
+      'Een geslaagde run betekent niet'
+    );
+    expect(
+      document.querySelector('#automatisering a[href$="/actions/workflows/codeql-manual.yml"]')
+    ).not.toBeNull();
     expect(
       document.querySelectorAll('#automatisering a[href*="/blob/main/.github/"]')
     ).toHaveLength(5);

@@ -49,7 +49,7 @@ export function Paths() {
         description="Of u nu patiënt, student of zorgprofessional bent: u komt direct bij de informatie die voor u relevant is."
       />
 
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
         {PATHS.map((path, i) => {
           const Icon = path.icon;
           const tones = {
@@ -94,7 +94,7 @@ export function Paths() {
                   {path.description}
                 </p>
 
-                <div className="mt-6 flex items-center justify-between">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-1.5">
                     {path.tags.map((tag) => (
                       <span

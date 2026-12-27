@@ -35,7 +35,7 @@ export function FeaturedProcedures() {
           }
         />
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((proc, i) => {
             const meta = CATEGORY_META[proc.category];
             return (
@@ -64,7 +64,7 @@ export function FeaturedProcedures() {
                       className="opacity-80 transition-transform duration-700 ease-swift group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-plate via-ink-950/20 to-transparent" />
-                    <div className="absolute inset-x-4 bottom-3 flex items-center justify-between">
+                    <div className="absolute inset-x-4 bottom-3 flex flex-wrap items-center justify-between gap-x-2">
                       <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.1em] text-plate-text/80 backdrop-blur-sm">
                         {proc.modality}
                       </span>
@@ -86,7 +86,7 @@ export function FeaturedProcedures() {
                     <p className="mt-3 line-clamp-2 flex-1 text-xs leading-relaxed text-ink-500">
                       {proc.purpose}
                     </p>
-                    <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-3 text-xs text-ink-400">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3 text-xs text-ink-400">
                       <span className="flex items-center gap-1">
                         <Clock size={11} /> {proc.duration}
                       </span>
