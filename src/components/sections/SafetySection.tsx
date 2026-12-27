@@ -7,7 +7,7 @@ import { DoseScale } from '../visual/DoseScale';
 export function SafetySection() {
   return (
     <section className="wrap py-20 sm:py-24">
-      <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <div>
           <SectionHeading
             eyebrow="Stralingsveiligheid"
@@ -46,7 +46,7 @@ export function SafetySection() {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-jade-50 text-jade-700">
                   <item.icon size={16} />
                 </span>
-                <div>
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <p className="text-sm font-semibold text-ink-900">{item.title}</p>
                   <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{item.body}</p>
                 </div>

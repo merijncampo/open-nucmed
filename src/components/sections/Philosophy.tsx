@@ -43,8 +43,8 @@ export function Philosophy() {
   return (
     <section className="wrap py-20 sm:py-24" aria-labelledby="filosofie">
       <Reveal>
-        <div className="card overflow-hidden p-7 sm:p-10 lg:p-14">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="card overflow-hidden p-[min(1.75rem,8.75vw)] sm:p-10 lg:p-14">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
               <div className="flex items-center gap-3">
                 <span className="h-px w-8 bg-jade-500" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function Philosophy() {
                 </p>
               </div>
 
-              <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink-100 pt-7 sm:grid-cols-3">
+              <dl className="mt-9 grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-x-6 gap-y-5 border-t border-ink-100 pt-7 sm:grid-cols-3">
                 {[
                   { value: String(HEADLINE_COUNTS.procedures), label: 'onderzoeken uitgelegd' },
                   { value: String(HEADLINE_COUNTS.therapies), label: 'therapieën' },
@@ -87,11 +87,8 @@ export function Philosophy() {
             </div>
 
             <div className="lg:col-span-5">
-              {/* The design staggers the second column: the right-hand tiles sit
-                  half a tile lower, so the block reads as a composition instead of
-                  a table. `even:` is the second column in a two-up grid at every
-                  width this list is shown at. */}
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-3 [&>li:nth-child(even)]:mt-6">
+              {/* Stagger alternating tiles; the grid can reflow at enlarged text sizes. */}
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-x-3 gap-y-3 [&>li:nth-child(even)]:mt-6">
                 {TILES.map((tile) => (
                   <li
                     key={tile.title}

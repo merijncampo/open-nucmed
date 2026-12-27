@@ -213,7 +213,7 @@ export function GithubDecisionsPage() {
               {
                 name: 'CodeQL (handmatig)',
                 detail:
-                  'Een handmatige codeanalyse met een tijdelijk SARIF-rapport; geen automatische scans of Security-tabmeldingen.',
+                  'Deze handmatige workflow bewaart een tijdelijk SARIF-rapport en publiceert niet naar Code Scanning. Andere GitHub-instellingen zijn hier niet zichtbaar.',
                 file: '.github/workflows/codeql-manual.yml',
               },
             ].map((bot) => (
@@ -233,6 +233,24 @@ export function GithubDecisionsPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-5 rounded-2xl border border-ink-100 bg-global-wash p-5">
+            <h3 className="font-display text-base font-bold text-ink-950">
+              Een CodeQL-resultaat bekijken
+            </h3>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-600">
+              Open een handmatige run in Actions. De samenvatting en de stap ‘Summarize findings in
+              the run’ tonen vanaf de volgende run het aantal per regel. Het gedetailleerde
+              SARIF-artefact blijft zeven dagen beschikbaar. Een geslaagde run betekent niet dat er
+              geen bevindingen zijn; beoordeel ze afzonderlijk.
+            </p>
+            <a
+              className={`${linkClass} mt-3 inline-block text-sm`}
+              href={`${REPO}/actions/workflows/codeql-manual.yml`}
+            >
+              Bekijk handmatige CodeQL-runs{' '}
+              <ArrowUpRight size={14} className="inline" aria-hidden="true" />
+            </a>
+          </div>
           <p className="mt-4 max-w-3xl text-xs leading-relaxed text-ink-600">
             Standaard GitHub-hosted runners voor openbare repositories zijn onder voorwaarden
             gratis; controleer het actuele verbruik en eventuele kosten van andere diensten in

@@ -51,7 +51,7 @@ export function UpdatesSection() {
               to={`/updates/${update.id}`}
               className="card card-hover group flex h-full flex-col p-6"
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <span
                   className={cn(
                     'rounded-md px-2 py-0.5 font-display text-3xs font-extrabold uppercase tracking-[0.12em]',
@@ -62,7 +62,7 @@ export function UpdatesSection() {
                 </span>
                 <time
                   dateTime={update.date}
-                  className="shrink-0 font-display text-3xs font-extrabold uppercase tracking-[0.12em] text-ink-400"
+                  className="min-w-0 font-display text-3xs font-extrabold uppercase tracking-[0.12em] text-ink-400"
                 >
                   {formatDate(update.date)}
                 </time>

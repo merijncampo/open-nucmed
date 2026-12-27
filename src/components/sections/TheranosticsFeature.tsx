@@ -16,7 +16,7 @@ export function TheranosticsFeature() {
         className="pointer-events-none absolute -right-20 top-1/3 h-[28rem] w-[28rem] rounded-full bg-jade-600/20 blur-3xl"
         aria-hidden="true"
       />
-      <div className="wrap relative grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+      <div className="wrap relative grid grid-cols-1 gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
         <div>
           <div className="mb-4 flex items-center gap-3">
             <span className="h-px w-8 bg-jade-400" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function TheranosticsFeature() {
 
         <div className="relative">
           <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-black/40 p-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-3">
               <div className="overflow-hidden rounded-2xl bg-black">
                 <div className="aspect-square">
                   <Scintigram

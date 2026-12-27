@@ -43,8 +43,8 @@ export function SectionHeading({
           <div
             className={cn('mb-3 flex items-center gap-3', align === 'center' && 'justify-center')}
           >
-            <span className="h-px w-8 bg-ink-300" />
-            <span className="eyebrow">{eyebrow}</span>
+            <span className="h-px w-8 shrink-0 bg-ink-300" />
+            <span className="eyebrow min-w-0 break-words [overflow-wrap:anywhere]">{eyebrow}</span>
           </div>
         )}
         {/* The design has one heading voice: extra-bold, tight, `leading .94`.

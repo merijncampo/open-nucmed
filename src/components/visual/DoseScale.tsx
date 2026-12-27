@@ -28,12 +28,12 @@ export function DoseScale({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-3xl border border-ink-100 bg-white p-6 shadow-plate sm:p-8',
+        'rounded-3xl border border-ink-100 bg-white p-[min(1.5rem,7.5vw)] shadow-plate sm:p-8',
         className
       )}
     >
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <h3 className="text-lg font-display font-extrabold text-ink-950 tracking-tight">
             Stralingsdosis in perspectief
           </h3>
@@ -41,7 +41,7 @@ export function DoseScale({ className }: { className?: string }) {
             Effectieve dosis in millisievert (mSv). Hoe lager, hoe minder stralingsbelasting.
           </p>
         </div>
-        <span className="chip">
+        <span className="chip max-w-full flex-wrap [overflow-wrap:anywhere]">
           <Info size={11} /> educatieve schatting
         </span>
       </div>
@@ -91,7 +91,7 @@ export function DoseScale({ className }: { className?: string }) {
         })}
       </ul>
 
-      <p className="mt-6 border-t border-ink-100 pt-4 text-xs leading-relaxed text-ink-400">
+      <p className="mt-6 border-t border-ink-100 pt-4 text-xs leading-relaxed text-ink-400 [overflow-wrap:anywhere]">
         Bij een therapeutische behandeling liggen de doses bewust veel hoger (tientallen tot
         honderden mSv), omdat het doel bestraling van tumorweefsel is. Uw arts weegt bij elke
         aanvraag nut en stralingsbelasting af volgens het ALARA-principe.

@@ -42,7 +42,7 @@ export function Hero() {
         <h1 className="mt-2 font-display text-[2.8rem] font-extrabold leading-[0.94] text-ink-900 tracking-tighter sm:text-[5.5rem] lg:text-7xl xl:text-8xl">
           <span className="block">Nucleaire</span>
           <span className="block">Geneeskunde</span>
-          <span className="flex items-baseline">
+          <span className="block">
             Informatie
             <span
               className="ml-2 inline-block h-3 w-3 shrink-0 animate-dot-pulse rounded-full bg-jade-500 sm:ml-3 sm:h-4 sm:w-4 lg:h-5 lg:w-5"
@@ -163,7 +163,7 @@ export function Hero() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-between px-3 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2.5">
               <p className="font-display text-3xs font-extrabold uppercase tracking-[0.16em] text-plate-text/60">
                 synthetisch · geen patiëntdata
               </p>

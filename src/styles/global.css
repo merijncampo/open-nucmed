@@ -326,6 +326,26 @@
     @apply mx-auto w-full max-w-[82rem] px-5 sm:px-8 lg:px-12;
   }
 
+  /* Preserve reading space when text is enlarged on a very narrow viewport. */
+  @media (max-width: 400px) {
+    .wrap {
+      padding-inline: min(1.25rem, 6.25vw);
+    }
+    main {
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+    .btn-hero {
+      max-width: 100%;
+      height: auto;
+      min-height: 3.625rem;
+      padding-block: 0.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+  }
+
   .wrap-narrow {
     @apply mx-auto w-full max-w-3xl px-5 sm:px-8;
   }
