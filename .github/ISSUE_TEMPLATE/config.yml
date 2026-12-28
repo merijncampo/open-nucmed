@@ -17,10 +17,6 @@ contact_links:
     url: https://github.com/merijncampo/open-nucmed/issues/new?template=samenwerking.yml
     about: Een ziekenhuis, opleiding of leverancier die wil bijdragen. Lees eerst /samenwerken.
 
-  - name: Beveiligingsprobleem melden (privé)
-    url: https://github.com/merijncampo/open-nucmed/security/advisories/new
-    about: Meld kwetsbaarheden privé, niet in een publiek issue. Zie SECURITY.md.
-
-  - name: Medische vraag of klacht
-    url: https://open-nucmed.org/contact
-    about: OpenNucMed geeft geen medisch advies. Neem contact op met uw eigen afdeling.
+  - name: Beveiligingsbeleid en privé melden
+    url: https://github.com/merijncampo/open-nucmed/blob/main/SECURITY.md
+    about: Plaats geen kwetsbaarheden in een openbaar issue; controleer eerst de beschikbare privémeldroute.

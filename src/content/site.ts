@@ -38,7 +38,6 @@ export const SITE = {
   disclaimer:
     'Alle inhoud is bedoeld voor educatie en algemene voorlichting. Het vervangt nooit het protocol of advies van uw eigen nucleair geneeskundige afdeling.',
   contact: {
-    email: 'redactie@open-nucmed.org',
     github: 'https://github.com/merijncampo/open-nucmed',
   },
 } as const;

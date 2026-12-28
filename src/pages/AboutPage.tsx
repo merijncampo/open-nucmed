@@ -415,11 +415,11 @@ export function PrivacyPage() {
           <div className="rounded-2xl border border-ink-100 bg-white p-5">
             <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-500">
               <Sparkles size={14} className="mt-0.5 shrink-0 text-jade-600" />
-              Vragen over privacy of een verzoek tot correctie? Mail{' '}
-              <a href={`mailto:${SITE.contact.email}`} className="text-cobalt-700 underline">
-                {SITE.contact.email}
-              </a>
-              .
+              Vragen over privacy of een verzoek tot correctie? Bekijk de{' '}
+              <Link to="/contact" className="text-cobalt-700 underline">
+                contactmogelijkheden
+              </Link>
+              . Deel geen persoonlijke gegevens in openbare meldingen.
             </p>
           </div>
 

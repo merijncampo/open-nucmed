@@ -18,7 +18,6 @@ import { JSDOM } from 'jsdom';
 
 import { ROUTES } from '../src/routes';
 import { CONTENT_REVIEWED } from '../src/content/site';
-import { PARTNER_EMAIL } from '../src/content/partners';
 import { Layout } from '../src/components/layout/Layout';
 import { CATEGORY_META, PROCEDURES } from '../src/content/procedures';
 import { ACADEMY_MODULES, CASES } from '../src/content/academy';
@@ -444,7 +443,6 @@ for (const target of targets) {
       organization:
         def.schema?.kind === 'organization'
           ? {
-              email: PARTNER_EMAIL,
               github: SITE.contact.github,
               license: `${SITE.url}/over#licentie`,
             }

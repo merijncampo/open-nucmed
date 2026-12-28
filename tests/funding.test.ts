@@ -5,7 +5,6 @@ import {
   FUNDING_CHANNELS,
   FUNDING_TERMS,
   OPEN_COLLECTIVE,
-  PARTNER_EMAIL,
   PARTNER_PRINCIPLES,
   PARTNER_TRACKS,
 } from '../src/content/partners';
@@ -105,10 +104,10 @@ describe('funding and partnerships', () => {
     expect(text).toContain('bron');
   });
 
-  it('gives a working contact address and a documented agreement', () => {
-    expect(PARTNER_EMAIL).toMatch(/^[^@\s]+@open-nucmed\.org$/);
+  it('avoids an unconfirmed contact address and documents the agreement', () => {
     const doc = readFileSync('docs/sponsoring.md', 'utf8');
-    expect(doc).toContain(PARTNER_EMAIL);
+    expect(doc).toContain('geen bevestigd donatiekanaal');
+    expect(doc).not.toContain('samenwerken@open-nucmed.org');
     expect(doc).toMatch(/nooit te koop/i);
     // The public page and the internal agreement both exist; neither may drift.
     expect(readFileSync('src/pages/PartnersPage.tsx', 'utf8')).toContain('PARTNER_PRINCIPLES');

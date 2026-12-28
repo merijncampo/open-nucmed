@@ -50,8 +50,8 @@ describe('github issue forms', () => {
     for (const file of templates) {
       expect(config, file).toContain(`template=${file}`);
     }
-    // A private channel for anything security-related, never a public issue.
-    expect(config).toContain('security/advisories/new');
+    // The policy explains the current limitations; never present a public issue as private.
+    expect(config).toContain('blob/main/SECURITY.md');
   });
 
   it('asks a collaboration proposal for the two things that matter', () => {

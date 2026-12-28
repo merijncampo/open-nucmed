@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Lees eerst [de afspraken](https://open-nucmed.org/samenwerken): de inhoud is nooit te
+        Lees eerst [de afspraken](https://github.com/merijncampo/open-nucmed/blob/main/docs/sponsoring.md): de inhoud is nooit te
         koop, en er komen geen patiëntgegevens in dit project. Dit issue is openbaar — deel hier
         geen namen van collega's of patiënten, en geen scanbeelden.
 
@@ -47,15 +47,6 @@ body:
         Wij willen graag twee pagina's nalezen per kwartaal, vanuit de afdeling ...
     validations:
       required: true
-
-  - type: input
-    id: contact
-    attributes:
-      label: Contact
-      description: E-mail of organisatiepagina. Persoonlijke gegevens die je hier zet zijn openbaar.
-      placeholder: afdeling@ziekenhuis.nl
-    validations:
-      required: false
 
   - type: checkboxes
     id: checks

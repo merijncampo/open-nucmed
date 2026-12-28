@@ -108,7 +108,8 @@ export function GithubDecisionsPage() {
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-700">
             Medische inhoud vraagt menselijke beoordeling en een bron. Plaats nooit patiëntgegevens
-            of persoonlijke gegevens in een openbare melding. Beveiligingsproblemen meld je privé.
+            of persoonlijke gegevens in een openbare melding. Plaats beveiligingsproblemen niet
+            openbaar; controleer de beschikbare route in het beveiligingsbeleid.
           </p>
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <li>
@@ -123,7 +124,7 @@ export function GithubDecisionsPage() {
             </li>
             <li>
               <a className={linkClass} href={`${REPO}/blob/main/SECURITY.md`}>
-                Beveiliging privé melden
+                Beveiligingsbeleid en meldroute
               </a>
             </li>
             <li>

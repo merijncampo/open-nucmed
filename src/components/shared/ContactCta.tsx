@@ -5,12 +5,11 @@ import { EmailDialog } from './EmailDialog';
 
 /**
  * Reusable "a correction or question?" block.
- * Uses a dialog + clipboard fallback instead of a mailto-only flow so webmail
- * users are not stranded, and nothing is posted to a server.
+ * Points to public issue forms; no contact data is submitted by the site.
  */
 export function ContactCta({
   title = 'Klopt er iets niet, of mist u iets?',
-  body = 'Inhoudelijke correcties worden beoordeeld door de medische redactie. Reageer met de pagina en, indien mogelijk, een bron.',
+  body = 'Meld een mogelijke correctie met de pagina en, indien mogelijk, een bron. Deel geen patiëntgegevens.',
   subject = `Feedback op ${SITE.name}`,
   page,
   issuePath,
@@ -31,9 +30,8 @@ export function ContactCta({
   const issueUrl =
     `${SITE.contact.github}/issues/new?template=medische-fout.yml` +
     `&title=${encodeURIComponent(`[inhoud] ${page ?? subject}`)}` +
-    // The page the reader is actually on — a self-hosted copy reports its own
-    // URL, so a correction points at the copy that has the error.
-    `&location=${encodeURIComponent(issuePath ? `${SITE.url}${issuePath}` : '')}`;
+    // Only send a fixed site path, never the visitor's current URL or query string.
+    `&location=${encodeURIComponent(issuePath ?? '')}`;
 
   return (
     <>
@@ -45,6 +43,9 @@ export function ContactCta({
           <div className="max-w-xl">
             <p className="text-base font-semibold text-ink-950">{title}</p>
             <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{body}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-600">
+              GitHub-meldingen zijn openbaar. Deel geen persoons- of patiëntgegevens.
+            </p>
           </div>
         </div>
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
@@ -67,7 +68,7 @@ export function ContactCta({
         open={open}
         onClose={() => setOpen(false)}
         subject={subject}
-        intro="Beschrijf kort wat er niet klopt of ontbreekt. Vermeld de pagina of het onderwerp, zodat onze redactie het snel kan vinden."
+        intro="Beschrijf kort wat er niet klopt of ontbreekt. Vermeld de pagina of het onderwerp, zonder persoonlijke gegevens te delen."
       />
     </>
   );

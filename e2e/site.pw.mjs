@@ -384,3 +384,20 @@ test('behandelingen tonen bronstatus en openen PSMA via de homepage', async ({ p
     'true'
   );
 });
+
+test('contactroutes noemen openbare meldingen en bieden geen onbevestigd e-mailadres', async ({
+  page,
+}) => {
+  await page.goto('/contact');
+  await expect(page.getByText(/GitHub-issues zijn openbaar/)).toBeVisible();
+  await expect(page.getByText(/geen bevestigde privé-meldroute/)).toBeVisible();
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Open het formulier' })).toHaveCount(3);
+  await page.goto('/faq');
+  await page.getByRole('button', { name: 'Contact opnemen' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Een melding doen' });
+  await expect(dialog).toContainText('GitHub-issues zijn openbaar');
+  await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

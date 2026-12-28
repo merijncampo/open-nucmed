@@ -13,7 +13,7 @@ body:
     attributes:
       label: Waar staat het?
       description: URL of paginanaam plus de kop of het kopje.
-      placeholder: https://open-nucmed.org/onderzoeken/botscan — kopje "Voorbereiding"
+      placeholder: /onderzoeken/botscan — kopje "Voorbereiding"
     validations:
       required: true
   - type: textarea

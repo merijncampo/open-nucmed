@@ -150,7 +150,7 @@ export const GITHUB_YES = [
   },
   {
     feature: 'Kwetsbaarheid melden',
-    detail: 'De beveiligingsinstructies beschrijven een privé meldroute. Of GitHub-instellingen aanstaan is niet uit deze pagina af te lezen.',
+    detail: 'Het beveiligingsbeleid beschrijft de beschikbare meldmogelijkheden en hun beperkingen. Plaats kwetsbaarheden niet in een openbaar issue.',
     file: 'SECURITY.md',
   },
 ];

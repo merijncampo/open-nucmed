@@ -7,7 +7,6 @@ import {
   Flag,
   GitPullRequest,
   Handshake,
-  Mail,
   ShieldCheck,
   Users,
   XCircle,
@@ -20,7 +19,6 @@ import {
   FUNDING_ALLOCATION,
   FUNDING_CHANNELS,
   FUNDING_TERMS,
-  PARTNER_EMAIL,
   PARTNER_PRINCIPLES,
   PARTNER_TRACKS,
 } from '../content/partners';
@@ -50,7 +48,7 @@ export function PartnersPage() {
   const liveChannel = FUNDING_CHANNELS.find(
     (channel) => channel.id === 'open-collective' && channel.configured
   );
-  const mailto = `mailto:${PARTNER_EMAIL}?subject=${encodeURIComponent(`[${SITE.name}] Samenwerking`)}`;
+  const collaborationUrl = `${SITE.contact.github}/issues/new?template=samenwerking.yml`;
 
   return (
     <>
@@ -122,8 +120,8 @@ export function PartnersPage() {
           </ul>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a href={mailto} className="btn-primary">
-              <Mail size={14} /> Stel een samenwerking voor
+            <a href={collaborationUrl} className="btn-primary">
+              <GitPullRequest size={14} aria-hidden="true" /> Stel een samenwerking voor
             </a>
             <ButtonLink to="/contact" variant="hero" iconRight={<ArrowRight size={14} />}>
               Eerst een vraag stellen
@@ -225,14 +223,12 @@ export function PartnersPage() {
 
           {!liveChannel && (
             <Alert tone="info" title="Online geven staat nog niet aan" className="mt-6">
-              We willen eerst een publiek grootboek neerzetten waarin elke inkomst en uitgave
-              zichtbaar is, in plaats van een losse betaallink. Tot die tijd kunt u wel bijdragen
-              met tijd: één pagina nalezen is meer waard dan een tientje. Wilt u toch geven, mail
-              dan naar{' '}
-              <a className="underline" href={mailto}>
-                {PARTNER_EMAIL}
+              Er is nog geen bevestigd donatiekanaal. U kunt wel bijdragen met tijd of een openbaar
+              voorstel doen via het{' '}
+              <a className="underline" href={collaborationUrl}>
+                samenwerkingsformulier op GitHub
               </a>
-              ; we antwoorden met wat er nodig is en waar het heen gaat.
+              . Vermeld geen persoonlijke of patiëntgegevens.
             </Alert>
           )}
 

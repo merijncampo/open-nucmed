@@ -7,26 +7,17 @@ XSS via content, een gecompromitteerde dependency of een verkeerd geconfigureerd
 
 ## Melden
 
-Meld kwetsbaarheden **niet** in een publiek issue. Gebruik in plaats daarvan:
+Meld kwetsbaarheden **niet** in een publiek issue en plaats daar geen exploitdetails of
+vertrouwelijke gegevens. Bij de laatste controle stond GitHub private vulnerability reporting
+uit; er is ook geen bevestigd e-mailadres voor dit project. Er is daarom op dit moment geen
+bevestigde privémeldroute. De beheerder moet eerst een geschikt kanaal activeren en testen;
+controleer hier opnieuw zodra dat is gebeurd. Deze tekst verandert geen GitHub-instellingen.
 
-1. **GitHub private vulnerability reporting** — tab *Security* → *Report a vulnerability*.
-   Dat is de voorkeursroute: het rapport blijft privé, ik zie het meteen en we kunnen samen
-   een fix voorbereiden.
-2. Lukt dat niet, mail dan `redactie@open-nucmed.org` met als onderwerp `SECURITY`.
+## Behandeling van meldingen
 
-Wat helpt in je melding: de URL of het bestand, de impact, en een minimale reproductie.
-Een proof-of-concept mag, maar richt geen schade aan op de live-site.
-
-## Wat je kunt verwachten
-
-| Fase | Termijn |
-| --- | --- |
-| Ontvangstbevestiging | 3 werkdagen |
-| Eerste inschatting (ernst, plan) | 10 werkdagen |
-| Fix of mitigerende maatregel | afhankelijk van ernst; kritiek zo snel mogelijk |
-| Publieke vermelding | na de fix, in overleg, met credit als je dat wilt |
-
-Ik vraag geen beloning en geef er geen — dit is een vrijwilligersproject zonder budget.
+Na inrichting van een werkende privémeldroute kunnen afspraken over ontvangst,
+beoordeling en eventuele openbaarmaking worden vastgelegd. Er zijn nu geen bevestigde
+reactietermijnen.
 
 ## In scope
 
