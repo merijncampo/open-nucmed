@@ -40,6 +40,7 @@ docs/*
 # docs/logo.png), so the builder stage needs it even though `*.md` excludes prose.
 !LICENSE
 !README.md
+!AGENTS.md
 !docs/sponsoring.md
 !docs/behandelingen-redactie.md
 !/.lychee.toml

@@ -17,6 +17,7 @@ describe('GitHub projectpagina', () => {
 
   it('biedt werkende inhoudsankers en uitklapbare afwegingen', () => {
     for (const id of [
+      'routes',
       'aan',
       'meedoen',
       'steun',
@@ -39,6 +40,24 @@ describe('GitHub projectpagina', () => {
           decision.feature
         );
     }
+  });
+
+  it('biedt concrete bijdragen zonder privégegevens te vragen', () => {
+    const routes = document.querySelector('#routes');
+    expect(routes?.querySelectorAll('li')).toHaveLength(3);
+    expect(routes?.textContent).toContain('GitHub-issues zijn openbaar');
+    expect(routes?.textContent).toContain('deskundige beoordeling');
+    expect(
+      routes?.querySelector('a[href$="/issues/new?template=medische-fout.yml"]')
+    ).not.toBeNull();
+    expect(
+      routes?.querySelector('a[href$="/issues/new?template=samenwerking.yml"]')
+    ).not.toBeNull();
+    expect(routes?.querySelector('a[href$="/blob/main/CONTRIBUTING.md"]')).not.toBeNull();
+    expect(routes?.querySelector('a[href$="/blob/main/SECURITY.md"]')).not.toBeNull();
+    expect(
+      document.querySelector('a[href="https://github.com/merijncampo/open-nucmed"]')
+    ).not.toBeNull();
   });
 
   it('biedt echte steunroutes en laat zien welke bots in de code staan', () => {

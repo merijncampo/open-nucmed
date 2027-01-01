@@ -81,6 +81,14 @@ export function Hero() {
         </div>
 
         <form
+          {...{
+            toolname: 'search_site',
+            tooldescription:
+              'Zoek algemene informatie op deze website. Deel geen persoonlijke of patiëntgegevens.',
+          }}
+          data-testid="hero-search-form"
+          action={`${import.meta.env.BASE_URL}zoeken`}
+          method="get"
           onSubmit={(e) => {
             e.preventDefault();
             submit(query);
@@ -95,6 +103,8 @@ export function Hero() {
             <Search size={19} className="shrink-0 text-ink-400" aria-hidden="true" />
             <input
               id="hero-search"
+              name="q"
+              data-testid="hero-search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Waar zoekt u naar? Bijv. botscan of nuchter"

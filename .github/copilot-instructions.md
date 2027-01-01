@@ -1,0 +1,3 @@
+# Agent readiness
+
+Read `AGENTS.md` before changing this repository. Keep the static HTML, JSON-LD, sitemap, Markdown alternates and agent exports consistent by modifying their source and running the build, rather than editing generated files by hand. Do not invent medical sources, reviews, services, prices or contact channels. Never expose patient or personal data in issues, generated data or logs. Preserve keyboard accessibility, explicit form labels, meaningful accessible names and existing tests. WebMCP is experimental: never add automatic submission for sensitive or consequential actions. No crawler policy or successful build proves public deployment, legal accessibility compliance or medical accuracy.

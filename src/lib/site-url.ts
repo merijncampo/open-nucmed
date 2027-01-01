@@ -31,3 +31,19 @@ export function resolveSiteUrl(raw?: string | null): string {
 
 /** True when a build uses an origin other than the default placeholder. */
 export const isSelfHosted = (url: string): boolean => url !== DEFAULT_SITE_URL;
+
+/** Optional path prefix for a GitHub Pages project site (no trailing slash). */
+export function resolveBasePath(raw?: string | null): string {
+  const value = (raw ?? '').trim().replace(/\/+$/, '');
+  if (!value) return '';
+  if (!/^\/(?:[a-zA-Z0-9_-]+)(?:\/[a-zA-Z0-9_-]+)*$/.test(value)) {
+    throw new Error('SITE_BASE_PATH must be empty or a safe absolute path such as /open-nucmed');
+  }
+  return value;
+}
+
+/** Prefix an absolute site path with a previously validated deployment base. */
+export function withBasePath(path: string, base: string): string {
+  if (!path.startsWith('/')) throw new Error('Site path must be absolute');
+  return `${base}${path}`;
+}

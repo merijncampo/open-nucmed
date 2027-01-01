@@ -2,8 +2,8 @@
  * Facts about *this repository that ship with the site*.
  *
  * The `/over/github` page used to spell these out in the JSX — "33 van 33" — and
- * the number was wrong for three releases: eleven workflows now hold 43 `uses:`
- * lines, not 33. A page whose whole argument is "every claim here is checkable"
+ * the number was wrong for three releases: the workflow and action counts had
+ * drifted away from what was actually checked in. A page whose whole argument is "every claim here is checkable"
  * cannot carry a hand-typed count, so the count moved here, and
  * `tests/github.test.ts` derives it again from `.github/workflows/*.yml` and fails
  * when the two disagree.

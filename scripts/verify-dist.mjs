@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { DEFAULT_SITE_URL } from '../src/lib/site-url.ts';
+import { resolveBasePath, resolveSiteUrl, withBasePath } from '../src/lib/site-url.ts';
 
 const ROOT = 'dist/client';
 // The build's own origin, not a hard-coded one: a self-hosted copy built with
@@ -19,10 +19,8 @@ const ROOT = 'dist/client';
 // must judge it against the origin it was actually built for.
 // `||` on purpose: the Docker build passes SITE_URL="" by default, and an empty
 // string is not nullish — it would win over the fallback and empty every URL.
-const SITE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(
-  /\/+$/,
-  ''
-);
+const BASE_PATH = resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH);
+const SITE = resolveSiteUrl(process.env.SITE_URL || process.env.VITE_SITE_URL) + BASE_PATH;
 
 const files = [];
 const walk = (dir) => {
@@ -36,16 +34,17 @@ walk(ROOT);
 files.sort();
 
 /** Every URL the static build can actually serve. */
-const internalPaths = new Set(['/']);
+const internalPaths = new Set([BASE_PATH || '/', withBasePath('/', BASE_PATH)]);
 for (const file of files) {
   const dir = relative(ROOT, file).split(sep).slice(0, -1).join('/');
-  internalPaths.add('/' + dir);
+  internalPaths.add(withBasePath('/' + dir, BASE_PATH));
 }
 for (const asset of readdirSync(ROOT)) {
-  if (!asset.endsWith('.html')) internalPaths.add('/' + asset);
+  if (!asset.endsWith('.html')) internalPaths.add(withBasePath('/' + asset, BASE_PATH));
   if (asset === 'assets') {
-    for (const chunk of readdirSync(join(ROOT, 'assets'))) internalPaths.add('/assets/' + chunk);
-    internalPaths.add('/assets/');
+    for (const chunk of readdirSync(join(ROOT, 'assets')))
+      internalPaths.add(withBasePath('/assets/' + chunk, BASE_PATH));
+    internalPaths.add(withBasePath('/assets/', BASE_PATH));
   }
 }
 

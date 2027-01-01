@@ -264,6 +264,16 @@ test('navigatie blijft passen bij grotere letters op desktop', async ({ page }, 
 
 test('GitHub-pagina heeft bruikbare navigatie en uitklapbare keuzes', async ({ page }) => {
   await page.goto('/over/github');
+  await page.getByRole('link', { name: 'Vind jouw bijdrage' }).click();
+  await expect(page).toHaveURL(/#routes$/);
+  await expect(page.getByRole('heading', { name: 'Waar wil je beginnen?' })).toBeVisible();
+  const reportContent = page.getByRole('link', { name: 'Meld een inhoudelijk punt' });
+  await reportContent.focus();
+  await expect(reportContent).toBeFocused();
+  await expect(reportContent).toHaveAttribute('href', /medische-fout\.yml$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  );
   await page
     .getByRole('navigation', { name: 'Op deze pagina' })
     .getByRole('link', { name: 'Afwegingen' })
@@ -400,4 +410,24 @@ test('contactroutes noemen openbare meldingen en bieden geen onbevestigd e-maila
   await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+});
+
+test('homepage search exposes a reviewable experimental agent form', async ({ page }) => {
+  await page.goto('/');
+  const form = page.getByTestId('hero-search-form');
+  await expect(form).toHaveAttribute('toolname', 'search_site');
+  await expect(form).toHaveAttribute('tooldescription', /geen persoonlijke/);
+  await expect(form).not.toHaveAttribute('toolautosubmit', '');
+  await page.getByTestId('hero-search-input').fill('botscan');
+  await form.getByRole('button', { name: 'Zoek' }).click();
+  await expect(page).toHaveURL(/\/zoeken\?q=botscan/);
+});
+
+test('agent accessibility tree exposes the named search form', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('hero-search-input')).toBeVisible();
+  const tree = await page.locator('main').ariaSnapshot();
+  expect(tree).toMatch(/heading/);
+  expect(tree).toMatch(/textbox "Zoek een onderzoek, therapie of vraag"/);
+  expect(tree).toMatch(/button "Zoek"/);
 });

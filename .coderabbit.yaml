@@ -1,0 +1,13 @@
+language: nl-NL
+reviews:
+  profile: assertive
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: 'src/**/*'
+      instructions: 'Controleer semantische HTML, toegankelijke namen en toetsenbordbediening, layoutverschuivingen, prestaties en regressies. Beoordeel medische claims niet als gevalideerd zonder gedocumenteerde deskundigenreview.'
+    - path: 'scripts/**/*'
+      instructions: 'Controleer deterministische statische exports, routeconsistentie, privacy en correcte JSON-LD zonder verzonnen claims.'
+    - path: '.github/workflows/**/*'
+      instructions: 'Controleer minimale permissies, supply-chain risico, invoerinjectie en menselijke controle bij medische inhoud.'

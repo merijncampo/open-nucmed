@@ -399,9 +399,9 @@ export const ROUTES: RouteDef[] = [
     load: () =>
       import('./pages/GithubDecisionsPage').then((m) => ({ default: m.GithubDecisionsPage })),
     head: {
-      title: 'Waarom deze repo zo is ingesteld',
+      title: 'GitHub & projectkeuzes',
       description:
-        'GitHub-functies die bewust uit staan, met de reden en het moment waarop dat verandert: merge queue, wiki, pull_request_target en immutable releases.',
+        'Bekijk de repository, ontdek hoe je kunt bijdragen en lees over projectkeuzes en automatisering.',
     },
     sitemap: true,
   },

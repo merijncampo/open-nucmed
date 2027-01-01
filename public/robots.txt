@@ -3,4 +3,30 @@ Allow: /
 Disallow: /zoeken
 Disallow: /404
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /zoeken
+Disallow: /404
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /zoeken
+Disallow: /404
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /zoeken
+Disallow: /404
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /zoeken
+Disallow: /404
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /zoeken
+Disallow: /404
+
 Sitemap: https://open-nucmed.org/sitemap.xml
+# Agent index: https://open-nucmed.org/llms.txt
