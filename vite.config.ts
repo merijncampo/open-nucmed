@@ -1,13 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { resolveSiteUrl } from './src/lib/site-url';
+import { resolveBasePath, resolveSiteUrl } from './src/lib/site-url';
 
 /**
  * One knob for a self-hosted domain.
  *
  * The origin is baked into the build: canonical links, og:url, og:image, the
- * sitemap, robots.txt and the JSON-LD. For the public site that is
- * https://open-nucmed.org; for a hospital running its own copy it is whatever
+ * sitemap, robots.txt and the JSON-LD. The default is not proof of a live site;
+ * for a hospital running its own copy it is whatever
  * hostname they put in front of it. `SITE_URL` (or `.env`) sets it, and it is
  * exposed to the app as `import.meta.env.VITE_SITE_URL`, so `src/content/site.ts`
  * and the post-build scripts read exactly one value.
@@ -23,16 +23,17 @@ const siteUrl = resolveSiteUrl(process.env.SITE_URL || process.env.VITE_SITE_URL
 // Expose the resolved value to the app and to the prerender/sitemap scripts.
 process.env.VITE_SITE_URL = siteUrl;
 process.env.SITE_URL = siteUrl;
+const siteBase = resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH);
+process.env.SITE_BASE_PATH = siteBase;
 
 export default defineConfig({
   plugins: [react()],
-  // Root-absolute asset URLs: bundle chunks are referenced as /assets/... which
-  // works at any route depth on any origin (preview sandbox, CDN, self-hosted).
-  // References to public/ files are rewritten to relative paths by prerender.tsx
-  // so the same build also runs from a sub-path.
-  base: '/',
+  // Include the project prefix in bundle URLs when deploying to GitHub Pages.
+  // Prerendered public asset links are relative to the page.
+  base: `${siteBase}/`,
   define: {
     'import.meta.env.VITE_SITE_URL': JSON.stringify(siteUrl),
+    'import.meta.env.VITE_SITE_BASE_PATH': JSON.stringify(siteBase),
   },
   server: {
     host: true,

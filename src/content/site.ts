@@ -1,4 +1,4 @@
-import { resolveSiteUrl } from '../lib/site-url';
+import { resolveBasePath, resolveSiteUrl } from '../lib/site-url';
 
 export const SITE = {
   /**
@@ -28,7 +28,8 @@ export const SITE = {
     'Open-source, vendor-neutraal kennisplatform over nucleaire geneeskunde: begrijpelijke patiëntinformatie, klinische naslag en interactieve oefenmodules voor studenten en arts-assistenten.',
   // Build-time origin. Override with SITE_URL=… for a self-hosted copy; the
   // default is the public site, so an unconfigured build is unchanged.
-  url: resolveSiteUrl(import.meta.env.VITE_SITE_URL as string | undefined),
+  url: resolveSiteUrl(import.meta.env.VITE_SITE_URL as string | undefined) +
+    resolveBasePath(import.meta.env.VITE_SITE_BASE_PATH as string | undefined),
   locale: 'nl_NL',
   language: 'nl',
   // The editorial byline: reads `SITE.name`, so a rename does not leave a

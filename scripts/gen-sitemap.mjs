@@ -5,7 +5,7 @@
 // No <lastmod>: a global content commit date does not describe when each page
 // was last changed. Omit it until per-page dates can be established reliably.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { DEFAULT_SITE_URL } from '../src/lib/site-url.ts';
+import { DEFAULT_SITE_URL, resolveBasePath } from '../src/lib/site-url.ts';
 import { join } from 'node:path';
 
 // The canonical origin is chosen once, in vite.config.ts (SITE_URL), and handed
@@ -13,10 +13,9 @@ import { join } from 'node:path';
 // site so running this file on its own still produces a valid sitemap.
 // `||` on purpose: the Docker build passes SITE_URL="" by default, and an empty
 // string is not nullish — it would win over the fallback and empty every URL.
-const BASE = (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(
-  /\/+$/,
-  ''
-);
+const BASE =
+  (process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '') +
+  resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH);
 
 // `public/` is the tracked copy of the sitemap, robots.txt and the feed. It is
 // only rewritten when SITE_URL is the default origin or absent: a build that
@@ -153,12 +152,10 @@ const feed = buildAtomFeed(UPDATES, BASE);
 const { buildLlmsText } = await import('../src/lib/llms.ts');
 const llms = buildLlmsText(BASE);
 
-const robots = `User-agent: *
-Allow: /
-Disallow: /zoeken
-Disallow: /404
+const robots = `${['*', 'OAI-SearchBot', 'ChatGPT-User', 'Google-Extended', 'ClaudeBot', 'PerplexityBot'].map((agent) => `User-agent: ${agent}\nAllow: /\nDisallow: ${resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH)}/zoeken\nDisallow: ${resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH)}/404`).join('\n\n')}
 
 Sitemap: ${BASE}/sitemap.xml
+# Agent index: ${BASE}/llms.txt
 `;
 const written = [];
 for (const dir of writesSource ? ['public', 'dist/client'] : ['dist/client']) {

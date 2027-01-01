@@ -21,6 +21,16 @@ describe('README images', () => {
     expect(readme).toContain('not browser screenshots of the current layout');
   });
 
+  it('shows illustrative previews and clear routes to contribute', () => {
+    expect(readme).toContain('src="docs/assets/catalogue.png"');
+    expect(readme).toContain('src="docs/assets/cases.png"');
+    expect(readme).toContain('illustrative renders, not browser screenshots');
+    expect(readme).toContain('## Ways to contribute');
+    expect(readme).toContain('issues/new?template=medische-fout.yml');
+    expect(readme).toContain('issues/new?template=bug.yml');
+    expect(readme).toContain('Never include patient information');
+  });
+
   it('states the numbers the content layer actually has', () => {
     expect(readme).toContain(`| Procedures | ${PROCEDURES.length} |`);
     expect(readme).toContain(`| Therapies | ${THERAPIES.length} |`);

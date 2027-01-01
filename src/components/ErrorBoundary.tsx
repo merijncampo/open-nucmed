@@ -57,7 +57,7 @@ export class ErrorBoundary extends Component<Props, State> {
             >
               <RotateCcw size={14} /> Herladen
             </button>
-            <a href="/" className="btn-outline">
+            <a href={import.meta.env.BASE_URL} className="btn-outline">
               <Home size={14} /> Naar home
             </a>
           </div>

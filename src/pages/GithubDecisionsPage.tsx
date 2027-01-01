@@ -1,4 +1,14 @@
-import { ArrowRight, ArrowUpRight, Bot, Coffee, GitBranch, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Bot,
+  Code2,
+  Coffee,
+  GitBranch,
+  HeartHandshake,
+  ShieldCheck,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ACTIONS_USAGE, GITHUB_DECISIONS, GITHUB_YES, SETTINGS_DOC } from '../content/github';
@@ -28,11 +38,36 @@ export function GithubDecisionsPage() {
         breadcrumbs={[{ label: 'Over', to: '/over' }, { label: 'GitHub' }]}
         meta={<span className="chip-jade">Open source · MIT voor code</span>}
         aside={
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate">
-            <p className="label-micro text-jade-700">Goed om te weten</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-700">
-              Deze pagina leest geen live GitHub-instellingen of facturen uit. Controleer de actuele
-              status via de links naar GitHub.
+          <div className="overflow-hidden rounded-3xl border border-plate-line bg-plate p-6 text-plate-text shadow-plate sm:p-7">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-plate-line bg-plate-raised">
+                <GitBranch size={19} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="label-micro text-plate-muted">Open-sourceproject</p>
+                <p className="font-mono text-sm font-semibold">merijncampo / open-nucmed</p>
+              </div>
+            </div>
+            <p className="mt-5 text-sm leading-relaxed text-plate-text">
+              Van patiëntinformatie tot leeromgeving: bekijk hoe het project is opgebouwd en waar je
+              kunt helpen.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-plate-line bg-plate-raised px-4 py-2 text-sm font-bold text-plate-text underline-offset-2 hover:underline"
+                href={REPO}
+              >
+                Bekijk de repository <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <a
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-plate-line px-4 py-2 text-sm font-semibold text-plate-text underline underline-offset-4"
+                href="#routes"
+              >
+                Vind jouw bijdrage <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+            <p className="mt-5 border-t border-plate-line pt-4 text-xs leading-relaxed text-plate-text">
+              Geen live instellingen of factuurgegevens: controleer de actuele status op GitHub.
             </p>
           </div>
         }
@@ -45,6 +80,7 @@ export function GithubDecisionsPage() {
           <p className="label-micro text-ink-500">Op deze pagina</p>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm">
             {[
+              ['routes', 'Begin hier'],
               ['aan', 'In de repository'],
               ['meedoen', 'Meedoen'],
               ['steun', 'Steun'],
@@ -61,6 +97,81 @@ export function GithubDecisionsPage() {
             ))}
           </ul>
         </nav>
+
+        <section id="routes" aria-labelledby="routes-title" className="scroll-mt-28">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="kicker text-jade-700">Voor iedereen een ingang</p>
+              <h2
+                id="routes-title"
+                className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+              >
+                Waar wil je beginnen?
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
+                Je hoeft geen programmeur te zijn om te helpen. Kies een route die past bij jouw
+                ervaring; elke bijdrage begint met een goede vraag.
+              </p>
+            </div>
+          </div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                icon: BookOpen,
+                label: 'Inhoud & onderwijs',
+                title: 'Maak kennis beter',
+                description:
+                  'Denk mee over uitleg, onderwijs en bronnen. Medische wijzigingen vragen een controleerbare bron en deskundige beoordeling.',
+                href: `${REPO}/issues/new?template=medische-fout.yml`,
+                action: 'Meld een inhoudelijk punt',
+              },
+              {
+                icon: Code2,
+                label: 'Code & ontwerp',
+                title: 'Bouw met ons mee',
+                description:
+                  'Help met toegankelijkheid, vertalingen, ontwerp of code. De bijdragegids legt uit hoe je lokaal kunt starten.',
+                href: `${REPO}/blob/main/CONTRIBUTING.md`,
+                action: 'Lees de bijdragegids',
+              },
+              {
+                icon: HeartHandshake,
+                label: 'Samenwerking',
+                title: 'Deel jouw ervaring',
+                description:
+                  'Werk je in de zorg, studeer je of gebruik je deze informatie? Deel een idee of bespreek hoe je kunt meedenken.',
+                href: `${REPO}/issues/new?template=samenwerking.yml`,
+                action: 'Bekijk het samenwerkingsformulier',
+              },
+            ].map(({ icon: Icon, label, title, description, href, action }) => (
+              <li
+                key={label}
+                className="flex flex-col rounded-3xl border border-ink-100 bg-white p-6 shadow-plate"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
+                  <Icon size={21} aria-hidden="true" />
+                </div>
+                <p className="label-micro mt-5 text-jade-700">{label}</p>
+                <h3 className="mt-2 font-display text-lg font-bold text-ink-950">{title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-600">{description}</p>
+                <a
+                  className={`${linkClass} mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm`}
+                  href={href}
+                >
+                  {action} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-ink-600">
+            GitHub-issues zijn openbaar. Deel geen patiëntgegevens of andere gevoelige informatie;
+            kijk voor beveiligingsproblemen eerst in het{' '}
+            <a className={linkClass} href={`${REPO}/blob/main/SECURITY.md`}>
+              beveiligingsbeleid
+            </a>
+            .
+          </p>
+        </section>
 
         <section aria-labelledby="aan" className="scroll-mt-28">
           <p className="kicker text-jade-700">Wat er in de code staat</p>

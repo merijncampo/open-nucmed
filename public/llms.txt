@@ -1,20 +1,140 @@
 # Nucleaire Geneeskunde Info
 
-> OpenNucMed is een Nederlandstalig kennisplatform voor patiënten en onderwijs over nucleaire geneeskunde.
+> Nederlandstalige informatie en onderwijs over nucleaire geneeskunde.
 
-De informatie is bedoeld voor algemene voorlichting en onderwijs, niet als persoonlijk medisch advies. Volg altijd de instructies van uw eigen behandelteam.
+Algemene voorlichting en onderwijs, niet als persoonlijk medisch advies. Volg de instructies van uw eigen behandelteam. Medische deskundigenbeoordeling is niet voor alle inhoud gedocumenteerd.
 
 ## Pagina’s
 
-- [Onderzoeken](https://open-nucmed.org/onderzoeken): Patiëntinformatie over onderzoeken.
-- [Voorbereiding](https://open-nucmed.org/voorbereiding): Voorbereiding op een onderzoek.
-- [Behandelingen](https://open-nucmed.org/therapie): Informatie over radionuclidetherapie.
-- [Veiligheid](https://open-nucmed.org/veiligheid): Informatie over straling en veiligheid.
-- [Veelgestelde vragen](https://open-nucmed.org/faq): Antwoorden op veelgestelde vragen.
-- [Academie](https://open-nucmed.org/academie): Onderwijs en oefenmateriaal.
-- [Kennisbank](https://open-nucmed.org/kennisbank): Naslag over nucleaire geneeskunde.
-- [Over het platform](https://open-nucmed.org/over): Doel en achtergrond van het platform.
-- [Updates](https://open-nucmed.org/updates): Redactionele updates.
-- [Privacy](https://open-nucmed.org/privacy): Privacy en disclaimer.
+- [Nucleaire Geneeskunde Informatie](https://open-nucmed.org/index.md): Open-source kennisplatform over nucleaire geneeskunde: begrijpelijke patiëntinformatie, klinische naslag en interactieve oefenmodules.
+- [Onderzoeken van A–Z](https://open-nucmed.org/onderzoeken.md): Alle nucleair geneeskundige onderzoeken met tracer, tijdsduur, stralingsdosis en voorbereiding.
+- [Botscan](https://open-nucmed.org/onderzoeken/botscan.md): In één beeld het hele skelet beoordelen op verhoogde botombouw: metastasen, fracturen, ontstekingen of protheseproblemen.
+- [PSMA PET/CT](https://open-nucmed.org/onderzoeken/psma-pet-ct.md): Zeer gevoelige opsporing van prostaatkankerweefsel, ook bij lage PSA-waarden en kleine lymfeklieren.
+- [FDG PET/CT](https://open-nucmed.org/onderzoeken/fdg-pet-ct.md): In kaart brengen welke weefsels veel suiker verbruiken — kenmerkend voor veel tumoren en actieve ontsteking.
+- [Myocardperfusie](https://open-nucmed.org/onderzoeken/myocardperfusie.md): Vaststellen of delen van de hartspier te weinig bloed krijgen bij inspanning of in rust.
+- [Ventilatie-perfusiescan](https://open-nucmed.org/onderzoeken/longembolie-vq.md): Vergelijken van luchttoevoer (ventilatie) en bloeddoorstroming (perfusie) van de longen om een longembolie op te sporen.
+- [Schildklieropname](https://open-nucmed.org/onderzoeken/schildklier-opname.md): Zien hoe actief de schildklier is en of knobbels wel of geen jodium opnemen (heet versus koud).
+- [Radioactief jodium (131I)](https://open-nucmed.org/onderzoeken/schildklier-ablatie.md): Schildklierweefsel gericht uitschakelen met bèta-straling, zonder operatie.
+- [Nierfunctiescan](https://open-nucmed.org/onderzoeken/nierfunctie.md): De functie van elke nier apart meten en een obstructie in de urinewegen aantonen of uitsluiten.
+- [Hersenperfusie-SPECT](https://open-nucmed.org/onderzoeken/hersenperfusie.md): De doorbloeding van de hersenen in kaart brengen, bijvoorbeeld als aanvulling bij dementie of epilepsie.
+- [DAT-scan](https://open-nucmed.org/onderzoeken/datscan.md): Onderscheid maken tussen een parkinsonsyndroom en een tremor zonder dopamineverlies.
+- [Schildwachtklier](https://open-nucmed.org/onderzoeken/sentinel-node.md): De eerste lymfeklier(en) op de afvoerroute van een tumor merken, zodat de chirurg gericht kan controleren.
+- [Lever-miltscan](https://open-nucmed.org/onderzoeken/lever-milt-scan.md): De verdeling van het portale veneuze bloed over lever en longen beoordelen.
+- [Parathyreoïdscan](https://open-nucmed.org/onderzoeken/parathyreoid.md): Een bijschildklieradenoom lokaliseren bij hyperparathyreoïdie, meestal vóór operatie.
+- [Maagontledigingsscan](https://open-nucmed.org/onderzoeken/maagontlediging.md): Meten hoe snel de maag zich leegt na een gestandaardiseerde maaltijd bij gastroparese.
+- [Lymfoscintigrafie](https://open-nucmed.org/onderzoeken/lymfoscintigrafie.md): De lymfeafvoer van de ledematen beoordelen bij chronisch oedeem of na lymfeklieroperatie.
+- [Tumor onbekend, primaire lokalisatie](https://open-nucmed.org/onderzoeken/tumor-onbekend.md): Bij een bewezen uitzaaiing zonder bekende primaire tumor zoeken waar het gezwel is begonnen.
+- [Botmassa en fractuurrisico](https://open-nucmed.org/onderzoeken/botmassa.md): Botdichtheid meten om osteoporose vast te stellen en het fractuurrisico te schatten.
+- [Galblaasscan (HIDA)](https://open-nucmed.org/onderzoeken/galblaas.md): Nagaan of de galblaas en galwegen goed functioneren, bijvoorbeeld bij verdenking op cholecystitis.
+- [FAPI PET/CT](https://open-nucmed.org/onderzoeken/fapi-pet-ct.md): Tumoren zichtbaar maken die op FDG weinig signaal geven, doordat de tracer bindt aan het steunweefsel rond de tumor in plaats van aan de tumorcel zelf.
+- [FES PET/CT](https://open-nucmed.org/onderzoeken/fes-pet-ct.md): In één onderzoek op alle uitzaaiingen tegelijk meten of een tumor oestrogeengevoelig is, in plaats van dat per biopt te moeten vaststellen.
+- [123I-MIBG-scintigrafie](https://open-nucmed.org/onderzoeken/mibg-scintigrafie.md): Weefsel zichtbaar maken dat de lichaamseigen boodschapper noradrenaline opneemt: kenmerkend voor enkele zeldzame tumoren van zenuwstelsel en bijnier.
+- [18F-fluorocholine PET/CT](https://open-nucmed.org/onderzoeken/fluorocholine-pet-ct.md): Een overactieve bijschildklier opsporen wanneer echo en sestamibi-SPECT geen adenoom laten zien, zodat de chirurg gericht kan opereren.
+- [18F-DOPA PET/CT](https://open-nucmed.org/onderzoeken/dopa-pet-ct.md): Tumoren zichtbaar maken die dopamine aanmaken of opnemen, zoals medullair schildkliercarcinoom, feochromocytoom en sommige neuro-endocriene tumoren.
+- [Amyloïd PET](https://open-nucmed.org/onderzoeken/amyloid-pet.md): Vaststellen of er amyloïdplaques in de hersenen zitten bij cognitieve klachten waarbij de diagnose nog niet zeker is.
+- [18F-FET PET](https://open-nucmed.org/onderzoeken/fet-pet.md): Onderscheid maken tussen terugkeer van een hersentumor en littekenweefsel of stralingsschade, doordat gezond hersenweefsel deze tracer nauwelijks opneemt.
+- [18F-FDG PET hersenen](https://open-nucmed.org/onderzoeken/fdg-pet-hersenen.md): Zien welke hersengebieden minder glucose gebruiken dan verwacht, bijvoorbeeld bij dementie of als haard bij epilepsie.
+- [Hersenperfusie-SPECT](https://open-nucmed.org/onderzoeken/hersenperfusie-spect.md): De doorbloeding van de hersenschors in beeld brengen; een afwijkend patroon past bij dementie, vaatlijden of focale epilepsie.
+- [Driefasen-skeletscintigrafie](https://open-nucmed.org/onderzoeken/driefasen-botscan.md): Onderscheid maken tussen een probleem in de doorbloeding, in de weke delen of in het bot zelf, doordat dezelfde tracer op drie momenten wordt gefotografeerd.
+- [18F-NaF PET/CT](https://open-nucmed.org/onderzoeken/naf-pet-ct.md): Dezelfde botombouw als een botscan zichtbaar maken, maar scherper en sneller, zodat kleine haarden beter te beoordelen zijn.
+- [DMSA-nierscintigrafie](https://open-nucmed.org/onderzoeken/dmsa-scan.md): Vaststellen hoeveel werkend nierschorsweefsel er is en of er littekens zijn, bijvoorbeeld na een nierbekkenontsteking — vaak bij kinderen.
+- [GFR-bepaling](https://open-nucmed.org/onderzoeken/gfr-bepaling.md): De nierfunctie nauwkeurig meten met bloedmonsters in plaats van een schatting uit creatinine, bijvoorbeeld om een chemotherapie veilig te doseren.
+- [SeHCAT-onderzoek](https://open-nucmed.org/onderzoeken/sehcat.md): Meten hoeveel galzuur uw lichaam vasthoudt, om te bepalen of langdurige diarree door galzuurmalabsorptie komt.
+- [Darmbloedingsonderzoek](https://open-nucmed.org/onderzoeken/darmbloeding.md): De plek opsporen waar bloed uit de darmwand lekt, wanneer endoscopie en CT dat niet laten zien.
+- [Schildklier-uptakemeting](https://open-nucmed.org/onderzoeken/schildklier-uptake.md): Meten hoeveel jodium uw schildklier opneemt, zodat de dosis radioactief jodium op uw situatie wordt berekend en niet op een standaardwaarde.
+- [Bijschildklier-SPECT/CT](https://open-nucmed.org/onderzoeken/bijschildklier-spect-ct.md): Een overactieve bijschildklier localiseren zodat de chirurg gericht kan opereren in plaats van de hele hals te verkennen.
+- [Radionucliden therapie](https://open-nucmed.org/therapie.md): Behandelingen met radioactieve stoffen: werking, leefregels, bijwerkingen en follow-up.
+- [Bereid uw onderzoek voor](https://open-nucmed.org/voorbereiding.md): Interactieve checklist per onderzoek: nuchter, medicatie, kleding en nazorg.
+- [Straling is natuurkunde](https://open-nucmed.org/veiligheid.md): ALARA, dosisvergelijking en praktische leefregels na diagnostiek en therapie.
+- [Veelgestelde vragen](https://open-nucmed.org/faq.md): Antwoorden over straling, voorbereiding, zwangerschap en nazorg.
+- [Afdelingen in Nederland](https://open-nucmed.org/locaties.md): Interactieve kaart met nucleair geneeskundige afdelingen in Nederland.
+- [Praktische informatie](https://open-nucmed.org/praktisch.md): Duur, parkeren, kleding, kosten en wat u meeneemt naar uw afspraak.
+- [Feedback maakt dit platform beter](https://open-nucmed.org/contact.md): Meld een correctie of stel een vraag aan de redactie.
+- [Updates & wijzigingen](https://open-nucmed.org/updates.md): Wijzigingen in richtlijnen, veiligheidsadviezen en platformreleases.
+- [PSMA PET/CT: nieuwe drempelwaarden in de landelijke richtlijn](https://open-nucmed.org/updates/update-psma-2026.md): De indicatiestelling voor PSMA PET/CT bij biochemisch recidief is verruimd. Wij hebben de uitleg en patiëntinformatie daarop aangepast.
+- [Nieuwe leefregels na 177Lu-PSMA](https://open-nucmed.org/updates/update-veiligheid-2026.md): Op basis van dosimetriestudies zijn de contactbeperkingen na 177Lu-PSMA versoepeld. Onze patiëntkaart is bijgewerkt.
+- [Versie 2.0: nieuwe leeromgeving en casusbibliotheek](https://open-nucmed.org/updates/update-platform-2026.md): Volledig vernieuwde interface, snellere laadtijden en een interactieve casusbibliotheek met synthetische beelden.
+- [Nieuwe quizvragen over dosimetrie en stralingsbescherming](https://open-nucmed.org/updates/update-onderwijs-2026.md): Twintig nieuwe toetsvragen met uitleg, gericht op MBRT-studenten en coassistenten.
+- [Vacatures & stages](https://open-nucmed.org/vacatures.md): Openstaande posities bij Nederlandse nucleair geneeskundige afdelingen.
+- [Nucleaire geneeskunde voor iedereen](https://open-nucmed.org/over.md): Waarom dit platform bestaat, hoe de redactie werkt en welke principes gelden.
+- [Steun die de inhoud niet verandert](https://open-nucmed.org/samenwerken.md): Steun dit platform met tijd of geld zonder de inhoud te beïnvloeden: reviewen, bijdragen, hergebruiken of doneren via een publiek grootboek.
+- [Beveiligings centrum](https://open-nucmed.org/beveiliging.md): Wat deze site technisch doet met uw verbinding, uw gegevens en uw instellingen — en hoe u dat zelf controleert.
+- [Privacy & disclaimer](https://open-nucmed.org/privacy.md): Geen tracking, geen accounts en een helder medisch voorbehoud.
+- [Kennis bank](https://open-nucmed.org/kennisbank.md): Isotopen, protocollen, begrippen en veiligheidskaders.
+- [Isotopen referentie](https://open-nucmed.org/kennisbank/isotopen.md): Halveringstijden, emissies en klinisch gebruik van radionucliden.
+- [Oefenen zonder patiëntgegevens](https://open-nucmed.org/academie.md): Synthetische casussen, isotopenlab en toetsvragen voor studenten en AIOS.
+- [Stralingsfysica & dosimetrie](https://open-nucmed.org/academie/stralingsfysica.md): Verval, activiteit, halveringstijd en effectieve dosis. Van de wet van Becquerel tot ALARA in de praktijk.
+- [Hotlab & radiochemie](https://open-nucmed.org/academie/radiochemie.md): Generatorsystemen, labeling, kwaliteitscontrole en aseptisch werken in de radiopharmacy.
+- [Beeldinterpretatie PET/CT](https://open-nucmed.org/academie/interpretatie.md): Systematisch lezen van PET/CT: SUV, artefacten, fysiologische opname en valkuilen.
+- [Stralingsbescherming in de kliniek](https://open-nucmed.org/academie/veiligheid.md): Afscherming, afstand, tijd. Praktijkregels voor verpleging, OK en oncologieverpleegkundigen.
+- [Theranostiek](https://open-nucmed.org/academie/theranostiek.md): Van diagnostische tracer naar therapeutisch radionuclide: PSMA, PRRT en dosimetrie.
+- [Patiëntcommunicatie](https://open-nucmed.org/academie/patientcommunicatie.md): Hoe leg je straling, voorbereiding en leefregels uit aan patiënten met beperkte gezondheidsvaardigheden.
+- [Verval, activiteit en de wet van Becquerel](https://open-nucmed.org/academie/stralingsfysica/verval-en-activiteit.md): U rekent uit hoeveel activiteit er na een aantal halveringstijden over is, zonder rekenmachine.
+- [Effectieve dosis: waarom mSv niet hetzelfde is als Gy](https://open-nucmed.org/academie/stralingsfysica/effectieve-dosis.md): U legt aan een patiënt uit wat een effectieve dosis van 6 mSv wel en niet betekent.
+- [Dosislimieten en ALARA in de praktijk](https://open-nucmed.org/academie/stralingsfysica/dosislimieten.md): U kent de wettelijke orde van grootte en weet waarom optimalisatie belangrijker is dan de limiet.
+- [Rekenen met de halveringstijd](https://open-nucmed.org/academie/stralingsfysica/bf-halveringstijd.md): U lost de vier typen rekenopgave op die in de kliniek en op een tentamen langskomen.
+- [Ruis, resolutie en counts](https://open-nucmed.org/academie/stralingsfysica/beeldkwaliteit-ruis.md): U begrijpt waarom een scherper beeld soms een slechtere beslissing oplevert.
+- [Van counts naar dosis: de keten in één schema](https://open-nucmed.org/academie/stralingsfysica/van-counts-naar-dosis.md): U wijst de vier stappen aan waar een dosisgetal vandaan komt en waar het kan afwijken.
+- [Waarom 99mTc het werkpaard is](https://open-nucmed.org/academie/stralingsfysica/waarom-99mtc.md): U legt uit waarom één nuclide de helft van de nucleaire diagnostiek doet.
+- [De generator: elutie, opbrengst en het moedernuclide](https://open-nucmed.org/academie/radiochemie/generator-en-elutie.md): U bepaalt wanneer een generator nog bruikbaar is en waarom de ochtendelutie anders is dan de middagelutie.
+- [Labelen: rendement, zuiverheid en wat er mis kan gaan](https://open-nucmed.org/academie/radiochemie/labelen-en-rendement.md): U rekent een labelingrendement uit en weet wat radiochemische zuiverheid betekent voor het beeld.
+- [Aseptisch werken onder tijdsdruk](https://open-nucmed.org/academie/radiochemie/aseptisch-werken.md): U past de aseptische regels toe in een handeling die ook stralingshygiënisch moet kloppen.
+- [De drie controles: zuiverheid, activiteit, en de patiënt](https://open-nucmed.org/academie/radiochemie/kwaliteitscontrole.md): U noemt de drie controles die elke bereiding doorgaat en wat elk ervan uitsluit.
+- [Vijf fouten die er in het hotlab toe doen](https://open-nucmed.org/academie/radiochemie/foutenfouten.md): U herkent de vijf fouten die het vaakst tot een onbruikbaar beeld of een onveilige dosis leiden.
+- [Afval en logistiek bij korte halveringstijd](https://open-nucmed.org/academie/radiochemie/afval-en-logistiek.md): U legt uit waarom radioactief afval in de nucleaire geneeskunde meestal "wachten" betekent.
+- [Systematisch lezen: een PET/CT in vaste volgorde](https://open-nucmed.org/academie/interpretatie/systematisch-lezen.md): U loopt een PET/CT af in een vaste volgorde zodat u niets vergeet en niets dubbel doet.
+- [SUV: wat het getal wel en niet betekent](https://open-nucmed.org/academie/interpretatie/suv-en-wat-het-niet-zegt.md): U relativeert een SUV-waarde met drie factoren die hem beïnvloeden.
+- [Fysiologische opname: de kaart die je moet kennen](https://open-nucmed.org/academie/interpretatie/fysiologische-opname.md): U noemt per tracer de organen die normaal oplichten, zodat u ze niet als afwijking leest.
+- [Artefacten: beweging, verzwakking en de bijna-laesie](https://open-nucmed.org/academie/interpretatie/artefacten.md): U herkent de drie artefacten die het vaakst een schijnlaesie of een gemiste laesie veroorzaken.
+- [SPECT of PET: wanneer welk apparaat](https://open-nucmed.org/academie/interpretatie/spect-versus-pet.md): U kiest op basis van tracer, resolutie en beschikbaarheid het juiste apparaat.
+- [Rapporteren: wat de aanvrager echt nodig heeft](https://open-nucmed.org/academie/interpretatie/rapporteren.md): U schrijft een PET-verslag dat de klinische vraag beantwoordt in de eerste zin.
+- [Respons meten: waarom "minder heet" geen criterium is](https://open-nucmed.org/academie/interpretatie/respons-criteria.md): U legt uit waarom responscriteria bestaan en wat ze niet kunnen.
+- [Wanneer je een scan herhaalt (en wanneer niet)](https://open-nucmed.org/academie/interpretatie/herhalen-en-twijfelen.md): U weegt de informatie van een herhaalscan tegen de extra dosis en tijd.
+- [Tijd, afstand, afscherming: de drie die altijd werken](https://open-nucmed.org/academie/veiligheid/tijd-afstand-afscherming.md): U past de drie basisprincipes toe op een concrete handeling op de afdeling.
+- [Dosimeters: wat ze meten en wat je eruit leert](https://open-nucmed.org/academie/veiligheid/dosimeters-lezen.md): U leest een dosimeterrapport en weet wanneer een meting iets zegt over de werkwijze.
+- [Besmetting versus bestraling](https://open-nucmed.org/academie/veiligheid/besmetting.md): U legt het verschil uit tussen bestraling en besmetting, en wat je bij een besmetting doet.
+- [Zwangerschap, borstvoeding en kinderen](https://open-nucmed.org/academie/veiligheid/zwangerschap-en-kinderen.md): U past de juiste voorzorg toe per situatie, zonder onnodige ongerustheid.
+- [Afscherming: welk materiaal bij welke energie](https://open-nucmed.org/academie/veiligheid/afscherming-materialen.md): U kiest het juiste afschermingsmateriaal bij een gegeven nuclide.
+- [Van diagnostiek naar therapie: het theranostische paar](https://open-nucmed.org/academie/theranostiek/van-diagnose-naar-therapie.md): U legt uit waarom hetzelfde target voor scan en therapie een ander gesprek oplevert.
+- [PSMA: een target met een eigen kaart](https://open-nucmed.org/academie/theranostiek/psma.md): U noemt de organen met fysiologische PSMA-opname en waarom dat voor therapie extra telt.
+- [PRRT: peptide-receptor radionuclide therapie](https://open-nucmed.org/academie/theranostiek/prrt.md): U legt uit hoe PRRT werkt en waarom de nieren ook hier de grens bepalen.
+- [Dosimetrie per patiënt](https://open-nucmed.org/academie/theranostiek/dosimetrie-per-patient.md): U beargumenteert waarom een vaste activiteit een compromis is en wanneer dosimetrie beter is.
+- [Alfa of bèta: de stralingssoort](https://open-nucmed.org/academie/theranostiek/alfa-versus-beta.md): U vergelijkt alfa- en bèta-emitters op dracht, dosis en logistiek.
+- [Bijwerkingen en leefregels na therapie](https://open-nucmed.org/academie/theranostiek/bijwerkingen-en-leefregels.md): U informeert een patiënt over de eerste dagen na een therapie zonder te overdrijven of te bagatelliseren.
+- [Na de kuur: opvolging en het gesprek over verwachtingen](https://open-nucmed.org/academie/theranostiek/na-de-kuur.md): U plant de opvolging en voert het gesprek over wat therapie wel en niet gaat doen.
+- [Veiligheid voor omstanders](https://open-nucmed.org/academie/theranostiek/veiligheid-voor-omstanders.md): U past de basisregels voor open bronnen toe op een therapeutische dosis.
+- [Uitleggen zonder jargon: straling in gewone taal](https://open-nucmed.org/academie/patientcommunicatie/uitleggen-zonder-jargon.md): U legt een onderzoek uit in taal die een patiënt met beperkte gezondheidsvaardigheden begrijpt.
+- [Als de voorbereiding niet klopt](https://open-nucmed.org/academie/patientcommunicatie/voorbereiding-klopt-niet.md): U beslist wat te doen bij een patiënt die niet nuchter is of medicatie gebruikte.
+- [Een uitslag die niemand wil horen](https://open-nucmed.org/academie/patientcommunicatie/slecht-nieuws.md): U brengt een ongunstige uitslag over zonder de regie over te nemen.
+- [Leefregels uitleggen die niemand onthoudt](https://open-nucmed.org/academie/patientcommunicatie/leefregels-uitleggen.md): U geeft leefregels mee die de patiënt zich herinnert en kan uitvoeren.
+- [Casus bibliotheek](https://open-nucmed.org/academie/casussen.md): Oefen met synthetische PET/CT- en SPECT-casussen en leerpunten.
+- [Toenemende rugpijn bij prostaatcarcinoom](https://open-nucmed.org/academie/casussen/case-001.md): Biochemisch recidief na prostatectomie, PSA 1,8 ng/mL, pijn in de lumbale wervelkolom.
+- [Blozen en diarree met levermetastasen](https://open-nucmed.org/academie/casussen/case-002.md): Vermoeden op neuro-endocriene tumor bij carcinoid syndroom en leverafwijkingen op echo.
+- [Onverklaarde koorts na vaatprothese](https://open-nucmed.org/academie/casussen/case-003.md): Recidiverende koorts en verhoogde CRP na aortabifurcatieprothese, echo negatief.
+- [Bloed bij het plassen en een pijnlijke flank](https://open-nucmed.org/academie/casussen/case-004.md): Recidiverende macrohematurie met pijn in de linkerflank. Echo toont een verwijde nierhilus; nierfunctie grenswaardig.
+- [Plotselinge kortademigheid na een knieoperatie](https://open-nucmed.org/academie/casussen/case-005.md): Acute dyspneu en pijn op de borst twee weken na arthroscopie. Zwanger tot bewezen onwaar; D-dimeer verhoogd.
+- [Vermoeidheid en een traag werkende schildklier](https://open-nucmed.org/academie/casussen/case-006.md): Vermoeden op de ziekte van Graves met palpitaties, tremor en een zichtbaar vergrote schildklier; TSH verlaagd.
+- [Vage buikpijn en een verhoogd bilirubine](https://open-nucmed.org/academie/casussen/case-007.md): Postprandiale pijn rechts bovenin, verhoogd bilirubine en een echo zonder galstenen. Verdenking op galblaasdyskinesie.
+- [Stadiumbepaling bij longkanker](https://open-nucmed.org/academie/casussen/case-008.md): Recent vastgesteld niet-kleincellig longcarcinoom in de rechterbovenkwab; staging voor curatieve behandeling.
+- [Toenemende botpijn en een hoge PSA](https://open-nucmed.org/academie/casussen/case-009.md): Bekende prostaatkanker met een snel stijgend PSA (12 ng/mL) en pijn in het bekken. Vraag: ossale metastasering?
+- [Vergeten en een traag wordende taal](https://open-nucmed.org/academie/casussen/case-010.md): Progressieve geheugenklachten en woordvindstoornissen sinds twee jaar, MMSE 22. Vraag: past het beeld bij de ziekte van Alzheimer of bij frontotemporale dementie?
+- [Rugpijn met koorts na een spondylodese](https://open-nucmed.org/academie/casussen/case-011.md): Koorts en toenemende rugpijn vier maanden na een lumbale fusie. CRP 78 mg/L. Vraag: prothese-infectie of normale postoperatieve botombouw?
+- [Hoge bloeddruk en aanvallen van hartkloppingen](https://open-nucmed.org/academie/casussen/case-012.md): Periodes van hoofdpijn, zweten en palpitaties met sterk wisselende bloeddruk. Metanefrines verhoogd. CT toont een bijniermassa van 3 cm.
+- [Een koude knobbel in een traag werkende schildklier](https://open-nucmed.org/academie/casussen/case-013.md): Palpabele knobbel in de rechter schildklierkwab, TSH licht verhoogd, echo toont een solide nodus van 2,4 cm met microcalcificaties.
+- [Luchttekort na een knieoperatie](https://open-nucmed.org/academie/casussen/case-014.md): Acute dyspneu en tachycardie tien dagen na een knieprothese. D-dimeer verhoogd, echocardiografie toont rechterventrikelbelasting.
+- [Onduidelijke oorzaak van chronische diarree](https://open-nucmed.org/academie/casussen/case-015.md): Waterige diarree sinds twee jaar na een cholecystectomie. Coloscopie en calprotectine zijn normaal. Vraag: galzuurmalabsorptie?
+- [Een pijnlijke heup met een schroef erin](https://open-nucmed.org/academie/casussen/case-016.md): Aanhoudende heuppijn twee jaar na een gecementeerde heupprothese. CRP licht verhoogd, röntgen zonder duidelijke loslating.
+- [Een pijnlijke schouder zonder duidelijke oorzaak](https://open-nucmed.org/academie/casussen/case-017.md): Sinds een klein trauma aanhoudende pijn, zwelling en temperatuurverschil in de rechterarm, met stijfheid en huidverkleuring. Vraag: complex regionaal pijnsyndroom?
+- [Een pijnlijke knie bij een tiener](https://open-nucmed.org/academie/casussen/case-018.md): Pijn in de proximale tibia sinds enkele weken, toenemend bij sport. Röntgen zonder duidelijke fractuur. Vraag: stressfractuur?
+- [Isotopenlab](https://open-nucmed.org/academie/isotopen.md): Bereken verval, activiteit en halveringstijd interactief.
+- [Hotlab-simulator van elutie tot spuit](https://open-nucmed.org/academie/hotlab.md): Doorloop een 99mTc-labeling: laat de generator uitgroeien, elueer, label en zie rendement, radiochemische zuiverheid en de extra dosis van vrij per technetaat.
+- [Waar gaat de tracer?](https://open-nucmed.org/biodistributie.md): Scroll van injectie naar 24 uur en zie hoe vijf tracers zich verdelen, stapelen en uitscheiden — met de fysica van het verval en de valkuilen per orgaan.
+- [Kennis quiz](https://open-nucmed.org/academie/quiz.md): Kennisquiz over fysica, interpretatie, veiligheid en therapie. Bij elk antwoord direct uitleg, zonder account.
+- [Is het al tijd om te werken?](https://open-nucmed.org/is-het-al-tijd.md): Een speelse klok voor een voorbeeldwerkdag in de nucleaire geneeskunde.
+- [GitHub & projectkeuzes](https://open-nucmed.org/over/github.md): GitHub-functies die bewust uit staan, met de reden en het moment waarop dat verandert: merge queue, wiki, pull_request_target en immutable releases.
 
-Volledige sitemap: https://open-nucmed.org/sitemap.xml
+## Overig
+
+- [Alle pagina’s gebundeld](https://open-nucmed.org/llms-full.txt): statische tekst, zonder interactieve toestanden.
+- [Gestructureerde inhoud](https://open-nucmed.org/api/site-data.json): alleen openbare gegevens.
+- [Sitemap](https://open-nucmed.org/sitemap.xml): canonieke indexeerbare routes.

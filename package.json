@@ -6,11 +6,15 @@
   "scripts": {
     "assets": "node scripts/gen-icons.mjs && node scripts/gen-logo.mjs && node scripts/gen-og.mjs && cp public/og-image.png docs/social-preview.png",
     "audit:ui": "node scripts/audit.mjs",
-    "build": "npm run typecheck && vite build && vite-node scripts/prerender.tsx",
+    "build": "npm run typecheck && vite build && vite-node scripts/prerender.tsx && npm run generate:agents",
     "build:spa": "tsc --noEmit && vite build",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:budget": "node scripts/check-budget.mjs",
     "check:content": "vite-node scripts/check-content.ts",
+    "check:editorial-readiness": "vite-node scripts/check-editorial-readiness.ts",
+    "report:quality": "vite-node scripts/report-editorial-inventory.ts",
+    "report:claims": "vite-node scripts/report-editorial-claims.ts",
+    "report:fields": "vite-node scripts/report-editorial-fields.ts",
     "check:copy": "node scripts/check-copy.mjs",
     "check:css": "node scripts/check-classes.mjs dist/client/assets/*.css",
     "check:security": "node scripts/check-security.mjs",
@@ -28,7 +32,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
     "verify": "node scripts/verify-dist.mjs",
-    "test:browser": "playwright test --config e2e/playwright.config.mjs"
+    "test:browser": "playwright test --config e2e/playwright.config.mjs",
+    "generate:agents": "vite-node scripts/generate-agent-files.ts",
+    "audit:agents": "node scripts/audit-agent-files.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

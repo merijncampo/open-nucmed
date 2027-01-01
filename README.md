@@ -2,10 +2,14 @@
 
 # OpenNucMed
 
-Open-source, Dutch-language patient information and educational tools for nuclear medicine. The website can be run locally; a public deployment and domain are not confirmed.
+**Nuclear medicine, clearly explained — built in the open.**
 
-<img alt="Tests: 482 passing in 45 files" src="https://img.shields.io/badge/tests-482%20passing-1ba17c?style=flat-square">
-<img alt="First load: 112,3 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C3%20kB%20gzip-1ba17c?style=flat-square">
+OpenNucMed brings Dutch-language patient information, educational tools and an open-source codebase together in one static website. Explore it locally, contribute an idea or help make the information more reliable. A public deployment and domain are not confirmed.
+
+[Explore the project](#whats-inside) · [Run locally](#quick-start) · [Contribute](#ways-to-contribute) · [Quality and safety](#quality-checks) · [Licences](#licences)
+
+<img alt="Tests: 522 passing in 53 files" src="https://img.shields.io/badge/tests-522%20passing-1ba17c?style=flat-square">
+<img alt="First load: 112,4 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C4%20kB%20gzip-1ba17c?style=flat-square">
 
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See editorial follow-up for [examinations](docs/onderzoeken-redactie.md) and [treatments](docs/behandelingen-redactie.md).
 
@@ -33,9 +37,36 @@ Open-source, Dutch-language patient information and educational tools for nuclea
 | Sitemap URLs | 126 |
 <!-- metrics:end -->
 
-## Preview
+## A closer look
 
-Run the project locally as described below. The default domain in the build configuration is not proof of a live website. The generated images in `docs/assets` are illustrative renders, not browser screenshots of the current layout.
+<table>
+  <tr>
+    <td><img src="docs/assets/catalogue.png" alt="Illustrative render of the examinations catalogue" width="100%"></td>
+    <td><img src="docs/assets/cases.png" alt="Illustrative render of the teaching cases" width="100%"></td>
+  </tr>
+  <tr>
+    <td><strong>Find your way</strong><br>Browse patient information about examinations.</td>
+    <td><strong>Learn by exploring</strong><br>Practise with synthetic teaching cases.</td>
+  </tr>
+</table>
+
+These generated images in `docs/assets` are illustrative renders, not browser screenshots of the current layout. Run the project locally as described below; the default domain in the build configuration is not proof of a live website.
+
+## Ways to contribute
+
+| Your interest | A useful place to start |
+| --- | --- |
+| **Clinical knowledge & education** | Report a specific content issue with a source; clinical changes need qualified human review. [Content issue](https://github.com/merijncampo/open-nucmed/issues/new?template=medische-fout.yml) · [Editorial follow-up](docs/onderzoeken-redactie.md) |
+| **Code, design & accessibility** | Improve the experience, check a bug, or help make the interface easier to use. [Contribution guide](CONTRIBUTING.md) · [Report a bug](https://github.com/merijncampo/open-nucmed/issues/new?template=bug.yml) |
+| **Ideas & collaboration** | Share feedback or discuss contributing with a department, student group or organisation. [Collaboration guidance](docs/sponsoring.md) · [Issue forms](https://github.com/merijncampo/open-nucmed/issues/new/choose) |
+
+GitHub issues and pull requests are public. Never include patient information or other sensitive personal data. Consult [SECURITY.md](SECURITY.md) before reporting a vulnerability; do not post it publicly.
+
+## What we are working towards
+
+- **Trustworthy content:** document specific sources and make review status clearer; automated checks cannot establish clinical accuracy.
+- **Accessible learning:** improve understandable explanations, keyboard access and learning materials together with users.
+- **Sustainable open source:** keep the site static, privacy-conscious and straightforward to maintain. See [PROGRESS.md](PROGRESS.md) for the current local quality work and its limitations.
 
 ## Support open knowledge
 
@@ -85,3 +116,25 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.m
 ## Licences
 
 Code: [MIT](LICENSE). Content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unless otherwise noted. Third-party dependencies have their own licences.
+
+## GitHub Pages en agentexports
+
+Na een build bevat `dist/client` de statische site, `llms.txt`, `llms-full.txt`,
+`api/site-data.json`, Markdown-alternatieven en een informatief `.well-known/mcp.json`.
+De laatste is **geen MCP-server of gestandaardiseerd MCP-manifest**. WebMCP op het
+zoekformulier is experimenteel, browserafhankelijk en vereist bevestiging. Exports
+zijn momentopnamen van indexeerbare prerendered pagina's, geen volledige weergave
+van interactieve toestanden of medisch gevalideerde bron. Zie `AGENTS.md`.
+
+Er is in deze wijziging geen automatische Pages- of synchronisatieworkflow
+opgenomen: er wordt niets gedeployed of rechtstreeks naar `main` geschreven.
+Een eigen domein en DNS moeten afzonderlijk en handmatig worden ingesteld.
+Lokaal testen voor een projectpad kan met
+`SITE_URL=https://voorbeeld.github.io SITE_BASE_PATH=/open-nucmed npm run build`.
+Bij een projectsite staan bestanden onder `/open-nucmed/`; robots.txt en
+`.well-known` op het domeinroot worden dan niet door dit project beheerd.
+GitHub Pages past `public/_headers` niet toe: controleer de echte serverheaders.
+
+CodeRabbit vereist een afzonderlijk geïnstalleerde en geautoriseerde GitHub-app;
+een configuratiebestand alleen activeert geen review. Automatische toegankelijkheids-
+en validatiechecks zijn geen bewijs van volledige WCAG-conformiteit of medische juistheid.

@@ -86,6 +86,20 @@ export function useSeo({
     setMeta('name', 'twitter:description', description);
 
     setLink('canonical', absolute(path));
+    let alternate = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="alternate"][type="text/markdown"]'
+    );
+    if (noindex) {
+      alternate?.remove();
+    } else {
+      if (!alternate) {
+        alternate = document.createElement('link');
+        alternate.rel = 'alternate';
+        alternate.type = 'text/markdown';
+        document.head.appendChild(alternate);
+      }
+      alternate.href = `${SITE.url}${path === '/' ? '/index' : path}.md`;
+    }
 
     let script = document.getElementById(JSONLD_ID) as HTMLScriptElement | null;
     if (!script) {
@@ -103,7 +117,12 @@ export function useSeo({
         // the crumb a reader sees and the crumb a crawler reads.
         breadcrumbs: readVisibleTrail(document).map((crumb) => ({
           ...crumb,
-          path: crumb.path?.startsWith('/') ? crumb.path : '/',
+          path: crumb.path?.startsWith('/')
+            ? crumb.path.replace(
+                new RegExp(`^${import.meta.env.BASE_URL.replace(/\/$/, '')}(?=/|$)`),
+                ''
+              ) || '/'
+            : '/',
         })),
         page: { title: fullTitle, description },
         website:

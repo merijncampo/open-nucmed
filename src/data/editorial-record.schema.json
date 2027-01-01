@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenNucMed redactioneel record, voorstel v1",
+  "description": "Voorbereidend contract. Geen bewijs van broncontrole of review en nog niet aangesloten op productie.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "titel",
+    "versie",
+    "laatstGewijzigd",
+    "volgendeReviewUiterlijk",
+    "vertrouwensniveau",
+    "risicoklasse",
+    "opsteller",
+    "bronnen",
+    "reviews",
+    "changelog"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "titel": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "versie": {
+      "type": ["string", "null"]
+    },
+    "laatstGewijzigd": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "volgendeReviewUiterlijk": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "vertrouwensniveau": {
+      "enum": ["N0", "N1", "N2", "N3", "N4"]
+    },
+    "risicoklasse": {
+      "enum": ["onbekend", "laag", "hoog"]
+    },
+    "opsteller": {
+      "type": ["string", "null"]
+    },
+    "bronnen": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bron"
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/review"
+      }
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/wijziging"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "vertrouwensniveau": {
+            "enum": ["N1", "N2", "N3", "N4"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bronnen": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vertrouwensniveau": {
+            "enum": ["N2", "N3", "N4"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reviews": {
+            "contains": {
+              "properties": {
+                "soort": {
+                  "const": "redactioneel"
+                },
+                "uitkomst": {
+                  "const": "akkoord"
+                }
+              },
+              "required": ["soort", "uitkomst"]
+            }
+          },
+          "opsteller": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "volgendeReviewUiterlijk": {
+            "type": "string",
+            "format": "date"
+          },
+          "versie": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "laatstGewijzigd": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vertrouwensniveau": {
+            "enum": ["N3", "N4"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reviews": {
+            "contains": {
+              "properties": {
+                "soort": {
+                  "const": "medisch"
+                },
+                "uitkomst": {
+                  "const": "akkoord"
+                }
+              },
+              "required": ["soort", "uitkomst"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vertrouwensniveau": {
+            "const": "N4"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reviews": {
+            "contains": {
+              "properties": {
+                "soort": {
+                  "const": "gebruikers"
+                },
+                "uitkomst": {
+                  "const": "akkoord"
+                }
+              },
+              "required": ["soort", "uitkomst"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "bron": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bronId",
+        "passage",
+        "titel",
+        "uitgever",
+        "url",
+        "geraadpleegd",
+        "claimInBronGecontroleerd"
+      ],
+      "properties": {
+        "bronId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "passage": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uitgever": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "geraadpleegd": {
+          "type": "string",
+          "format": "date"
+        },
+        "claimInBronGecontroleerd": {
+          "const": true
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "soort",
+        "naam",
+        "rol",
+        "datum",
+        "scope",
+        "uitkomst",
+        "referentie",
+        "toestemmingVastgelegd"
+      ],
+      "properties": {
+        "soort": {
+          "enum": ["redactioneel", "medisch", "gebruikers"]
+        },
+        "naam": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "rol": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "datum": {
+          "type": "string",
+          "format": "date"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "uitkomst": {
+          "enum": ["akkoord", "wijzigingen-nodig", "afgewezen"]
+        },
+        "referentie": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/[^/]+/[^/]+/(issues|pull)/[1-9][0-9]*$"
+        },
+        "toestemmingVastgelegd": {
+          "const": true
+        }
+      }
+    },
+    "wijziging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datum", "omschrijving", "referentie"],
+      "properties": {
+        "datum": {
+          "type": "string",
+          "format": "date"
+        },
+        "omschrijving": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "referentie": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/[^/]+/[^/]+/(issues|pull)/[1-9][0-9]*$"
+        }
+      }
+    }
+  }
+}

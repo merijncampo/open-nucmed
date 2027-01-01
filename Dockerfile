@@ -54,7 +54,7 @@ COPY deploy ./deploy
 # missing FILE, not on a broken test, which is the wrong reason.
 COPY .github ./.github
 COPY CITATION.cff ./
-COPY README.md ./
+COPY README.md AGENTS.md ./
 COPY docs/sponsoring.md ./docs/sponsoring.md
 # The medical-presentation test verifies this treatment review work list.
 COPY docs/behandelingen-redactie.md ./docs/behandelingen-redactie.md

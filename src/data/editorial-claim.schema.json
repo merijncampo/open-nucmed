@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenNucMed claimregistratie, voorstel v1",
+  "description": "Registratie is geen bewijs dat de bron of medische claim juist is.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "inhoudId",
+    "locatie",
+    "tekst",
+    "risico",
+    "risicoOnderbouwing",
+    "verwijzingen"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "inhoudId": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "locatie": { "type": "string", "pattern": "^/.+" },
+    "tekst": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "risico": { "enum": ["onbekend", "laag", "hoog"] },
+    "risicoOnderbouwing": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "verwijzingen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bronId", "passage", "gecontroleerd"],
+        "properties": {
+          "bronId": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "passage": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "gecontroleerd": { "const": true }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "risico": { "const": "hoog" } }, "required": ["risico"] },
+      "then": { "properties": { "verwijzingen": { "minItems": 1 } } }
+    }
+  ]
+}

@@ -34,7 +34,10 @@ export function UpdatesPage() {
             <span className="chip">met datum</span>
             {/* A reader who wants to know when a dose changes should not have to
                 poll the page; the feed is generated from the same list. */}
-            <a href="/updates.xml" className="chip hover:border-ink-300 hover:text-ink-800">
+            <a
+              href={`${import.meta.env.BASE_URL}updates.xml`}
+              className="chip hover:border-ink-300 hover:text-ink-800"
+            >
               <Rss size={11} /> volg via Atom
             </a>
           </>

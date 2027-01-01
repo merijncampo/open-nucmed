@@ -47,7 +47,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     # Same reasoning, and it matters more here: an action runs with a token.
     cooldown:
       default-days: 7

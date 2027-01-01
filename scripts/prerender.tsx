@@ -23,6 +23,7 @@ import { CATEGORY_META, PROCEDURES } from '../src/content/procedures';
 import { ACADEMY_MODULES, CASES } from '../src/content/academy';
 import { FAQS, UPDATES } from '../src/content/library';
 import { SITE } from '../src/content/site';
+import { resolveBasePath } from '../src/lib/site-url';
 import { tabTitle } from '../src/lib/title';
 import type { HeadIndex } from '../src/lib/head-index';
 import { setStats, statsSnapshot } from '../src/lib/stats';
@@ -30,11 +31,19 @@ import { buildSchema, serializeJsonLd } from '../src/lib/schema';
 import { trailFromList, type CrumbItem } from '../src/lib/trail';
 
 const CLIENT_DIR = join(process.cwd(), 'dist/client');
+const BASE_PATH = resolveBasePath(process.env.SITE_BASE_PATH || process.env.VITE_SITE_BASE_PATH);
 
 // Vite does not copy public/ when an explicit outDir is combined with SSR-style
 // flows, so mirror it explicitly. Safe to re-run: target is overwritten.
 if (existsSync(join(process.cwd(), 'public'))) {
   cpSync(join(process.cwd(), 'public'), CLIENT_DIR, { recursive: true });
+}
+const manifestPath = join(CLIENT_DIR, 'site.webmanifest');
+if (BASE_PATH && existsSync(manifestPath)) {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  manifest.start_url = `${BASE_PATH}/`;
+  for (const icon of manifest.icons ?? []) icon.src = `${BASE_PATH}${icon.src}`;
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
 const SHELL = readFileSync(join(CLIENT_DIR, 'index.html'), 'utf8');
 
@@ -316,7 +325,7 @@ for (const target of targets) {
     const appHtml = renderToString(
       createElement(
         StaticRouter,
-        { location: target.url },
+        { location: `${BASE_PATH}${target.url}`, basename: BASE_PATH || '/' },
         createElement(
           Routes,
           null,
@@ -345,14 +354,13 @@ for (const target of targets) {
     if (!root) throw new Error('Prerender shell has no #root');
     root.innerHTML = appHtml;
 
-    // Bundle assets stay root-absolute (safe at any route depth), while static
-    // files in public/ become route-relative so the build also works from a
-    // sub-path such as https://host/portal/.
+    // Bundle asset URLs include the configured base path; static files in
+    // public/ become route-relative so nested pages work on a project site.
     const depth = target.url === '/' ? 0 : target.url.split('/').filter(Boolean).length;
     const prefix = depth === 0 ? './' : '../'.repeat(depth);
     const relative = (value?: string) =>
       value && !value.startsWith('http') && !value.startsWith('/assets/')
-        ? prefix + value.replace(/^\//, '')
+        ? prefix + value.replace(new RegExp(`^${BASE_PATH}/`), '').replace(/^\//, '')
         : value;
 
     for (const el of document.querySelectorAll(
@@ -361,6 +369,8 @@ for (const target of targets) {
       const href = el.getAttribute('href');
       if (href && !href.startsWith('http')) el.setAttribute('href', relative(href) as string);
     }
+    const feedLink = document.querySelector('link[rel="alternate"][type="application/atom+xml"]');
+    if (feedLink) feedLink.setAttribute('href', `${SITE.url}/updates.xml`);
     // og:image must be an absolute URL: most crawlers and every social preview
     // ignore a relative one, so a shared link lost its card. The build already
     // knows the origin (SITE_URL), so use it here instead of the route-relative
@@ -414,7 +424,11 @@ for (const target of targets) {
       ...document.querySelectorAll('nav[aria-label="Kruimelpad"] li'),
     ].map((item) => ({
       name: item.textContent ?? '',
-      href: item.querySelector('a')?.getAttribute('href') ?? undefined,
+      href:
+        item
+          .querySelector('a')
+          ?.getAttribute('href')
+          ?.replace(new RegExp(`^${BASE_PATH}(?=/|$)`), '') || '/',
     }));
     const visible = trailFromList(visibleItems);
     const breadcrumbs = visible.length > 1 ? visible : [];
@@ -498,7 +512,7 @@ if (urlCount !== statsSnapshot().sitemapUrls) {
     const html = renderToString(
       createElement(
         StaticRouter,
-        { location: '/status' },
+        { location: `${BASE_PATH}/status`, basename: BASE_PATH || '/' },
         createElement(
           Routes,
           null,

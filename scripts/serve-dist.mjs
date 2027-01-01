@@ -28,6 +28,7 @@ const MIME = {
   '.webmanifest': 'application/manifest+json',
   '.xml': 'text/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.ico': 'image/x-icon',
 };
 
@@ -39,6 +40,7 @@ const COMPRESSIBLE = new Set([
   '.json',
   '.xml',
   '.txt',
+  '.md',
   '.webmanifest',
 ]);
 
