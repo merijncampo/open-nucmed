@@ -26,15 +26,19 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Wat zou er moeten staan?
-      description: Graag met een bron (richtlijn, leerboek, artikel) als je die hebt.
-    validations:
-      required: true
+      label: Wat zou er volgens jou moeten staan? (optioneel)
+      description: Je mag dit leeg laten als je alleen een mogelijke fout of onduidelijkheid wilt melden.
+  - type: textarea
+    id: source
+    attributes:
+      label: Bron (optioneel)
+      description: Deel een link of de titel van een richtlijn, leerboek of artikel als je die hebt.
   - type: dropdown
     id: severity
     attributes:
       label: Kan dit kwaad?
       options:
+        - Weet ik niet
         - Ongevaarlijk — taalfout of onduidelijkheid
         - Verwarrend — kan tot een verkeerde voorbereiding leiden
         - Onveilig — kan leiden tot schade of onnodige blootstelling

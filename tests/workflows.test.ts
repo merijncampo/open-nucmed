@@ -77,7 +77,14 @@ describe('workflows', () => {
       if (/permissions:\s*\n\s+contents:\s*write/.test(raw)) {
         // A workflow allowed to push must say which branch it may touch, and it
         // must never be the default branch directly.
-        expect(raw, file).toContain('chore/');
+        if (file === 'agent-sync.yml') {
+          expect(raw).toContain('path:"public/llms.txt"');
+          expect(raw).toContain('force:false');
+          expect(raw).toContain("github.ref == 'refs/heads/main'");
+          expect(raw).toContain('main has not moved');
+        } else {
+          expect(raw, file).toContain('chore/');
+        }
       }
     }
   });

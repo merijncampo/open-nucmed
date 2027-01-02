@@ -42,6 +42,39 @@ describe('GitHub projectpagina', () => {
     }
   });
 
+  it('groepeert de navigatie op doel en volgt de volgorde van de pagina', () => {
+    const nav = document.querySelector('nav[aria-label="Op deze pagina"]');
+    const groups = [...(nav?.querySelectorAll('div > div') ?? [])];
+    expect(groups.map((group) => group.querySelector('p')?.textContent)).toEqual([
+      'Meedoen',
+      'Hoe het project werkt',
+      'Verdieping',
+    ]);
+    const ids = [...(nav?.querySelectorAll('a') ?? [])].map((link) =>
+      link.getAttribute('href')?.slice(1)
+    );
+    expect(ids).toEqual([
+      'routes',
+      'meedoen',
+      'steun',
+      'aan',
+      'automatisering',
+      'uit',
+      'minuten',
+      'controleren',
+    ]);
+    const targets = ids.map((id) => document.getElementById(id!));
+    for (let i = 1; i < targets.length; i++) {
+      expect(targets[i - 1]?.compareDocumentPosition(targets[i]!)).toBe(
+        dom.window.Node.DOCUMENT_POSITION_FOLLOWING
+      );
+    }
+    const contribute = document.querySelector('#meedoen')?.textContent ?? '';
+    expect(contribute).toContain('Medische inhoud vraagt menselijke beoordeling en een bron');
+    expect(contribute).toContain('Plaats nooit patiëntgegevens');
+    expect(contribute).toContain('Plaats beveiligingsproblemen niet openbaar');
+  });
+
   it('biedt concrete bijdragen zonder privégegevens te vragen', () => {
     const routes = document.querySelector('#routes');
     expect(routes?.querySelectorAll('li')).toHaveLength(3);

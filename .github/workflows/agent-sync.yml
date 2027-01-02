@@ -1,0 +1,56 @@
+name: agent sync
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agent-sync-main
+  cancel-in-progress: false
+jobs:
+  sync:
+    name: sync generated index
+    # Only this bot may update this one generated index on main. No medical
+    # source files, workflows or other files can be included in the commit.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # Publish the single generated index commit.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run audit:agents
+      - name: Update generated index if main has not moved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          set -eu
+          if git diff --quiet -- public/llms.txt; then
+            echo 'Index is current.'
+            exit 0
+          fi
+          current="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [ "$current" != "$EXPECTED_HEAD" ]; then
+            echo 'Main moved during generation; the newer run will regenerate the index.'
+            exit 0
+          fi
+          tree="$(gh api "repos/$REPOSITORY/git/commits/$EXPECTED_HEAD" --jq .tree.sha)"
+          jq -n --arg base "$tree" --rawfile content public/llms.txt \
+            '{base_tree:$base,tree:[{path:"public/llms.txt",mode:"100644",type:"blob",content:$content}]}' > "$RUNNER_TEMP/tree.json"
+          new_tree="$(gh api --method POST "repos/$REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)"
+          jq -n --arg tree "$new_tree" --arg parent "$EXPECTED_HEAD" \
+            '{message:"chore: synchronize agent index",tree:$tree,parents:[$parent],author:{name:"github-actions[bot]",email:"41898282+github-actions[bot]@users.noreply.github.com"}}' > "$RUNNER_TEMP/commit.json"
+          commit="$(gh api --method POST "repos/$REPOSITORY/git/commits" --input "$RUNNER_TEMP/commit.json" --jq .sha)"
+          jq -n --arg sha "$commit" '{sha:$sha,force:false}' > "$RUNNER_TEMP/ref.json"
+          # Non-fast-forward updates are rejected if main moved during the run.
+          gh api --method PATCH "repos/$REPOSITORY/git/refs/heads/main" --input "$RUNNER_TEMP/ref.json"

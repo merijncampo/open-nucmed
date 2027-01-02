@@ -3,6 +3,17 @@
 Twee soorten bijdragen zijn even welkom: **medisch-inhoudelijk** (artsen,
 laboranten, klinisch fysici) en **technisch** (developers, designers, vertalers).
 
+## Inhoudelijke fout of bron melden zonder code
+
+1. Open het [formulier voor een inhoudelijke melding](https://github.com/merijncampo/open-nucmed/issues/new?template=medische-fout.yml).
+   Je hebt een GitHub-account nodig; je hoeft geen code te schrijven of de site te installeren.
+2. Noem de pagina en het kopje en citeer wat er nu staat. Een mogelijke correctie of een
+   bron mag je toevoegen, maar is niet verplicht. Weet je niet of iets kwaad kan? Kies
+   **Weet ik niet**.
+3. Verstuur de melding. Een issue is openbaar: vermeld **geen persoonsgegevens,
+   patiëntgegevens of beelden van echte patiënten**. Een melding is geen medische review;
+   inhoudelijke wijzigingen vragen een specifieke bron en beoordeling door een bevoegde deskundige.
+
 ## Voordat je begint
 
 - Open een issue voor grotere wijzigingen, zodat we niet langs elkaar heen werken.

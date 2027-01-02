@@ -42,7 +42,7 @@ export function Logo({
         onPlate ? 'text-plate-text' : 'text-ink-900',
         className
       )}
-      aria-label={`${SITE.name} — naar de homepage`}
+      aria-label={`${SITE.name}${compact ? '' : ` ${SITE.subtitle}`} — naar de homepage`}
     >
       <span className="relative flex h-[40px] shrink-0 items-baseline">
         <svg
@@ -61,7 +61,7 @@ export function Logo({
       {!compact && (
         <span className="flex min-w-0 flex-col break-words leading-none">
           <span className="font-display text-[1.35rem] font-extrabold leading-none tracking-tightest">
-            {SITE.name}
+            {SITE.name}{' '}
           </span>
           <span
             className={cn(
