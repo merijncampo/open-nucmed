@@ -61,6 +61,14 @@ updates:
       # The five first-party actions ship together and share a release cadence.
       github:
         patterns: ['actions/*']
+      # Keep CodeQL sub-actions together for each update type. Dependabot does
+      # not combine version and security updates into the same group.
+      codeql:
+        applies-to: version-updates
+        patterns: ['github/codeql-action/*']
+      codeql-security:
+        applies-to: security-updates
+        patterns: ['github/codeql-action/*']
       # Third-party pinning: one PR per vendor, so a compromised release cannot
       # hide among four routine bumps.
       security-tooling:

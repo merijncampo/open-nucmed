@@ -17,11 +17,11 @@ export const REPO_FACTS = {
   /** `owner/repo`, for links that must not be assembled by hand. */
   slug: 'merijncampo/open-nucmed',
   /** Workflow files in `.github/workflows`. */
-  workflows: 11,
+  workflows: 14,
   /** Every `uses:` reference across those workflows. */
-  actionRefs: 43,
+  actionRefs: 52,
   /** How many of them are pinned to a full commit SHA. */
-  pinned: 43,
+  pinned: 52,
   /** Workflows that trigger on `pull_request_target`. */
   inboundTriggers: 0,
   /** Releases published so far (`gh release list`). */

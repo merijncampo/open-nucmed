@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 test('de homepage is zichtbaar', async ({ page }) => {
   await page.goto('/');
@@ -28,7 +31,7 @@ test('zoeken biedt een bruikbare uitweg zonder resultaten', async ({ page }) => 
 
 test('de zoekdialoog opent en sluit met Escape', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Zoeken \(Command/ }).click();
+  await page.getByRole('button', { name: /Zoeken K \(Command/ }).click();
   const dialog = page.getByRole('dialog', { name: /Zoeken in/ });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('combobox')).toBeFocused();
@@ -285,6 +288,26 @@ test('GitHub-pagina heeft bruikbare navigatie en uitklapbare keuzes', async ({ p
   const minutes = page.getByText('Bekijk de vastgelegde verdeling per workflow');
   await minutes.click();
   await expect(page.getByRole('table', { name: /Vastgelegde Actions-cijfers/ })).toBeVisible();
+});
+
+test('zichtbare labels passen bij toegankelijke namen op de GitHub-pagina', async ({ page }) => {
+  await page.goto('/over/github');
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const labelMismatches = () =>
+    page.evaluate(async () => {
+      const result = await window.axe.run(document, {
+        runOnly: { type: 'rule', values: ['label-content-name-mismatch'] },
+      });
+      return result.violations.flatMap((violation) => violation.nodes.map((node) => node.html));
+    });
+
+  expect(await labelMismatches()).toEqual([]);
+  const menu = page.getByRole('button', { name: 'Menu openen' });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    expect(await labelMismatches()).toEqual([]);
+  }
 });
 
 test('speelse werkklok wisselt van vraag en blijft bruikbaar op mobiel', async ({ page }) => {

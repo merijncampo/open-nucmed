@@ -78,24 +78,46 @@ export function GithubDecisionsPage() {
           className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate"
         >
           <p className="label-micro text-ink-500">Op deze pagina</p>
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+          <div className="mt-4 grid gap-5 sm:grid-cols-3">
             {[
-              ['routes', 'Begin hier'],
-              ['aan', 'In de repository'],
-              ['meedoen', 'Meedoen'],
-              ['steun', 'Steun'],
-              ['automatisering', 'Bots & controles'],
-              ['uit', 'Afwegingen'],
-              ['minuten', 'Actions-meting'],
-              ['controleren', 'Zelf controleren'],
-            ].map(([id, label]) => (
-              <li key={id}>
-                <a className={linkClass} href={`#${id}`}>
-                  {label}
-                </a>
-              </li>
+              {
+                label: 'Meedoen',
+                links: [
+                  ['routes', 'Begin hier'],
+                  ['meedoen', 'Bijdrage of melding'],
+                  ['steun', 'Steun'],
+                ],
+              },
+              {
+                label: 'Hoe het project werkt',
+                links: [
+                  ['aan', 'In de repository'],
+                  ['automatisering', 'Bots & controles'],
+                ],
+              },
+              {
+                label: 'Verdieping',
+                links: [
+                  ['uit', 'Afwegingen'],
+                  ['minuten', 'Actions-meting'],
+                  ['controleren', 'Zelf controleren'],
+                ],
+              },
+            ].map((group) => (
+              <div key={group.label}>
+                <p className="text-sm font-semibold text-ink-900">{group.label}</p>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {group.links.map(([id, label]) => (
+                    <li key={id}>
+                      <a className={linkClass} href={`#${id}`}>
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </nav>
 
         <section id="routes" aria-labelledby="routes-title" className="scroll-mt-28">
@@ -173,38 +195,6 @@ export function GithubDecisionsPage() {
           </p>
         </section>
 
-        <section aria-labelledby="aan" className="scroll-mt-28">
-          <p className="kicker text-jade-700">Wat er in de code staat</p>
-          <h2
-            id="aan"
-            className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
-          >
-            De basis van het project
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
-            Deze bestanden beschrijven de inrichting. Of een controle op dit moment geslaagd is of
-            een instelling actief is, zie je op GitHub zelf.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {GITHUB_YES.map((item) => (
-              <li
-                key={item.feature}
-                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate"
-              >
-                <h3 className="font-display text-base font-bold text-ink-950">{item.feature}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.detail}</p>
-                <a
-                  className={`${linkClass} mt-3 inline-block text-xs`}
-                  href={`${REPO}/blob/main/${item.file}`}
-                >
-                  Bekijk het bestand{' '}
-                  <ArrowUpRight size={12} className="inline" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section
           id="meedoen"
           aria-labelledby="meedoen-title"
@@ -279,6 +269,38 @@ export function GithubDecisionsPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section aria-labelledby="aan" className="scroll-mt-28">
+          <p className="kicker text-jade-700">Wat er in de code staat</p>
+          <h2
+            id="aan"
+            className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl"
+          >
+            De basis van het project
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
+            Deze bestanden beschrijven de inrichting. Of een controle op dit moment geslaagd is of
+            een instelling actief is, zie je op GitHub zelf.
+          </p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {GITHUB_YES.map((item) => (
+              <li
+                key={item.feature}
+                className="rounded-2xl border border-ink-100 bg-white p-5 shadow-plate"
+              >
+                <h3 className="font-display text-base font-bold text-ink-950">{item.feature}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.detail}</p>
+                <a
+                  className={`${linkClass} mt-3 inline-block text-xs`}
+                  href={`${REPO}/blob/main/${item.file}`}
+                >
+                  Bekijk het bestand{' '}
+                  <ArrowUpRight size={12} className="inline" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section

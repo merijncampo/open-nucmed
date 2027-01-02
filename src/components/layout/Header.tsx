@@ -247,7 +247,7 @@ export function Header({
             <button
               onClick={onOpenSearch}
               className="group flex h-[40px] w-[40px] shrink-0 items-center justify-center gap-2 rounded-full text-ink-600 transition-[transform,background-color,color] duration-300 ease-swift hover:-translate-y-px hover:bg-global-wash hover:text-ink-900 md:w-auto md:justify-start md:pl-3 md:pr-2.5"
-              aria-label="Zoeken (Command of Control + K)"
+              aria-label="Zoeken K (Command of Control + K)"
             >
               <Search size={20} aria-hidden="true" />
               {/* Named from `md` up, not from `sm`: at 640 px the four icon

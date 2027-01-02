@@ -164,7 +164,13 @@ describe('the Actions usage table', () => {
     const missing = names.filter((name) => !listed.has(name));
     // Maintenance was absent from the snapshot; manual CodeQL was added later.
     // Neither should be assigned invented historical runs or minutes.
-    expect(missing.sort()).toEqual(['CodeQL manual', 'maintenance']);
+    expect(missing.sort()).toEqual([
+      'CodeQL manual',
+      'agent audit',
+      'agent sync',
+      'maintenance',
+      'pages',
+    ]);
   });
 
   it('adds up: rows to the total, and billed is never below the real duration', () => {

@@ -8,9 +8,6 @@ OpenNucMed brings Dutch-language patient information, educational tools and an o
 
 [Explore the project](#whats-inside) · [Run locally](#quick-start) · [Contribute](#ways-to-contribute) · [Quality and safety](#quality-checks) · [Licences](#licences)
 
-<img alt="Tests: 526 passing in 54 files" src="https://img.shields.io/badge/tests-526%20passing-1ba17c?style=flat-square">
-<img alt="First load: 112,4 kB gzip" src="https://img.shields.io/badge/first%20load-112%2C4%20kB%20gzip-1ba17c?style=flat-square">
-
 > **Medical information:** Educational only, not personal medical advice. Follow your own department’s instructions and contact your healthcare professional with questions. Study-specific sources and expert reviews are not yet documented for all studies. Automated checks do not establish clinical accuracy. See editorial follow-up for [examinations](docs/onderzoeken-redactie.md) and [treatments](docs/behandelingen-redactie.md).
 
 ## What's inside
@@ -126,9 +123,11 @@ zoekformulier is experimenteel, browserafhankelijk en vereist bevestiging. Expor
 zijn momentopnamen van indexeerbare prerendered pagina's, geen volledige weergave
 van interactieve toestanden of medisch gevalideerde bron. Zie `AGENTS.md`.
 
-Er is in deze wijziging geen automatische Pages- of synchronisatieworkflow
-opgenomen: er wordt niets gedeployed of rechtstreeks naar `main` geschreven.
-Een eigen domein en DNS moeten afzonderlijk en handmatig worden ingesteld.
+De Pages-workflow probeert na een wijziging op `main` de site te bouwen en te
+deployen; daarvoor moet GitHub Pages afzonderlijk zijn geconfigureerd. Een tweede
+workflow kan na controle van de huidige `main` uitsluitend het gegenereerde
+`public/llms.txt` rechtstreeks bijwerken. Een eigen domein en DNS moeten
+afzonderlijk en handmatig worden ingesteld.
 Lokaal testen voor een projectpad kan met
 `SITE_URL=https://voorbeeld.github.io SITE_BASE_PATH=/open-nucmed npm run build`.
 Bij een projectsite staan bestanden onder `/open-nucmed/`; robots.txt en

@@ -12,6 +12,8 @@ OpenNucMed is een Nederlandstalig, statisch kennisplatform over nucleaire genees
 
 ## Repository en onderhoud
 
+- Bekijk vóór wijzigingen de Git-status en laat bestaande, niet-gerelateerde wijzigingen intact.
+- Kies controles die passen bij de wijziging en controleer eerst of ze bestanden of buildoutput schrijven. Rapporteer welke controles zijn uitgevoerd en welke niet.
 - `src/routes.ts` definieert routes; `src/content/` bevat inhoud; `scripts/prerender.tsx` genereert HTML; `scripts/generate-agent-files.ts` genereert de agentexports na de build.
 - `npm ci`, `npm test`, `npm run build`, `npm run verify`, `npm run check:a11y` en `npm run audit:agents` zijn de belangrijkste controles. Browserinteracties: `npm run test:browser`.
 - Wijzig medische inhoud uitsluitend met controleerbare bronnen en passende menselijke review. Doe geen geautomatiseerde medische validatieclaims.
